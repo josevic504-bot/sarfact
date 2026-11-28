@@ -7,10 +7,11 @@
 // Molina Soluciones Digitales
 // ============================================================================
 import postgres from 'npm:postgres@3.4.5';
+import { molina } from './molina.ts';
 
 const sql = postgres(Deno.env.get('SUPABASE_DB_URL')!, { prepare: false, max: 4, idle_timeout: 20 });
 
-const APP = { nombre: 'SarFact-VM', version: '7.0.0', sesionHoras: 12, maxIntentos: 5, bloqueoMinutos: 15, bitacoraMax: 1500 };
+const APP = { nombre: 'SarFact-VM', version: '7.1.0', sesionHoras: 12, maxIntentos: 5, bloqueoMinutos: 15, bitacoraMax: 1500 };
 const ZONA = 'America/Tegucigalpa';
 const MAX_CUERPO = 3_000_000;      // bytes por petición
 const MAX_DOC = 400_000;           // bytes por documento
@@ -660,6 +661,18 @@ Deno.serve(async (req: Request) => {
   }
 
   const accion = String(payload.accion || 'ping');
+
+  // Administración desde el Panel Molina: acceso propio, separado de las empresas
+  if (accion.startsWith('molina')) {
+    try {
+      const res = await molina(sql, accion, payload, { hoy, n, err, bitacora });
+      res.servidorTs = new Date().toISOString();
+      return responder(res);
+    } catch (e) {
+      console.error('Error en', accion, e);
+      return responder(err('SERVIDOR', 'Ocurrió un error en el servidor. Intenta de nuevo.'));
+    }
+  }
   const ruta = RUTAS[accion];
   if (!ruta) return responder(err('ACCION', 'Acción no reconocida: ' + accion));
 
