@@ -813,6 +813,13 @@
 </style>
 <link rel="stylesheet" href="assets/sf-movil.css">
 <style id="sf-v72">
+.marca-molina{margin-top:12px;text-align:center;opacity:.9}
+.marca-molina small{display:block;font-size:9.5px;letter-spacing:.6px;text-transform:uppercase;color:var(--text3);margin-bottom:5px}
+.marca-molina .logo-m{display:block;width:150px;max-width:100%;height:auto;margin:0 auto}
+.marca-molina .logo-m.claro{display:none}
+html[data-theme=light] .marca-molina .logo-m.oscuro{display:none}
+html[data-theme=light] .marca-molina .logo-m.claro{display:block}
+
 /* SarFact-VM 7.2 · cliente libre, escáner, modo de facturación, botón de tema */
 .lbl-ayuda{font-weight:400;text-transform:none;letter-spacing:0;color:var(--text3);font-size:11px;}
 .cli-pick{display:grid;grid-template-columns:1fr 170px;gap:8px;}
@@ -868,6 +875,10 @@
     <button id="btn-theme-toggle" onclick="toggleTheme()" style="margin-top:10px;width:100%;padding:8px 12px;border-radius:8px;border:1px solid var(--border2);background:var(--surface2);color:var(--text2);font-family:Nunito;font-size:12px;cursor:pointer;display:flex;align-items:center;justify-content:center;gap:7px;transition:all 0.2s;" onmouseover="this.style.background='var(--surface3)'" onmouseout="this.style.background='var(--surface2)'">
       <span id="theme-icon">☀️</span><span id="theme-label">Modo Claro</span>
     </button>
+    <div class="marca-molina"><small>Desarrollado por</small>
+      <img class="logo-m oscuro" src="assets/marca/molina-blanco.png" alt="Molina Soluciones Digitales">
+      <img class="logo-m claro" src="assets/marca/molina-color.png" alt="Molina Soluciones Digitales">
+    </div>
   </div>
 </div>
 

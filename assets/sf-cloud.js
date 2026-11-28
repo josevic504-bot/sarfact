@@ -145,6 +145,8 @@
     '.sf-error{background:rgba(244,63,94,.1);border:1px solid rgba(244,63,94,.28);color:#fda4af;',
     '  border-radius:9px;padding:11px 13px;font-size:12.5px;margin-bottom:16px;display:none;line-height:1.5;}',
     '.sf-pie{margin-top:24px;font-size:11px;color:#5a6f96;text-align:center;line-height:1.7;}',
+    '.sf-logo-m{display:block;width:170px;max-width:70%;height:auto;margin:6px auto 4px;}',
+    '.sf-logo-m.claro{display:none;}html[data-theme=light] .sf-logo-m.oscuro{display:none;}html[data-theme=light] .sf-logo-m.claro{display:block;}',
     '@media(max-width:820px){.sf-acceso-caja{grid-template-columns:1fr;}.sf-marca{border-right:none;',
     '  border-bottom:1px solid #1e2f52;padding:30px 26px;}.sf-form{padding:30px 26px;}.sf-marca h1{font-size:32px;}}',
 
@@ -229,8 +231,10 @@
           '<div class="sf-campo"><label for="sf-pass">Contraseña</label>' +
             '<input id="sf-pass" type="password" autocomplete="current-password" placeholder="••••••••"></div>' +
           '<button class="sf-btn" id="sf-entrar">Entrar</button>' +
-          '<div class="sf-pie">' + esc(CFG.SUBMARCA || '') + '<br>' +
-            'Molina Soluciones Digitales · v' + SF.version + '</div>' +
+          '<div class="sf-pie">' + esc(CFG.SUBMARCA || '') +
+            '<img class="sf-logo-m oscuro" src="assets/marca/molina-blanco.png" alt="Molina Soluciones Digitales">' +
+            '<img class="sf-logo-m claro" src="assets/marca/molina-color.png" alt="Molina Soluciones Digitales">' +
+            'v' + SF.version + '</div>' +
         '</div>' +
       '</div>';
     document.body.appendChild(d);
