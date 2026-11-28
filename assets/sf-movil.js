@@ -25,6 +25,8 @@
         '<div class="sfm-marca">SarFact-VM</div>' +
         '<div class="sfm-seccion" id="sfm-seccion">Dashboard</div>' +
       '</div>' +
+      '<button type="button" class="tema-btn sfm-tema" id="sfm-tema" aria-label="Cambiar tema">' +
+        (document.documentElement.getAttribute('data-theme') === 'light' ? '🌙' : '☀️') + '</button>' +
       '<button type="button" class="sfm-nueva" id="sfm-nueva" hidden>+ Factura</button>';
 
     var fondo = document.createElement('div');
@@ -36,6 +38,7 @@
     $('#sfm-abrir').addEventListener('click', function () { alternar(); });
     fondo.addEventListener('click', function () { alternar(false); });
     $('#sfm-nueva').addEventListener('click', nuevaFactura);
+    $('#sfm-tema').addEventListener('click', function () { if (typeof window.toggleTheme === 'function') window.toggleTheme(); });
 
     // Al tocar una opción del menú, se cierra (incluye las que agrega la capa de nube)
     document.addEventListener('click', function (e) {
@@ -77,6 +80,8 @@
       var puede = window.SF && typeof SF.puede === 'function' ? SF.puede('factura.crear') : false;
       var btn = $('#sec-facturas .topbar button[onclick*="modal-factura"]');
       nueva.hidden = !(puede && btn && btn.style.display !== 'none' && !btn.disabled);
+      var txtN = (window.data && data.empresa && data.empresa.modoFacturacion === 'interno') ? '+ Recibo' : '+ Factura';
+      if (nueva.textContent !== txtN) nueva.textContent = txtN;
     }
     envolverTablas();
   }

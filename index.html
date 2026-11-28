@@ -812,13 +812,36 @@
   #toast-container { position:fixed; bottom:24px; right:24px; z-index:9999; display:flex; flex-direction:column; gap:8px; }
 </style>
 <link rel="stylesheet" href="assets/sf-movil.css">
+<style id="sf-v72">
+/* SarFact-VM 7.2 · cliente libre, escáner, modo de facturación, botón de tema */
+.lbl-ayuda{font-weight:400;text-transform:none;letter-spacing:0;color:var(--text3);font-size:11px;}
+.cli-pick{display:grid;grid-template-columns:1fr 170px;gap:8px;}
+.cli-pick input[readonly]{opacity:.75;}
+.scan-bar{display:flex;gap:8px;align-items:center;margin:0 0 10px;}
+.scan-bar input{flex:1;min-width:0;font-family:JetBrains Mono,monospace;}
+#f-scan{border:1px dashed var(--accent)!important;background:var(--accent-glow,rgba(59,130,246,.08))!important;}
+.modo-fact{border:1px solid var(--border);background:var(--surface2);border-radius:12px;padding:14px 16px;margin-bottom:16px;}
+.modo-tit{font-size:11px;font-weight:800;text-transform:uppercase;letter-spacing:1px;color:var(--accent);margin-bottom:10px;}
+.modo-ops{display:grid;grid-template-columns:1fr 1fr;gap:10px;}
+.modo-op{display:flex!important;gap:10px;align-items:flex-start;border:1px solid var(--border);background:var(--surface);border-radius:10px;padding:12px;cursor:pointer;text-transform:none!important;letter-spacing:0!important;font-size:13px!important;margin:0!important;color:var(--text)!important;}
+.modo-op input{width:auto!important;flex:none;margin:3px 0 0!important;padding:0!important;accent-color:var(--accent);}
+.modo-op span{flex:1;min-width:0;}
+.modo-op b{display:block;font-size:13px;color:var(--text);}
+.modo-op small{display:block;font-size:11.5px;color:var(--text3);line-height:1.45;margin-top:3px;}
+.modo-op:has(input:checked){border-color:var(--accent);box-shadow:0 0 0 2px var(--accent-glow,rgba(59,130,246,.2));}
+.tema-btn{width:34px;height:34px;border-radius:50%;border:1px solid var(--border2,var(--border));background:var(--surface2);color:var(--text);font-size:16px;line-height:1;cursor:pointer;display:inline-flex;align-items:center;justify-content:center;padding:0;}
+.tema-btn:hover{filter:brightness(1.15);}
+.tema-sidebar{position:absolute;top:10px;right:12px;}
+@media(max-width:700px){.cli-pick{grid-template-columns:1fr;}.modo-ops{grid-template-columns:1fr;}}
+</style>
 </head>
 <body>
 <div class="app">
 
 <!-- SIDEBAR -->
 <div class="sidebar">
-  <div class="logo">
+  <div class="logo" style="position:relative;">
+    <button type="button" class="tema-btn tema-sidebar" onclick="toggleTheme()" title="Cambiar a modo claro u oscuro" aria-label="Cambiar tema">☀️</button>
     <div class="logo-badge">SAR HN</div>
     <div class="logo-text">SarFact<span style="color:var(--accent)">VM</span></div>
     <div class="logo-sub">Facturación Honduras</div>
@@ -829,6 +852,7 @@
     <div class="nav-item" onclick="showSection('facturas',this)"><span class="nav-icon">🧾</span> Facturas</div>
     <div class="nav-item" onclick="showSection('inventario',this)"><span class="nav-icon">📦</span> Inventario</div>
     <div class="nav-item" onclick="showSection('clientes',this)"><span class="nav-icon">👥</span> Clientes</div>
+    <div class="nav-item" onclick="showSection('cpc',this)"><span class="nav-icon">💳</span> Cuentas por Cobrar</div>
     <div class="nav-section">Operaciones</div>
     <div class="nav-item" onclick="showSection('arqueo',this)"><span class="nav-icon">💰</span> Arqueo de Caja</div>
     <div class="nav-item" onclick="showSection('reportes',this)"><span class="nav-icon">📈</span> Reportes</div>
@@ -908,7 +932,6 @@
 
     <div class="tab-row">
       <div class="tab active" onclick="switchFactTab('fact',this)">🧾 Facturas</div>
-      <div class="tab" onclick="switchFactTab('cpc',this)">💳 Cuentas x Cobrar</div>
       <div class="tab" onclick="switchFactTab('cliente',this)">👤 Por Cliente</div>
     </div>
 
@@ -926,35 +949,6 @@
       <div class="table-wrap">
         <table><thead><tr><th>N° Factura</th><th>RTN Cliente</th><th>Cliente</th><th>Fecha</th><th>Subtotal</th><th>ISV</th><th>Total (L)</th><th>Estado</th><th>Acciones</th></tr></thead>
         <tbody id="tabla-facturas"></tbody></table>
-      </div>
-    </div>
-
-    <!-- TAB: CUENTAS POR COBRAR -->
-    <div id="fact-tab-cpc" class="tab-panel">
-      <div style="display:flex;justify-content:space-between;align-items:center;padding:12px 0;">
-        <div class="cards-row-3" id="cpc-cards" style="margin:0;flex:1;gap:12px;"></div>
-      </div>
-      <div class="search-bar" style="justify-content:space-between;">
-        <input class="search-input" id="search-cpc" placeholder="🔍 Buscar por cliente o factura..." oninput="renderCPC()" style="max-width:300px;">
-        <select id="filter-cpc-estado" onchange="renderCPC()" style="background:var(--surface);border:1px solid var(--border);border-radius:8px;padding:9px 12px;color:var(--text);font-family:Nunito;font-size:13px;outline:none;">
-          <option value="">Todos</option>
-          <option value="vigente">🟢 Vigente</option>
-          <option value="por_vencer">🟡 Por vencer</option>
-          <option value="vencido">🔴 Vencido</option>
-          <option value="pagado">✅ Pagado</option>
-        </select>
-      </div>
-      <div class="table-wrap">
-        <table>
-          <thead><tr>
-            <th>N° Factura</th><th>Cliente</th><th>Emisión</th><th>Vencimiento</th>
-            <th style="text-align:right;">Total</th>
-            <th style="text-align:right;">Abonado</th>
-            <th style="text-align:right;">Saldo</th>
-            <th>Estado</th><th>Acciones</th>
-          </tr></thead>
-          <tbody id="tabla-cpc"></tbody>
-        </table>
       </div>
     </div>
 
@@ -989,7 +983,8 @@
     <!-- TAB: PRODUCTOS -->
     <div id="inv-tab-productos" class="tab-panel active">
       <div class="search-bar">
-        <input class="search-input" id="search-inventario" placeholder="🔍 Buscar producto..." oninput="renderInventario()">
+        <input class="search-input" id="search-inventario" placeholder="🔍 Buscar por nombre, código o código de barras..." oninput="renderInventario()">
+        <button type="button" class="btn btn-ghost btn-sm" onclick="escanearEnInventario()" title="Buscar escaneando con la cámara">📷</button>
         <select id="filter-cat" onchange="renderInventario()" style="background:var(--surface);border:1px solid var(--border);border-radius:8px;padding:9px 12px;color:var(--text);font-family:Nunito;font-size:13px;outline:none;">
           <option value="">Todas las categorías</option>
         </select>
@@ -1272,6 +1267,13 @@
       <!-- TAB: EMPRESA -->
       <div id="tab-admin-empresa" class="tab-panel active">
         <div class="admin-content-panel">
+          <div class="modo-fact">
+            <div class="modo-tit">Modo de facturación</div>
+            <div class="modo-ops">
+              <label class="modo-op"><input type="radio" name="emp-modo" value="sar"><span><b>🧾 Con SAR</b><small>Factura con CAI, correlativo autorizado e ISV.</small></span></label>
+              <label class="modo-op"><input type="radio" name="emp-modo" value="interno"><span><b>📄 Sin SAR</b><small>Recibo interno con numeración propia (REC-). No lleva CAI ni calcula ISV. La bitácora sigue registrando todo.</small></span></label>
+            </div>
+          </div>
           <div class="info-box">
             <strong>ℹ️ Datos obligatorios SAR</strong>
             Esta información aparece en cada factura emitida según los requisitos del Servicio de Administración de Rentas de Honduras.
@@ -1543,7 +1545,7 @@
     <div class="topbar">
       <div><div class="page-title">Cuentas por Cobrar</div><div class="page-sub">Créditos otorgados a clientes</div></div>
       <div class="btn-group">
-        <button class="btn btn-primary" onclick="showSection('facturas',document.querySelector('.nav-item[onclick*=facturas]'))">+ Nueva Factura a Crédito</button>
+        <button class="btn btn-primary" onclick="openModal('modal-factura');setTimeout(()=>{const e=document.getElementById('f-estado');if(e){e.value='credito';toggleMetodoPago('credito');}},50)">+ Venta al Crédito</button>
       </div>
     </div>
     <div class="cards-row-3" id="cpc-cards" style="margin-bottom:18px;"></div>
@@ -1575,10 +1577,10 @@
 </div><!-- /app -->
 <div class="modal-overlay" id="modal-factura">
   <div class="modal" style="width:760px;">
-    <div class="modal-title">🧾 Nueva Factura — SAR Honduras</div>
+    <div class="modal-title" id="f-titulo">🧾 Nueva Factura — SAR Honduras</div>
     <div class="form-grid-3" style="margin-bottom:14px;">
       <div class="form-group">
-        <label>N° Factura (SAR)</label>
+        <label id="f-numero-label">N° Factura (SAR)</label>
         <input type="text" id="f-numero" readonly>
       </div>
       <div class="form-group">
@@ -1590,11 +1592,16 @@
         <label>&nbsp;</label><input type="text" style="opacity:0;pointer-events:none;">
       </div>
       <div class="form-group" style="grid-column:1/-1;">
-        <label>Cliente</label>
-        <select id="f-cliente"><option value="">Seleccionar cliente...</option></select>
+        <label>Cliente <span class="lbl-ayuda">— escribe el nombre o elige uno registrado</span></label>
+        <div class="cli-pick">
+          <input type="text" id="f-cliente-txt" list="f-cliente-lista" placeholder="Consumidor Final" autocomplete="off">
+          <input type="text" id="f-cliente-rtn" placeholder="RTN (opcional)" maxlength="14" inputmode="numeric" autocomplete="off">
+        </div>
+        <datalist id="f-cliente-lista"></datalist>
+        <input type="hidden" id="f-cliente" value="">
       </div>
     </div>
-    <div style="background:var(--surface2);border:1px solid var(--border);border-radius:8px;padding:10px 14px;margin-bottom:12px;font-size:11px;color:var(--text3);font-family:JetBrains Mono;" id="f-datos-cliente">Selecciona un cliente para ver su RTN</div>
+    <div style="background:var(--surface2);border:1px solid var(--border);border-radius:8px;padding:10px 14px;margin-bottom:12px;font-size:11px;color:var(--text3);font-family:JetBrains Mono;" id="f-datos-cliente">Sin cliente: se emite a Consumidor Final.</div>
     <div class="divider"></div>
     <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px;">
       <strong style="font-size:13px;">Productos / Servicios</strong>
@@ -1602,6 +1609,10 @@
         <button class="btn btn-gold btn-sm" id="btn-tercera-edad" onclick="toggleTerceraEdad()" title="Descuento 25% — Art. 8 Ley Adulto Mayor">👴 3ª Edad (25%)</button>
         <button class="btn btn-ghost btn-sm" onclick="addInvoiceRow()">+ Agregar ítem</button>
       </div>
+    </div>
+    <div class="scan-bar">
+      <input type="text" id="f-scan" placeholder="Escanea o escribe el código de barras y presiona Enter" autocomplete="off" enterkeyhint="done">
+      <button type="button" class="btn btn-ghost btn-sm" onclick="escanearEnFactura()" title="Escanear con la cámara">📷 Cámara</button>
     </div>
     <table class="invoice-items-table">
       <thead><tr><th style="width:32%;">Producto</th><th>Cant.</th><th>P. Unit. (L)</th><th>Desc.%</th><th>ISV%</th><th>Subtotal</th><th></th></tr></thead>
@@ -1611,11 +1622,11 @@
       <div class="invoice-total-row"><span>Importe Bruto:</span><span id="inv-subtotal">L 0.00</span></div>
       <div class="invoice-total-row" id="row-descuento-3edad" style="display:none;color:var(--gold);"><span>Descuento 3ª Edad (25%):</span><span id="inv-descuento">- L 0.00</span></div>
       <div class="invoice-total-row" id="row-desc-general" style="display:none;color:var(--red);"><span>Descuentos y Rebajas:</span><span id="inv-desc-general">- L 0.00</span></div>
-      <div class="invoice-total-row" style="border-top:1px solid var(--border);margin-top:4px;padding-top:6px;"><span>Importe Gravado (con ISV):</span><span id="inv-importe-gravado">L 0.00</span></div>
-      <div class="invoice-total-row"><span>Importe Exento de ISV:</span><span id="inv-importe-exento">L 0.00</span></div>
-      <div class="invoice-total-row"><span>Importe Exonerado:</span><span id="inv-importe-exonerado">L 0.00</span></div>
-      <div class="invoice-total-row"><span>ISV 15%:</span><span id="inv-isv15">L 0.00</span></div>
-      <div class="invoice-total-row"><span>ISV 18%:</span><span id="inv-isv18">L 0.00</span></div>
+      <div class="invoice-total-row fila-fiscal" style="border-top:1px solid var(--border);margin-top:4px;padding-top:6px;"><span>Importe Gravado (con ISV):</span><span id="inv-importe-gravado">L 0.00</span></div>
+      <div class="invoice-total-row fila-fiscal"><span>Importe Exento de ISV:</span><span id="inv-importe-exento">L 0.00</span></div>
+      <div class="invoice-total-row fila-fiscal"><span>Importe Exonerado:</span><span id="inv-importe-exonerado">L 0.00</span></div>
+      <div class="invoice-total-row fila-fiscal"><span>ISV 15%:</span><span id="inv-isv15">L 0.00</span></div>
+      <div class="invoice-total-row fila-fiscal"><span>ISV 18%:</span><span id="inv-isv18">L 0.00</span></div>
       <div class="invoice-total-row grand"><span>TOTAL:</span><span id="inv-total">L 0.00</span></div>
     </div>
 
@@ -1670,6 +1681,7 @@
     <div class="modal-title" id="modal-prod-title">📦 Nuevo Producto</div>
     <div class="form-grid">
       <div class="form-group"><label>Código</label><input type="text" id="p-codigo" placeholder="PRD-001"></div>
+      <div class="form-group"><label>Código de barras</label><div class="scan-bar" style="margin:0;"><input type="text" id="p-barras" placeholder="Escanea o escríbelo" autocomplete="off" inputmode="numeric"><button type="button" class="btn btn-ghost btn-sm" onclick="escanearEnProducto()" title="Escanear con la cámara">📷</button></div></div>
       <div class="form-group"><label>Nombre</label><input type="text" id="p-nombre" placeholder="Nombre del producto"></div>
       <div class="form-group"><label>Categoría</label><input type="text" id="p-categoria" placeholder="Electrónica, Ropa..."></div>
       <div class="form-group"><label>Unidad de Medida</label>
@@ -1942,6 +1954,7 @@
 
 <script src="assets/sf-config.js"></script>
 <script src="assets/sf-cloud.js"></script>
+<script src="assets/sf-escaner.js"></script>
 <script src="assets/sf-movil.js"></script>
 <script type="text/plain" id="sf-core">
 // ============================================================
@@ -2064,6 +2077,15 @@ function subtotalFactura(f){ return f.items.reduce((s,it)=>s+it.qty*it.precio,0)
 function isvFactura(f){ return f.items.reduce((s,it)=>s+it.qty*it.precio*(it.isv/100),0); }
 function totalFactura(f){ return subtotalFactura(f)+isvFactura(f); }
 function getCliente(id){ return data.clientes.find(c=>c.id===id)||{nombre:'—',rtn:'—',tipo:''}; }
+// Cliente de una factura o cuenta por cobrar: registrado (por id) o escrito a mano (clienteNombre/clienteRtn)
+function cliDoc(x){
+  x=x||{};
+  const c=data.clientes.find(c=>c.id===x.clienteId); if(c) return c;
+  let nom=x.clienteNombre, rtn=x.clienteRtn;
+  if(!nom && x.facturaId){ const f=data.facturas.find(f=>f.id===x.facturaId); if(f){ nom=f.clienteNombre; rtn=f.clienteRtn; } }
+  return {nombre:nom||'Consumidor Final', rtn:rtn||'—', tipo:'libre', ciudad:'', depto:'', libre:true};
+}
+const modoInterno = () => (data.empresa&&data.empresa.modoFacturacion)==='interno';
 function getProducto(id){ return data.productos.find(p=>p.id===id)||{nombre:'—',precio:0,isv:15}; }
 function estadoBadge(e){
   const m={pagada:'badge-green',credito:'badge-yellow',cancelada:'badge-red'};
@@ -2117,7 +2139,7 @@ function showSection(id, el){
   if(id==='facturas')   renderFacturas();
   if(id==='inventario') renderInventario();
   if(id==='clientes')   renderClientes();
-  if(id==='cpc')        { showSection('facturas', document.querySelector('.nav-item[onclick*="facturas"]')); switchFactTab('cpc', document.querySelector('#sec-facturas .tab:nth-child(2)')); return; }
+  if(id==='cpc')        renderCPC();
   if(id==='cajeros')    renderCajeros();
   if(id==='reportes')   renderReportes();
   if(id==='arqueo')     renderArqueo();
@@ -2137,7 +2159,7 @@ function openModal(id){
 
 function initModalProducto(){
   document.getElementById('modal-prod-title').textContent='📦 Nuevo Producto';
-  ['p-nombre','p-codigo','p-categoria','p-precio','p-costo','p-stock','p-desc'].forEach(id=>{
+  ['p-nombre','p-codigo','p-barras','p-categoria','p-precio','p-costo','p-stock','p-desc'].forEach(id=>{
     const el=document.getElementById(id); if(el) el.value='';
   });
   document.getElementById('p-stock-min').value='5';
@@ -2281,7 +2303,7 @@ function renderDashboard(){
 
   const recent=[...facturasFiltradas].sort((a,b)=>b.id-a.id).slice(0,8);
   document.getElementById('dash-recent-invoices').innerHTML=recent.length?recent.map(f=>`
-    <tr><td><span style="font-family:JetBrains Mono;font-size:11px;">${f.numero}</span></td><td>${getCliente(f.clienteId).nombre}</td><td style="font-family:JetBrains Mono;color:var(--accent);">${L(totalFactura(f))}</td><td>${estadoBadge(f.estado)}</td></tr>
+    <tr><td><span style="font-family:JetBrains Mono;font-size:11px;">${f.numero}</span></td><td>${cliDoc(f).nombre}</td><td style="font-family:JetBrains Mono;color:var(--accent);">${L(totalFactura(f))}</td><td>${estadoBadge(f.estado)}</td></tr>
   `).join(''):`<tr><td colspan="4" style="text-align:center;padding:18px;color:var(--text3);">Sin facturas en este período</td></tr>`;
 
   document.getElementById('dash-low-stock').innerHTML=lowStock.length?lowStock.map(p=>`
@@ -2296,13 +2318,13 @@ function renderFacturas(){
   const q=(document.getElementById('search-facturas').value||'').toLowerCase();
   const est=document.getElementById('filter-estado').value;
   let list=data.facturas.filter(f=>{
-    const cli=getCliente(f.clienteId).nombre.toLowerCase();
-    return (f.numero.toLowerCase().includes(q)||cli.includes(q)||getCliente(f.clienteId).rtn.includes(q))&&(!est||f.estado===est);
+    const cli=cliDoc(f).nombre.toLowerCase();
+    return (f.numero.toLowerCase().includes(q)||cli.includes(q)||cliDoc(f).rtn.includes(q))&&(!est||f.estado===est);
   }).sort((a,b)=>b.id-a.id);
 
   document.getElementById('tabla-facturas').innerHTML=list.length?list.map(f=>{
     const sub=subtotalFactura(f), isv=isvFactura(f), tot=totalFactura(f);
-    const cli=getCliente(f.clienteId);
+    const cli=cliDoc(f);
     const isCrédito=f.estado==='credito';
     return `<tr>
       <td><span style="font-family:JetBrains Mono;font-size:11px;">${f.numero}</span></td>
@@ -2324,7 +2346,7 @@ function renderFacturas(){
 }
 
 function initFacturaModal(){
-  invoiceItems=[{prodId:'',qty:1,precio:0,isv:15}];
+  invoiceItems=[{prodId:'',qty:1,precio:0,isv:modoInterno()?0:15}];
   clienteExento=false;
   terceraEdadActivo=false;
   document.getElementById('btn-tercera-edad').style.background='rgba(240,165,0,0.12)';
@@ -2348,17 +2370,82 @@ function initFacturaModal(){
   document.getElementById('f-obs').value='';
   calcPagosMultiples();
   document.getElementById('f-ref-pago').value='';
-  const sel=document.getElementById('f-cliente');
-  sel.innerHTML='<option value="">Seleccionar cliente...</option>'+data.clientes.map(c=>`<option value="${c.id}">${c.nombre} — RTN: ${c.rtn}</option>`).join('');
-  sel.onchange=function(){
-    const cli=getCliente(parseInt(this.value));
-    if(cli.nombre==='—') return;
-    clienteExento = cli.exento==='si';
-    document.getElementById('f-datos-cliente').innerHTML=`<strong style="color:var(--text);">${cli.nombre}</strong> &nbsp;|&nbsp; RTN: <span style="color:var(--accent);">${cli.rtn}</span> &nbsp;|&nbsp; ${cli.tipo==='juridica'?'Persona Jurídica':'Persona Natural'} ${clienteExento?'&nbsp;<span class="badge badge-purple">EXENTO ISV</span>':''}` + (clienteExento?`<div style="margin-top:6px;font-size:11px;color:var(--purple);">⚠ Cliente exento: ISV no aplicará en ningún ítem de esta factura</div>`:'');
-    renderInvoiceRows();
-  };
+  // Cliente: se escribe libre (Consumidor Final si queda vacío) o se elige uno registrado de la lista
+  const hid=document.getElementById('f-cliente'), txt=document.getElementById('f-cliente-txt'), rtnIn=document.getElementById('f-cliente-rtn');
+  hid.value=''; txt.value=''; rtnIn.value=''; rtnIn.readOnly=false;
+  document.getElementById('f-cliente-lista').innerHTML=data.clientes.map(c=>`<option value="${escAttr(c.nombre+(c.rtn?' — RTN '+c.rtn:''))}"></option>`).join('');
+  txt.oninput=elegirClienteFactura;
+  rtnIn.oninput=()=>{ rtnIn.value=rtnIn.value.replace(/\D/g,''); };
+  elegirClienteFactura();
+  // Modo de facturación de la empresa
+  const interno=modoInterno();
+  document.getElementById('f-titulo').textContent = interno ? '📄 Nuevo Recibo — sin SAR' : '🧾 Nueva Factura — SAR Honduras';
+  document.getElementById('f-numero-label').textContent = interno ? 'N° Recibo' : 'N° Factura (SAR)';
+  document.querySelectorAll('#modal-factura .fila-fiscal').forEach(el=>{ el.style.display = interno ? 'none' : ''; });
+  // Lector de códigos: Enter en el campo agrega el producto (pistola o escrito a mano)
+  const scan=document.getElementById('f-scan');
+  scan.value='';
+  scan.onkeydown=e=>{ if(e.key==='Enter'){ e.preventDefault(); const v=scan.value.trim(); if(v && agregarPorCodigo(v)) scan.value=''; } };
+  if(!('ontouchstart' in window)) setTimeout(()=>scan.focus(),150);
   renderInvoiceRows();
 }
+
+function escAttr(v){ return String(v==null?'':v).replace(/&/g,'&amp;').replace(/"/g,'&quot;').replace(/</g,'&lt;'); }
+function elegirClienteFactura(){
+  const hid=document.getElementById('f-cliente'), txt=document.getElementById('f-cliente-txt'), rtnIn=document.getElementById('f-cliente-rtn');
+  const v=txt.value.trim().toLowerCase();
+  const cli=v ? data.clientes.find(c=>(c.nombre+(c.rtn?' — RTN '+c.rtn:'')).toLowerCase()===v || c.nombre.toLowerCase()===v) : null;
+  const box=document.getElementById('f-datos-cliente');
+  const antes=hid.value;
+  if(cli){
+    hid.value=cli.id; txt.value=cli.nombre; rtnIn.value=cli.rtn||''; rtnIn.readOnly=true;
+    clienteExento = cli.exento==='si';
+    box.innerHTML=`<strong style="color:var(--text);">${escAttr(cli.nombre)}</strong> &nbsp;|&nbsp; RTN: <span style="color:var(--accent);">${cli.rtn||'—'}</span> &nbsp;|&nbsp; ${cli.tipo==='juridica'?'Persona Jurídica':cli.tipo==='extranjero'?'Extranjero':'Persona Natural'} &nbsp;<span class="badge badge-blue">REGISTRADO</span> ${clienteExento?'&nbsp;<span class="badge badge-purple">EXENTO ISV</span>':''}` + (clienteExento?`<div style="margin-top:6px;font-size:11px;color:var(--purple);">⚠ Cliente exento: ISV no aplicará en ningún ítem de esta factura</div>`:'');
+  } else {
+    if(antes){ rtnIn.value=''; }
+    hid.value=''; rtnIn.readOnly=false; clienteExento=false;
+    box.innerHTML = txt.value.trim()
+      ? `<strong style="color:var(--text);">${escAttr(txt.value.trim())}</strong> &nbsp;|&nbsp; Cliente no registrado (se guarda solo en esta factura)`
+      : 'Sin cliente: se emite a <strong style="color:var(--text);">Consumidor Final</strong>.';
+  }
+  if(antes!==String(hid.value) && document.getElementById('invoice-rows') && typeof invoiceItems!=='undefined') renderInvoiceRows();
+}
+
+// ---------- Códigos de barras
+function buscarProductoPorCodigo(c){
+  c=String(c||'').trim().toLowerCase(); if(!c) return null;
+  return data.productos.find(p=>String(p.barras||'').trim().toLowerCase()===c) || data.productos.find(p=>String(p.codigo||'').trim().toLowerCase()===c) || null;
+}
+function agregarPorCodigo(code){
+  const p=buscarProductoPorCodigo(code);
+  if(!p){ toast('⚠ No hay ningún producto con el código '+code,'error'); return false; }
+  const isv = modoInterno() ? 0 : (parseInt(p.isv)||0);
+  const ex=invoiceItems.find(it=>String(it.prodId)===String(p.id));
+  if(ex) ex.qty=(parseFloat(ex.qty)||0)+1;
+  else {
+    const nuevo={prodId:String(p.id),qty:1,precio:parseFloat(p.precio)||0,isv,desc:0};
+    const vacio=invoiceItems.find(it=>!it.prodId);
+    if(vacio) Object.assign(vacio,nuevo); else invoiceItems.push(nuevo);
+  }
+  renderInvoiceRows();
+  if(window.SFEscaner) SFEscaner.pitido();
+  toast('➕ '+p.nombre+(ex?' (x'+ex.qty+')':''));
+  return true;
+}
+function escanearEnFactura(){ if(!window.SFEscaner) return; SFEscaner.leer('Escanear producto').then(c=>{ if(c) agregarPorCodigo(c); }); }
+function escanearEnProducto(){ if(!window.SFEscaner) return; SFEscaner.leer('Código de barras del producto').then(c=>{ if(c){ document.getElementById('p-barras').value=c; } }); }
+function escanearEnInventario(){
+  if(!window.SFEscaner) return;
+  SFEscaner.leer('Buscar producto').then(c=>{ if(!c) return; const q=document.getElementById('search-inventario'); q.value=c; renderInventario(); if(!buscarProductoPorCodigo(c)) toast('⚠ Ningún producto tiene el código '+c,'error'); });
+}
+// Pistola lectora USB/Bluetooth: funciona aunque el cursor no esté en un campo
+if(window.SFEscaner) SFEscaner.pistola(function(code, enCampo, t){
+  const abierto=id=>document.getElementById(id)?.classList.contains('open');
+  if(abierto('modal-factura')){ if(enCampo) return false; agregarPorCodigo(code); return true; }
+  if(abierto('modal-producto')){ if(enCampo) return false; document.getElementById('p-barras').value=code; toast('Código de barras: '+code); return true; }
+  if(document.getElementById('sec-inventario')?.classList.contains('active') && !enCampo){ const q=document.getElementById('search-inventario'); q.value=code; renderInventario(); return true; }
+  return false;
+});
 
 function renderInvoiceRows(){
   const tbody=document.getElementById('invoice-rows');
@@ -2376,7 +2463,9 @@ function renderInvoiceRows(){
       <td><input type="number" value="${it.qty}" min="1" style="width:55px;" onchange="invoiceItemChange(${i},'qty',this.value)"></td>
       <td><input type="number" value="${it.precio||''}" step="0.01" style="width:90px;font-family:JetBrains Mono;" placeholder="0.00" onchange="invoiceItemChange(${i},'precio',this.value)"></td>
       <td><input type="number" value="${desc||''}" min="0" max="100" step="0.1" style="width:58px;text-align:center;font-family:JetBrains Mono;${desc>0?'color:var(--red);font-weight:700;':''}" placeholder="0" title="Descuento % sobre este ítem" onchange="invoiceItemChange(${i},'desc',this.value)"></td>
-      <td>${clienteExento
+      <td>${modoInterno()
+        ? `<span class="badge" style="opacity:.6;">—</span>`
+        : clienteExento
         ? `<span class="badge badge-purple">Exento</span>`
         : `<span class="badge ${it.isv===0?'badge-purple':it.isv===18?'badge-yellow':'badge-teal'}">${it.isv}%</span>`
       }</td>
@@ -2392,7 +2481,7 @@ function invoiceItemChange(i,field,val){
     const p=data.productos.find(p=>p.id==val);
     invoiceItems[i].prodId=val;
     invoiceItems[i].precio=p?parseFloat(p.precio)||0:0;
-    invoiceItems[i].isv=p?parseInt(p.isv)||0:15;  // garantizar número entero
+    invoiceItems[i].isv=modoInterno()?0:(p?parseInt(p.isv)||0:15);  // garantizar número entero (sin SAR: sin ISV)
   } else if(field==='qty'){
     invoiceItems[i].qty=parseFloat(val)||1;
   } else if(field==='desc'){
@@ -2402,7 +2491,7 @@ function invoiceItemChange(i,field,val){
   }
   renderInvoiceRows();
 }
-function addInvoiceRow(){ invoiceItems.push({prodId:'',qty:1,precio:0,isv:15,desc:0}); renderInvoiceRows(); }
+function addInvoiceRow(){ invoiceItems.push({prodId:'',qty:1,precio:0,isv:modoInterno()?0:15,desc:0}); renderInvoiceRows(); }
 function removeInvoiceRow(i){ invoiceItems.splice(i,1); renderInvoiceRows(); }
 
 function toggleMetodoPago(estado){
@@ -2566,8 +2655,11 @@ function guardarFactura(){
     abrirAperturaTurno();
     return;
   }
-  const cliId=parseInt(document.getElementById('f-cliente').value);
-  if(!cliId){ toast('⚠ Selecciona un cliente antes de guardar','error'); return; }
+  const cliId=parseInt(document.getElementById('f-cliente').value)||0;
+  const cliNombre=cliId?'':(document.getElementById('f-cliente-txt').value.trim()||'Consumidor Final');
+  const cliRtn=cliId?'':document.getElementById('f-cliente-rtn').value.trim();
+  if(cliRtn && !/^\d{13,14}$/.test(cliRtn)){ toast('⚠ El RTN debe tener 13 dígitos (persona) o 14 (empresa)','error'); return; }
+  if(!cliId && document.getElementById('f-estado').value==='credito' && cliNombre==='Consumidor Final'){ toast('⚠ Para vender al crédito escribe el nombre del cliente o elige uno registrado','error'); return; }
   const items=invoiceItems.filter(it=>it.prodId);
   if(!items.length){ toast('⚠ Agrega al menos un producto a la factura','error'); return; }
 
@@ -2604,6 +2696,9 @@ function guardarFactura(){
     id:data.nextFacturaId,
     numero:nextCorrelativo(),
     clienteId:cliId,
+    clienteNombre:cliNombre,
+    clienteRtn:cliRtn,
+    tipoDoc: modoInterno() ? 'recibo' : 'factura',
     fecha:document.getElementById('f-fecha').value,
     estado,
     metodoPago,
@@ -2618,7 +2713,7 @@ function guardarFactura(){
       precio: (it.precio||0) * (1-(it.desc||0)/100) * factor3,
       precioOriginal: it.precio,
       descPct: it.desc||0,
-      isv: clienteExento ? 0 : it.isv
+      isv: (clienteExento || modoInterno()) ? 0 : it.isv
     })),
     obs:document.getElementById('f-obs').value,
     pagos: pagos   // array de {metodo, monto}
@@ -2669,6 +2764,8 @@ function guardarFactura(){
       facturaId:f.id,
       numero:f.numero,
       clienteId:f.clienteId,
+      clienteNombre:f.clienteNombre||'',
+      clienteRtn:f.clienteRtn||'',
       fechaEmision:f.fecha,
       fechaVencimiento:vencimiento||f.fecha,
       totalOriginal:tot,
@@ -2684,7 +2781,7 @@ function guardarFactura(){
   closeModal('modal-factura');
   renderFacturas();
   renderDashboard();
-  toast('✅ Factura guardada: '+f.numero+(f.estado==='credito'?' — Registrada en Cuentas por Cobrar':''));
+  toast('✅ '+(f.tipoDoc==='recibo'?'Recibo':'Factura')+' guardado: '+f.numero+(f.estado==='credito'?' — Registrado en Cuentas por Cobrar':''));
 }
 
 function anularFactura(id){
@@ -2734,7 +2831,7 @@ function eliminarFacturaPIN(id){
 
 function verFactura(id){
   const f=data.facturas.find(x=>x.id===id);
-  const cli=getCliente(f.clienteId);
+  const cli=cliDoc(f);
   const emp=data.empresa;
   const sub=subtotalFactura(f), isv=isvFactura(f), tot=totalFactura(f);
   const isv15=f.items.filter(it=>parseInt(it.isv)===15).reduce((s,it)=>s+it.qty*it.precio*0.15,0);
@@ -2744,6 +2841,7 @@ function verFactura(id){
   const importeExento   = f.clienteExentoSnap ? tot : f.items.filter(it=>parseInt(it.isv)===0).reduce((s,it)=>s+it.qty*it.precio,0);
   // Detectar descuento 3ª edad: si hay precioOriginal guardado
   const tiene3edad = f.terceraEdad || false;
+  const esRecibo = f.tipoDoc==='recibo' || String(f.numero||'').startsWith('REC-');
   const descuento3edad = tiene3edad ? f.items.reduce((s,it)=>{
     const orig = it.precioOriginal||it.precio;
     return s + it.qty*(orig - it.precio);
@@ -2762,14 +2860,14 @@ function verFactura(id){
         </div>
       </div>
       <!-- CAI -->
-      <div style="background:var(--surface2);border-radius:6px;padding:8px 12px;font-size:10px;color:var(--text3);font-family:JetBrains Mono;margin-bottom:10px;">
+      ${esRecibo ? `<div style="background:var(--surface2);border-radius:6px;padding:8px 12px;font-size:11px;color:var(--text2);font-weight:700;margin-bottom:10px;text-align:center;letter-spacing:1px;">RECIBO INTERNO</div>` : `<div style="background:var(--surface2);border-radius:6px;padding:8px 12px;font-size:10px;color:var(--text3);font-family:JetBrains Mono;margin-bottom:10px;">
         CAI: ${emp.cai}<br>
         Rango: ${emp.rangoDesde} — ${emp.rangoHasta} &nbsp;|&nbsp; Fecha límite emisión: ${emp.fechaLimite}
-      </div>
+      </div>`}
       <!-- N° Factura / Fecha / Estado — bajo el CAI -->
       <div style="display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:8px;padding:10px 14px;background:var(--surface3);border-radius:8px;border:1px solid var(--border);">
         <div style="display:flex;align-items:center;gap:6px;">
-          <span style="font-size:11px;color:var(--text3);text-transform:uppercase;letter-spacing:1px;">N° Factura</span>
+          <span style="font-size:11px;color:var(--text3);text-transform:uppercase;letter-spacing:1px;">${esRecibo?'N° Recibo':'N° Factura'}</span>
           <span style="font-family:JetBrains Mono;font-size:13px;font-weight:700;color:var(--text);">${f.numero}</span>
         </div>
         <div style="display:flex;align-items:center;gap:6px;">
@@ -2785,11 +2883,12 @@ function verFactura(id){
     <div style="margin-bottom:14px;background:var(--surface2);border-radius:8px;padding:10px 14px;">
       <div style="font-size:10px;color:var(--text3);text-transform:uppercase;letter-spacing:1px;margin-bottom:4px;">Cliente</div>
       <div style="font-size:14px;font-weight:700;">${cli.nombre}</div>
-      <div style="font-size:11px;color:var(--text3);font-family:JetBrains Mono;">RTN: ${cli.rtn} &nbsp;|&nbsp; ${cli.tipo==='juridica'?'Persona Jurídica':'Persona Natural'}</div>
-      <div style="font-size:11px;color:var(--text3);">${cli.ciudad}, ${cli.depto}</div>
+      ${cli.libre ? (cli.rtn && cli.rtn!=='—' ? `<div style="font-size:11px;color:var(--text3);font-family:JetBrains Mono;">RTN: ${cli.rtn}</div>` : '')
+        : `<div style="font-size:11px;color:var(--text3);font-family:JetBrains Mono;">RTN: ${cli.rtn} &nbsp;|&nbsp; ${cli.tipo==='juridica'?'Persona Jurídica':'Persona Natural'}</div>
+      <div style="font-size:11px;color:var(--text3);">${[cli.ciudad,cli.depto].filter(Boolean).join(', ')}</div>`}
     </div>
     <table class="invoice-items-table" style="border:1px solid var(--border);border-radius:8px;overflow:hidden;">
-      <thead><tr><th>Producto / Servicio</th><th>Cant.</th><th>P. Unit.</th><th>Desc.</th><th>ISV%</th><th>ISV</th><th>Total</th></tr></thead>
+      <thead><tr><th>Producto / Servicio</th><th>Cant.</th><th>P. Unit.</th><th>Desc.</th>${esRecibo?'':'<th>ISV%</th><th>ISV</th>'}<th>Total</th></tr></thead>
       <tbody>${f.items.map(it=>{
         const p=getProducto(it.prodId);
         const precioBase = it.precioOriginal||it.precio;
@@ -2801,8 +2900,8 @@ function verFactura(id){
         <td style="padding:7px 10px;font-size:12px;">${it.qty}</td>
         <td style="padding:7px 10px;font-size:12px;font-family:JetBrains Mono;">${L(precioBase)}</td>
         <td style="padding:7px 10px;font-size:12px;text-align:center;">${descPct>0?`<span style="color:var(--red);font-weight:700;">-${descPct}%</span>`:'—'}</td>
-        <td style="padding:7px 10px;"><span class="badge ${it.isv===18?'badge-yellow':it.isv===0?'badge-purple':'badge-teal'}">${it.isv}%</span></td>
-        <td style="padding:7px 10px;font-size:12px;font-family:JetBrains Mono;color:var(--yellow);">${L(isvAmt)}</td>
+        ${esRecibo?'':`<td style="padding:7px 10px;"><span class="badge ${it.isv===18?'badge-yellow':it.isv===0?'badge-purple':'badge-teal'}">${it.isv}%</span></td>
+        <td style="padding:7px 10px;font-size:12px;font-family:JetBrains Mono;color:var(--yellow);">${L(isvAmt)}</td>`}
         <td style="padding:7px 10px;font-size:12px;font-family:JetBrains Mono;font-weight:700;">${L(it.qty*precioFinal+isvAmt)}</td>
       </tr>`}).join('')}</tbody>
     </table>
@@ -2810,13 +2909,13 @@ function verFactura(id){
       <div style="display:flex;justify-content:flex-end;gap:20px;padding:3px 0;font-size:12px;color:var(--text3);"><span>Importe Bruto:</span><span style="font-family:JetBrains Mono;">${L(sub)}</span></div>
       ${tiene3edad&&descuento3edad>0?`<div style="display:flex;justify-content:flex-end;gap:20px;padding:3px 0;font-size:12px;color:var(--gold);"><span>Descuento 3ª Edad (25%):</span><span style="font-family:JetBrains Mono;">- ${L(descuento3edad)}</span></div>`:''}
       ${(()=>{const descIt=f.items.reduce((s,it)=>s+it.qty*(it.precioOriginal||it.precio||0)*(it.descPct||0)/100,0);return descIt>0?`<div style="display:flex;justify-content:flex-end;gap:20px;padding:3px 0;font-size:12px;color:var(--red);"><span>Descuentos y Rebajas:</span><span style="font-family:JetBrains Mono;">- ${L(descIt)}</span></div>`:''})()}
-      ${(f.clienteExentoSnap)?
+      ${esRecibo?'':`${(f.clienteExentoSnap)?
         `<div style="display:flex;justify-content:flex-end;gap:20px;padding:3px 0;font-size:12px;color:var(--text3);"><span>Importe Exento de ISV:</span><span style="font-family:JetBrains Mono;">${L(tot)}</span></div>`:
         `<div style="display:flex;justify-content:flex-end;gap:20px;padding:3px 0;font-size:12px;color:var(--text3);"><span>Importe Gravado:</span><span style="font-family:JetBrains Mono;">${L(importeGravado)}</span></div>`}
       <div style="display:flex;justify-content:flex-end;gap:20px;padding:3px 0;font-size:12px;color:var(--text3);"><span>Importe Exento de ISV:</span><span style="font-family:JetBrains Mono;">${L(importeExento)}</span></div>
       <div style="display:flex;justify-content:flex-end;gap:20px;padding:3px 0;font-size:12px;color:var(--text3);"><span>Importe Exonerado:</span><span style="font-family:JetBrains Mono;">L 0.00</span></div>
       ${isv15>0?`<div style="display:flex;justify-content:flex-end;gap:20px;padding:3px 0;font-size:12px;color:var(--text3);"><span>ISV 15%:</span><span style="font-family:JetBrains Mono;">${L(isv15)}</span></div>`:''}
-      ${isv18>0?`<div style="display:flex;justify-content:flex-end;gap:20px;padding:3px 0;font-size:12px;color:var(--text3);"><span>ISV 18%:</span><span style="font-family:JetBrains Mono;">${L(isv18)}</span></div>`:''}
+      ${isv18>0?`<div style="display:flex;justify-content:flex-end;gap:20px;padding:3px 0;font-size:12px;color:var(--text3);"><span>ISV 18%:</span><span style="font-family:JetBrains Mono;">${L(isv18)}</span></div>`:''}`}
       <div style="display:flex;justify-content:flex-end;gap:20px;padding:10px 0 0;font-size:19px;color:var(--text);font-weight:800;border-top:1px solid var(--border);margin-top:8px;"><span>TOTAL:</span><span style="font-family:JetBrains Mono;color:var(--accent);">${L(tot)}</span></div>
     </div>
     ${f.obs?`<div style="margin-top:10px;padding:9px 12px;background:var(--surface2);border-radius:7px;font-size:12px;color:var(--text3);">📝 ${f.obs}</div>`:''}
@@ -2832,7 +2931,7 @@ function verFactura(id){
       ${(()=>{const cambio=Math.max(0,(f.montoPagado||0)-tot);return cambio>0?`<div style="margin-top:6px;font-size:12px;color:var(--green);">Cambio: ${L(cambio)}</div>`:''})()}
     </div>`:''}
     <div style="margin-top:12px;padding:8px 12px;background:var(--surface2);border-radius:7px;font-size:10px;color:var(--text3);text-align:center;font-family:JetBrains Mono;">
-      La presente factura es válida como crédito fiscal para contribuyentes del ISV
+      ${esRecibo?'Comprobante interno — no es factura y no es válido para crédito fiscal':'La presente factura es válida como crédito fiscal para contribuyentes del ISV'}
     </div>
   `;
   document.getElementById('ver-factura-content').innerHTML=ticketHTML;
@@ -2851,12 +2950,12 @@ function renderInventario(){
   const catSel=document.getElementById('filter-cat');
   const curVal=catSel.value;
   catSel.innerHTML='<option value="">Todas las categorías</option>'+cats.map(c=>`<option value="${c}" ${c===curVal?'selected':''}>${c}</option>`).join('');
-  let list=data.productos.filter(p=>(p.nombre.toLowerCase().includes(q)||p.codigo.toLowerCase().includes(q))&&(!cat||p.categoria===cat));
+  let list=data.productos.filter(p=>(p.nombre.toLowerCase().includes(q)||String(p.codigo||'').toLowerCase().includes(q)||String(p.barras||'').toLowerCase().includes(q))&&(!cat||p.categoria===cat));
   document.getElementById('tabla-inventario').innerHTML=list.length?list.map(p=>{
     const margen=p.costo>0?((p.precio-p.costo)/p.costo*100).toFixed(1)+'%':'—';
     const stockClass=p.stock<=p.stockMin?'stock-low':'stock-ok';
     return`<tr>
-      <td style="font-family:JetBrains Mono;font-size:11px;">${p.codigo}</td>
+      <td style="font-family:JetBrains Mono;font-size:11px;">${p.codigo}${p.barras?`<br><span style="font-size:10px;color:var(--text3);">▥ ${p.barras}</span>`:''}</td>
       <td>${p.nombre}<br><span style="font-size:11px;color:var(--text3);">${p.desc}</span></td>
       <td><span class="badge badge-blue">${p.categoria}</span></td>
       <td style="font-family:JetBrains Mono;font-size:12px;">${L(p.costo)}</td>
@@ -2883,6 +2982,7 @@ function guardarProducto(){
   const p={
     id:editingProd||data.nextProdId,
     codigo:document.getElementById('p-codigo').value.trim(),
+    barras:document.getElementById('p-barras').value.trim(),
     nombre:document.getElementById('p-nombre').value.trim(),
     categoria:document.getElementById('p-categoria').value.trim(),
     unidad:document.getElementById('p-unidad').value,
@@ -2894,6 +2994,7 @@ function guardarProducto(){
     desc:document.getElementById('p-desc').value.trim()
   };
   if(!p.nombre){toast('⚠ El nombre del producto es requerido','error');return;}
+  if(p.barras){ const otro=data.productos.find(x=>x.id!==p.id && String(x.barras||'').trim().toLowerCase()===p.barras.toLowerCase()); if(otro){ toast('⚠ Ese código de barras ya lo tiene «'+otro.nombre+'»','error'); return; } }
   if(editingProd){
     const idx=data.productos.findIndex(x=>x.id===editingProd);
     if(idx>-1) data.productos[idx]=p;
@@ -2913,6 +3014,7 @@ function editarProducto(id){
   if(!p) return;
   document.getElementById('modal-prod-title').textContent='✏ Editar Producto';
   document.getElementById('p-codigo').value  = p.codigo  || '';
+  document.getElementById('p-barras').value  = p.barras  || '';
   document.getElementById('p-nombre').value  = p.nombre  || '';
   document.getElementById('p-categoria').value = p.categoria || '';
   document.getElementById('p-unidad').value  = p.unidad  || 'Unidad';
@@ -3652,9 +3754,8 @@ function switchFactTab(tab, el){
   document.querySelectorAll('#sec-facturas .tab').forEach(t=>t.classList.remove('active'));
   if(el) el.classList.add('active');
   document.getElementById('fact-tab-fact').classList.toggle('active',    tab==='fact');
-  document.getElementById('fact-tab-cpc').classList.toggle('active',     tab==='cpc');
   document.getElementById('fact-tab-cliente').classList.toggle('active', tab==='cliente');
-  if(tab==='cpc')     renderCPC();
+  if(tab==='cpc')     { showSection('cpc', document.querySelector('.nav-item[onclick*="cpc"]')); return; }
   if(tab==='cliente') iniciarTabCliente();
 }
 
@@ -3873,7 +3974,7 @@ function renderReporteDia(){
   const abonosDia=[];
   (data.cuentasPorCobrar||[]).forEach(cpc=>{
     (cpc.abonos||[]).forEach(a=>{
-      if(a.fecha===fecha) abonosDia.push({...a, cpcNumero:cpc.numero, cliente:getCliente(cpc.clienteId).nombre});
+      if(a.fecha===fecha) abonosDia.push({...a, cpcNumero:cpc.numero, cliente:cliDoc(cpc).nombre});
     });
   });
   const totalAbonosDia=abonosDia.reduce((s,a)=>s+a.monto,0);
@@ -3904,7 +4005,7 @@ function renderReporteDia(){
         <th style="${thStyle};text-align:right">Total</th><th style="${thStyle}">Estado</th><th style="${thStyle}">Método</th>
       </tr></thead><tbody>${factsDia.map(f=>`<tr>
         <td style="${tdStyle};font-family:JetBrains Mono;font-size:11px;">${f.numero}</td>
-        <td style="${tdStyle}">${getCliente(f.clienteId).nombre}</td>
+        <td style="${tdStyle}">${cliDoc(f).nombre}</td>
         <td style="${tdStyle};text-align:right;font-family:JetBrains Mono;font-weight:700;">${L(totalFactura(f))}</td>
         <td style="${tdStyle}">${estadoBadge(f.estado)}</td>
         <td style="${tdStyle};font-size:11px;color:var(--text3);">${f.metodoPago?({efectivo:'💵 Efectivo',tarjeta:'💳 Tarjeta',transferencia:'🏦 Transf.',cheque:'📄 Cheque',mixto:'🔀 Mixto'}[f.metodoPago]||f.metodoPago):'—'}</td>
@@ -3962,13 +4063,13 @@ function imprimirReporteDia(){
   const pagadasDia=factsDia.filter(f=>f.estado==='pagada');
   const comprasDia=(data.compras||[]).filter(c=>c.fecha===fecha);
   const abonosDia=[];
-  (data.cuentasPorCobrar||[]).forEach(cpc=>(cpc.abonos||[]).forEach(a=>{if(a.fecha===fecha) abonosDia.push({...a,cpcNumero:cpc.numero,cliente:getCliente(cpc.clienteId).nombre});}));
+  (data.cuentasPorCobrar||[]).forEach(cpc=>(cpc.abonos||[]).forEach(a=>{if(a.fecha===fecha) abonosDia.push({...a,cpcNumero:cpc.numero,cliente:cliDoc(cpc).nombre});}));
 
   const totalVendido=pagadasDia.reduce((s,f)=>s+totalFactura(f),0);
   const totalCompras=comprasDia.reduce((s,c)=>s+c.total,0);
   const totalAbonos=abonosDia.reduce((s,a)=>s+a.monto,0);
 
-  const factRows=factsDia.map(f=>`<tr><td>${f.numero}</td><td>${getCliente(f.clienteId).nombre}</td><td style="text-align:right">${Lp(totalFactura(f))}</td><td>${{pagada:'Pagada',credito:'Crédito',cancelada:'Anulada'}[f.estado]||f.estado}</td></tr>`).join('');
+  const factRows=factsDia.map(f=>`<tr><td>${f.numero}</td><td>${cliDoc(f).nombre}</td><td style="text-align:right">${Lp(totalFactura(f))}</td><td>${{pagada:'Pagada',credito:'Crédito',cancelada:'Anulada'}[f.estado]||f.estado}</td></tr>`).join('');
   const compRows=comprasDia.map(c=>`<tr><td>${c.prodNombre}</td><td>${c.proveedor||'—'}</td><td style="text-align:right">${c.qty}</td><td style="text-align:right">${Lp(c.total)}</td><td>${c.pago==='caja'?'Caja':'Independiente'}</td></tr>`).join('');
   const aboRows=abonosDia.map(a=>`<tr><td>${a.cpcNumero}</td><td>${a.cliente}</td><td style="text-align:right">${Lp(a.monto)}</td><td>${a.metodo}</td></tr>`).join('');
 
@@ -4176,6 +4277,8 @@ function cargarCamposEmpresa(){
   document.getElementById('emp-regimen').value=e.regimen;
   document.getElementById('emp-actividad').value=e.actividad;
   document.getElementById('emp-giro').value=e.giro;
+  const modo=(e.modoFacturacion==='interno')?'interno':'sar';
+  document.querySelectorAll('input[name="emp-modo"]').forEach(r=>{ r.checked = r.value===modo; });
   updatePreviewEncabezado();
   ['emp-nombre','emp-rtn','emp-cai','emp-rango-desde','emp-rango-hasta','emp-fecha-limite','emp-direccion','emp-tel','emp-email'].forEach(id=>{
     const el=document.getElementById(id);
@@ -4348,6 +4451,7 @@ function guardarEmpresa(){
     regimen:document.getElementById('emp-regimen').value,
     actividad:document.getElementById('emp-actividad').value,
     giro:document.getElementById('emp-giro').value,
+    modoFacturacion:(document.querySelector('input[name="emp-modo"]:checked')||{}).value==='interno'?'interno':'sar',
     logo:data.empresa.logo||''   // preservar logo al guardar
   };
   saveData();
@@ -4373,10 +4477,12 @@ function applyTheme(theme){
     document.documentElement.setAttribute('data-theme','light');
     document.getElementById('theme-icon').textContent='🌙';
     document.getElementById('theme-label').textContent='Modo Oscuro';
+    document.querySelectorAll('.tema-btn').forEach(b=>{ b.textContent='🌙'; b.title='Cambiar a modo oscuro'; });
   } else {
     document.documentElement.removeAttribute('data-theme');
     document.getElementById('theme-icon').textContent='☀️';
     document.getElementById('theme-label').textContent='Modo Claro';
+    document.querySelectorAll('.tema-btn').forEach(b=>{ b.textContent='☀️'; b.title='Cambiar a modo claro'; });
   }
 }
 
@@ -4836,6 +4942,8 @@ function renderCPC(){
         facturaId:f.id,
         numero:f.numero,
         clienteId:f.clienteId,
+        clienteNombre:f.clienteNombre||'',
+        clienteRtn:f.clienteRtn||'',
         fechaEmision:f.fecha,
         fechaVencimiento:f.vencimiento||f.fecha,
         totalOriginal:tot,
@@ -4849,7 +4957,7 @@ function renderCPC(){
   const fe=document.getElementById('filter-cpc-estado')?.value||'';
   let lista=data.cuentasPorCobrar.map(c=>({...c,_estado:getCPCEstado(c)}));
   if(q) lista=lista.filter(c=>{
-    const cli=getCliente(c.clienteId);
+    const cli=cliDoc(c);
     return c.numero.toLowerCase().includes(q)||cli.nombre.toLowerCase().includes(q);
   });
   if(fe) lista=lista.filter(c=>c._estado===fe);
@@ -4867,7 +4975,7 @@ function renderCPC(){
   const tbody=document.getElementById('tabla-cpc');
   if(!tbody) return;
   tbody.innerHTML=lista.length?lista.map(c=>{
-    const cli=getCliente(c.clienteId);
+    const cli=cliDoc(c);
     const hoy=new Date(); hoy.setHours(0,0,0,0);
     const venc=new Date(c.fechaVencimiento); venc.setHours(0,0,0,0);
     const diasDiff=Math.ceil((venc-hoy)/(1000*60*60*24));
@@ -4898,7 +5006,7 @@ function abrirAbono(cpcId){
   const cpc=data.cuentasPorCobrar.find(c=>c.id===cpcId);
   if(!cpc) return;
   abonoActivoCPCId=cpcId;
-  const cli=getCliente(cpc.clienteId);
+  const cli=cliDoc(cpc);
   document.getElementById('abono-info').innerHTML=`
     <div style="font-size:12px;color:var(--text3);margin-bottom:4px;">Factura / Cliente</div>
     <div style="font-weight:700;">${cpc.numero} — ${cli.nombre}</div>
@@ -4964,7 +5072,7 @@ function guardarAbono(){
 function verDetalleCPC(cpcId){
   const cpc=data.cuentasPorCobrar.find(c=>c.id===cpcId);
   if(!cpc) return;
-  const cli=getCliente(cpc.clienteId);
+  const cli=cliDoc(cpc);
   const abonos=(cpc.abonos||[]).map(a=>`
     <tr style="border-bottom:1px solid var(--border);">
       <td style="padding:7px 10px;font-size:12px;">${a.fecha}</td>
@@ -5448,7 +5556,7 @@ function exportarExcelFacturas_Reporte(){
   if(!pagadas.length){ toast('⚠ No hay facturas pagadas para exportar','error'); return; }
   const lista=[...pagadas].sort((a,b)=>a.id-b.id);
   const resumen=lista.map(f=>{
-    const cli=getCliente(f.clienteId);
+    const cli=cliDoc(f);
     return {'N° Factura':f.numero,'Fecha':f.fecha,'Cliente':cli.nombre,'RTN':cli.rtn,'Sub sin ISV (L)':subtotalFactura(f),'ISV (L)':isvFactura(f),'Total (L)':totalFactura(f),'Método Pago':f.metodoPago||'—'};
   });
   const isv15T=pagadas.reduce((s,f)=>s+f.items.filter(it=>it.isv===15).reduce((ss,it)=>ss+it.qty*it.precio*0.15,0),0);
@@ -5488,7 +5596,7 @@ function exportarExcelFacturas(){
 
   // Hoja 1: Resumen de facturas
   const resumen = lista.map(f=>{
-    const cli = getCliente(f.clienteId);
+    const cli = cliDoc(f);
     const sub = subtotalFactura(f);
     const isv = isvFactura(f);
     const tot = totalFactura(f);
@@ -5513,7 +5621,7 @@ function exportarExcelFacturas(){
   // Hoja 2: Detalle de ítems
   const detalle = [];
   lista.forEach(f=>{
-    const cli = getCliente(f.clienteId);
+    const cli = cliDoc(f);
     f.items.forEach(it=>{
       const p = getProducto(it.prodId);
       detalle.push({

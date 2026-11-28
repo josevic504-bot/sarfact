@@ -210,3 +210,6 @@
   #dash-empresa-banner > div:last-child { flex-basis: 100% !important; text-align: left !important; }
   #dash-turno-badge { display: inline-block !important; }
 }
+
+/* Botón de tema (sol/luna) en la barra del celular */
+.sfm-tema { flex: 0 0 auto; margin-right: 8px; width: 36px; height: 36px; }

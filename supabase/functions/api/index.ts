@@ -11,18 +11,19 @@ import { molina } from './molina.ts';
 
 const sql = postgres(Deno.env.get('SUPABASE_DB_URL')!, { prepare: false, max: 4, idle_timeout: 20 });
 
-const APP = { nombre: 'SarFact-VM', version: '7.1.0', sesionHoras: 12, maxIntentos: 5, bloqueoMinutos: 15, bitacoraMax: 1500 };
+const APP = { nombre: 'SarFact-VM', version: '7.2.0', sesionHoras: 12, maxIntentos: 5, bloqueoMinutos: 15, bitacoraMax: 1500 };
 const ZONA = 'America/Tegucigalpa';
 const MAX_CUERPO = 3_000_000;      // bytes por petición
 const MAX_DOC = 400_000;           // bytes por documento
 
 const COLECCIONES: Record<string, string[]> = {
-  productos: ['id','codigo','nombre','categoria','costo','precio','isv','stock','stockMin','unidad','desc'],
+  productos: ['id','codigo','barras','nombre','categoria','costo','precio','isv','stock','stockMin','unidad','desc'],
   clientes: ['id','nombre','rtn','tipo','exento','email','tel','ciudad','depto','dir'],
   facturas: ['id','numero','fecha','clienteId','estado','metodoPago','refPago','montoPagado','vencimiento','clienteExentoSnap',
-             'terceraEdad','subtotal','isv','total','usuario','terminal','items','pagos','obs','anuladaPor','anuladaEl','motivoAnulacion'],
+             'terceraEdad','subtotal','isv','total','usuario','terminal','items','pagos','obs','anuladaPor','anuladaEl','motivoAnulacion',
+             'clienteNombre','clienteRtn','tipoDoc'],
   compras: ['id','fecha','prodId','prodCodigo','prodNombre','qty','costo','total','proveedor','ref','obs','pago','usuario'],
-  cuentasPorCobrar: ['id','facturaId','numero','clienteId','fechaEmision','fechaVencimiento','totalOriginal','saldo','abonos'],
+  cuentasPorCobrar: ['id','facturaId','numero','clienteId','clienteNombre','clienteRtn','fechaEmision','fechaVencimiento','totalOriginal','saldo','abonos'],
   historialArqueos: ['id','turno','fecha','apertura','cierre','cajero','usuario','terminal','fondoInicial','totalIngresos','totalEgresos',
                      'totalEfectivo','totalNoEfectivo','totalFisico','esperado','diferencia','estado','detalle'],
 };
@@ -315,12 +316,13 @@ async function accionSync(p: P, s: Sesion) {
 
         // Sellos de auditoría: el servidor decide quién emitió y quién anuló
         if (col === 'facturas') {
-          if (!previo) { doc.usuario = s.usuario; doc.terminal = s.terminal; }
+          if (!previo) { doc.usuario = s.usuario; doc.terminal = s.terminal; doc.tipoDoc = String(doc.numero || '').startsWith('REC-') ? 'recibo' : 'factura'; }
           else {
             doc.usuario = previo.usuario; doc.terminal = previo.terminal;
             if (previo.estado !== 'cancelada' && doc.estado === 'cancelada') { doc.anuladaPor = s.usuario; doc.anuladaEl = new Date().toISOString(); }
             else { doc.anuladaPor = previo.anuladaPor ?? doc.anuladaPor; doc.anuladaEl = previo.anuladaEl ?? doc.anuladaEl; }
             if (previo.numero) doc.numero = previo.numero;   // el número fiscal no se cambia después de emitido
+            doc.tipoDoc = previo.tipoDoc || 'factura';
           }
         }
         if (col === 'compras') doc.usuario = previo ? previo.usuario : s.usuario;
@@ -337,7 +339,7 @@ async function accionSync(p: P, s: Sesion) {
                        updated_by = excluded.updated_by, deleted = excluded.deleted`;
 
         // Una factura nueva marca su correlativo como usado
-        if (col === 'facturas' && !previo && doc.numero) {
+        if (col === 'facturas' && !previo && doc.numero && doc.tipoDoc !== 'recibo') {
           await tx`update public.correlativos set estado = 'usado', usado_el = now(), factura_id = ${id}
                     where empresa_id = ${s.empresaId} and correlativo = ${String(doc.numero)} and estado <> 'usado'`;
         }
@@ -387,6 +389,12 @@ async function accionReservarCorrelativo(_p: P, s: Sesion) {
   return await sql.begin(async (tx: any) => {
     const [e] = await tx`select correlativo_prefijo, correlativo_siguiente, correlativo_hasta, datos
                            from public.empresas where id = ${s.empresaId} for update`;
+    // Modo «sin SAR»: recibo interno con numeración propia (sin CAI, no usa el rango autorizado)
+    if (e.datos?.modoFacturacion === 'interno') {
+      const [r] = await tx`update public.empresas set recibo_siguiente = recibo_siguiente + 1 where id = ${s.empresaId} returning recibo_siguiente - 1 as num`;
+      const num = n(r.num);
+      return { ok: true, numero: num, correlativo: 'REC-' + pad8(num), restantes: null, tipo: 'recibo' };
+    }
     const prefijo = String(e.correlativo_prefijo), hasta = n(e.correlativo_hasta);
     const limite = String(e.datos?.fechaLimite || '');
     if (/^\d{4}-\d{2}-\d{2}$/.test(limite) && hoy() > limite) {
@@ -417,6 +425,7 @@ async function accionReservarCorrelativo(_p: P, s: Sesion) {
 
 async function accionLiberarCorrelativo(p: P, s: Sesion) {
   const num = n(p.numero), usado = !!p.usado;
+  if (p.tipo === 'recibo') return { ok: true };   // los recibos internos no usan el control de correlativos fiscales
   if (usado) {
     await sql`update public.correlativos set estado = 'usado', usado_el = now(), factura_id = ${n(p.facturaId) || null}
                where empresa_id = ${s.empresaId} and numero = ${num} and estado = 'reservado'`;

@@ -17,7 +17,7 @@
 
   var CFG = window.SF_CONFIG || {};
   var SF = window.SF = {
-    version: '7.0.0',
+    version: '7.2.0',
     token: null,
     sesion: null,
     permisos: [],
@@ -242,6 +242,9 @@
     // Se recuerda el código de empresa del último acceso en este equipo
     var ultima = '';
     try { ultima = localStorage.getItem('sf.empresa') || ''; } catch (e) {}
+    // Enlace personal de la empresa: …/?empresa=CODIGO deja el código listo
+    var delEnlace = (new URLSearchParams(location.search).get('empresa') || '').trim().toUpperCase().replace(/[^A-Z0-9-]/g, '');
+    if (delEnlace) { ultima = delEnlace; try { localStorage.setItem('sf.empresa', delEnlace); } catch (e) {} }
     $('#sf-empresa').value = ultima;
     setTimeout(function () { $(ultima ? '#sf-usuario' : '#sf-empresa').focus(); }, 120);
     animarCinta();
@@ -493,6 +496,7 @@
     facturas:  'ver.facturas',
     inventario:'ver.inventario',
     clientes:  'ver.clientes',
+    cpc:       'ver.cpc',
     arqueo:    'ver.arqueo',
     reportes:  'ver.reportes',
     empresa:   'ver.empresa',
@@ -556,7 +560,7 @@
         var despues = (window.data && data.facturas) ? data.facturas.length : 0;
         if (despues > antes && SF.correlativo) {
           var f = data.facturas[0];
-          SF.api('liberarCorrelativo', { numero: SF.correlativo.numero, usado: true, facturaId: f ? f.id : '' })
+          SF.api('liberarCorrelativo', { numero: SF.correlativo.numero, tipo: SF.correlativo.tipo || '', usado: true, facturaId: f ? f.id : '' })
             .catch(function () {});
           SF.correlativo = null;
           SF.sync.enviarYa();
@@ -570,7 +574,7 @@
     if (typeof cerrar === 'function') {
       window.closeModal = function (id) {
         if (id === 'modal-factura' && SF.correlativo) {
-          SF.api('liberarCorrelativo', { numero: SF.correlativo.numero, usado: false }).catch(function () {});
+          SF.api('liberarCorrelativo', { numero: SF.correlativo.numero, tipo: SF.correlativo.tipo || '', usado: false }).catch(function () {});
           SF.correlativo = null;
         }
         return cerrar.apply(this, arguments);
@@ -850,14 +854,15 @@
      ====================================================================== */
 
   var COLECCIONES = {
-    productos:        ['id','codigo','nombre','categoria','costo','precio','isv','stock','stockMin','unidad','desc'],
+    productos:        ['id','codigo','barras','nombre','categoria','costo','precio','isv','stock','stockMin','unidad','desc'],
     clientes:         ['id','nombre','rtn','tipo','exento','email','tel','ciudad','depto','dir'],
     facturas:         ['id','numero','fecha','clienteId','estado','metodoPago','refPago','montoPagado',
                        'vencimiento','clienteExentoSnap','terceraEdad','subtotal','isv','total',
-                       'usuario','terminal','items','pagos','obs','anuladaPor','anuladaEl','motivoAnulacion'],
+                       'usuario','terminal','items','pagos','obs','anuladaPor','anuladaEl','motivoAnulacion',
+                       'clienteNombre','clienteRtn','tipoDoc'],
     compras:          ['id','fecha','prodId','prodCodigo','prodNombre','qty','costo','total',
                        'proveedor','ref','obs','pago','usuario'],
-    cuentasPorCobrar: ['id','facturaId','numero','clienteId','fechaEmision','fechaVencimiento',
+    cuentasPorCobrar: ['id','facturaId','numero','clienteId','clienteNombre','clienteRtn','fechaEmision','fechaVencimiento',
                        'totalOriginal','saldo','abonos'],
     historialArqueos: ['id','turno','fecha','apertura','cierre','cajero','usuario','terminal','fondoInicial',
                        'totalIngresos','totalEgresos','totalEfectivo','totalNoEfectivo','totalFisico',
