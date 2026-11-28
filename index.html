@@ -4693,6 +4693,7 @@ function confirmarAperturaTurno(){
   toast(`✅ Turno #${data.arqueoActual.turno} abierto — Cajero: ${cajero.nombre}`);
   actualizarSidebarTurno();
   if(document.getElementById('sec-cajeros')?.classList.contains('active')) renderCajeros();
+  if(document.getElementById('sec-dashboard')?.classList.contains('active')) renderDashboard();
 }
 
 function initModalCajero(){

@@ -200,3 +200,13 @@
 @media print {
   .sfm-barra, .sfm-fondo { display: none !important; }
 }
+
+/* Tarjeta de la empresa en el Dashboard: apilada en pantallas angostas */
+@media (max-width: 768px) {
+  #dash-empresa-banner { flex-wrap: wrap !important; gap: 12px !important; padding: 14px !important; }
+  #dash-logo-wrap { width: 56px !important; height: 56px !important; }
+  #dash-logo-placeholder { font-size: 26px !important; }
+  #dash-banner-nombre { font-size: 17px !important; white-space: normal !important; }
+  #dash-empresa-banner > div:last-child { flex-basis: 100% !important; text-align: left !important; }
+  #dash-turno-badge { display: inline-block !important; }
+}
