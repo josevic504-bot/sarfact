@@ -33,7 +33,7 @@
       o.connect(g); g.connect(ctx.destination); o.start(); o.stop(ctx.currentTime + 0.09);
       setTimeout(function () { try { ctx.close(); } catch (e) {} }, 300);
     } catch (e) {}
-    try { if (navigator.vibrate) navigator.vibrate(60); } catch (e) {}
+    try { if (navigator.vibrate && (!navigator.userActivation || navigator.userActivation.hasBeenActive)) navigator.vibrate(60); } catch (e) {}
   }
 
   var CSS = '#sfe-capa{position:fixed;inset:0;z-index:10050;background:rgba(3,7,16,.88);display:flex;align-items:center;justify-content:center;padding:16px;}' +
