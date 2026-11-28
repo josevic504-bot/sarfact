@@ -1,0 +1,1418 @@
+/**
+ * ============================================================================
+ * SarFact-VM — Capa de nube (v7.0.0 · Supabase multiempresa)
+ * ----------------------------------------------------------------------------
+ * Sustituye localStorage por Google Sheets vía Apps Script y agrega:
+ *   · Acceso con usuario y contraseña
+ *   · 4 roles: administrador, auditor, facturador 2, facturador
+ *   · Sincronización incremental multiusuario
+ *   · Correlativos fiscales asignados por el servidor
+ *   · Bitácora de auditoría
+ *
+ * Molina Soluciones Digitales
+ * ============================================================================
+ */
+(function () {
+  'use strict';
+
+  var CFG = window.SF_CONFIG || {};
+  var SF = window.SF = {
+    version: '7.0.0',
+    token: null,
+    sesion: null,
+    permisos: [],
+    rev: 0,
+    fiscal: {},
+    listo: false,
+    correlativo: null
+  };
+
+  /* ======================================================================
+     1. UTILIDADES
+     ====================================================================== */
+
+  function $(sel, raiz) { return (raiz || document).querySelector(sel); }
+  function $$(sel, raiz) { return Array.prototype.slice.call((raiz || document).querySelectorAll(sel)); }
+
+  function esc(s) {
+    return String(s === undefined || s === null ? '' : s)
+      .replace(/&/g, '&amp;').replace(/</g, '&lt;')
+      .replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+  }
+
+  function log() {
+    if (CFG.DEBUG) console.log.apply(console, ['[SF]'].concat([].slice.call(arguments)));
+  }
+
+  function aviso(msg, tipo) {
+    if (typeof window.toast === 'function') window.toast(msg, tipo || 'success');
+    else console.log(msg);
+  }
+
+  function fechaCorta(iso) {
+    if (!iso) return '—';
+    var d = new Date(iso);
+    if (isNaN(d)) return String(iso);
+    return d.toLocaleString('es-HN', { day: '2-digit', month: '2-digit', year: '2-digit',
+                                       hour: '2-digit', minute: '2-digit' });
+  }
+
+  SF.esc = esc;
+
+  /* ======================================================================
+     2. TRANSPORTE — Servidor SarFact-VM (Supabase)
+     ====================================================================== */
+
+  SF.api = function (accion, payload) {
+    var cuerpo = Object.assign({ accion: accion, token: SF.token }, payload || {});
+    var ctrl = ('AbortController' in window) ? new AbortController() : null;
+    var reloj = setTimeout(function () { if (ctrl) ctrl.abort(); }, CFG.TIMEOUT_MS || 25000);
+
+    log('→', accion, cuerpo);
+
+    return fetch(CFG.API_URL, {
+      method: 'POST',
+      // text/plain: petición simple, sin consulta previa (preflight)
+      headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+      body: JSON.stringify(cuerpo),
+      redirect: 'follow',
+      signal: ctrl ? ctrl.signal : undefined
+    })
+      .then(function (r) { return r.text(); })
+      .then(function (t) {
+        clearTimeout(reloj);
+        var j;
+        try { j = JSON.parse(t); }
+        catch (e) {
+          throw new Error('El servidor respondió algo inesperado. Intenta de nuevo en un momento.');
+        }
+        log('←', accion, j);
+        if (!j.ok && j.codigo === 'SESION') SF.sesionExpirada();
+        if (!j.ok && j.codigo === 'LICENCIA' && SF.listo) SF.licenciaVencida(j.error);
+        return j;
+      })
+      .catch(function (e) {
+        clearTimeout(reloj);
+        SF.estadoConexion('offline');
+        throw e;
+      });
+  };
+
+  /* ======================================================================
+     3. ESTILOS DE LA CAPA DE NUBE
+     ====================================================================== */
+
+  var CSS = [
+    '#sf-acceso{position:fixed;inset:0;z-index:9999;background:var(--bg,#060c1a);display:flex;',
+    '  align-items:center;justify-content:center;padding:24px;overflow:auto;font-family:Nunito,system-ui,sans-serif;}',
+    '#sf-acceso::before{content:"";position:absolute;inset:0;pointer-events:none;',
+    '  background-image:linear-gradient(rgba(59,130,246,.05) 1px,transparent 1px),',
+    '  linear-gradient(90deg,rgba(59,130,246,.05) 1px,transparent 1px);background-size:56px 56px;',
+    '  mask-image:radial-gradient(circle at 50% 40%,#000 0%,transparent 72%);}',
+    '.sf-acceso-caja{position:relative;width:100%;max-width:940px;display:grid;',
+    '  grid-template-columns:1.05fr .95fr;gap:0;border:1px solid #1e2f52;border-radius:18px;',
+    '  overflow:hidden;background:#0c1424;box-shadow:0 40px 100px rgba(0,0,0,.6);}',
+    '.sf-marca{padding:44px 40px;border-right:1px solid #1e2f52;display:flex;flex-direction:column;',
+    '  justify-content:space-between;background:linear-gradient(160deg,#0c1424,#0a1120 60%,#111d35);}',
+    '.sf-marca-badge{display:inline-block;font-family:"JetBrains Mono",monospace;font-size:10px;',
+    '  letter-spacing:2.5px;color:#60a5fa;border:1px solid rgba(59,130,246,.3);border-radius:5px;',
+    '  padding:5px 10px;background:rgba(59,130,246,.08);}',
+    '.sf-marca h1{font-family:Syne,sans-serif;font-weight:800;font-size:40px;line-height:1;',
+    '  color:#dce8ff;margin:22px 0 8px;letter-spacing:-1px;}',
+    '.sf-marca h1 em{font-style:normal;color:#3b82f6;}',
+    '.sf-marca p{color:#7f92b8;font-size:13.5px;line-height:1.6;max-width:330px;margin:0;}',
+    '.sf-cinta{margin-top:34px;border-top:1px dashed #263d6a;padding-top:16px;}',
+    '.sf-cinta-label{font-size:10px;letter-spacing:2px;color:#5a6f96;text-transform:uppercase;margin-bottom:7px;}',
+    '.sf-cinta-num{font-family:"JetBrains Mono",monospace;font-size:21px;color:#f59e0b;letter-spacing:1px;}',
+    '.sf-roles{display:flex;flex-wrap:wrap;gap:7px;margin-top:26px;}',
+    '.sf-rol-chip{font-size:10.5px;font-weight:700;padding:4px 9px;border-radius:20px;',
+    '  border:1px solid currentColor;opacity:.75;}',
+    '.sf-form{padding:44px 40px;display:flex;flex-direction:column;justify-content:center;}',
+    '.sf-form h2{font-family:Syne,sans-serif;font-size:21px;font-weight:700;color:#dce8ff;margin:0 0 4px;}',
+    '.sf-form .sf-sub{color:#7f92b8;font-size:12.5px;margin:0 0 26px;}',
+    '.sf-campo{margin-bottom:16px;}',
+    '.sf-campo label{display:block;font-size:11px;font-weight:700;letter-spacing:.6px;',
+    '  text-transform:uppercase;color:#8ea6cc;margin-bottom:7px;}',
+    '.sf-campo input{width:100%;box-sizing:border-box;background:#060c1a;border:1px solid #1e2f52;',
+    '  border-radius:9px;padding:12px 14px;color:#dce8ff;font-family:Nunito,sans-serif;font-size:14px;outline:none;',
+    '  transition:border-color .18s,box-shadow .18s;}',
+    '.sf-campo input:focus{border-color:#3b82f6;box-shadow:0 0 0 3px rgba(59,130,246,.16);}',
+    '.sf-btn{width:100%;padding:13px;border:none;border-radius:9px;background:linear-gradient(135deg,#3b82f6,#2563eb);',
+    '  color:#fff;font-family:Nunito,sans-serif;font-weight:700;font-size:14px;cursor:pointer;',
+    '  transition:filter .18s,transform .18s;}',
+    '.sf-btn:hover{filter:brightness(1.1);transform:translateY(-1px);}',
+    '.sf-btn:disabled{opacity:.55;cursor:progress;transform:none;}',
+    '.sf-error{background:rgba(244,63,94,.1);border:1px solid rgba(244,63,94,.28);color:#fda4af;',
+    '  border-radius:9px;padding:11px 13px;font-size:12.5px;margin-bottom:16px;display:none;line-height:1.5;}',
+    '.sf-pie{margin-top:24px;font-size:11px;color:#5a6f96;text-align:center;line-height:1.7;}',
+    '@media(max-width:820px){.sf-acceso-caja{grid-template-columns:1fr;}.sf-marca{border-right:none;',
+    '  border-bottom:1px solid #1e2f52;padding:30px 26px;}.sf-form{padding:30px 26px;}.sf-marca h1{font-size:32px;}}',
+
+    /* — barra de usuario en la barra lateral — */
+    '.sf-usuario{border:1px solid var(--border,#1e2f52);background:var(--surface2,#111d35);border-radius:10px;',
+    '  padding:10px 11px;margin-bottom:9px;}',
+    '.sf-usuario-fila{display:flex;align-items:center;gap:9px;}',
+    '.sf-avatar{width:30px;height:30px;border-radius:8px;display:flex;align-items:center;justify-content:center;',
+    '  font-family:Syne,sans-serif;font-weight:800;font-size:12px;color:#060c1a;flex-shrink:0;}',
+    '.sf-usuario-nom{font-size:12px;font-weight:700;color:var(--text,#dce8ff);line-height:1.2;',
+    '  white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}',
+    '.sf-usuario-rol{font-size:10px;font-weight:700;letter-spacing:.4px;margin-top:2px;}',
+    '.sf-usuario-acc{display:flex;gap:6px;margin-top:9px;}',
+    '.sf-usuario-emp{font-size:10px;color:var(--text2,#8ea6cc);margin-top:2px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}',
+    '.sf-mini{flex:1;padding:5px 6px;border-radius:6px;border:1px solid var(--border,#1e2f52);',
+    '  background:var(--surface,#0c1424);color:var(--text2,#8ea6cc);font-size:10.5px;font-family:Nunito,sans-serif;',
+    '  font-weight:600;cursor:pointer;transition:background .16s,color .16s;}',
+    '.sf-mini:hover{background:var(--surface3,#172344);color:var(--text,#dce8ff);}',
+    '.sf-conexion{display:flex;align-items:center;gap:6px;font-size:10.5px;font-weight:700;',
+    '  padding:6px 9px;border-radius:7px;margin-bottom:9px;justify-content:center;}',
+    '.sf-punto{width:7px;height:7px;border-radius:50%;}',
+    '.sf-conexion.ok{background:rgba(16,185,129,.1);color:#10b981;} .sf-conexion.ok .sf-punto{background:#10b981;}',
+    '.sf-conexion.sync{background:rgba(59,130,246,.1);color:#60a5fa;} .sf-conexion.sync .sf-punto{background:#60a5fa;',
+    '  animation:sfLatido 1s infinite;}',
+    '.sf-conexion.offline{background:rgba(244,63,94,.1);color:#f43f5e;} .sf-conexion.offline .sf-punto{background:#f43f5e;}',
+    '@keyframes sfLatido{0%,100%{opacity:1}50%{opacity:.25}}',
+    '@media(prefers-reduced-motion:reduce){.sf-conexion.sync .sf-punto{animation:none;}}',
+    '.sf-solo-lectura{background:rgba(139,92,246,.1);border:1px solid rgba(139,92,246,.3);color:#a78bfa;',
+    '  border-radius:7px;padding:6px 9px;font-size:10.5px;font-weight:700;text-align:center;margin-bottom:9px;}',
+    '.sf-oculto{display:none !important;}'
+  ].join('\n');
+
+  function inyectarEstilos() {
+    var st = document.createElement('style');
+    st.id = 'sf-estilos';
+    st.textContent = CSS;
+    document.head.appendChild(st);
+  }
+
+  /* ======================================================================
+     4. PANTALLA DE ACCESO
+     ====================================================================== */
+
+  var ROLES_CHIP = [
+    { k: 'administrador', l: 'Administrador', c: '#f59e0b' },
+    { k: 'auditor',       l: 'Auditor',       c: '#8b5cf6' },
+    { k: 'facturador2',   l: 'Facturador 2',  c: '#3b82f6' },
+    { k: 'facturador',    l: 'Facturador',    c: '#10b981' }
+  ];
+
+  function pantallaAcceso() {
+    var d = document.createElement('div');
+    d.id = 'sf-acceso';
+    d.innerHTML =
+      '<div class="sf-acceso-caja">' +
+        '<div class="sf-marca">' +
+          '<div>' +
+            '<span class="sf-marca-badge">SAR · HONDURAS</span>' +
+            '<h1>' + esc(CFG.MARCA || 'SarFact') + '<em>.</em></h1>' +
+            '<p>Facturación, inventario y arqueo de caja con historial en la nube. ' +
+               'Cada documento queda registrado con el usuario que lo emitió.</p>' +
+            '<div class="sf-roles">' +
+              ROLES_CHIP.map(function (r) {
+                return '<span class="sf-rol-chip" style="color:' + r.c + '">' + r.l + '</span>';
+              }).join('') +
+            '</div>' +
+          '</div>' +
+          '<div class="sf-cinta">' +
+            '<div class="sf-cinta-label">Próximo correlativo</div>' +
+            '<div class="sf-cinta-num" id="sf-cinta">001-001-01-00000000</div>' +
+          '</div>' +
+        '</div>' +
+        '<div class="sf-form">' +
+          '<h2>Entrar al sistema</h2>' +
+          '<p class="sf-sub">Usa las credenciales que te entregó el administrador.</p>' +
+          '<div class="sf-error" id="sf-error"></div>' +
+          '<div class="sf-campo"><label for="sf-empresa">Código de empresa</label>' +
+            '<input id="sf-empresa" type="text" autocomplete="organization" spellcheck="false" ' +
+              'autocapitalize="characters" placeholder="FERRE-ROBLE" style="text-transform:uppercase"></div>' +
+          '<div class="sf-campo"><label for="sf-usuario">Usuario</label>' +
+            '<input id="sf-usuario" type="text" autocomplete="username" spellcheck="false" placeholder="facturador"></div>' +
+          '<div class="sf-campo"><label for="sf-pass">Contraseña</label>' +
+            '<input id="sf-pass" type="password" autocomplete="current-password" placeholder="••••••••"></div>' +
+          '<button class="sf-btn" id="sf-entrar">Entrar</button>' +
+          '<div class="sf-pie">' + esc(CFG.SUBMARCA || '') + '<br>' +
+            'Molina Soluciones Digitales · v' + SF.version + '</div>' +
+        '</div>' +
+      '</div>';
+    document.body.appendChild(d);
+
+    $('#sf-entrar').addEventListener('click', intentarEntrar);
+    ['sf-empresa', 'sf-usuario', 'sf-pass'].forEach(function (id) {
+      $('#' + id).addEventListener('keydown', function (e) { if (e.key === 'Enter') intentarEntrar(); });
+    });
+    // Se recuerda el código de empresa del último acceso en este equipo
+    var ultima = '';
+    try { ultima = localStorage.getItem('sf.empresa') || ''; } catch (e) {}
+    $('#sf-empresa').value = ultima;
+    setTimeout(function () { $(ultima ? '#sf-usuario' : '#sf-empresa').focus(); }, 120);
+    animarCinta();
+  }
+
+  var cintaTimer = null;
+  function animarCinta(numeroFinal) {
+    var el = $('#sf-cinta');
+    if (!el) return;
+    if (cintaTimer) clearInterval(cintaTimer);
+    if (window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
+      if (numeroFinal) el.textContent = numeroFinal;
+      return;
+    }
+    var i = 0;
+    cintaTimer = setInterval(function () {
+      i++;
+      if (numeroFinal && i > 14) { clearInterval(cintaTimer); el.textContent = numeroFinal; return; }
+      var n = String(Math.floor(Math.random() * 99999999)).padStart(8, '0');
+      el.textContent = '001-001-01-' + n;
+    }, 70);
+  }
+
+  function errorAcceso(msg) {
+    var e = $('#sf-error');
+    if (!e) { alert(msg); return; }
+    e.textContent = msg;
+    e.style.display = 'block';
+  }
+
+  function intentarEntrar() {
+    var btn = $('#sf-entrar');
+    var empresa = $('#sf-empresa').value.trim().toUpperCase();
+    var usuario = $('#sf-usuario').value.trim();
+    var pass = $('#sf-pass').value;
+    if (!empresa) { errorAcceso('Escribe el código de tu empresa.'); return; }
+    if (!usuario || !pass) { errorAcceso('Escribe tu usuario y tu contraseña.'); return; }
+    if (!CFG.API_URL || CFG.API_URL.indexOf('PEGA_AQUI') >= 0) {
+      errorAcceso('Falta configurar la URL del servidor en assets/sf-config.js.');
+      return;
+    }
+
+    $('#sf-error').style.display = 'none';
+    btn.disabled = true;
+    btn.textContent = 'Verificando…';
+
+    SF.api('login', { empresa: empresa, usuario: usuario, password: pass, agente: navigator.userAgent })
+      .then(function (r) {
+        if (!r.ok) {
+          btn.disabled = false; btn.textContent = 'Entrar';
+          errorAcceso(r.error || 'No se pudo iniciar sesión.');
+          return;
+        }
+        SF.token = r.token;
+        try { sessionStorage.setItem('sf.token', r.token); } catch (e) {}
+        try { localStorage.setItem('sf.empresa', empresa); } catch (e) {}
+        btn.textContent = 'Cargando datos…';
+        return cargarYArrancar();
+      })
+      .catch(function (e) {
+        btn.disabled = false; btn.textContent = 'Entrar';
+        errorAcceso('No se pudo contactar al servidor. Revisa tu conexión. (' + e.message + ')');
+      });
+  }
+
+  var avisoLicencia = false;
+  SF.licenciaVencida = function (msg) {
+    if (avisoLicencia) return;
+    avisoLicencia = true;
+    SF.token = null;
+    try { sessionStorage.removeItem('sf.token'); } catch (e) {}
+    alert(msg || 'La licencia de esta empresa no está vigente.');
+    location.reload();
+  };
+
+  SF.sesionExpirada = function () {
+    SF.token = null;
+    try { sessionStorage.removeItem('sf.token'); } catch (e) {}
+    if (SF.listo) {
+      alert('Tu sesión expiró. Se recargará la página para volver a entrar.');
+      location.reload();
+    }
+  };
+
+  /* ======================================================================
+     5. ARRANQUE: bootstrap + inyección del núcleo
+     ====================================================================== */
+
+  function cargarYArrancar() {
+    return SF.api('bootstrap', {}).then(function (r) {
+      if (!r.ok) { errorAcceso(r.error || 'No se pudieron cargar los datos.'); return; }
+
+      SF.sesion = r.sesion;
+      SF.permisos = r.permisos || [];
+      SF.rev = r.rev || 0;
+      SF.fiscal = r.fiscal || {};
+      SF.rolesInfo = r.roles || {};
+
+      window.__SF_DATA__ = normalizarDatos(r.data);
+      animarCinta(SF.fiscal.prefijo + String(SF.fiscal.siguiente).padStart(8, '0'));
+
+      setTimeout(function () {
+        var cap = $('#sf-acceso');
+        if (cap) cap.remove();
+        arrancarNucleo();
+      }, 700);
+    });
+  }
+
+  function normalizarDatos(d) {
+    d = d || {};
+    ['productos', 'clientes', 'facturas', 'compras', 'cuentasPorCobrar', 'historialArqueos']
+      .forEach(function (k) { if (!Array.isArray(d[k])) d[k] = []; });
+
+    // Los arqueos guardan el detalle completo dentro de `detalle`
+    d.historialArqueos = d.historialArqueos.map(hidratarArqueo);
+
+    d.productos.forEach(function (p) {
+      p.isv = parseInt(p.isv) || 0;
+      p.precio = parseFloat(p.precio) || 0;
+      p.costo = parseFloat(p.costo) || 0;
+      p.stock = parseFloat(p.stock) || 0;
+    });
+    d.facturas.sort(function (a, b) { return (b.id || 0) - (a.id || 0); });
+    if (!d.empresa) d.empresa = {};
+    if (!d.seguridad) d.seguridad = { pin: '', adminPass: '' };
+    if (!d.arqueoActual) d.arqueoActual = {};
+
+    // El cajero del turno es siempre el usuario que inició sesión
+    d.cajeros = [{
+      id: SF.sesion ? Number(SF.sesion.terminal) : 1,
+      nombre: SF.sesion ? SF.sesion.nombre : 'Cajero',
+      pin: '',
+      activo: true
+    }];
+    return d;
+  }
+
+  function hidratarArqueo(a) {
+    if (a && a.detalle && typeof a.detalle === 'object' && !Array.isArray(a.detalle)) {
+      var full = Object.assign({}, a.detalle, a);
+      delete full.detalle;
+      return full;
+    }
+    var c = Object.assign({}, a);
+    delete c.detalle;
+    return c;
+  }
+
+  function arrancarNucleo() {
+    var fuente = document.getElementById('sf-core');
+    if (!fuente) { alert('No se encontró el núcleo de la aplicación.'); return; }
+
+    var s = document.createElement('script');
+    s.textContent = fuente.textContent;
+    document.body.appendChild(s);
+
+    SF.listo = true;
+    SF.soloLectura = !(SF.puede('factura.crear') || SF.puede('producto.editar') ||
+                       SF.puede('cliente.crear') || SF.puede('arqueo.abrir') ||
+                       SF.puede('empresa.editar'));
+    SF.sync.iniciarLinea();
+    construirBarraUsuario();
+    construirSeccionesExtra();
+    aplicarPermisosUI();
+    envolverFunciones();
+    observarDOM();
+    SF.sync.arrancarPoll();
+    aviso('Sesión iniciada como ' + SF.sesion.nombre + ' · ' + SF.sesion.rolLabel);
+  }
+
+  /* ======================================================================
+     6. PERMISOS
+     ====================================================================== */
+
+  SF.puede = function (permiso) {
+    var lista = SF.permisos || [];
+    for (var i = 0; i < lista.length; i++) {
+      var p = lista[i];
+      if (p === '*' || p === permiso) return true;
+      if (p.slice(-2) === '.*' && permiso.indexOf(p.slice(0, -1)) === 0) return true;
+    }
+    return false;
+  };
+
+  SF.negado = function (permiso) {
+    aviso('🔒 Tu rol (' + (SF.sesion ? SF.sesion.rolLabel : '—') +
+          ') no tiene autorización para esta acción.', 'error');
+    log('permiso denegado:', permiso);
+  };
+
+  /** Acción del núcleo → permiso requerido */
+  var ACCIONES = {
+    initFacturaModal:      'factura.crear',
+    guardarFactura:        'factura.crear',
+    anularFactura:         'factura.anular',
+    eliminarFacturaPIN:    'factura.eliminar',
+    pagarFactura:          'factura.cobrar',
+    toggleTerceraEdad:     'factura.tercera_edad',
+
+    guardarProducto:       'producto.editar',
+    editarProducto:        'producto.editar',
+    eliminarProducto:      'producto.eliminar',
+    abrirModalCompra:      'compra.crear',
+    guardarCompra:         'compra.crear',
+
+    abrirNuevoCliente:     'cliente.crear',
+    guardarCliente:        'cliente.crear',
+    editarCliente:         'cliente.editar',
+    eliminarCliente:       'cliente.eliminar',
+
+    abrirAbono:            'cpc.abonar',
+    guardarAbono:          'cpc.abonar',
+
+    abrirAperturaTurno:    'arqueo.abrir',
+    confirmarAperturaTurno:'arqueo.abrir',
+    cerrarArqueo:          'arqueo.cerrar',
+    guardarMovimiento:     'arqueo.movimiento',
+    resetConteo:           'arqueo.movimiento',
+
+    guardarEmpresa:        'empresa.editar',
+    cambiarPasswordAdmin:  'empresa.editar',
+    cambiarPIN:            'empresa.editar',
+    handleLogoUpload:      'empresa.editar',
+    eliminarLogo:          'empresa.editar',
+
+    guardarCajero:         'usuario.editar',
+    eliminarCajero:        'usuario.eliminar',
+    editarCajero:          'usuario.editar',
+    toggleCajeroActivo:    'usuario.editar',
+
+    exportarBackup:        'datos.backup',
+    restaurarBackup:       'datos.restaurar',
+    restaurarAutoBackup:   'datos.restaurar',
+    borrarTodoConPin:      'datos.borrar',
+
+    exportarExcelFacturas: 'reporte.exportar',
+    exportarExcelFacturas_Reporte: 'reporte.exportar',
+    exportarExcelMovimientos: 'reporte.exportar',
+    exportarExcelHistorialArqueo: 'reporte.exportar',
+    imprimirReportes:      'reporte.financiero',
+    imprimirReporteDia:    'reporte.dia',
+    imprimirReporteTurnos: 'reporte.exportar'
+  };
+
+  /** Sección del menú → permiso de lectura */
+  var SECCIONES = {
+    dashboard: 'ver.dashboard',
+    facturas:  'ver.facturas',
+    inventario:'ver.inventario',
+    clientes:  'ver.clientes',
+    arqueo:    'ver.arqueo',
+    reportes:  'ver.reportes',
+    empresa:   'ver.empresa',
+    backup:    'datos.backup',
+    usuarios:  'ver.usuarios',
+    bitacora:  'ver.bitacora'
+  };
+
+  function envolverFunciones() {
+    Object.keys(ACCIONES).forEach(function (nombre) {
+      var orig = window[nombre];
+      if (typeof orig !== 'function') return;
+      var permiso = ACCIONES[nombre];
+      window[nombre] = function () {
+        if (!SF.puede(permiso)) { SF.negado(permiso); return; }
+        return orig.apply(this, arguments);
+      };
+      window[nombre].__sf_orig = orig;
+    });
+
+    // ---- Sustituciones específicas ----
+
+    // El panel de "Mi Empresa" ya no usa contraseña local: manda el rol.
+    window.mostrarLockScreen = function () {
+      var lock = document.getElementById('admin-lock-screen');
+      var panel = document.getElementById('admin-panel');
+      if (!lock || !panel) return;
+      if (SF.puede('ver.empresa')) {
+        lock.style.display = 'none';
+        panel.style.display = 'block';
+        if (typeof window.cargarCamposEmpresa === 'function') window.cargarCamposEmpresa();
+      } else {
+        lock.style.display = 'block';
+        panel.style.display = 'none';
+      }
+    };
+
+    // El correlativo lo entrega el servidor
+    var nextCorrOrig = window.nextCorrelativo;
+    window.nextCorrelativo = function () {
+      if (SF.correlativo && SF.correlativo.correlativo) return SF.correlativo.correlativo;
+      return nextCorrOrig ? nextCorrOrig() : '';
+    };
+
+    // Reservar correlativo al abrir el modal de factura
+    var abrirFactura = window.initFacturaModal;
+    if (typeof abrirFactura === 'function') {
+      window.initFacturaModal = function () {
+        var r = abrirFactura.apply(this, arguments);
+        SF.reservarCorrelativo();
+        return r;
+      };
+    }
+
+    // Marcar el correlativo como usado al guardar
+    var guardar = window.guardarFactura;
+    if (typeof guardar === 'function') {
+      window.guardarFactura = function () {
+        var antes = (window.data && data.facturas) ? data.facturas.length : 0;
+        var r = guardar.apply(this, arguments);
+        var despues = (window.data && data.facturas) ? data.facturas.length : 0;
+        if (despues > antes && SF.correlativo) {
+          var f = data.facturas[0];
+          SF.api('liberarCorrelativo', { numero: SF.correlativo.numero, usado: true, facturaId: f ? f.id : '' })
+            .catch(function () {});
+          SF.correlativo = null;
+          SF.sync.enviarYa();
+        }
+        return r;
+      };
+    }
+
+    // Liberar el correlativo si se cierra el modal sin facturar
+    var cerrar = window.closeModal;
+    if (typeof cerrar === 'function') {
+      window.closeModal = function (id) {
+        if (id === 'modal-factura' && SF.correlativo) {
+          SF.api('liberarCorrelativo', { numero: SF.correlativo.numero, usado: false }).catch(function () {});
+          SF.correlativo = null;
+        }
+        return cerrar.apply(this, arguments);
+      };
+    }
+
+    // Borrado total: lo hace el servidor
+    window.borrarTodoConPin = function () {
+      if (!SF.puede('datos.borrar')) { SF.negado('datos.borrar'); return; }
+      var c = prompt('Esta acción elimina TODOS los datos del servidor.\n' +
+                     'Escribe exactamente:  BORRAR TODO');
+      if (c === null) return;
+      SF.api('purgar', { confirmacion: c }).then(function (r) {
+        if (!r.ok) { aviso(r.error || 'No se pudo borrar.', 'error'); return; }
+        aviso('Datos eliminados. Se recargará el sistema.', 'error');
+        setTimeout(function () { location.reload(); }, 1500);
+      });
+    };
+
+    // Respaldo: se descarga desde el servidor
+    window.exportarBackup = function () {
+      if (!SF.puede('datos.backup')) { SF.negado('datos.backup'); return; }
+      SF.api('respaldo', {}).then(function (r) {
+        if (!r.ok) { aviso(r.error || 'No se pudo generar el respaldo.', 'error'); return; }
+        var blob = new Blob([JSON.stringify(r.respaldo, null, 2)], { type: 'application/json' });
+        var a = document.createElement('a');
+        a.href = URL.createObjectURL(blob);
+        a.download = 'SarFactVM_Respaldo_' + new Date().toISOString().slice(0, 19).replace(/[:]/g, '-') + '.json';
+        a.click();
+        aviso('Respaldo descargado desde el servidor.');
+      });
+    };
+
+    // Guardar empresa → también actualiza parámetros fiscales en el servidor
+    var guardarEmp = window.guardarEmpresa;
+    if (typeof guardarEmp === 'function') {
+      window.guardarEmpresa = function () {
+        var r = guardarEmp.apply(this, arguments);
+        SF.api('guardarEmpresa', { empresa: data.empresa }).catch(function () {});
+        return r;
+      };
+    }
+
+    // Apertura de turno: la identidad ya está verificada por el acceso,
+    // así que el PIN del cajero deja de pedirse.
+    var abrirTurno = window.abrirAperturaTurno;
+    if (typeof abrirTurno === 'function') {
+      window.abrirAperturaTurno = function () {
+        var r = abrirTurno.apply(this, arguments);
+        var sel = document.getElementById('apertura-cajero-sel');
+        if (sel && sel.options.length > 1) sel.value = sel.options[1].value;
+        var pin = document.getElementById('apertura-pin');
+        if (pin) {
+          var grupo = pin.closest ? pin.closest('.form-group') : pin.parentElement;
+          if (grupo) grupo.classList.add('sf-oculto');
+          pin.value = '';
+        }
+        setTimeout(function () {
+          var fondo = document.getElementById('apertura-fondo');
+          if (fondo) fondo.focus();
+        }, 220);
+        return r;
+      };
+    }
+
+    var confirmarTurno = window.confirmarAperturaTurno;
+    if (typeof confirmarTurno === 'function') {
+      window.confirmarAperturaTurno = function () {
+        var sel = document.getElementById('apertura-cajero-sel');
+        if (sel && !sel.value && sel.options.length > 1) sel.value = sel.options[1].value;
+        var cajero = ((window.data && data.cajeros) || [])
+          .filter(function (c) { return c.id === parseInt(sel ? sel.value : 0); })[0];
+        var pin = document.getElementById('apertura-pin');
+        if (pin && cajero) pin.value = cajero.pin || '';
+        return confirmarTurno.apply(this, arguments);
+      };
+    }
+
+    // Corregir el id del arqueo cerrado para que no choque entre cajas
+    var cerrarA = window.cerrarArqueo;
+    if (typeof cerrarA === 'function') {
+      window.cerrarArqueo = function () {
+        var antes = (window.data && data.historialArqueos) ? data.historialArqueos.length : 0;
+        var r = cerrarA.apply(this, arguments);
+        var lista = (window.data && data.historialArqueos) ? data.historialArqueos : [];
+        if (lista.length > antes) {
+          lista[lista.length - 1].id = SF.nuevoId('historialArqueos');
+          SF.sync.enviarYa();
+        }
+        return r;
+      };
+    }
+
+    // No abrir el turno automáticamente a quien no puede facturar
+    if (!SF.puede('arqueo.abrir')) {
+      window.abrirAperturaTurno = function () {};
+    }
+
+    // Panel de datos: ahora describe el estado del servidor
+    window.renderBackupSection = function () {
+      var info = document.getElementById('storage-info-text');
+      if (info) {
+        info.textContent = 'Servidor conectado · revisión ' + SF.rev + ' · ' +
+          data.facturas.length + ' facturas · ' + data.clientes.length + ' clientes · ' +
+          data.productos.length + ' productos · caja ' + SF.sesion.terminal;
+      }
+      var caja = document.getElementById('storage-info-box');
+      if (caja) {
+        var t = caja.querySelector('strong');
+        if (t) t.textContent = '☁ Estado del almacenamiento en la nube';
+      }
+      var tb = document.getElementById('tabla-backups-auto');
+      if (tb) {
+        tb.innerHTML = '<tr><td colspan="6" style="text-align:center;padding:18px;color:var(--text3,#5a6f96);">' +
+          'El historial completo vive en la hoja de cálculo del servidor y nunca se sobrescribe. ' +
+          'Usa <strong>Descargar Backup</strong> para bajar una copia íntegra en JSON.</td></tr>';
+      }
+      var cab = document.querySelector('#sec-backup .table-title');
+      if (cab) cab.textContent = '☁ Historial del servidor';
+    };
+
+    // Restaurar acepta el respaldo generado por el servidor
+    window.restaurarBackup = function (evento) {
+      if (!SF.puede('datos.restaurar')) { SF.negado('datos.restaurar'); return; }
+      var archivo = evento.target.files[0];
+      if (!archivo) return;
+      var lector = new FileReader();
+      lector.onload = function (e) {
+        var j;
+        try { j = JSON.parse(e.target.result); }
+        catch (err) { aviso('El archivo no es un respaldo válido.', 'error'); return; }
+        if (!confirm('Se enviarán al servidor los registros del respaldo.\n' +
+                     'Los documentos con el mismo número se sobrescribirán. ¿Continuar?')) return;
+        ['productos', 'clientes', 'facturas', 'compras', 'cuentasPorCobrar', 'historialArqueos']
+          .forEach(function (col) { if (Array.isArray(j[col])) data[col] = j[col]; });
+        if (j.empresa) data.empresa = j.empresa;
+        saveData();
+        SF.sync.enviarYa().then(function () {
+          aviso('Respaldo restaurado en el servidor.');
+          SF.refrescarVista();
+        });
+      };
+      lector.readAsText(archivo);
+      evento.target.value = '';
+    };
+  }
+
+  function aplicarPermisosUI() {
+    // Menú lateral
+    $$('.nav-item').forEach(function (item) {
+      var m = (item.getAttribute('onclick') || '').match(/showSection\('([^']+)'/);
+      if (!m) return;
+      var perm = SECCIONES[m[1]];
+      if (perm && !SF.puede(perm)) item.classList.add('sf-oculto');
+    });
+
+    if (SF.sesion && SF.sesion.rol === 'auditor') {
+      var badge = document.createElement('div');
+      badge.className = 'sf-solo-lectura';
+      badge.textContent = '🔍 Modo auditoría — solo lectura';
+      var pie = $('.sidebar-footer');
+      if (pie) pie.insertBefore(badge, pie.firstChild);
+    }
+    escanearAcciones();
+  }
+
+  /** Botones que abren un modal directamente → permiso equivalente */
+  var MODALES = {
+    'modal-factura':    'factura.crear',
+    'modal-producto':   'producto.crear',
+    'modal-movimiento': 'arqueo.movimiento',
+    'modal-compra':     'compra.crear',
+    'modal-cajero':     'usuario.editar'
+  };
+
+  /** Oculta cualquier botón cuyo onclick invoque una acción no autorizada. */
+  function escanearAcciones() {
+    $$('[onclick],[onchange]').forEach(function (el) {
+      var code = (el.getAttribute('onclick') || '') + ';' + (el.getAttribute('onchange') || '');
+      for (var modal in MODALES) {
+        if (code.indexOf("openModal('" + modal + "')") >= 0 && !SF.puede(MODALES[modal])) {
+          el.classList.add('sf-oculto');
+          return;
+        }
+      }
+      for (var nombre in ACCIONES) {
+        if (code.indexOf(nombre + '(') >= 0 && !SF.puede(ACCIONES[nombre])) {
+          el.classList.add('sf-oculto');
+          return;
+        }
+      }
+    });
+  }
+
+  var pendienteEscaneo = null;
+  function observarDOM() {
+    var obs = new MutationObserver(function () {
+      if (pendienteEscaneo) clearTimeout(pendienteEscaneo);
+      pendienteEscaneo = setTimeout(escanearAcciones, 120);
+    });
+    obs.observe(document.body, { childList: true, subtree: true });
+  }
+
+  /* ======================================================================
+     7. BARRA DE USUARIO
+     ====================================================================== */
+
+  function construirBarraUsuario() {
+    var pie = $('.sidebar-footer');
+    if (!pie) return;
+
+    var iniciales = (SF.sesion.nombre || SF.sesion.usuario).split(/\s+/)
+      .map(function (p) { return p.charAt(0); }).join('').slice(0, 2).toUpperCase();
+
+    var caja = document.createElement('div');
+    caja.className = 'sf-usuario';
+    caja.innerHTML =
+      '<div class="sf-usuario-fila">' +
+        '<div class="sf-avatar" style="background:' + SF.sesion.rolColor + '">' + esc(iniciales) + '</div>' +
+        '<div style="min-width:0;flex:1">' +
+          '<div class="sf-usuario-nom">' + esc(SF.sesion.nombre) + '</div>' +
+          '<div class="sf-usuario-rol" style="color:' + SF.sesion.rolColor + '">' +
+            esc(SF.sesion.rolLabel) + ' · Caja ' + esc(SF.sesion.terminal) + '</div>' +
+          (SF.sesion.empresaNombre ? '<div class="sf-usuario-emp" title="' + esc(SF.sesion.empresa || '') + '">' +
+            esc(SF.sesion.empresaNombre) + '</div>' : '') +
+        '</div>' +
+      '</div>' +
+      '<div class="sf-usuario-acc">' +
+        '<button class="sf-mini" id="sf-btn-clave">Clave</button>' +
+        '<button class="sf-mini" id="sf-btn-salir">Salir</button>' +
+      '</div>';
+
+    var conexion = document.createElement('div');
+    conexion.className = 'sf-conexion ok';
+    conexion.id = 'sf-conexion';
+    conexion.innerHTML = '<span class="sf-punto"></span><span id="sf-conexion-txt">En línea</span>';
+
+    pie.insertBefore(conexion, pie.firstChild);
+    pie.insertBefore(caja, pie.firstChild);
+
+    $('#sf-btn-salir').addEventListener('click', function () {
+      if (!confirm('¿Cerrar sesión? Los cambios pendientes se enviarán antes de salir.')) return;
+      SF.sync.enviarYa().then(function () {
+        return SF.api('logout', {});
+      }).catch(function () {}).then(function () {
+        try { sessionStorage.removeItem('sf.token'); } catch (e) {}
+        location.reload();
+      });
+    });
+
+    $('#sf-btn-clave').addEventListener('click', modalCambiarClave);
+  }
+
+  SF.estadoConexion = function (estado, texto) {
+    var el = document.getElementById('sf-conexion');
+    if (!el) return;
+    el.className = 'sf-conexion ' + estado;
+    var t = document.getElementById('sf-conexion-txt');
+    if (t) t.textContent = texto || (estado === 'ok' ? 'En línea' :
+                                     estado === 'sync' ? 'Sincronizando…' : 'Sin conexión');
+  };
+
+  function modalCambiarClave() {
+    var actual = prompt('Contraseña actual:');
+    if (actual === null) return;
+    var nueva = prompt('Nueva contraseña (mínimo 6 caracteres):');
+    if (nueva === null) return;
+    var conf = prompt('Repite la nueva contraseña:');
+    if (conf !== nueva) { aviso('Las contraseñas no coinciden.', 'error'); return; }
+    SF.api('cambiarPassword', { actual: actual, nueva: nueva }).then(function (r) {
+      aviso(r.ok ? 'Contraseña actualizada.' : (r.error || 'No se pudo cambiar.'), r.ok ? 'success' : 'error');
+    });
+  }
+
+  /* ======================================================================
+     8. MOTOR DE SINCRONIZACIÓN
+     ====================================================================== */
+
+  var COLECCIONES = {
+    productos:        ['id','codigo','nombre','categoria','costo','precio','isv','stock','stockMin','unidad','desc'],
+    clientes:         ['id','nombre','rtn','tipo','exento','email','tel','ciudad','depto','dir'],
+    facturas:         ['id','numero','fecha','clienteId','estado','metodoPago','refPago','montoPagado',
+                       'vencimiento','clienteExentoSnap','terceraEdad','subtotal','isv','total',
+                       'usuario','terminal','items','pagos','obs','anuladaPor','anuladaEl','motivoAnulacion'],
+    compras:          ['id','fecha','prodId','prodCodigo','prodNombre','qty','costo','total',
+                       'proveedor','ref','obs','pago','usuario'],
+    cuentasPorCobrar: ['id','facturaId','numero','clienteId','fechaEmision','fechaVencimiento',
+                       'totalOriginal','saldo','abonos'],
+    historialArqueos: ['id','turno','fecha','apertura','cierre','cajero','usuario','terminal','fondoInicial',
+                       'totalIngresos','totalEgresos','totalEfectivo','totalNoEfectivo','totalFisico',
+                       'esperado','diferencia','estado','detalle']
+  };
+
+  function proyectar(col, doc) {
+    var campos = COLECCIONES[col], out = {};
+    campos.forEach(function (c) { out[c] = doc[c] === undefined ? '' : doc[c]; });
+
+    if (col === 'facturas') {
+      var sub = (doc.items || []).reduce(function (s, it) { return s + it.qty * it.precio; }, 0);
+      var isv = (doc.items || []).reduce(function (s, it) { return s + it.qty * it.precio * (it.isv / 100); }, 0);
+      out.subtotal = Math.round(sub * 100) / 100;
+      out.isv = Math.round(isv * 100) / 100;
+      out.total = Math.round((sub + isv) * 100) / 100;
+      out.usuario = doc.usuario || (SF.sesion ? SF.sesion.usuario : '');
+      out.terminal = doc.terminal || (SF.sesion ? SF.sesion.terminal : '');
+    }
+    if (col === 'historialArqueos') {
+      var copia = Object.assign({}, doc);
+      delete copia.detalle;
+      out.detalle = copia;
+      out.usuario = doc.usuario || (SF.sesion ? SF.sesion.usuario : '');
+      out.terminal = doc.terminal || (SF.sesion ? SF.sesion.terminal : '');
+    }
+    return out;
+  }
+
+  function firma(col, doc) { return JSON.stringify(proyectar(col, doc)); }
+
+  var linea = {};      // firma conocida por el servidor: {coleccion: {id: firma}}
+  var sucio = false;
+  var enviando = false;
+  var temporizador = null;
+  var pollTimer = null;
+
+  SF.sync = {
+
+    iniciarLinea: function () {
+      linea = {};
+      Object.keys(COLECCIONES).forEach(function (col) {
+        linea[col] = {};
+        (window.data && data[col] ? data[col] : []).forEach(function (doc) {
+          linea[col][doc.id] = firma(col, doc);
+        });
+      });
+    },
+
+    marcar: function () {
+      sucio = true;
+      if (temporizador) clearTimeout(temporizador);
+      temporizador = setTimeout(function () { SF.sync.enviarYa(); }, CFG.SYNC_DEBOUNCE_MS || 1200);
+    },
+
+    construirOps: function () {
+      var ops = [];
+      if (SF.soloLectura) return ops;   // el auditor nunca envía escrituras
+      Object.keys(COLECCIONES).forEach(function (col) {
+        var actual = (window.data && data[col]) ? data[col] : [];
+        var vistos = {};
+        actual.forEach(function (doc) {
+          if (doc.id === undefined || doc.id === null) return;
+          vistos[doc.id] = true;
+          var f = firma(col, doc);
+          if (linea[col][doc.id] !== f) ops.push({ col: col, op: 'upsert', doc: proyectar(col, doc) });
+        });
+        Object.keys(linea[col]).forEach(function (id) {
+          if (!vistos[id]) ops.push({ col: col, op: 'delete', id: Number(id), doc: { id: Number(id) } });
+        });
+      });
+      return ops;
+    },
+
+    enviarYa: function () {
+      if (enviando) return Promise.resolve();
+      if (!SF.listo) return Promise.resolve();
+      if (SF.soloLectura) { sucio = false; return SF.sync.traer(); }
+      var ops = SF.sync.construirOps();
+      var mandarTurno = !!(window.data && data.arqueoActual);
+      if (!ops.length && !sucio && !mandarTurno) return Promise.resolve();
+
+      enviando = true;
+      SF.estadoConexion('sync');
+
+      return SF.api('sync', {
+        ops: ops,
+        rev: SF.rev,
+        arqueoActual: mandarTurno ? data.arqueoActual : null
+      }).then(function (r) {
+        enviando = false;
+        if (!r.ok) {
+          SF.estadoConexion('offline', r.error ? 'Error al guardar' : 'Sin conexión');
+          if (r.error) aviso('⚠ ' + r.error, 'error');
+          return;
+        }
+        sucio = false;
+        // Confirmar lo aplicado en la línea base
+        (r.aplicadas || []).forEach(function (a) {
+          var doc = ((window.data && data[a.col]) || []).filter(function (d) { return d.id === a.id; })[0];
+          if (a.op === 'delete') delete linea[a.col][a.id];
+          else if (doc) linea[a.col][a.id] = firma(a.col, doc);
+        });
+        (r.rechazadas || []).forEach(function (x) {
+          aviso('⚠ El servidor rechazó un cambio: ' + x.motivo, 'error');
+        });
+        SF.sync.fusionar(r);
+        SF.estadoConexion('ok');
+      }).catch(function () {
+        enviando = false;
+        SF.estadoConexion('offline');
+      });
+    },
+
+    traer: function () {
+      if (!SF.listo || enviando) return Promise.resolve();
+      return SF.api('cambios', { rev: SF.rev }).then(function (r) {
+        if (r.ok) { SF.sync.fusionar(r); SF.estadoConexion('ok'); }
+      }).catch(function () { SF.estadoConexion('offline'); });
+    },
+
+    fusionar: function (r) {
+      SF.rev = r.rev || SF.rev;
+      if (r.correlativoSiguiente) SF.fiscal.siguiente = r.correlativoSiguiente;
+
+      var cambios = r.cambios || {};
+      var hubo = false;
+
+      Object.keys(cambios).forEach(function (col) {
+        if (!COLECCIONES[col]) return;
+        if (!data[col]) data[col] = [];
+        cambios[col].forEach(function (fila) {
+          var doc = (col === 'historialArqueos') ? hidratarArqueo(fila) : fila;
+          var i = -1;
+          for (var k = 0; k < data[col].length; k++) {
+            if (Number(data[col][k].id) === Number(doc.id)) { i = k; break; }
+          }
+          if (fila._deleted) {
+            if (i >= 0) { data[col].splice(i, 1); hubo = true; }
+            delete linea[col][doc.id];
+            return;
+          }
+          delete doc._deleted; delete doc._rev; delete doc._updatedAt; delete doc._updatedBy;
+          if (i >= 0) data[col][i] = Object.assign(data[col][i], doc);
+          else { if (col === 'facturas') data[col].unshift(doc); else data[col].push(doc); }
+          linea[col][doc.id] = firma(col, doc);
+          hubo = true;
+        });
+      });
+
+      if (hubo) SF.refrescarVista();
+    },
+
+    arrancarPoll: function () {
+      if (pollTimer) clearInterval(pollTimer);
+      pollTimer = setInterval(function () {
+        if (document.hidden) return;
+        SF.sync.traer();
+      }, CFG.SYNC_POLL_MS || 20000);
+
+      window.addEventListener('beforeunload', function () {
+        if (SF.sync.construirOps().length) {
+          try {
+            navigator.sendBeacon(CFG.API_URL, new Blob([JSON.stringify({
+              accion: 'sync', token: SF.token, rev: SF.rev, ops: SF.sync.construirOps()
+            })], { type: 'text/plain' }));
+          } catch (e) {}
+        }
+      });
+    }
+  };
+
+  /** Redibuja solo la sección visible (nunca el arqueo en pleno conteo). */
+  SF.refrescarVista = function () {
+    var activa = $('.section.active');
+    if (!activa) return;
+    var id = activa.id.replace('sec-', '');
+    var mapa = {
+      dashboard: 'renderDashboard', facturas: 'renderFacturas', inventario: 'renderInventario',
+      clientes: 'renderClientes', reportes: 'renderReportes', cajeros: 'renderCajeros',
+      cpc: 'renderCPC'
+    };
+    var fn = mapa[id];
+    if (fn && typeof window[fn] === 'function') {
+      try { window[fn](); } catch (e) { log('refresco', e); }
+    }
+    if (typeof window.actualizarSidebarTurno === 'function') window.actualizarSidebarTurno();
+  };
+
+  /** ID nuevo dentro del rango de esta caja (evita choques entre terminales). */
+  SF.nuevoId = function (col) {
+    var base = (SF.sesion ? SF.sesion.terminal : 1) * 1000000;
+    var max = base;
+    ((window.data && data[col]) || []).forEach(function (d) {
+      var id = Number(d.id || 0);
+      if (id > base && id < base + 1000000 && id > max) max = id;
+    });
+    return max + 1;
+  };
+
+  /* ======================================================================
+     9. CORRELATIVOS FISCALES
+     ====================================================================== */
+
+  var reservaEnCurso = null;
+
+  SF.reservarCorrelativo = function () {
+    if (SF.correlativo) return Promise.resolve(SF.correlativo);
+    if (reservaEnCurso) return reservaEnCurso;          // evita reservas dobles
+    reservaEnCurso = SF.api('reservarCorrelativo', {}).then(function (r) {
+      reservaEnCurso = null;
+      if (!r.ok) {
+        aviso(r.error || 'No se pudo reservar el correlativo.', 'error');
+        return null;
+      }
+      SF.correlativo = r;
+      var campo = document.getElementById('f-numero');
+      if (campo) campo.value = r.correlativo;
+      var vista = document.getElementById('f-correlativo-preview');
+      if (vista) vista.textContent = r.correlativo;
+      if (r.restantes !== null && r.restantes !== undefined && r.restantes < 30) {
+        aviso('⚠ Quedan ' + r.restantes + ' correlativos autorizados por el SAR.', 'error');
+      }
+      return r;
+    }).catch(function (e) {
+      reservaEnCurso = null;
+      aviso('No se pudo reservar el correlativo. Revisa la conexión.', 'error');
+      return null;
+    });
+    return reservaEnCurso;
+  };
+
+  /* ======================================================================
+     10. SECCIONES NUEVAS: USUARIOS Y BITÁCORA
+     ====================================================================== */
+
+  function construirSeccionesExtra() {
+    var main = $('.main');
+    var nav = $('.nav');
+    if (!main || !nav) return;
+
+    // --- menú ---
+    var titulo = document.createElement('div');
+    titulo.className = 'nav-section';
+    titulo.textContent = 'Control interno';
+    nav.appendChild(titulo);
+
+    var itUsuarios = document.createElement('div');
+    itUsuarios.className = 'nav-item';
+    itUsuarios.setAttribute('onclick', "showSection('usuarios',this)");
+    itUsuarios.innerHTML = '<span class="nav-icon">🪪</span> Usuarios y roles';
+    nav.appendChild(itUsuarios);
+
+    var itBitacora = document.createElement('div');
+    itBitacora.className = 'nav-item';
+    itBitacora.setAttribute('onclick', "showSection('bitacora',this)");
+    itBitacora.innerHTML = '<span class="nav-icon">🧭</span> Bitácora';
+    nav.appendChild(itBitacora);
+
+    // --- sección usuarios ---
+    var sec = document.createElement('div');
+    sec.id = 'sec-usuarios';
+    sec.className = 'section';
+    sec.innerHTML =
+      '<div class="topbar"><div>' +
+        '<div class="page-title">Usuarios y roles</div>' +
+        '<div class="page-sub">Quién entra al sistema y qué puede hacer</div></div>' +
+        '<div class="btn-group"><button class="btn btn-primary" id="sf-nuevo-usuario">+ Nuevo usuario</button></div>' +
+      '</div>' +
+      '<div class="cards-row-3" id="sf-roles-cards" style="margin-bottom:18px;"></div>' +
+      '<div class="table-wrap"><table><thead><tr>' +
+        '<th>Usuario</th><th>Nombre</th><th>Rol</th><th>Caja</th>' +
+        '<th>Último acceso</th><th>Estado</th><th>Acciones</th>' +
+      '</tr></thead><tbody id="sf-tabla-usuarios"></tbody></table></div>';
+    main.appendChild(sec);
+
+    // --- sección bitácora ---
+    var sec2 = document.createElement('div');
+    sec2.id = 'sec-bitacora';
+    sec2.className = 'section';
+    sec2.innerHTML =
+      '<div class="topbar"><div>' +
+        '<div class="page-title">Bitácora de auditoría</div>' +
+        '<div class="page-sub">Registro inalterable de cada operación del sistema</div></div>' +
+        '<div class="btn-group">' +
+          '<button class="btn btn-ghost" id="sf-bit-refrescar">↻ Actualizar</button>' +
+          '<button class="btn btn-green" id="sf-bit-excel">⬇ Excel</button>' +
+        '</div></div>' +
+      '<div class="search-bar" style="gap:8px;flex-wrap:wrap;">' +
+        '<input class="search-input" id="sf-bit-texto" placeholder="🔍 Buscar en la bitácora…" style="max-width:260px;">' +
+        '<input type="date" class="search-input" id="sf-bit-desde" style="max-width:160px;">' +
+        '<input type="date" class="search-input" id="sf-bit-hasta" style="max-width:160px;">' +
+        '<input class="search-input" id="sf-bit-usuario" placeholder="Usuario" style="max-width:150px;">' +
+      '</div>' +
+      '<div class="table-wrap"><table><thead><tr>' +
+        '<th>Fecha y hora</th><th>Usuario</th><th>Rol</th><th>Acción</th>' +
+        '<th>Documento</th><th>Detalle</th>' +
+      '</tr></thead><tbody id="sf-tabla-bitacora"></tbody></table></div>' +
+      '<div style="margin-top:10px;font-size:11.5px;color:var(--text3,#5a6f96);" id="sf-bit-info"></div>';
+    main.appendChild(sec2);
+
+    // --- modal usuario ---
+    var modal = document.createElement('div');
+    modal.className = 'modal-overlay';
+    modal.id = 'sf-modal-usuario';
+    modal.innerHTML =
+      '<div class="modal" style="width:460px;">' +
+        '<div class="modal-title" id="sf-mu-title">🪪 Nuevo usuario</div>' +
+        '<div class="form-group" style="margin-bottom:12px;"><label>Usuario (para entrar)</label>' +
+          '<input type="text" id="sf-mu-usuario" placeholder="cajero1" autocomplete="off"></div>' +
+        '<div class="form-group" style="margin-bottom:12px;"><label>Nombre completo</label>' +
+          '<input type="text" id="sf-mu-nombre" placeholder="Ana García"></div>' +
+        '<div class="form-group" style="margin-bottom:12px;"><label>Rol</label>' +
+          '<select id="sf-mu-rol">' +
+            '<option value="facturador">Facturador — punto de venta</option>' +
+            '<option value="facturador2">Facturador 2 — con anulaciones y cobros</option>' +
+            '<option value="auditor">Auditor — lectura total y bitácora</option>' +
+            '<option value="administrador">Administrador — control total</option>' +
+          '</select></div>' +
+        '<div class="form-group" style="margin-bottom:12px;"><label>Número de caja (1–99)</label>' +
+          '<input type="number" id="sf-mu-terminal" min="1" max="99" value="1"></div>' +
+        '<div class="form-group" style="margin-bottom:12px;"><label>Contraseña ' +
+          '<span style="color:var(--text3,#5a6f96);font-weight:400;">(déjala vacía para no cambiarla)</span></label>' +
+          '<input type="password" id="sf-mu-pass" placeholder="Mínimo 6 caracteres" autocomplete="new-password"></div>' +
+        '<div class="form-group" style="margin-bottom:6px;">' +
+          '<label style="display:flex;align-items:center;gap:8px;cursor:pointer;">' +
+          '<input type="checkbox" id="sf-mu-activo" checked style="width:16px;height:16px;accent-color:var(--accent);">' +
+          '<span>Cuenta activa</span></label></div>' +
+        '<div class="modal-footer">' +
+          '<button class="btn btn-ghost" id="sf-mu-cancelar">Cancelar</button>' +
+          '<button class="btn btn-primary" id="sf-mu-guardar">💾 Guardar</button>' +
+        '</div>' +
+      '</div>';
+    document.body.appendChild(modal);
+
+    // --- eventos ---
+    $('#sf-nuevo-usuario').addEventListener('click', function () { abrirModalUsuario(null); });
+    $('#sf-mu-cancelar').addEventListener('click', function () { modal.classList.remove('open'); });
+    $('#sf-mu-guardar').addEventListener('click', guardarUsuarioCloud);
+    $('#sf-bit-refrescar').addEventListener('click', cargarBitacora);
+    $('#sf-bit-excel').addEventListener('click', exportarBitacora);
+    ['sf-bit-texto', 'sf-bit-usuario'].forEach(function (id) {
+      $('#' + id).addEventListener('keydown', function (e) { if (e.key === 'Enter') cargarBitacora(); });
+    });
+    ['sf-bit-desde', 'sf-bit-hasta'].forEach(function (id) {
+      $('#' + id).addEventListener('change', cargarBitacora);
+    });
+
+    // showSection debe saber renderizar las nuevas secciones
+    var showOrig = window.showSection;
+    window.showSection = function (id, el) {
+      var r = showOrig.apply(this, arguments);
+      if (id === 'usuarios') cargarUsuarios();
+      if (id === 'bitacora') cargarBitacora();
+      return r;
+    };
+  }
+
+  /* ---------------------------------------------------------- usuarios */
+
+  var usuariosCache = [];
+
+  function cargarUsuarios() {
+    if (!SF.puede('ver.usuarios')) return;
+    var tb = $('#sf-tabla-usuarios');
+    tb.innerHTML = '<tr><td colspan="7" style="text-align:center;padding:22px;">Cargando…</td></tr>';
+
+    SF.api('listarUsuarios', {}).then(function (r) {
+      if (!r.ok) { tb.innerHTML = '<tr><td colspan="7">' + esc(r.error) + '</td></tr>'; return; }
+      usuariosCache = r.usuarios || [];
+
+      var conteo = {};
+      usuariosCache.forEach(function (u) { if (u.activo) conteo[u.rol] = (conteo[u.rol] || 0) + 1; });
+      $('#sf-roles-cards').innerHTML = ROLES_CHIP.map(function (rc) {
+        return '<div class="card"><div class="card-label">' + rc.l + '</div>' +
+               '<div class="card-value" style="color:' + rc.c + '">' + (conteo[rc.k] || 0) + '</div>' +
+               '<div class="card-delta">' + esc((SF.rolesInfo[rc.k] || {}).desc || '') + '</div></div>';
+      }).join('');
+
+      tb.innerHTML = usuariosCache.length ? usuariosCache.map(function (u) {
+        var info = SF.rolesInfo[u.rol] || {};
+        var puedeEditar = SF.puede('usuario.editar');
+        return '<tr>' +
+          '<td style="font-family:JetBrains Mono;font-size:12px;">' + esc(u.usuario) + '</td>' +
+          '<td>' + esc(u.nombre) + '</td>' +
+          '<td><span class="badge" style="color:' + (info.color || '#3b82f6') + ';border:1px solid ' +
+              (info.color || '#3b82f6') + '40;background:' + (info.color || '#3b82f6') + '18;">' +
+              esc(info.label || u.rol) + '</span></td>' +
+          '<td>' + esc(u.terminal) + '</td>' +
+          '<td style="font-size:12px;color:var(--text3,#5a6f96)">' + esc(fechaCorta(u.ultimoAccesoEl)) + '</td>' +
+          '<td>' + (u.activo ? '<span class="badge badge-green">Activa</span>'
+                             : '<span class="badge badge-red">Inactiva</span>') + '</td>' +
+          '<td>' + (puedeEditar
+            ? '<button class="btn btn-ghost btn-xs" data-edit="' + u.id + '">✎ Editar</button> ' +
+              '<button class="btn btn-danger btn-xs" data-off="' + u.id + '">⛔ Desactivar</button>'
+            : '—') + '</td>' +
+        '</tr>';
+      }).join('') : '<tr><td colspan="7" style="text-align:center;padding:22px;">Sin usuarios registrados.</td></tr>';
+
+      $$('#sf-tabla-usuarios [data-edit]').forEach(function (b) {
+        b.addEventListener('click', function () { abrirModalUsuario(Number(b.dataset.edit)); });
+      });
+      $$('#sf-tabla-usuarios [data-off]').forEach(function (b) {
+        b.addEventListener('click', function () { desactivarUsuario(Number(b.dataset.off)); });
+      });
+    });
+  }
+
+  var editandoUsuario = null;
+
+  function abrirModalUsuario(id) {
+    if (!SF.puede('usuario.editar')) { SF.negado('usuario.editar'); return; }
+    editandoUsuario = id;
+    var u = usuariosCache.filter(function (x) { return x.id === id; })[0];
+    $('#sf-mu-title').textContent = u ? '🪪 Editar usuario' : '🪪 Nuevo usuario';
+    $('#sf-mu-usuario').value  = u ? u.usuario : '';
+    $('#sf-mu-nombre').value   = u ? u.nombre : '';
+    $('#sf-mu-rol').value      = u ? u.rol : 'facturador';
+    $('#sf-mu-terminal').value = u ? u.terminal : 1;
+    $('#sf-mu-pass').value     = '';
+    $('#sf-mu-activo').checked = u ? !!u.activo : true;
+    $('#sf-modal-usuario').classList.add('open');
+    setTimeout(function () { $('#sf-mu-usuario').focus(); }, 80);
+  }
+
+  function guardarUsuarioCloud() {
+    var d = {
+      id: editandoUsuario || 0,
+      usuario: $('#sf-mu-usuario').value.trim(),
+      nombre: $('#sf-mu-nombre').value.trim(),
+      rol: $('#sf-mu-rol').value,
+      terminal: Number($('#sf-mu-terminal').value) || 1,
+      password: $('#sf-mu-pass').value,
+      activo: $('#sf-mu-activo').checked
+    };
+    if (!d.usuario) { aviso('Escribe el nombre de usuario.', 'error'); return; }
+    if (!editandoUsuario && d.password.length < 6) {
+      aviso('La contraseña debe tener al menos 6 caracteres.', 'error'); return;
+    }
+    SF.api('guardarUsuario', { usuario_data: d }).then(function (r) {
+      if (!r.ok) { aviso(r.error || 'No se pudo guardar.', 'error'); return; }
+      $('#sf-modal-usuario').classList.remove('open');
+      aviso('Usuario guardado.');
+      cargarUsuarios();
+    });
+  }
+
+  function desactivarUsuario(id) {
+    var u = usuariosCache.filter(function (x) { return x.id === id; })[0];
+    if (!u) return;
+    if (!confirm('¿Desactivar la cuenta de ' + u.nombre + '? No podrá volver a entrar.')) return;
+    SF.api('eliminarUsuario', { id: id }).then(function (r) {
+      aviso(r.ok ? 'Cuenta desactivada.' : (r.error || 'No se pudo desactivar.'), r.ok ? 'success' : 'error');
+      if (r.ok) cargarUsuarios();
+    });
+  }
+
+  /* --------------------------------------------------------- bitácora */
+
+  var bitacoraCache = [];
+
+  function cargarBitacora() {
+    if (!SF.puede('bitacora.ver')) return;
+    var tb = $('#sf-tabla-bitacora');
+    tb.innerHTML = '<tr><td colspan="6" style="text-align:center;padding:22px;">Cargando…</td></tr>';
+
+    SF.api('bitacora', {
+      texto: $('#sf-bit-texto').value.trim(),
+      usuario: $('#sf-bit-usuario').value.trim(),
+      desde: $('#sf-bit-desde').value,
+      hasta: $('#sf-bit-hasta').value,
+      limite: 600
+    }).then(function (r) {
+      if (!r.ok) { tb.innerHTML = '<tr><td colspan="6">' + esc(r.error) + '</td></tr>'; return; }
+      bitacoraCache = r.registros || [];
+      tb.innerHTML = bitacoraCache.length ? bitacoraCache.map(function (b) {
+        return '<tr>' +
+          '<td style="font-family:JetBrains Mono;font-size:11.5px;white-space:nowrap;">' + esc(fechaCorta(b.fecha)) + '</td>' +
+          '<td>' + esc(b.usuario) + '</td>' +
+          '<td style="font-size:12px;color:var(--text3,#5a6f96)">' + esc(b.rol) + '</td>' +
+          '<td>' + badgeAccion(b.accion) + '</td>' +
+          '<td style="font-size:12px;">' + esc(b.entidad) + (b.entidadId ? ' #' + esc(b.entidadId) : '') + '</td>' +
+          '<td style="font-size:12px;color:var(--text2,#8ea6cc)">' + esc(b.detalle) + '</td>' +
+        '</tr>';
+      }).join('') : '<tr><td colspan="6" style="text-align:center;padding:22px;">Sin registros con esos filtros.</td></tr>';
+      $('#sf-bit-info').textContent = 'Mostrando ' + bitacoraCache.length + ' de ' + r.total +
+                                     ' registros históricos.';
+    });
+  }
+
+  function badgeAccion(a) {
+    var clase = 'badge-blue';
+    if (/ELIMINA|ANULA|PURGA|RECHAZO|FALLIDO|DENEGADO/.test(a)) clase = 'badge-red';
+    else if (/CREA|LOGIN/.test(a)) clase = 'badge-green';
+    else if (/EDITA|PASSWORD|USUARIO/.test(a)) clase = 'badge-yellow';
+    return '<span class="badge ' + clase + '" style="font-size:10px;">' + esc(a) + '</span>';
+  }
+
+  function exportarBitacora() {
+    if (!window.XLSX) { aviso('La librería de Excel no está disponible.', 'error'); return; }
+    if (!bitacoraCache.length) { aviso('No hay registros para exportar.', 'error'); return; }
+    var filas = bitacoraCache.map(function (b) {
+      return {
+        'Fecha y hora': fechaCorta(b.fecha), 'Usuario': b.usuario, 'Rol': b.rol,
+        'Caja': b.terminal, 'Acción': b.accion, 'Documento': b.entidad,
+        'ID': b.entidadId, 'Detalle': b.detalle
+      };
+    });
+    var wb = XLSX.utils.book_new();
+    var ws = XLSX.utils.json_to_sheet(filas);
+    ws['!cols'] = [{ wch: 18 }, { wch: 14 }, { wch: 14 }, { wch: 7 }, { wch: 24 }, { wch: 16 }, { wch: 10 }, { wch: 60 }];
+    XLSX.utils.book_append_sheet(wb, ws, 'Bitácora');
+    XLSX.writeFile(wb, 'SarFactVM_Bitacora_' + new Date().toISOString().slice(0, 10) + '.xlsx');
+    aviso('Bitácora exportada.');
+  }
+
+  /* ======================================================================
+     11. INICIO
+     ====================================================================== */
+
+  function iniciar() {
+    inyectarEstilos();
+    var app = $('.app');
+    if (app) app.style.display = 'none';
+
+    var guardado = null;
+    try { guardado = sessionStorage.getItem('sf.token'); } catch (e) {}
+
+    if (guardado) {
+      SF.token = guardado;
+      SF.api('bootstrap', {}).then(function (r) {
+        if (r && r.ok) {
+          if (app) app.style.display = '';
+          SF.sesion = r.sesion; SF.permisos = r.permisos || []; SF.rev = r.rev || 0;
+          SF.fiscal = r.fiscal || {}; SF.rolesInfo = r.roles || {};
+          window.__SF_DATA__ = normalizarDatos(r.data);
+          arrancarNucleo();
+        } else {
+          pantallaAcceso();
+        }
+      }).catch(function () { pantallaAcceso(); });
+    } else {
+      pantallaAcceso();
+    }
+
+    // La aplicación se muestra al terminar el acceso
+    var obs = setInterval(function () {
+      if (SF.listo && app) { app.style.display = ''; clearInterval(obs); }
+    }, 200);
+  }
+
+  if (document.readyState === 'loading') {
+    document.addEventListener('DOMContentLoaded', iniciar);
+  } else {
+    iniciar();
+  }
+
+})();
