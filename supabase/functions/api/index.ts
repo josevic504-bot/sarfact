@@ -7,11 +7,11 @@
 // Molina Soluciones Digitales
 // ============================================================================
 import postgres from 'npm:postgres@3.4.5';
-import { molina } from './molina.ts';
+import { molina, claveNueva } from './molina.ts';
 
 const sql = postgres(Deno.env.get('SUPABASE_DB_URL')!, { prepare: false, max: 4, idle_timeout: 20 });
 
-const APP = { nombre: 'SarFact-VM', version: '7.2.0', sesionHoras: 12, maxIntentos: 5, bloqueoMinutos: 15, bitacoraMax: 1500 };
+const APP = { nombre: 'SarFact-VM', version: '7.3.0', sesionHoras: 12, maxIntentos: 5, bloqueoMinutos: 15, bitacoraMax: 1500 };
 const ZONA = 'America/Tegucigalpa';
 const MAX_CUERPO = 3_000_000;      // bytes por petición
 const MAX_DOC = 400_000;           // bytes por documento
@@ -57,7 +57,7 @@ function tienePermiso(rol: string, permiso: string): boolean {
 // --------------------------------------------------------------- utilidades
 type Sesion = {
   token: string; usuarioId: number; usuario: string; nombre: string; rol: string; terminal: number; expiraEl: string;
-  empresaId: number; empresaCodigo: string; empresaNombre: string;
+  empresaId: number; empresaCodigo: string; empresaNombre: string; debeCambiar?: boolean;
 };
 type P = Record<string, any>;
 
@@ -97,7 +97,7 @@ async function bitacora(db: any, s: Partial<Sesion> | null, empresaId: number | 
 async function validarToken(token: string): Promise<Sesion | { licencia: false } | null> {
   if (!token || typeof token !== 'string' || token.length > 100) return null;
   const r = await sql`
-    select s.token, s.expira_el, u.id as usuario_id, u.usuario, u.nombre, u.rol, u.terminal, u.activo,
+    select s.token, s.expira_el, u.id as usuario_id, u.usuario, u.nombre, u.rol, u.terminal, u.activo, u.debe_cambiar,
            e.id as empresa_id, e.codigo, e.nombre as empresa_nombre, e.licencia_estado, e.licencia_vence
       from public.sesiones s
       join public.usuarios u on u.id = s.usuario_id
@@ -109,6 +109,7 @@ async function validarToken(token: string): Promise<Sesion | { licencia: false }
   return {
     token: x.token, usuarioId: n(x.usuario_id), usuario: x.usuario, nombre: x.nombre, rol: x.rol, terminal: n(x.terminal) || 1,
     expiraEl: new Date(x.expira_el).toISOString(), empresaId: n(x.empresa_id), empresaCodigo: x.codigo, empresaNombre: x.empresa_nombre,
+    debeCambiar: !!x.debe_cambiar,
   };
 }
 
@@ -161,7 +162,56 @@ async function accionLogin(p: P) {
     expiraEl: expira.toISOString(), empresaId, empresaCodigo: e.codigo, empresaNombre: e.nombre,
   };
   await bitacora(sql, s, empresaId, 'LOGIN', 'usuario', u.usuario, 'Terminal ' + s.terminal);
-  return { ok: true, token, sesion: sesionPublica(s), permisos: PERMISOS[s.rol] || [], rolInfo: ROLES_INFO[s.rol] };
+  return { ok: true, token, sesion: sesionPublica(s), permisos: PERMISOS[s.rol] || [], rolInfo: ROLES_INFO[s.rol], debeCambiar: !!u.debe_cambiar };
+}
+
+/** «¿Olvidaste tu contraseña?»: avisa al administrador de la empresa. Responde igual exista o no el usuario. */
+async function accionSolicitarClave(p: P) {
+  const codigo = String(p.empresa || '').trim().toUpperCase();
+  const usuario = String(p.usuario || '').trim().toLowerCase();
+  if (!codigo || !usuario) return err('DATOS', 'Escribe el código de tu empresa y tu usuario.');
+  const LISTO = { ok: true, mensaje: 'Listo. Si los datos son correctos, el administrador de tu empresa ya recibió el aviso. Cuando te dé la clave temporal, entra con ella y crea tu contraseña nueva.' };
+  const r = await sql`select u.id, u.usuario, u.rol, e.id as empresa_id from public.usuarios u join public.empresas e on e.id = u.empresa_id
+                       where e.codigo = ${codigo} and lower(u.usuario) = ${usuario} and u.activo`;
+  if (!r.length) return LISTO;
+  const u = r[0], empresaId = n(u.empresa_id);
+  const [{ c }] = await sql`select count(*)::int as c from public.solicitudes_clave where empresa_id = ${empresaId} and creado_el > now() - interval '1 hour'`;
+  if (c >= 20) return LISTO;   // freno contra abusos
+  const ya = await sql`select 1 from public.solicitudes_clave where usuario_id = ${u.id} and estado = 'pendiente'`;
+  if (!ya.length) {
+    await sql`insert into public.solicitudes_clave (empresa_id, usuario_id) values (${empresaId}, ${u.id})`;
+    await bitacora(sql, { usuario: u.usuario, rol: u.rol }, empresaId, 'SOLICITUD_CLAVE', 'usuario', u.usuario, 'Pidió restablecer su contraseña');
+  }
+  return LISTO;
+}
+
+async function accionSolicitudesClave(_p: P, s: Sesion) {
+  const r = await sql`select sc.id, sc.creado_el, u.usuario, u.nombre, u.rol from public.solicitudes_clave sc
+                        join public.usuarios u on u.id = sc.usuario_id
+                       where sc.empresa_id = ${s.empresaId} and sc.estado = 'pendiente' and sc.usuario_id <> ${s.usuarioId}
+                       order by sc.creado_el`;
+  return { ok: true, solicitudes: r.map((x: P) => ({ id: n(x.id), usuario: x.usuario, nombre: x.nombre, rol: x.rol,
+    rolLabel: ROLES_INFO[x.rol]?.label || x.rol, fecha: new Date(x.creado_el).toISOString() })) };
+}
+
+async function accionAtenderSolicitud(p: P, s: Sesion) {
+  const id = n(p.id);
+  const [sc] = await sql`select sc.id, sc.usuario_id, u.usuario, u.nombre from public.solicitudes_clave sc join public.usuarios u on u.id = sc.usuario_id
+                          where sc.id = ${id} and sc.empresa_id = ${s.empresaId} and sc.estado = 'pendiente'`;
+  if (!sc) return err('DATOS', 'Esa solicitud ya fue atendida.');
+  if (n(sc.usuario_id) === s.usuarioId) return err('DATOS', 'No puedes atender tu propia solicitud.');
+  if (!p.generar) {
+    await sql`update public.solicitudes_clave set estado = 'descartada', atendida_por = ${s.usuario}, atendida_el = now() where id = ${id}`;
+    await bitacora(sql, s, s.empresaId, 'SOLICITUD_CLAVE_DESCARTADA', 'usuario', sc.usuario);
+    return { ok: true };
+  }
+  const clave = claveNueva();
+  await sql`update public.usuarios set hash = public.sf_hash(${clave}), intentos = 0, bloqueado_hasta = null, debe_cambiar = true where id = ${sc.usuario_id}`;
+  await sql`update public.sesiones set activa = false where usuario_id = ${sc.usuario_id}`;
+  await sql`update public.solicitudes_clave set estado = 'atendida', atendida_por = ${s.usuario}, atendida_el = now()
+             where usuario_id = ${sc.usuario_id} and estado = 'pendiente'`;
+  await bitacora(sql, s, s.empresaId, 'CLAVE_TEMPORAL', 'usuario', sc.usuario, 'Clave temporal generada por solicitud');
+  return { ok: true, clave, usuario: sc.usuario, nombre: sc.nombre };
 }
 
 async function accionLogout(_p: P, s: Sesion) {
@@ -177,7 +227,8 @@ async function accionCambiarPassword(p: P, s: Sesion) {
   if (!u) return err('DATOS', 'Usuario no encontrado.');
   const [{ ok }] = await sql`select public.sf_clave_ok(${actual}, ${u.hash}) as ok`;
   if (!ok) return err('DATOS', 'La contraseña actual no coincide.');
-  await sql`update public.usuarios set hash = public.sf_hash(${nueva}) where id = ${s.usuarioId}`;
+  if (nueva === actual) return err('DATOS', 'La contraseña nueva debe ser distinta de la actual.');
+  await sql`update public.usuarios set hash = public.sf_hash(${nueva}), debe_cambiar = false where id = ${s.usuarioId}`;
   await bitacora(sql, s, s.empresaId, 'PASSWORD_CAMBIADA', 'usuario', s.usuario);
   return { ok: true };
 }
@@ -226,8 +277,15 @@ async function accionBootstrap(_p: P, s: Sesion) {
   const tur = await sql`select datos from public.turnos where empresa_id = ${s.empresaId} and usuario = ${s.usuario} and estado = 'abierto'`;
   data.arqueoActual = tur.length ? tur[0].datos : turnoVacio();
 
+  let solicitudesClave = 0;
+  if (tienePermiso(s.rol, 'usuario.editar')) {
+    const [{ c }] = await sql`select count(*)::int as c from public.solicitudes_clave
+                               where empresa_id = ${s.empresaId} and estado = 'pendiente' and usuario_id <> ${s.usuarioId}`;
+    solicitudesClave = c;
+  }
   await bitacora(sql, s, s.empresaId, 'CARGA_DATOS', 'sistema', '', 'rev ' + e.rev);
   return {
+    solicitudesClave,
     ok: true, rev: n(e.rev), data, sesion: sesionPublica(s), permisos: PERMISOS[s.rol] || [], roles: ROLES_INFO,
     fiscal: {
       prefijo: e.correlativo_prefijo, siguiente: n(e.correlativo_siguiente) || 1, hasta: n(e.correlativo_hasta),
@@ -624,6 +682,9 @@ type Ruta = { publica?: boolean; perm?: string; fn: (p: P, s: Sesion) => Promise
 const RUTAS: Record<string, Ruta> = {
   ping:                { publica: true, fn: async () => ({ ok: true, app: APP.nombre, version: APP.version, instalado: true, rev: 0 }) },
   login:               { publica: true, fn: (p) => accionLogin(p) },
+  solicitarClave:      { publica: true, fn: (p) => accionSolicitarClave(p) },
+  solicitudesClave:    { perm: 'usuario.editar', fn: accionSolicitudesClave },
+  atenderSolicitud:    { perm: 'usuario.editar', fn: accionAtenderSolicitud },
   logout:              { fn: accionLogout },
   sesion:              { fn: async (_p, s) => ({ ok: true, sesion: sesionPublica(s) }) },
   cambiarPassword:     { fn: accionCambiarPassword },
@@ -692,6 +753,10 @@ Deno.serve(async (req: Request) => {
       if (!v) return responder(err('SESION', 'Sesión expirada. Vuelve a iniciar sesión.'));
       if ('licencia' in v) return responder(err('LICENCIA', MSG_LICENCIA));
       sesion = v;
+      // Con clave temporal solo puede cambiarla (o salir) antes de usar el sistema
+      if (sesion.debeCambiar && !['cambiarPassword', 'logout', 'sesion'].includes(accion)) {
+        return responder(err('CAMBIAR_CLAVE', 'Debes crear tu contraseña nueva antes de continuar.'));
+      }
       if (ruta.perm && !tienePermiso(sesion.rol, ruta.perm)) {
         await bitacora(sql, sesion, sesion.empresaId, 'PERMISO_DENEGADO', accion, '', 'Permiso requerido: ' + ruta.perm);
         return responder(err('PERMISO', 'Tu rol (' + (ROLES_INFO[sesion.rol]?.label || sesion.rol) + ') no tiene autorización para esta operación.'));

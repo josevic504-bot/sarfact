@@ -18,7 +18,7 @@ const ESTADOS = ['prueba', 'activa', 'suspendida'];
 const ROLES = ['admin', 'auditor', 'facturador2', 'facturador'];
 
 const MAY = 'ABCDEFGHJKLMNPQRSTUVWXYZ', MIN = 'abcdefghijkmnpqrstuvwxyz', CIFRAS = '23456789';
-function claveNueva() {
+export function claveNueva() {
   // Ej.: Rk7d-Tm4p (9 caracteres, sin letras que se confunden como l/1 u O/0)
   const azar = (alf: string) => alf[crypto.getRandomValues(new Uint32Array(1))[0] % alf.length];
   const bloque = () => azar(MAY) + azar(MIN) + azar(CIFRAS) + azar(MIN);
@@ -98,7 +98,8 @@ export async function molina(sql: any, accion: string, p: P, a: Ayuda): Promise<
              (select max(u.ultimo_acceso_el) from public.usuarios u where u.empresa_id = e.id) as ultimo_acceso,
              (select count(*) from public.documentos d where d.empresa_id = e.id and d.col = 'facturas' and not d.deleted
                  and d.doc->>'fecha' like ${mes + '%'})::int as facturas_mes,
-             (select count(*) from public.documentos d where d.empresa_id = e.id and d.col = 'facturas' and not d.deleted)::int as facturas_total
+             (select count(*) from public.documentos d where d.empresa_id = e.id and d.col = 'facturas' and not d.deleted)::int as facturas_total,
+             (select count(*) from public.solicitudes_clave sc where sc.empresa_id = e.id and sc.estado = 'pendiente')::int as solicitudes
         from public.empresas e order by e.creado_el desc`;
     return {
       ok: true, hoy: a.hoy(),
@@ -106,7 +107,7 @@ export async function molina(sql: any, accion: string, p: P, a: Ayuda): Promise<
         codigo: e.codigo, nombre: e.nombre, estado: e.licencia_estado, vence: dia(e.licencia_vence), plan: e.licencia_plan || '',
         contacto: e.contacto || '', telefono: e.telefono || '', notas: e.notas || '', demo: e.es_demo, creado: fecha(e.creado_el),
         correlativo: a.n(e.correlativo_siguiente), usuarios: e.usuarios, ultimoAcceso: fecha(e.ultimo_acceso),
-        facturasMes: e.facturas_mes, facturasTotal: e.facturas_total,
+        facturasMes: e.facturas_mes, facturasTotal: e.facturas_total, solicitudes: e.solicitudes,
       })),
     };
   }
@@ -116,13 +117,15 @@ export async function molina(sql: any, accion: string, p: P, a: Ayuda): Promise<
   if (accion === 'molinaEmpresa') {
     const [e] = await sql`select id, codigo, nombre from public.empresas where codigo = ${codigo}`;
     if (!e) return a.err('DATOS', 'No existe la empresa ' + codigo + '.');
-    const us = await sql`select usuario, nombre, rol, terminal, activo, ultimo_acceso_el, bloqueado_hasta
-                           from public.usuarios where empresa_id = ${e.id} order by terminal`;
+    const us = await sql`select u.usuario, u.nombre, u.rol, u.terminal, u.activo, u.ultimo_acceso_el, u.bloqueado_hasta,
+                                exists (select 1 from public.solicitudes_clave sc where sc.usuario_id = u.id and sc.estado = 'pendiente') as solicito
+                           from public.usuarios u where u.empresa_id = ${e.id} order by u.terminal`;
     return {
       ok: true,
       usuarios: us.map((u: P) => ({
         usuario: u.usuario, nombre: u.nombre, rol: u.rol, terminal: a.n(u.terminal), activo: u.activo,
         ultimoAcceso: fecha(u.ultimo_acceso_el), bloqueado: !!(u.bloqueado_hasta && new Date(u.bloqueado_hasta).getTime() > Date.now()),
+        solicito: !!u.solicito,
       })),
     };
   }
@@ -166,8 +169,10 @@ export async function molina(sql: any, accion: string, p: P, a: Ayuda): Promise<
                            where e.codigo = ${codigo} and lower(u.usuario) = ${usuario}`;
     if (!u) return a.err('DATOS', 'No existe el usuario ' + usuario + ' en ' + codigo + '.');
     const clave = claveNueva();
-    await sql`update public.usuarios set hash = public.sf_hash(${clave}), intentos = 0, bloqueado_hasta = null where id = ${u.id}`;
+    await sql`update public.usuarios set hash = public.sf_hash(${clave}), intentos = 0, bloqueado_hasta = null, debe_cambiar = true where id = ${u.id}`;
     await sql`update public.sesiones set activa = false where usuario_id = ${u.id}`;
+    await sql`update public.solicitudes_clave set estado = 'atendida', atendida_por = 'molina', atendida_el = now()
+               where usuario_id = ${u.id} and estado = 'pendiente'`;
     await a.bitacora(sql, YO, a.n(u.empresa_id), 'MOLINA_NUEVA_CLAVE', 'usuario', usuario);
     return { ok: true, clave };
   }

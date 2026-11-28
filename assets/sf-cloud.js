@@ -17,7 +17,7 @@
 
   var CFG = window.SF_CONFIG || {};
   var SF = window.SF = {
-    version: '7.2.0',
+    version: '7.3.0',
     token: null,
     sesion: null,
     permisos: [],
@@ -145,6 +145,16 @@
     '.sf-error{background:rgba(244,63,94,.1);border:1px solid rgba(244,63,94,.28);color:#fda4af;',
     '  border-radius:9px;padding:11px 13px;font-size:12.5px;margin-bottom:16px;display:none;line-height:1.5;}',
     '.sf-pie{margin-top:24px;font-size:11px;color:#5a6f96;text-align:center;line-height:1.7;}',
+    '.sf-link{display:block;width:100%;background:none;border:0;margin-top:12px;font:600 13px inherit;color:#60a5fa;cursor:pointer;text-align:center;padding:4px;}',
+    '.sf-ok{background:rgba(16,185,129,.1);border:1px solid rgba(16,185,129,.3);color:#6ee7b7;border-radius:10px;padding:12px 14px;font-size:13px;line-height:1.5;margin-bottom:14px;}',
+    '.sf-sol{border:1px solid rgba(245,158,11,.35);background:rgba(245,158,11,.08);border-radius:12px;padding:12px 14px;margin-bottom:16px;}',
+    '.sf-sol h4{margin:0 0 8px;font-size:14px;color:#fbbf24;}',
+    '.sf-sol-f{display:flex;align-items:center;gap:8px;flex-wrap:wrap;padding:8px 0;border-top:1px solid rgba(245,158,11,.18);}',
+    '.sf-sol-f:first-of-type{border-top:0;}',
+    '.sf-sol-f .tx{flex:1;min-width:160px;font-size:13px;}',
+    '.sf-sol-f small{display:block;color:var(--text3,#5a6f96);font-size:11px;}',
+    '.sf-nbadge{margin-left:auto;background:#f59e0b;color:#1a1200;border-radius:99px;font-size:10px;font-weight:800;padding:1px 7px;}',
+    '.sf-clave-tmp{margin:14px 0;padding:16px;border:1px dashed #3b82f6;border-radius:12px;text-align:center;font:700 24px JetBrains Mono,monospace;letter-spacing:2px;color:#93c5fd;background:rgba(59,130,246,.08);user-select:all;}',
     '.sf-logo-m{display:block;width:170px;max-width:70%;height:auto;margin:6px auto 4px;}',
     '.sf-logo-m.claro{display:none;}html[data-theme=light] .sf-logo-m.oscuro{display:none;}html[data-theme=light] .sf-logo-m.claro{display:block;}',
     '@media(max-width:820px){.sf-acceso-caja{grid-template-columns:1fr;}.sf-marca{border-right:none;',
@@ -231,6 +241,7 @@
           '<div class="sf-campo"><label for="sf-pass">Contraseña</label>' +
             '<input id="sf-pass" type="password" autocomplete="current-password" placeholder="••••••••"></div>' +
           '<button class="sf-btn" id="sf-entrar">Entrar</button>' +
+          '<button type="button" class="sf-link" id="sf-olvide">¿Olvidaste tu contraseña?</button>' +
           '<div class="sf-pie">' + esc(CFG.SUBMARCA || '') +
             '<img class="sf-logo-m oscuro" src="assets/marca/molina-blanco.png" alt="Molina Soluciones Digitales">' +
             '<img class="sf-logo-m claro" src="assets/marca/molina-color.png" alt="Molina Soluciones Digitales">' +
@@ -240,6 +251,7 @@
     document.body.appendChild(d);
 
     $('#sf-entrar').addEventListener('click', intentarEntrar);
+    $('#sf-olvide').addEventListener('click', vistaSolicitarClave);
     ['sf-empresa', 'sf-usuario', 'sf-pass'].forEach(function (id) {
       $('#' + id).addEventListener('keydown', function (e) { if (e.key === 'Enter') intentarEntrar(); });
     });
@@ -305,6 +317,7 @@
         SF.token = r.token;
         try { sessionStorage.setItem('sf.token', r.token); } catch (e) {}
         try { localStorage.setItem('sf.empresa', empresa); } catch (e) {}
+        if (r.debeCambiar) { vistaClaveNueva(pass); return; }
         btn.textContent = 'Cargando datos…';
         return cargarYArrancar();
       })
@@ -312,6 +325,62 @@
         btn.disabled = false; btn.textContent = 'Entrar';
         errorAcceso('No se pudo contactar al servidor. Revisa tu conexión. (' + e.message + ')');
       });
+  }
+
+  /* «¿Olvidaste tu contraseña?»: el aviso le llega al administrador de la empresa */
+  function vistaSolicitarClave() {
+    var f = $('#sf-acceso .sf-form'); if (!f) return;
+    var emp = ($('#sf-empresa') || {}).value || '', usu = ($('#sf-usuario') || {}).value || '';
+    f.dataset.original = f.dataset.original || f.innerHTML;
+    f.innerHTML =
+      '<h2>¿Olvidaste tu contraseña?</h2>' +
+      '<p class="sf-sub">Escribe tu empresa y tu usuario. Le avisaremos al administrador de tu empresa para que te dé una clave temporal; al entrar con ella crearás tu contraseña nueva.</p>' +
+      '<div class="sf-error" id="sf-error"></div><div id="sf-ok"></div>' +
+      '<div class="sf-campo"><label for="sf-r-empresa">Código de empresa</label>' +
+        '<input id="sf-r-empresa" type="text" spellcheck="false" autocapitalize="characters" style="text-transform:uppercase" value="' + esc(emp.toUpperCase()) + '"></div>' +
+      '<div class="sf-campo"><label for="sf-r-usuario">Usuario</label>' +
+        '<input id="sf-r-usuario" type="text" spellcheck="false" autocomplete="username" value="' + esc(usu) + '"></div>' +
+      '<button class="sf-btn" id="sf-r-enviar">Avisar al administrador</button>' +
+      '<button type="button" class="sf-link" id="sf-r-volver">← Volver a entrar</button>';
+    $('#sf-r-volver').addEventListener('click', function () { location.reload(); });
+    $('#sf-r-enviar').addEventListener('click', function () {
+      var e = $('#sf-r-empresa').value.trim().toUpperCase(), u = $('#sf-r-usuario').value.trim(), b = $('#sf-r-enviar');
+      if (!e || !u) { errorAcceso('Escribe el código de tu empresa y tu usuario.'); return; }
+      $('#sf-error').style.display = 'none'; b.disabled = true; b.textContent = 'Enviando…';
+      SF.api('solicitarClave', { empresa: e, usuario: u }).then(function (r) {
+        b.disabled = false; b.textContent = 'Avisar al administrador';
+        if (!r.ok) { errorAcceso(r.error || 'No se pudo enviar el aviso.'); return; }
+        $('#sf-ok').innerHTML = '<div class="sf-ok">✅ ' + esc(r.mensaje) + '</div>';
+        b.style.display = 'none';
+      }).catch(function (x) { b.disabled = false; b.textContent = 'Avisar al administrador'; errorAcceso('No se pudo contactar al servidor. (' + x.message + ')'); });
+    });
+    setTimeout(function () { $(emp ? '#sf-r-usuario' : '#sf-r-empresa').focus(); }, 80);
+  }
+
+  /* Entró con clave temporal: debe crear su contraseña antes de usar el sistema */
+  function vistaClaveNueva(temporal) {
+    var f = $('#sf-acceso .sf-form'); if (!f) return;
+    f.innerHTML =
+      '<h2>Crea tu contraseña nueva</h2>' +
+      '<p class="sf-sub">Entraste con una clave temporal. Escribe la contraseña que usarás de ahora en adelante (mínimo 6 caracteres).</p>' +
+      '<div class="sf-error" id="sf-error"></div>' +
+      '<div class="sf-campo"><label for="sf-n1">Contraseña nueva</label><input id="sf-n1" type="password" autocomplete="new-password"></div>' +
+      '<div class="sf-campo"><label for="sf-n2">Repite la contraseña nueva</label><input id="sf-n2" type="password" autocomplete="new-password"></div>' +
+      '<button class="sf-btn" id="sf-n-guardar">Guardar y entrar</button>';
+    var guardar = function () {
+      var a = $('#sf-n1').value, b = $('#sf-n2').value, btn = $('#sf-n-guardar');
+      if (a.length < 6) { errorAcceso('La contraseña debe tener al menos 6 caracteres.'); return; }
+      if (a !== b) { errorAcceso('Las contraseñas no coinciden.'); return; }
+      $('#sf-error').style.display = 'none'; btn.disabled = true; btn.textContent = 'Guardando…';
+      SF.api('cambiarPassword', { actual: temporal, nueva: a }).then(function (r) {
+        if (!r.ok) { btn.disabled = false; btn.textContent = 'Guardar y entrar'; errorAcceso(r.error || 'No se pudo guardar.'); return; }
+        btn.textContent = 'Cargando datos…';
+        return cargarYArrancar();
+      }).catch(function (x) { btn.disabled = false; btn.textContent = 'Guardar y entrar'; errorAcceso('No se pudo contactar al servidor. (' + x.message + ')'); });
+    };
+    $('#sf-n-guardar').addEventListener('click', guardar);
+    $('#sf-n2').addEventListener('keydown', function (e) { if (e.key === 'Enter') guardar(); });
+    setTimeout(function () { $('#sf-n1').focus(); }, 80);
   }
 
   var avisoLicencia = false;
@@ -346,6 +415,7 @@
       SF.rev = r.rev || 0;
       SF.fiscal = r.fiscal || {};
       SF.rolesInfo = r.roles || {};
+      SF.solicitudesClave = r.solicitudesClave || 0;
 
       window.__SF_DATA__ = normalizarDatos(r.data);
       animarCinta(SF.fiscal.prefijo + String(SF.fiscal.siguiente).padStart(8, '0'));
@@ -418,6 +488,21 @@
     observarDOM();
     SF.sync.arrancarPoll();
     aviso('Sesión iniciada como ' + SF.sesion.nombre + ' · ' + SF.sesion.rolLabel);
+    marcarSolicitudes(SF.solicitudesClave);
+    if (SF.solicitudesClave > 0) setTimeout(function () {
+      aviso('🔑 ' + (SF.solicitudesClave === 1 ? 'Un usuario pidió' : SF.solicitudesClave + ' usuarios pidieron') +
+            ' restablecer su contraseña. Míralo en «Usuarios y roles».', 'warning');
+    }, 1800);
+  }
+
+  function marcarSolicitudes(n) {
+    SF.solicitudesClave = n;
+    var it = document.querySelector('.nav-item[onclick*="usuarios"]');
+    if (!it) return;
+    var b = it.querySelector('.sf-nbadge');
+    if (!n) { if (b) b.remove(); return; }
+    if (!b) { b = document.createElement('span'); b.className = 'sf-nbadge'; it.appendChild(b); }
+    b.textContent = n; b.title = 'Solicitudes de contraseña';
   }
 
   /* ======================================================================
@@ -1136,6 +1221,7 @@
         '<div class="page-sub">Quién entra al sistema y qué puede hacer</div></div>' +
         '<div class="btn-group"><button class="btn btn-primary" id="sf-nuevo-usuario">+ Nuevo usuario</button></div>' +
       '</div>' +
+      '<div id="sf-solicitudes"></div>' +
       '<div class="cards-row-3" id="sf-roles-cards" style="margin-bottom:18px;"></div>' +
       '<div class="table-wrap"><table><thead><tr>' +
         '<th>Usuario</th><th>Nombre</th><th>Rol</th><th>Caja</th>' +
@@ -1234,6 +1320,7 @@
     var tb = $('#sf-tabla-usuarios');
     tb.innerHTML = '<tr><td colspan="7" style="text-align:center;padding:22px;">Cargando…</td></tr>';
 
+    cargarSolicitudes();
     SF.api('listarUsuarios', {}).then(function (r) {
       if (!r.ok) { tb.innerHTML = '<tr><td colspan="7">' + esc(r.error) + '</td></tr>'; return; }
       usuariosCache = r.usuarios || [];
@@ -1272,6 +1359,59 @@
       $$('#sf-tabla-usuarios [data-off]').forEach(function (b) {
         b.addEventListener('click', function () { desactivarUsuario(Number(b.dataset.off)); });
       });
+    });
+  }
+
+  /* Solicitudes de «olvidé mi contraseña» */
+  function cargarSolicitudes() {
+    var box = $('#sf-solicitudes');
+    if (!box || !SF.puede('usuario.editar')) return;
+    SF.api('solicitudesClave', {}).then(function (r) {
+      if (!r.ok) return;
+      var l = r.solicitudes || [];
+      marcarSolicitudes(l.length);
+      box.innerHTML = l.length ? '<div class="sf-sol"><h4>🔑 Piden restablecer su contraseña</h4>' + l.map(function (x) {
+        return '<div class="sf-sol-f"><div class="tx"><b>' + esc(x.nombre) + '</b> · ' + esc(x.usuario) +
+          '<small>' + esc(x.rolLabel) + ' · pidió el ' + esc(fechaCorta(x.fecha)) + '</small></div>' +
+          '<button class="btn btn-primary btn-xs" data-gen="' + x.id + '">Generar clave temporal</button>' +
+          '<button class="btn btn-ghost btn-xs" data-desc="' + x.id + '">Descartar</button></div>';
+      }).join('') + '</div>' : '';
+      $$('#sf-solicitudes [data-gen]').forEach(function (b) {
+        b.addEventListener('click', function () { atenderSolicitud(Number(b.dataset.gen), true); });
+      });
+      $$('#sf-solicitudes [data-desc]').forEach(function (b) {
+        b.addEventListener('click', function () {
+          if (confirm('¿Descartar esta solicitud? La contraseña del usuario no cambia.')) atenderSolicitud(Number(b.dataset.desc), false);
+        });
+      });
+    });
+  }
+
+  function atenderSolicitud(id, generar) {
+    SF.api('atenderSolicitud', { id: id, generar: generar }).then(function (r) {
+      if (!r.ok) { aviso(r.error || 'No se pudo atender la solicitud.', 'error'); cargarSolicitudes(); return; }
+      cargarSolicitudes();
+      if (!generar) { aviso('Solicitud descartada.'); return; }
+      var m = document.createElement('div');
+      m.className = 'modal-overlay open';
+      m.innerHTML = '<div class="modal" style="max-width:420px">' +
+        '<div class="modal-header"><div class="modal-title">🔑 Clave temporal</div></div>' +
+        '<p style="font-size:13px;color:var(--text2,#8ea6cc);margin:0">Dásela a <b>' + esc(r.nombre) + '</b> (usuario <b>' + esc(r.usuario) +
+          '</b>). Al entrar con ella deberá crear su contraseña nueva. No se vuelve a mostrar.</p>' +
+        '<div class="sf-clave-tmp">' + esc(r.clave) + '</div>' +
+        '<div class="modal-footer"><button class="btn btn-ghost" data-x="copiar">📋 Copiar</button>' +
+        '<button class="btn btn-primary" data-x="listo">Listo</button></div></div>';
+      document.body.appendChild(m);
+      m.addEventListener('click', function (e) {
+        var x = e.target.closest('[data-x]'); if (!x) return;
+        if (x.dataset.x === 'listo') m.remove();
+        if (x.dataset.x === 'copiar') {
+          var txt = 'Tu clave temporal de SarFact-VM\nUsuario: ' + r.usuario + '\nClave: ' + r.clave + '\nAl entrar te pedirá crear tu contraseña nueva.';
+          (navigator.clipboard ? navigator.clipboard.writeText(txt) : Promise.reject()).then(function () { aviso('Copiado'); },
+            function () { aviso('No se pudo copiar: selecciona la clave y cópiala', 'error'); });
+        }
+      });
+      cargarUsuarios();
     });
   }
 
@@ -1401,7 +1541,7 @@
         if (r && r.ok) {
           if (app) app.style.display = '';
           SF.sesion = r.sesion; SF.permisos = r.permisos || []; SF.rev = r.rev || 0;
-          SF.fiscal = r.fiscal || {}; SF.rolesInfo = r.roles || {};
+          SF.fiscal = r.fiscal || {}; SF.rolesInfo = r.roles || {}; SF.solicitudesClave = r.solicitudesClave || 0;
           window.__SF_DATA__ = normalizarDatos(r.data);
           arrancarNucleo();
         } else {
