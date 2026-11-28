@@ -71,7 +71,9 @@
     var item = $('.sidebar .nav-item.active');
     var tit = $('#sfm-seccion');
     if (item && tit) {
-      var txt = item.textContent.replace(/\s+/g, ' ').trim();
+      var copia = item.cloneNode(true);
+      Array.prototype.forEach.call(copia.querySelectorAll('.sf-nbadge'), function (b) { b.remove(); });   // sin el contador de avisos
+      var txt = copia.textContent.replace(/\s+/g, ' ').trim();
       if (tit.textContent !== txt) tit.textContent = txt;   // evita redibujos en bucle
     }
 
