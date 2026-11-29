@@ -814,6 +814,8 @@
 </style>
 <link rel="stylesheet" href="assets/sf-movil.css">
 <style id="sf-v72">
+.btn-wa{background:#16a34a;color:#fff;border:1px solid #15803d;}.btn-wa:hover{background:#15803d;}
+#modal-ver-factura .modal-footer{flex-wrap:wrap;}
 .exo-box{border:1px dashed var(--border2);border-radius:8px;padding:9px 12px;margin:-4px 0 12px;}
 .exo-chk{display:flex!important;align-items:center;gap:8px;font-size:12.5px!important;font-weight:700!important;color:var(--text)!important;cursor:pointer;margin:0!important;text-transform:none!important;letter-spacing:0!important;}
 .exo-chk input{width:auto!important;margin:0;}.exo-chk span{font-weight:400;color:var(--text3);font-size:11.5px;}
@@ -1843,6 +1845,8 @@ html[data-theme=light] .marca-molina .logo-m.claro{display:block}
     <div id="ver-factura-content"></div>
     <div class="modal-footer">
       <button class="btn btn-ghost" onclick="closeModal('modal-ver-factura')">Cerrar</button>
+      <button class="btn btn-ghost" onclick="descargarPDFFactura()">Descargar PDF</button>
+      <button class="btn btn-wa" onclick="enviarFacturaWhatsApp()">Enviar por WhatsApp</button>
       <button class="btn btn-primary" onclick="printFactura()">🖨 Imprimir</button>
     </div>
   </div>
@@ -2987,6 +2991,7 @@ function verFactura(id){
   `;
   document.getElementById('ver-factura-content').innerHTML=ticketHTML;
   window.__facturaVista=f.id;
+  cargarLibsPDF().catch(()=>{});
   // Pre-cargar área de impresión
   document.getElementById('print-ticket-area').innerHTML=`<div style="font-family:monospace;max-width:400px;margin:0 auto;padding:20px;font-size:12px;line-height:1.7;color:#000;background:#fff;">${ticketHTML}</div>`;
   openModal('modal-ver-factura');
@@ -4743,6 +4748,79 @@ function imprimirDocumento(html, formato){
   const imgs=[...d.images].filter(i=>!i.complete);
   if(!imgs.length) setTimeout(listo,60);
   else { let n=imgs.length; imgs.forEach(i=>{ i.onload=i.onerror=()=>{ if(--n===0) listo(); }; }); setTimeout(()=>{ if(n>0){ n=0; listo(); } },3000); }
+}
+
+/* ---------- PDF de la factura y envío por WhatsApp ---------- */
+let _libsPDF=null;
+function cargarLibsPDF(){
+  if(_libsPDF) return _libsPDF;
+  const cargar=src=>new Promise((ok,mal)=>{ const sc=document.createElement('script'); sc.src=src; sc.onload=ok; sc.onerror=()=>mal(new Error('sin conexión para preparar el PDF')); document.head.appendChild(sc); });
+  _libsPDF=Promise.all([
+    window.html2canvas?null:cargar('https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js'),
+    window.jspdf?null:cargar('https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js')
+  ]).catch(e=>{ _libsPDF=null; throw e; });
+  return _libsPDF;
+}
+async function pdfFactura(f){
+  await cargarLibsPDF();
+  const ifr=document.createElement('iframe');
+  ifr.style.cssText='position:fixed;left:-10000px;top:0;width:816px;height:1056px;border:0;background:#fff';
+  document.body.appendChild(ifr);
+  try{
+    const d=ifr.contentDocument; d.open(); d.write(documentoFactura(f,'carta')); d.close();
+    d.body.style.padding='44px';
+    await Promise.all([...d.images].map(i=>i.complete?null:new Promise(r=>{ i.onload=i.onerror=r; })));
+    await new Promise(r=>setTimeout(r,120));
+    const lienzo=await window.html2canvas(d.body,{scale:2,backgroundColor:'#ffffff',width:816,windowWidth:816,logging:false});
+    const {jsPDF}=window.jspdf; const pdf=new jsPDF({unit:'pt',format:'letter',compress:true});
+    const W=pdf.internal.pageSize.getWidth(), H=pdf.internal.pageSize.getHeight();
+    const alto=lienzo.height*W/lienzo.width, img=lienzo.toDataURL('image/jpeg',0.92);
+    let y=0; pdf.addImage(img,'JPEG',0,y,W,alto);
+    for(let resto=alto-H; resto>1; resto-=H){ y-=H; pdf.addPage(); pdf.addImage(img,'JPEG',0,y,W,alto); }
+    pdf.setProperties({title:(f.tipoDoc==='recibo'?'Recibo ':'Factura ')+f.numero, creator:'SarFact-VM'});
+    return pdf.output('blob');
+  } finally { ifr.remove(); }
+}
+function nombrePDF(f){ return (f.tipoDoc==='recibo'?'Recibo-':'Factura-')+String(f.numero||f.id).replace(/[^\w-]/g,'')+'.pdf'; }
+function bajarArchivo(blob,nombre){
+  const a=document.createElement('a'); a.href=URL.createObjectURL(blob); a.download=nombre;
+  document.body.appendChild(a); a.click(); setTimeout(()=>{ URL.revokeObjectURL(a.href); a.remove(); },4000);
+}
+async function descargarPDFFactura(){
+  const f=data.facturas.find(x=>x.id===window.__facturaVista); if(!f) return;
+  toast('Preparando el PDF…','info');
+  try{ bajarArchivo(await pdfFactura(f), nombrePDF(f)); toast('✅ PDF descargado'); }
+  catch(e){ toast('❌ No se pudo crear el PDF ('+e.message+')','error'); }
+}
+async function enviarFacturaWhatsApp(){
+  const f=data.facturas.find(x=>x.id===window.__facturaVista); if(!f) return;
+  const cli=cliDoc(f), emp=data.empresa||{}, esRec=f.tipoDoc==='recibo';
+  const saludo=(!cli.nombre||cli.nombre==='Consumidor Final')?'Hola':'Hola '+(cli.tipo==='natural'?String(cli.nombre).split(/\s+/)[0]:cli.nombre);
+  const texto=`${saludo}, le enviamos su ${esRec?'recibo':'factura'} N° ${f.numero} por ${L(totalFactura(f))}. ¡Gracias por su compra!\n— ${emp.nombreComercial||emp.nombre||''}`;
+  toast('Preparando el PDF…','info');
+  let blob; try{ blob=await pdfFactura(f); }catch(e){ toast('❌ No se pudo crear el PDF ('+e.message+')','error'); return; }
+  const nombre=nombrePDF(f), archivo=new File([blob],nombre,{type:'application/pdf'});
+  // Celular: se comparte el PDF directo (el usuario elige WhatsApp y el contacto)
+  if(navigator.canShare && navigator.canShare({files:[archivo]})){
+    const compartir=()=>navigator.share({files:[archivo],text:texto,title:nombre});
+    try{ await compartir(); return; }
+    catch(e){
+      if(e && e.name==='AbortError') return;
+      if(await SFD.confirmar('El PDF está listo para compartir.',{titulo:'Enviar '+(esRec?'recibo':'factura'),si:'Compartir',icono:'ok'})){
+        try{ await compartir(); return; }catch(e2){ if(e2 && e2.name==='AbortError') return; }
+      }
+    }
+  }
+  // Computadora: se descarga el PDF y se abre WhatsApp con el mensaje listo
+  bajarArchivo(blob,nombre);
+  let tel=(data.clientes.find(c=>c.id===f.clienteId)||{}).tel||'';
+  if(!tel){
+    tel=await SFD.pedir('Escribe el WhatsApp del cliente, o déjalo vacío para elegir el contacto dentro de WhatsApp.',{titulo:'Enviar por WhatsApp',placeholder:'Ej.: 9999-9999',requerido:false,si:'Abrir WhatsApp',icono:'info'});
+    if(tel===null) return;
+  }
+  let dig=String(tel).replace(/\D/g,''); if(dig.length===8) dig='504'+dig;
+  window.open('https://wa.me/'+dig+'?text='+encodeURIComponent(texto),'_blank');
+  SFD.aviso('El PDF «'+nombre+'» se descargó en tu computadora. En el chat de WhatsApp que se abrió, toca el clip 📎 y adjúntalo antes de enviar.',{titulo:'Adjunta el PDF',icono:'info'});
 }
 
 async function printFactura(){

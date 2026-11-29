@@ -1,4 +1,4 @@
 {
-  "version": "7.5.1",
-  "novedades": "La factura impresa siempre muestra los datos del adquirente exonerado."
+  "version": "7.6.0",
+  "novedades": "Descarga la factura en PDF y envíala por WhatsApp."
 }
