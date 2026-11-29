@@ -11,7 +11,7 @@ import { molina, claveNueva } from './molina.ts';
 
 const sql = postgres(Deno.env.get('SUPABASE_DB_URL')!, { prepare: false, max: 4, idle_timeout: 20 });
 
-const APP = { nombre: 'SarFact-VM', version: '7.3.0', sesionHoras: 12, maxIntentos: 5, bloqueoMinutos: 15, bitacoraMax: 1500 };
+const APP = { nombre: 'SarFact-VM', version: '7.5.0', sesionHoras: 12, maxIntentos: 5, bloqueoMinutos: 15, bitacoraMax: 1500 };
 const ZONA = 'America/Tegucigalpa';
 const MAX_CUERPO = 3_000_000;      // bytes por petición
 const MAX_DOC = 400_000;           // bytes por documento
@@ -21,7 +21,7 @@ const COLECCIONES: Record<string, string[]> = {
   clientes: ['id','nombre','rtn','tipo','exento','email','tel','ciudad','depto','dir'],
   facturas: ['id','numero','fecha','clienteId','estado','metodoPago','refPago','montoPagado','vencimiento','clienteExentoSnap',
              'terceraEdad','subtotal','isv','total','usuario','terminal','items','pagos','obs','anuladaPor','anuladaEl','motivoAnulacion',
-             'clienteNombre','clienteRtn','tipoDoc'],
+             'clienteNombre','clienteRtn','tipoDoc','exoOrden','exoConstancia','exoSag'],
   compras: ['id','fecha','prodId','prodCodigo','prodNombre','qty','costo','total','proveedor','ref','obs','pago','usuario'],
   cuentasPorCobrar: ['id','facturaId','numero','clienteId','clienteNombre','clienteRtn','fechaEmision','fechaVencimiento','totalOriginal','saldo','abonos'],
   historialArqueos: ['id','turno','fecha','apertura','cierre','cajero','usuario','terminal','fondoInicial','totalIngresos','totalEgresos',

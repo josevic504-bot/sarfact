@@ -17,7 +17,7 @@
 
   var CFG = window.SF_CONFIG || {};
   var SF = window.SF = {
-    version: '7.4.0',
+    version: '7.5.0',
     token: null,
     sesion: null,
     permisos: [],
@@ -1266,7 +1266,7 @@
     facturas:         ['id','numero','fecha','clienteId','estado','metodoPago','refPago','montoPagado',
                        'vencimiento','clienteExentoSnap','terceraEdad','subtotal','isv','total',
                        'usuario','terminal','items','pagos','obs','anuladaPor','anuladaEl','motivoAnulacion',
-                       'clienteNombre','clienteRtn','tipoDoc'],
+                       'clienteNombre','clienteRtn','tipoDoc','exoOrden','exoConstancia','exoSag'],
     compras:          ['id','fecha','prodId','prodCodigo','prodNombre','qty','costo','total',
                        'proveedor','ref','obs','pago','usuario'],
     cuentasPorCobrar: ['id','facturaId','numero','clienteId','clienteNombre','clienteRtn','fechaEmision','fechaVencimiento',
