@@ -4640,8 +4640,9 @@ function htmlFacturaImpresa(f, formato){
               :f.estado==='credito'?'Crédito'+(f.vencimiento?' · vence '+t(f.vencimiento):''):({efectivo:'Efectivo',tarjeta:'Tarjeta',transferencia:'Transferencia',cheque:'Cheque'}[f.metodoPago]||t(f.metodoPago||'')));
   const cliNom=cli.libre && (!cli.nombre||cli.nombre==='Consumidor Final') ? 'CONSUMIDOR FINAL' : t(cli.nombre);
   const cliRtn=cli.rtn && cli.rtn!=='—' ? t(cli.rtn) : '';
-  const exoHTML = (exentoCli && !esRecibo) ? (formato==='ticket'
-      ? `<div class="exo">Venta exonerada<br>Orden de compra exenta: <b>${t(f.exoOrden||'—')}</b><br>Constancia reg. exonerados: <b>${t(f.exoConstancia||'—')}</b>${f.exoSag?'<br>Registro SAG: <b>'+t(f.exoSag)+'</b>':''}</div>`
+  // Los datos de exoneración siempre se imprimen en la factura (vacíos si la venta no es exonerada)
+  const exoHTML = !esRecibo ? (formato==='ticket'
+      ? `<div class="exo">Datos del adquirente exonerado<br>N° orden de compra exenta: <b>${t(f.exoOrden||'—')}</b><br>N° constancia reg. exonerados: <b>${t(f.exoConstancia||'—')}</b><br>N° registro SAG: <b>${t(f.exoSag||'—')}</b></div>`
       : `<div class="exo"><div><span>N° orden de compra exenta</span><b>${t(f.exoOrden||'—')}</b></div><div><span>N° constancia de registro de exonerados</span><b>${t(f.exoConstancia||'—')}</b></div><div><span>N° registro SAG</span><b>${t(f.exoSag||'—')}</b></div></div>`) : '';
   const linea=(k,v,fuerte)=>`<tr${fuerte?' class="fz"':''}><td>${k}</td><td>${v}</td></tr>`;
   const totales = esRecibo
@@ -4698,7 +4699,7 @@ function htmlFacturaImpresa(f, formato){
     .sf-imp .pie{margin-top:18px;border-top:1px solid #999;padding-top:6px;display:flex;justify-content:space-between;font-size:10px;color:#444}
     .sf-imp .anul{display:inline-block;font-weight:bold;font-size:15px;border:2px solid #111;padding:2px 10px;margin-top:4px;letter-spacing:2px}
     .sf-imp .exo{display:grid;grid-template-columns:1fr;gap:6px;max-width:330px;border:1px solid #999;border-radius:6px;padding:8px 10px;margin-top:12px;font-size:10.5px}
-    .sf-imp .exo::before{content:'Venta exonerada';font-weight:bold;font-size:10px;text-transform:uppercase;letter-spacing:.6px}
+    .sf-imp .exo::before{content:'Datos del adquirente exonerado';font-weight:bold;font-size:10px;text-transform:uppercase;letter-spacing:.6px}
     .sf-imp .exo span{display:block;color:#555;font-size:9.5px;text-transform:uppercase;letter-spacing:.4px}`;
   const itemsHTML = formato==='ticket'
     ? `<table class="it"><tr><th>Descripción</th><th class="n">Total</th></tr>${filas.map(r=>`<tr><td>${t(r.nom)}<br>${r.q} x ${L(r.pu)}${r.d>0?' · desc. '+L(r.d):''}</td><td class="n">${L(r.tot)}</td></tr>`).join('')}</table>`

@@ -17,7 +17,7 @@
 
   var CFG = window.SF_CONFIG || {};
   var SF = window.SF = {
-    version: '7.5.0',
+    version: '7.5.1',
     token: null,
     sesion: null,
     permisos: [],
