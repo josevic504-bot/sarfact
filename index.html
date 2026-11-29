@@ -9,7 +9,8 @@
 <meta name="apple-mobile-web-app-title" content="SarFact-VM">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <link rel="manifest" href="manifest.webmanifest">
-<link rel="icon" href="assets/icono-192.png">
+<link rel="icon" type="image/png" sizes="32x32" href="assets/favicon-32.png">
+<link rel="icon" type="image/png" sizes="192x192" href="assets/icono-192.png">
 <link rel="apple-touch-icon" href="assets/icono-180.png">
 <title>SarFact-VM — Facturación Honduras</title>
 <link href="https://fonts.googleapis.com/css2?family=Syne:wght@400;600;700;800&family=JetBrains+Mono:wght@400;500;600&family=Nunito:wght@300;400;500;600;700&display=swap" rel="stylesheet">
@@ -849,7 +850,7 @@ html[data-theme=light] .marca-molina .logo-m.claro{display:block}
 <div class="sidebar">
   <div class="logo" style="position:relative;">
     <button type="button" class="tema-btn tema-sidebar" onclick="toggleTheme()" title="Cambiar a modo claro u oscuro" aria-label="Cambiar tema">☀️</button>
-    <div class="logo-badge">SAR HN</div>
+    <div class="logo-badge">HONDURAS</div>
     <div class="logo-text">SarFact<span style="color:var(--accent)">VM</span></div>
     <div class="logo-sub">Facturación Honduras</div>
   </div>
@@ -2795,11 +2796,11 @@ function guardarFactura(){
   toast('✅ '+(f.tipoDoc==='recibo'?'Recibo':'Factura')+' guardado: '+f.numero+(f.estado==='credito'?' — Registrado en Cuentas por Cobrar':''));
 }
 
-function anularFactura(id){
-  const pin=prompt('🔒 Ingresa el PIN de seguridad para anular esta factura:');
+async function anularFactura(id){
+  const pin=!getPIN()?'':await SFD.pedir('Escribe tu PIN de seguridad para anular esta factura.',{titulo:'Anular factura',tipo:'password',placeholder:'PIN',si:'Continuar'});
   if(pin===null) return;
   if(pin!==getPIN()){ toast('❌ PIN incorrecto. Factura NO anulada.','error'); return; }
-  if(!confirm('¿Anular esta factura? El stock de los productos será restituido.')) return;
+  if(!await SFD.confirmar('El stock de los productos será restituido. La factura queda en el historial como anulada.',{titulo:'¿Anular esta factura?',si:'Anular factura',peligro:true})) return;
   const f=data.facturas.find(f=>f.id===id);
   if(!f) return;
   const eraP=f.estado==='pagada';
@@ -2825,14 +2826,14 @@ function anularFactura(id){
   renderFacturas();
 }
 
-function eliminarFacturaPIN(id){
-  const pin=prompt('🔒 Ingresa el PIN de seguridad para eliminar esta factura:');
+async function eliminarFacturaPIN(id){
+  const pin=!getPIN()?'':await SFD.pedir('Escribe tu PIN de seguridad para eliminar esta factura.',{titulo:'Eliminar factura',tipo:'password',placeholder:'PIN',si:'Continuar'});
   if(pin===null) return; // Cancelado
   if(pin!==getPIN()){
     toast('❌ PIN incorrecto. Factura NO eliminada.','error');
     return;
   }
-  if(!confirm('¿ELIMINAR factura definitivamente? Esta acción es irreversible.')) return;
+  if(!await SFD.confirmar('Esta acción no se puede deshacer.',{titulo:'¿Eliminar la factura definitivamente?',si:'Eliminar',peligro:true})) return;
   data.facturas=data.facturas.filter(f=>f.id!==id);
   saveData();
   renderFacturas();
@@ -3042,11 +3043,11 @@ function editarProducto(id){
   calcMargen();
   openModal('modal-producto');
 }
-function eliminarProducto(id){
-  const pin=prompt('🔒 Ingresa el PIN de seguridad para eliminar este producto:');
+async function eliminarProducto(id){
+  const pin=!getPIN()?'':await SFD.pedir('Escribe tu PIN de seguridad para eliminar este producto.',{titulo:'Eliminar producto',tipo:'password',placeholder:'PIN',si:'Continuar'});
   if(pin===null) return;
   if(pin!==getPIN()){ toast('❌ PIN incorrecto. Producto NO eliminado.','error'); return; }
-  if(!confirm('¿Eliminar producto? Esta acción es irreversible.')) return;
+  if(!await SFD.confirmar('Esta acción no se puede deshacer.',{titulo:'¿Eliminar este producto?',si:'Eliminar',peligro:true})) return;
   data.productos=data.productos.filter(p=>p.id!==id);
   saveData();
   renderInventario();
@@ -3102,7 +3103,7 @@ function abrirNuevoCliente(){
   adjustRtnField('natural');
   openModal('modal-cliente');
 }
-function guardarCliente(){
+async function guardarCliente(){
   const c={id:editingCli||data.nextCliId,nombre:document.getElementById('c-nombre').value.trim(),rtn:document.getElementById('c-rtn').value.trim(),tipo:document.getElementById('c-tipo').value,exento:document.getElementById('c-exento').value,email:document.getElementById('c-email').value.trim(),tel:document.getElementById('c-tel').value.trim(),ciudad:document.getElementById('c-ciudad').value.trim(),depto:document.getElementById('c-depto').value,dir:document.getElementById('c-dir').value.trim()};
   if(!c.nombre){toast('⚠ El nombre del cliente es requerido','error');return;}
   // Validar RTN: 13 dígitos para persona natural, 14 para jurídica (excepto extranjeros)
@@ -3111,7 +3112,7 @@ function guardarCliente(){
     const regex = c.tipo==='natural' ? /^\d{13}$/ : /^\d{14}$/;
     if(!regex.test(c.rtn)){
       const tipoLabel = c.tipo==='natural' ? 'Persona Natural (13 dígitos)' : 'Persona Jurídica (14 dígitos)';
-      if(!confirm(`⚠ RTN "${c.rtn}" no tiene el formato correcto para ${tipoLabel}.\n\nSAR Honduras exige:\n• Persona Natural: 13 dígitos\n• Persona Jurídica: 14 dígitos\n\n¿Guardar de todas formas?`)) return;
+      if(!await SFD.confirmar(`El RTN "${c.rtn}" no tiene el formato de ${tipoLabel}.\n\nPersona Natural: 13 dígitos · Persona Jurídica: 14 dígitos.`,{titulo:'RTN con formato distinto',si:'Guardar de todas formas',no:'Corregir',icono:'peligro'})) return;
     }
   }
   if(editingCli){data.clientes[data.clientes.findIndex(x=>x.id===editingCli)]=c;editingCli=null;}
@@ -3136,11 +3137,11 @@ function editarCliente(id){
   document.getElementById('c-dir').value=c.dir;
   openModal('modal-cliente');
 }
-function eliminarCliente(id){
-  const pin=prompt('🔒 Ingresa el PIN de seguridad para eliminar este cliente:');
+async function eliminarCliente(id){
+  const pin=!getPIN()?'':await SFD.pedir('Escribe tu PIN de seguridad para eliminar este cliente.',{titulo:'Eliminar cliente',tipo:'password',placeholder:'PIN',si:'Continuar'});
   if(pin===null) return;
   if(pin!==getPIN()){ toast('❌ PIN incorrecto. Cliente NO eliminado.','error'); return; }
-  if(!confirm('¿Eliminar cliente? Esta acción es irreversible.')) return;
+  if(!await SFD.confirmar('Esta acción no se puede deshacer.',{titulo:'¿Eliminar este cliente?',si:'Eliminar',peligro:true})) return;
   data.clientes=data.clientes.filter(c=>c.id!==id);
   saveData();
   renderClientes();
@@ -3430,8 +3431,8 @@ function calcArqueo(){
   }
 }
 
-function resetConteo(){
-  if(!confirm('¿Limpiar todos los conteos?')) return;
+async function resetConteo(){
+  if(!await SFD.confirmar('Los billetes y monedas contados volverán a cero.',{titulo:'¿Limpiar el conteo?',si:'Limpiar'})) return;
   BILLETES.forEach(d=>{ data.arqueoActual.billetes[d]=0; });
   MONEDAS.forEach(d=>{ data.arqueoActual.monedas[d]=0; });
   renderArqueo();
@@ -3467,9 +3468,9 @@ function guardarMovimiento(){
   toast(`✅ ${tipo==='ingreso'?'Ingreso':'Egreso'} de ${L(monto)} registrado`);
 }
 
-function cerrarArqueo(){
+async function cerrarArqueo(){
   if(!turnoAbierto()){ toast('No hay turno abierto','error'); return; }
-  if(!confirm('¿Cerrar caja y registrar este arqueo en el historial?')) return;
+  if(!await SFD.confirmar('El arqueo quedará registrado en el historial con tu usuario.',{titulo:'¿Cerrar la caja?',si:'Cerrar caja'})) return;
   const a=data.arqueoActual;
   const ingresos=a.movimientos.filter(m=>m.tipo==='ingreso').reduce((s,m)=>s+m.monto,0);
   const egresos=a.movimientos.filter(m=>m.tipo==='egreso').reduce((s,m)=>s+m.monto,0);
@@ -4422,8 +4423,8 @@ function handleLogoUpload(event){
   event.target.value='';
 }
 
-function eliminarLogo(){
-  if(!confirm('¿Eliminar el logo de la empresa?')) return;
+async function eliminarLogo(){
+  if(!await SFD.confirmar('Las facturas se imprimirán sin logo hasta que subas otro.',{titulo:'¿Quitar el logo de la empresa?',si:'Quitar logo'})) return;
   data.empresa.logo = '';
   saveData();
   renderLogoPreview('');
@@ -4514,23 +4515,18 @@ renderDashboard();
 // ============================================================
 // PAGAR / ELIMINAR / IMPRIMIR FACTURA
 // ============================================================
-function pagarFactura(id){
+async function pagarFactura(id){
   const f=data.facturas.find(x=>x.id===id);
   if(!f||(f.estado!=='credito'&&f.estado!=='pendiente')) return;
 
   const metodos={'1':'efectivo','2':'tarjeta','3':'transferencia','4':'cheque'};
-  const opcion=prompt(
-    '¿Cómo se recibió el pago?\n\n' +
-    '1 — 💵 Efectivo\n' +
-    '2 — 💳 Tarjeta (Débito / Crédito)\n' +
-    '3 — 🏦 Transferencia\n' +
-    '4 — 📄 Cheque\n\n' +
-    'Ingresa el número (Enter = Efectivo):'
-  );
+  const opcion=await SFD.elegir('Factura '+f.numero+' · L '+Number(totalFactura(f)).toLocaleString('en-US',{minimumFractionDigits:2,maximumFractionDigits:2}),[
+    {v:'1',t:'Efectivo'},{v:'2',t:'Tarjeta',d:'Débito o crédito'},{v:'3',t:'Transferencia'},{v:'4',t:'Cheque'}
+  ],{titulo:'¿Cómo se recibió el pago?'});
   if(opcion===null) return;
   const metodoPago = metodos[opcion.trim()] || 'efectivo';
   const label={efectivo:'💵 Efectivo',tarjeta:'💳 Tarjeta',transferencia:'🏦 Transferencia',cheque:'📄 Cheque'}[metodoPago]||metodoPago;
-  if(!confirm(`¿Marcar factura ${f.numero} como PAGADA con ${label}?`)) return;
+  if(!await SFD.confirmar(`Se registrará el cobro con ${label.replace(/^\S+\s/,'')} en la caja del turno.`,{titulo:`¿Marcar la factura ${f.numero} como pagada?`,si:'Marcar como pagada'})) return;
 
   const total=totalFactura(f);
   f.estado='pagada';
@@ -4865,8 +4861,8 @@ function guardarCajero(){
   toast('✅ Cajero guardado');
 }
 
-function eliminarCajero(id){
-  const pass=prompt('🔒 Contraseña de administrador:');
+async function eliminarCajero(id){
+  const pass=await SFD.pedir('Escribe la contraseña de administrador.',{titulo:'Eliminar cajero',tipo:'password'});
   if(pass===null) return;
   if(pass!==getAdminPass()){ toast('❌ Contraseña incorrecta','error'); return; }
   data.cajeros=data.cajeros.filter(c=>c.id!==id);
@@ -5274,13 +5270,13 @@ function restaurarBackup(event){
   const file = event.target.files[0];
   if(!file) return;
   const reader = new FileReader();
-  reader.onload = function(e){
+  reader.onload = async function(e){
     try{
       const parsed = JSON.parse(e.target.result);
       if(!parsed.facturas || !parsed.clientes || !parsed.productos || !parsed.empresa){
         toast('❌ Archivo inválido: no es un respaldo de SarFact-VM','error'); return;
       }
-      if(!confirm(`¿Restaurar backup?\n\nEsto reemplazará TODOS los datos actuales con:\n• ${parsed.facturas.length} facturas\n• ${parsed.clientes.length} clientes\n• ${parsed.productos.length} productos\n\n¡Esta acción NO se puede deshacer!`)) return;
+      if(!await SFD.confirmar(`Se reemplazarán TODOS los datos actuales con ${parsed.facturas.length} facturas, ${parsed.clientes.length} clientes y ${parsed.productos.length} productos. Esta acción no se puede deshacer.`,{titulo:'¿Restaurar este respaldo?',si:'Restaurar',peligro:true})) return;
       // Migración: asegurar campos requeridos
       if(!parsed.seguridad) parsed.seguridad={pin:'1234',adminPass:'admin1234'};
       if(!parsed.compras) parsed.compras=[];
@@ -5348,11 +5344,11 @@ function descargarAutoBackup(i){
   URL.revokeObjectURL(url);
 }
 
-function restaurarAutoBackup(i){
+async function restaurarAutoBackup(i){
   const backups = JSON.parse(localStorage.getItem(BACKUP_KEY)||'[]');
   const b = backups[i]; if(!b) return;
   const fecha = new Date(b.ts).toLocaleString('es-HN');
-  if(!confirm(`¿Restaurar el backup automático del:\n${fecha}\n\n• ${b.nFacturas} facturas · ${b.nClientes} clientes · ${b.nProductos} productos\n\n⚠ Esto reemplazará los datos actuales.`)) return;
+  if(!await SFD.confirmar(`Copia del ${fecha}: ${b.nFacturas} facturas · ${b.nClientes} clientes · ${b.nProductos} productos. Reemplazará los datos actuales.`,{titulo:'¿Restaurar esta copia automática?',si:'Restaurar',peligro:true})) return;
   try{
     data = JSON.parse(b.payload);
     saveData();
@@ -5365,11 +5361,11 @@ function restaurarAutoBackup(i){
 // ============================================================
 // BORRAR TODO CON PIN
 // ============================================================
-function borrarTodoConPin(){
-  const pass = prompt('🔒 Ingresa la CONTRASEÑA DE ADMINISTRADOR para borrar TODOS los datos:');
+async function borrarTodoConPin(){
+  const pass = await SFD.pedir('Escribe la contraseña de administrador para borrar TODOS los datos.',{titulo:'Borrar todos los datos',tipo:'password',icono:'peligro'});
   if(pass===null) return;
   if(pass!==getAdminPass()){ toast('❌ Contraseña de administrador incorrecta','error'); return; }
-  if(!confirm('⚠ ¿BORRAR ABSOLUTAMENTE TODOS LOS DATOS?\n\nFacturas, clientes, productos, arqueos... TODO.\n\nEsta acción es IRREVERSIBLE.')) return;
+  if(!await SFD.confirmar('Facturas, clientes, productos y arqueos. Esta acción no se puede deshacer.',{titulo:'¿Borrar absolutamente todos los datos?',si:'Borrar todo',peligro:true})) return;
 
   // Limpiar todo localStorage de esta app
   localStorage.removeItem('sarfact_hn_v5');

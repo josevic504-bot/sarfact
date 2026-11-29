@@ -44,6 +44,138 @@
     if (CFG.DEBUG) console.log.apply(console, ['[SF]'].concat([].slice.call(arguments)));
   }
 
+  /* ======================================================================
+     DIÁLOGOS PROPIOS (reemplazan alert / confirm / prompt del navegador)
+     SFD.confirmar(msg, {titulo, si, no, peligro})  → Promise<boolean>
+     SFD.pedir(msg, {titulo, tipo:'password'|'text', placeholder, si}) → Promise<string|null>
+     SFD.aviso(msg, {titulo, tipo})                 → Promise<void>
+     SFD.elegir(msg, [{v, t, d}], {titulo})          → Promise<valor|null>
+     SFD.formulario({titulo, mensaje, campos:[{id,label,tipo}], si}) → Promise<{id:valor}|null>
+     ====================================================================== */
+  var SFD = (function () {
+    var ICO = {
+      pregunta: '<path d="M12 22a10 10 0 1 0 0-20 10 10 0 0 0 0 20Z"/><path d="M9.1 9a3 3 0 0 1 5.8 1c0 2-3 3-3 3"/><path d="M12 17h.01"/>',
+      peligro:  '<path d="m10.3 3.9-8.5 14.7A2 2 0 0 0 3.5 21.5h17a2 2 0 0 0 1.7-2.9L13.7 3.9a2 2 0 0 0-3.4 0Z"/><path d="M12 9v4"/><path d="M12 17h.01"/>',
+      info:     '<path d="M12 22a10 10 0 1 0 0-20 10 10 0 0 0 0 20Z"/><path d="M12 16v-4"/><path d="M12 8h.01"/>',
+      clave:    '<rect x="3" y="11" width="18" height="11" rx="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/>',
+      ok:       '<path d="M12 22a10 10 0 1 0 0-20 10 10 0 0 0 0 20Z"/><path d="m9 12 2 2 4-4"/>'
+    };
+    function txt(m) { return esc(String(m == null ? '' : m)).replace(/\n/g, '<br>'); }
+    function abrir(o) {
+      return new Promise(function (resolver) {
+        var capa = document.createElement('div');
+        capa.className = 'sfd-capa';
+        var campos = o.campos || [];
+        var ico = ICO[o.icono] || ICO.pregunta;
+        capa.innerHTML =
+          '<div class="sfd-caja ' + (o.icono === 'peligro' ? 'peligro' : '') + '" role="dialog" aria-modal="true">' +
+            '<div class="sfd-cab"><span class="sfd-ico"><svg viewBox="0 0 24 24">' + ico + '</svg></span>' +
+              '<h3>' + txt(o.titulo || '') + '</h3></div>' +
+            (o.mensaje ? '<p class="sfd-msg">' + txt(o.mensaje) + '</p>' : '') +
+            campos.map(function (c, i) {
+              return '<label class="sfd-campo"><span>' + txt(c.label || '') + '</span>' +
+                '<input data-i="' + i + '" type="' + (c.tipo || 'text') + '" placeholder="' + esc(c.placeholder || '') + '"' +
+                (c.tipo === 'password' ? ' autocomplete="new-password"' : ' autocomplete="off"') + '></label>';
+            }).join('') +
+            (o.opciones ? '<div class="sfd-ops">' + o.opciones.map(function (op, i) {
+              return '<button type="button" class="sfd-op" data-op="' + i + '"><b>' + txt(op.t) + '</b>' +
+                (op.d ? '<small>' + txt(op.d) + '</small>' : '') + '</button>';
+            }).join('') + '</div>' : '') +
+            '<div class="sfd-err"></div>' +
+            '<div class="sfd-pie">' +
+              (o.no === false ? '' : '<button type="button" class="sfd-btn sec" data-r="no">' + txt(o.no || 'Cancelar') + '</button>') +
+              (o.opciones ? '' : '<button type="button" class="sfd-btn ' + (o.icono === 'peligro' ? 'rojo' : 'pri') + '" data-r="si">' + txt(o.si || 'Aceptar') + '</button>') +
+            '</div>' +
+          '</div>';
+        document.body.appendChild(capa);
+        var cerrado = false;
+        function fin(v) {
+          if (cerrado) return; cerrado = true;
+          document.removeEventListener('keydown', teclas, true);
+          capa.classList.add('fuera');
+          setTimeout(function () { capa.remove(); }, 160);
+          resolver(v);
+        }
+        function aceptar() {
+          if (!campos.length) { fin(true); return; }
+          var r = {}, falta = false;
+          campos.forEach(function (c, i) {
+            var v = capa.querySelector('input[data-i="' + i + '"]').value;
+            if (c.requerido !== false && !v) falta = true;
+            r[c.id || i] = v;
+          });
+          if (falta) { capa.querySelector('.sfd-err').textContent = o.errorVacio || 'Completa los datos.'; return; }
+          if (o.validar) { var e = o.validar(r); if (e) { capa.querySelector('.sfd-err').textContent = e; return; } }
+          fin(r);
+        }
+        function teclas(e) {
+          if (e.key === 'Escape') { e.preventDefault(); e.stopPropagation(); fin(null); }
+          else if (e.key === 'Enter' && !o.opciones && e.target.tagName !== 'BUTTON') { e.preventDefault(); e.stopPropagation(); aceptar(); }
+        }
+        document.addEventListener('keydown', teclas, true);
+        capa.addEventListener('click', function (e) {
+          var op = e.target.closest('[data-op]');
+          if (op) { fin(o.opciones[Number(op.dataset.op)].v); return; }
+          var b = e.target.closest('[data-r]');
+          if (b) { if (b.dataset.r === 'si') aceptar(); else fin(null); return; }
+          if (e.target === capa && o.no !== false) fin(null);
+        });
+        setTimeout(function () {
+          var p = capa.querySelector('input') || capa.querySelector('.sfd-op') || capa.querySelector('[data-r="si"]') || capa.querySelector('[data-r="no"]');
+          if (p) p.focus();
+        }, 60);
+      });
+    }
+    return {
+      confirmar: function (msg, o) {
+        o = o || {};
+        return abrir({ titulo: o.titulo || '¿Continuar?', mensaje: msg, si: o.si, no: o.no, icono: o.peligro ? 'peligro' : (o.icono || 'pregunta') })
+          .then(function (v) { return v === true; });
+      },
+      pedir: function (msg, o) {
+        o = o || {};
+        return abrir({ titulo: o.titulo || 'Escribe el dato', mensaje: msg, si: o.si || 'Aceptar', icono: o.icono || (o.tipo === 'password' ? 'clave' : 'info'),
+                       campos: [{ id: 'v', label: o.label || '', tipo: o.tipo || 'text', placeholder: o.placeholder || '', requerido: o.requerido }] })
+          .then(function (r) { return r ? r.v : null; });
+      },
+      aviso: function (msg, o) {
+        o = o || {};
+        return abrir({ titulo: o.titulo || 'Aviso', mensaje: msg, si: o.si || 'Entendido', no: false, icono: o.icono || 'info' }).then(function () {});
+      },
+      elegir: function (msg, opciones, o) {
+        o = o || {};
+        return abrir({ titulo: o.titulo || 'Elige una opción', mensaje: msg, opciones: opciones, icono: o.icono || 'pregunta' });
+      },
+      formulario: function (o) { return abrir(o); }
+    };
+  })();
+  window.SFD = SFD;
+
+  /* Íconos de línea del menú (24×24, trazo) */
+  var ICONOS_MENU = {
+    dashboard:  '<rect x="3" y="3" width="7" height="9" rx="1.5"/><rect x="14" y="3" width="7" height="5" rx="1.5"/><rect x="14" y="12" width="7" height="9" rx="1.5"/><rect x="3" y="16" width="7" height="5" rx="1.5"/>',
+    facturas:   '<path d="M5 2v20l2.5-1.5L10 22l2-1.5 2 1.5 2.5-1.5L19 22V2l-2.5 1.5L14 2l-2 1.5L10 2 7.5 3.5Z"/><path d="M9 8h6"/><path d="M9 12h6"/><path d="M9 16h4"/>',
+    inventario: '<path d="M21 8 12 3 3 8v8l9 5 9-5Z"/><path d="m3 8 9 5 9-5"/><path d="M12 13v8"/>',
+    clientes:   '<path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M22 21v-2a4 4 0 0 0-3-3.9"/><path d="M16 3.1a4 4 0 0 1 0 7.8"/>',
+    cpc:        '<rect x="2" y="5" width="20" height="14" rx="2"/><path d="M2 10h20"/><path d="M6 15h4"/>',
+    arqueo:     '<path d="M19 7V4a1 1 0 0 0-1-1H5a2 2 0 0 0 0 4h15a1 1 0 0 1 1 1v4h-3a2 2 0 0 0 0 4h3a1 1 0 0 0 1-1v-2"/><path d="M3 5v14a2 2 0 0 0 2 2h15a1 1 0 0 0 1-1v-4"/>',
+    reportes:   '<path d="M3 3v18h18"/><path d="m7 15 4-4 3 3 6-6"/>',
+    empresa:    '<path d="M6 22V4a2 2 0 0 1 2-2h8a2 2 0 0 1 2 2v18Z"/><path d="M6 12H4a2 2 0 0 0-2 2v8h4"/><path d="M18 9h2a2 2 0 0 1 2 2v11h-4"/><path d="M10 6h4"/><path d="M10 10h4"/><path d="M10 14h4"/><path d="M10 18h4"/>',
+    backup:     '<path d="M20 13c0 5-3.5 7.5-7.7 9a1 1 0 0 1-.6 0C7.5 20.5 4 18 4 13V6a1 1 0 0 1 1-1c2 0 4.5-1.2 6.2-2.7a1.2 1.2 0 0 1 1.6 0C14.5 3.8 17 5 19 5a1 1 0 0 1 1 1Z"/><path d="m9 12 2 2 4-4"/>',
+    usuarios:   '<rect x="3" y="4" width="18" height="16" rx="2"/><circle cx="9" cy="11" r="2.5"/><path d="M5.5 17a3.5 3.5 0 0 1 7 0"/><path d="M15 9h3"/><path d="M15 13h3"/>',
+    bitacora:   '<path d="M12 8v4l3 2"/><path d="M3.05 11a9 9 0 1 1 .5 4"/><path d="M3 4v5h5"/>',
+    compras:    '<circle cx="8" cy="21" r="1"/><circle cx="19" cy="21" r="1"/><path d="M2 2h3l2.7 12.4a2 2 0 0 0 2 1.6h9.7a2 2 0 0 0 2-1.6L23 6H6"/>'
+  };
+  function svgMenu(id) { return '<svg class="sf-ico" viewBox="0 0 24 24" aria-hidden="true">' + (ICONOS_MENU[id] || ICONOS_MENU.dashboard) + '</svg>'; }
+  function iconizarMenu() {
+    Array.prototype.forEach.call(document.querySelectorAll('.sidebar .nav-item'), function (it) {
+      var m = /showSection\('([a-z]+)'/.exec(it.getAttribute('onclick') || '');
+      var ic = it.querySelector('.nav-icon');
+      if (m && ic && ICONOS_MENU[m[1]]) ic.innerHTML = svgMenu(m[1]);
+    });
+  }
+  SF.iconizarMenu = iconizarMenu;
+
   function aviso(msg, tipo) {
     if (typeof window.toast === 'function') window.toast(msg, tipo || 'success');
     else console.log(msg);
@@ -145,6 +277,33 @@
     '.sf-error{background:rgba(244,63,94,.1);border:1px solid rgba(244,63,94,.28);color:#fda4af;',
     '  border-radius:9px;padding:11px 13px;font-size:12.5px;margin-bottom:16px;display:none;line-height:1.5;}',
     '.sf-pie{margin-top:24px;font-size:11px;color:#5a6f96;text-align:center;line-height:1.7;}',
+    '.sfd-capa{position:fixed;inset:0;z-index:100000;background:rgba(3,8,20,.62);backdrop-filter:blur(3px);display:flex;align-items:center;justify-content:center;padding:18px;animation:sfdIn .16s ease;}',
+    '.sfd-capa.fuera{opacity:0;transition:opacity .15s;}',
+    '@keyframes sfdIn{from{opacity:0}to{opacity:1}}@keyframes sfdUp{from{transform:translateY(10px) scale(.98)}to{transform:none}}',
+    '.sfd-caja{width:100%;max-width:420px;background:var(--surface,#0c1424);border:1px solid var(--border2,#24365e);border-radius:16px;padding:22px 22px 18px;box-shadow:0 24px 60px rgba(0,0,0,.45);animation:sfdUp .18s ease;font-family:Nunito,system-ui,sans-serif;color:var(--text,#dce8ff);}',
+    '.sfd-cab{display:flex;align-items:center;gap:12px;margin-bottom:8px;}',
+    '.sfd-cab h3{margin:0;font-size:17px;font-weight:800;line-height:1.25;}',
+    '.sfd-ico{flex-shrink:0;width:38px;height:38px;border-radius:11px;display:grid;place-items:center;background:rgba(59,130,246,.14);color:#60a5fa;}',
+    '.sfd-caja.peligro .sfd-ico{background:rgba(244,63,94,.14);color:#fb7185;}',
+    '.sfd-ico svg,.sf-ico{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round;}',
+    '.sfd-msg{margin:6px 0 14px;font-size:14px;line-height:1.55;color:var(--text2,#8ea6cc);}',
+    '.sfd-campo{display:block;margin-bottom:12px;}.sfd-campo span{display:block;font-size:11px;font-weight:700;letter-spacing:.5px;text-transform:uppercase;color:var(--text3,#5a6f96);margin-bottom:6px;}',
+    '.sfd-campo input{width:100%;box-sizing:border-box;padding:11px 13px;border-radius:10px;border:1px solid var(--border2,#24365e);background:var(--surface2,#111d35);color:var(--text,#dce8ff);font:600 15px Nunito,system-ui,sans-serif;outline:none;}',
+    '.sfd-campo input:focus{border-color:#3b82f6;box-shadow:0 0 0 3px rgba(59,130,246,.18);}',
+    '.sfd-ops{display:grid;gap:8px;margin:4px 0 6px;}',
+    '.sfd-op{text-align:left;padding:12px 14px;border-radius:11px;border:1px solid var(--border2,#24365e);background:var(--surface2,#111d35);color:var(--text,#dce8ff);cursor:pointer;font:inherit;}',
+    '.sfd-op:hover,.sfd-op:focus{border-color:#3b82f6;outline:none;}.sfd-op b{display:block;font-size:14px;}.sfd-op small{display:block;font-size:12px;color:var(--text3,#5a6f96);margin-top:2px;}',
+    '.sfd-err{min-height:0;font-size:12.5px;color:#fb7185;margin-bottom:6px;}',
+    '.sfd-pie{display:flex;gap:10px;justify-content:flex-end;margin-top:8px;}',
+    '.sfd-btn{min-width:110px;padding:11px 16px;border-radius:10px;border:1px solid transparent;font:800 14px Nunito,system-ui,sans-serif;cursor:pointer;}',
+    '.sfd-btn.sec{background:var(--surface2,#111d35);border-color:var(--border2,#24365e);color:var(--text2,#8ea6cc);}',
+    '.sfd-btn.pri{background:linear-gradient(135deg,#3b82f6,#2563eb);color:#fff;}.sfd-btn.rojo{background:linear-gradient(135deg,#f43f5e,#e11d48);color:#fff;}',
+    '.sfd-btn:focus-visible{outline:2px solid #93c5fd;outline-offset:2px;}',
+    '@media(max-width:480px){.sfd-pie{flex-direction:column-reverse}.sfd-btn{width:100%}}',
+    '.nav-icon .sf-ico{width:18px;height:18px;vertical-align:-3px;opacity:.9;}',
+    '.sf-puntos{list-style:none;margin:0;padding:0;display:grid;gap:9px;}',
+    '.sf-puntos li{display:flex;gap:9px;align-items:flex-start;font-size:12.5px;line-height:1.45;color:var(--text2,#8ea6cc);}',
+    '.sf-puntos svg{flex-shrink:0;width:16px;height:16px;margin-top:1px;fill:none;stroke:#34d399;stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round;}',
     '.sf-link{display:block;width:100%;background:none;border:0;margin-top:12px;font:600 13px inherit;color:#60a5fa;cursor:pointer;text-align:center;padding:4px;}',
     '.sf-ok{background:rgba(16,185,129,.1);border:1px solid rgba(16,185,129,.3);color:#6ee7b7;border-radius:10px;padding:12px 14px;font-size:13px;line-height:1.5;margin-bottom:14px;}',
     '.sf-sol{border:1px solid rgba(245,158,11,.35);background:rgba(245,158,11,.08);border-radius:12px;padding:12px 14px;margin-bottom:16px;}',
@@ -214,7 +373,7 @@
       '<div class="sf-acceso-caja">' +
         '<div class="sf-marca">' +
           '<div>' +
-            '<span class="sf-marca-badge">SAR · HONDURAS</span>' +
+            '<span class="sf-marca-badge">FACTURACIÓN · HONDURAS</span>' +
             '<h1>' + esc(CFG.MARCA || 'SarFact') + '<em>.</em></h1>' +
             '<p>Facturación, inventario y arqueo de caja con historial en la nube. ' +
                'Cada documento queda registrado con el usuario que lo emitió.</p>' +
@@ -225,8 +384,13 @@
             '</div>' +
           '</div>' +
           '<div class="sf-cinta">' +
-            '<div class="sf-cinta-label">Próximo correlativo</div>' +
-            '<div class="sf-cinta-num" id="sf-cinta">001-001-01-00000000</div>' +
+            '<ul class="sf-puntos">' +
+              ['Numeración fiscal asignada y controlada por el servidor',
+               'Cada factura, anulación y cobro queda registrado con su usuario',
+               'Funciona en computadora y celular, con tus datos en la nube'].map(function (t) {
+                return '<li><svg viewBox="0 0 24 24"><path d="m5 12 5 5 9-10"/></svg><span>' + t + '</span></li>';
+              }).join('') +
+            '</ul>' +
           '</div>' +
         '</div>' +
         '<div class="sf-form">' +
@@ -389,16 +553,16 @@
     avisoLicencia = true;
     SF.token = null;
     try { sessionStorage.removeItem('sf.token'); } catch (e) {}
-    alert(msg || 'La licencia de esta empresa no está vigente.');
-    location.reload();
+    SFD.aviso(msg || 'La licencia de esta empresa no está vigente.', { titulo: 'Licencia no vigente', icono: 'peligro' })
+      .then(function () { location.reload(); });
   };
 
   SF.sesionExpirada = function () {
     SF.token = null;
     try { sessionStorage.removeItem('sf.token'); } catch (e) {}
     if (SF.listo) {
-      alert('Tu sesión expiró. Se recargará la página para volver a entrar.');
-      location.reload();
+      SFD.aviso('Por seguridad, vuelve a entrar con tu usuario y contraseña.', { titulo: 'Tu sesión expiró', si: 'Entrar de nuevo' })
+        .then(function () { location.reload(); });
     }
   };
 
@@ -483,6 +647,7 @@
     SF.sync.iniciarLinea();
     construirBarraUsuario();
     construirSeccionesExtra();
+    iconizarMenu();
     aplicarPermisosUI();
     envolverFunciones();
     observarDOM();
@@ -673,13 +838,14 @@
     // Borrado total: lo hace el servidor
     window.borrarTodoConPin = function () {
       if (!SF.puede('datos.borrar')) { SF.negado('datos.borrar'); return; }
-      var c = prompt('Esta acción elimina TODOS los datos del servidor.\n' +
-                     'Escribe exactamente:  BORRAR TODO');
+      SFD.pedir('Se eliminarán TODOS los datos de la empresa en el servidor: facturas, clientes, productos y arqueos. Para confirmar escribe exactamente BORRAR TODO.',
+        { titulo: 'Borrar todos los datos', placeholder: 'BORRAR TODO', si: 'Borrar todo', icono: 'peligro' }).then(function (c) {
       if (c === null) return;
-      SF.api('purgar', { confirmacion: c }).then(function (r) {
+      return SF.api('purgar', { confirmacion: c }).then(function (r) {
         if (!r.ok) { aviso(r.error || 'No se pudo borrar.', 'error'); return; }
         aviso('Datos eliminados. Se recargará el sistema.', 'error');
         setTimeout(function () { location.reload(); }, 1500);
+      });
       });
     };
 
@@ -795,8 +961,9 @@
         var j;
         try { j = JSON.parse(e.target.result); }
         catch (err) { aviso('El archivo no es un respaldo válido.', 'error'); return; }
-        if (!confirm('Se enviarán al servidor los registros del respaldo.\n' +
-                     'Los documentos con el mismo número se sobrescribirán. ¿Continuar?')) return;
+        SFD.confirmar('Se enviarán al servidor los registros del respaldo. Los documentos con el mismo número se sobrescribirán.',
+          { titulo: '¿Restaurar este respaldo?', si: 'Restaurar' }).then(function (si) {
+        if (!si) return;
         ['productos', 'clientes', 'facturas', 'compras', 'cuentasPorCobrar', 'historialArqueos']
           .forEach(function (col) { if (Array.isArray(j[col])) data[col] = j[col]; });
         if (j.empresa) data.empresa = j.empresa;
@@ -804,6 +971,7 @@
         SF.sync.enviarYa().then(function () {
           aviso('Respaldo restaurado en el servidor.');
           SF.refrescarVista();
+        });
         });
       };
       lector.readAsText(archivo);
@@ -905,12 +1073,14 @@
     pie.insertBefore(caja, pie.firstChild);
 
     $('#sf-btn-salir').addEventListener('click', function () {
-      if (!confirm('¿Cerrar sesión? Los cambios pendientes se enviarán antes de salir.')) return;
-      SF.sync.enviarYa().then(function () {
-        return SF.api('logout', {});
-      }).catch(function () {}).then(function () {
-        try { sessionStorage.removeItem('sf.token'); } catch (e) {}
-        location.reload();
+      SFD.confirmar('Los cambios pendientes se enviarán antes de salir.', { titulo: '¿Cerrar sesión?', si: 'Cerrar sesión' }).then(function (si) {
+        if (!si) return;
+        SF.sync.enviarYa().then(function () {
+          return SF.api('logout', {});
+        }).catch(function () {}).then(function () {
+          try { sessionStorage.removeItem('sf.token'); } catch (e) {}
+          location.reload();
+        });
       });
     });
 
@@ -927,14 +1097,21 @@
   };
 
   function modalCambiarClave() {
-    var actual = prompt('Contraseña actual:');
-    if (actual === null) return;
-    var nueva = prompt('Nueva contraseña (mínimo 6 caracteres):');
-    if (nueva === null) return;
-    var conf = prompt('Repite la nueva contraseña:');
-    if (conf !== nueva) { aviso('Las contraseñas no coinciden.', 'error'); return; }
-    SF.api('cambiarPassword', { actual: actual, nueva: nueva }).then(function (r) {
-      aviso(r.ok ? 'Contraseña actualizada.' : (r.error || 'No se pudo cambiar.'), r.ok ? 'success' : 'error');
+    SFD.formulario({
+      titulo: 'Cambiar mi contraseña', icono: 'clave', si: 'Guardar contraseña',
+      campos: [{ id: 'actual', label: 'Contraseña actual', tipo: 'password' },
+               { id: 'nueva', label: 'Contraseña nueva (mínimo 6 caracteres)', tipo: 'password' },
+               { id: 'conf', label: 'Repite la contraseña nueva', tipo: 'password' }],
+      validar: function (r) {
+        if (r.nueva.length < 6) return 'La contraseña nueva debe tener al menos 6 caracteres.';
+        if (r.nueva !== r.conf) return 'Las contraseñas nuevas no coinciden.';
+        return '';
+      }
+    }).then(function (r) {
+      if (!r) return;
+      SF.api('cambiarPassword', { actual: r.actual, nueva: r.nueva }).then(function (x) {
+        aviso(x.ok ? 'Contraseña actualizada.' : (x.error || 'No se pudo cambiar.'), x.ok ? 'success' : 'error');
+      });
     });
   }
 
@@ -1202,13 +1379,13 @@
     var itUsuarios = document.createElement('div');
     itUsuarios.className = 'nav-item';
     itUsuarios.setAttribute('onclick', "showSection('usuarios',this)");
-    itUsuarios.innerHTML = '<span class="nav-icon">🪪</span> Usuarios y roles';
+    itUsuarios.innerHTML = '<span class="nav-icon">' + svgMenu('usuarios') + '</span> Usuarios y roles';
     nav.appendChild(itUsuarios);
 
     var itBitacora = document.createElement('div');
     itBitacora.className = 'nav-item';
     itBitacora.setAttribute('onclick', "showSection('bitacora',this)");
-    itBitacora.innerHTML = '<span class="nav-icon">🧭</span> Bitácora';
+    itBitacora.innerHTML = '<span class="nav-icon">' + svgMenu('bitacora') + '</span> Bitácora';
     nav.appendChild(itBitacora);
 
     // --- sección usuarios ---
@@ -1381,7 +1558,8 @@
       });
       $$('#sf-solicitudes [data-desc]').forEach(function (b) {
         b.addEventListener('click', function () {
-          if (confirm('¿Descartar esta solicitud? La contraseña del usuario no cambia.')) atenderSolicitud(Number(b.dataset.desc), false);
+          SFD.confirmar('La contraseña del usuario no cambia.', { titulo: '¿Descartar esta solicitud?', si: 'Descartar' })
+            .then(function (si) { if (si) atenderSolicitud(Number(b.dataset.desc), false); });
         });
       });
     });
@@ -1457,10 +1635,12 @@
   function desactivarUsuario(id) {
     var u = usuariosCache.filter(function (x) { return x.id === id; })[0];
     if (!u) return;
-    if (!confirm('¿Desactivar la cuenta de ' + u.nombre + '? No podrá volver a entrar.')) return;
+    SFD.confirmar('No podrá volver a entrar hasta que la actives de nuevo.', { titulo: '¿Desactivar la cuenta de ' + u.nombre + '?', si: 'Desactivar', peligro: true }).then(function (si) {
+    if (!si) return;
     SF.api('eliminarUsuario', { id: id }).then(function (r) {
       aviso(r.ok ? 'Cuenta desactivada.' : (r.error || 'No se pudo desactivar.'), r.ok ? 'success' : 'error');
       if (r.ok) cargarUsuarios();
+    });
     });
   }
 
