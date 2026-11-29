@@ -17,7 +17,7 @@
 
   var CFG = window.SF_CONFIG || {};
   var SF = window.SF = {
-    version: '7.6.0',
+    version: '7.6.1',
     token: null,
     sesion: null,
     permisos: [],
@@ -334,6 +334,9 @@
     '.sf-puntos{list-style:none;margin:0;padding:0;display:grid;gap:9px;}',
     '.sf-puntos li{display:flex;gap:9px;align-items:flex-start;font-size:12.5px;line-height:1.45;color:var(--text2,#8ea6cc);}',
     '.sf-puntos svg{flex-shrink:0;width:16px;height:16px;margin-top:1px;fill:none;stroke:#34d399;stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round;}',
+    '.sf-legal{margin:14px 0 0;text-align:center;font-size:11.5px;line-height:1.5;color:var(--text3,#5a6f96);}',
+    '.sf-legal a{color:var(--text2,#8ea6cc);text-decoration:underline;}',
+    '.sfab-legal{text-align:center;font-size:12px;margin:2px 0 8px;}.sfab-legal a{color:var(--text2,#8ea6cc);}',
     '.sf-link{display:block;width:100%;background:none;border:0;margin-top:12px;font:600 13px inherit;color:#60a5fa;cursor:pointer;text-align:center;padding:4px;}',
     '.sf-ok{background:rgba(16,185,129,.1);border:1px solid rgba(16,185,129,.3);color:#6ee7b7;border-radius:10px;padding:12px 14px;font-size:13px;line-height:1.5;margin-bottom:14px;}',
     '.sf-sol{border:1px solid rgba(245,158,11,.35);background:rgba(245,158,11,.08);border-radius:12px;padding:12px 14px;margin-bottom:16px;}',
@@ -436,6 +439,8 @@
             '<input id="sf-pass" type="password" autocomplete="current-password" placeholder="••••••••"></div>' +
           '<button class="sf-btn" id="sf-entrar">Entrar</button>' +
           '<button type="button" class="sf-link" id="sf-olvide">¿Olvidaste tu contraseña?</button>' +
+          '<p class="sf-legal">Al entrar aceptas los <a href="legal.html#terminos" target="_blank" rel="noopener">Términos de uso</a> ' +
+            'y la <a href="legal.html#privacidad" target="_blank" rel="noopener">Política de privacidad</a>.</p>' +
           '<div class="sf-pie">' + esc(CFG.SUBMARCA || '') +
             '<img class="sf-logo-m oscuro" src="assets/marca/molina-blanco.png" alt="Molina Soluciones Digitales">' +
             '<img class="sf-logo-m claro" src="assets/marca/molina-color.png" alt="Molina Soluciones Digitales">' +
@@ -760,6 +765,8 @@
         '<img class="sf-logo-m oscuro" src="assets/marca/molina-blanco.png" alt="Molina Soluciones Digitales">' +
         '<img class="sf-logo-m claro" src="assets/marca/molina-color.png" alt="Molina Soluciones Digitales">' +
         '<small>' + esc(CFG.SOPORTE_WEB || '') + ' · © ' + new Date().getFullYear() + '</small></div>' +
+      '<div class="sfab-legal"><a href="legal.html#terminos" target="_blank" rel="noopener">Términos de uso</a> · ' +
+        '<a href="legal.html#privacidad" target="_blank" rel="noopener">Política de privacidad</a></div>' +
       '<div class="sfd-pie"><a class="sfd-btn sec" target="_blank" rel="noopener" href="' + esc(enlaceSoporte('Consulta sobre mi licencia.')) + '">Contactar soporte</a>' +
         '<button type="button" class="sfd-btn pri" data-cerrar>Cerrar</button></div>');
   }
