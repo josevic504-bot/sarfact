@@ -13,7 +13,7 @@
 <link rel="icon" type="image/png" sizes="192x192" href="assets/icono-192.png">
 <link rel="apple-touch-icon" href="assets/icono-180.png">
 <title>SarFact-VM — Facturación Honduras</title>
-<link href="https://fonts.googleapis.com/css2?family=Syne:wght@400;600;700;800&family=JetBrains+Mono:wght@400;500;600&family=Nunito:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
 <script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
 <style>
   /* ── TEMA OSCURO (por defecto) — Azul Profesional ────────── */
@@ -77,7 +77,7 @@
 
   * { margin:0; padding:0; box-sizing:border-box; }
   html { scroll-behavior:smooth; }
-  body { background:var(--bg); color:var(--text); font-family:'Nunito',sans-serif; min-height:100vh; overflow-x:hidden; }
+  body { background:var(--bg); color:var(--text); font-family:'Inter',system-ui,-apple-system,'Segoe UI',Roboto,sans-serif; font-variant-numeric:tabular-nums; -webkit-font-smoothing:antialiased; min-height:100vh; overflow-x:hidden; }
 
   /* SCROLLBAR */
   ::-webkit-scrollbar { width:5px; height:5px; }
@@ -137,7 +137,7 @@
     gap:5px;
     background:linear-gradient(135deg,var(--accent),var(--accent2));
     color:#fff;
-    font-family:'Syne';
+    font-family:'Inter';
     font-size:10px;
     font-weight:800;
     letter-spacing:2.5px;
@@ -147,7 +147,7 @@
     box-shadow:0 2px 12px rgba(0,212,180,0.3);
   }
   .logo-text {
-    font-family:'Syne';
+    font-family:'Inter';
     font-size:21px;
     font-weight:800;
     color:var(--text);
@@ -215,7 +215,7 @@
     background:rgba(0,0,0,0.2);
   }
   .sar-badge {
-    font-family:'JetBrains Mono';
+    font-family:Inter;
     font-size:9.5px;
     color:var(--text3);
     background:var(--surface2);
@@ -239,7 +239,7 @@
     border-bottom:1px solid var(--border);
   }
   .page-title {
-    font-family:'Syne';
+    font-family:'Inter';
     font-size:28px;
     font-weight:800;
     color:var(--text);
@@ -253,7 +253,7 @@
     border-radius:var(--radius-sm);
     border:none;
     cursor:pointer;
-    font-family:'Nunito';
+    font-family:'Inter';
     font-size:13px;
     font-weight:700;
     transition:all 0.18s ease;
@@ -342,14 +342,14 @@
   .card.c-purple::before { background:linear-gradient(90deg,var(--purple),var(--accent2)); }
   .card.c-purple::after { background:var(--purple); transform:translate(30%,-30%); }
   .card-label {
-    font-size:10px;
-    color:var(--text3);
+    font-size:11.5px;
+    color:var(--text2);
     text-transform:uppercase;
-    letter-spacing:2px;
+    letter-spacing:.6px;
     margin-bottom:10px;
     font-weight:700;
   }
-  .card-value { font-family:'Syne'; font-size:25px; font-weight:800; color:var(--text); line-height:1; }
+  .card-value { font-family:'Inter'; font-size:25px; font-weight:800; color:var(--text); line-height:1; }
   .card-delta { font-size:11.5px; margin-top:6px; color:var(--text3); }
   .card-delta.up { color:var(--green); } .card-delta.down { color:var(--red); }
 
@@ -370,7 +370,7 @@
     justify-content:space-between;
     background:var(--surface2);
   }
-  .table-title { font-size:14px; font-weight:700; font-family:'Syne'; }
+  .table-title { font-size:14px; font-weight:700; font-family:'Inter'; }
   table { width:100%; border-collapse:collapse; }
   thead th {
     padding:10px 16px;
@@ -427,7 +427,7 @@
     border-radius:var(--radius-sm);
     padding:10px 13px;
     color:var(--text);
-    font-family:'Nunito';
+    font-family:'Inter';
     font-size:13px;
     outline:none;
     transition:border-color 0.18s, box-shadow 0.18s;
@@ -473,7 +473,7 @@
   }
   @keyframes modalIn { from{opacity:0;transform:scale(0.97) translateY(8px)} to{opacity:1;transform:scale(1) translateY(0)} }
   .modal-title {
-    font-family:'Syne';
+    font-family:'Inter';
     font-size:20px;
     font-weight:800;
     margin-bottom:20px;
@@ -528,7 +528,7 @@
     border-radius:var(--radius-sm);
     padding:10px 16px;
     color:var(--text);
-    font-family:'Nunito';
+    font-family:'Inter';
     font-size:13px;
     outline:none;
     transition:border-color 0.18s;
@@ -557,7 +557,7 @@
     font-weight:700;
     margin-bottom:16px;
     color:var(--text2);
-    font-family:'Syne';
+    font-family:'Inter';
     padding-bottom:10px;
     border-bottom:1px solid var(--border);
   }
@@ -566,7 +566,7 @@
   .bar-label { width:80px; color:var(--text3); font-size:10px; text-align:right; flex-shrink:0; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
   .bar-track { flex:1; background:var(--surface2); border-radius:4px; height:8px; overflow:hidden; min-width:0; }
   .bar-fill { height:100%; border-radius:4px; transition:width 0.8s cubic-bezier(0.4,0,0.2,1); }
-  .bar-val { width:88px; color:var(--text2); font-family:'JetBrains Mono'; font-size:11px; text-align:right; flex-shrink:0; }
+  .bar-val { width:88px; color:var(--text2); font-family:Inter; font-size:11px; text-align:right; flex-shrink:0; }
   .stat-row {
     display:flex;
     justify-content:space-between;
@@ -578,7 +578,7 @@
   }
   .stat-row:last-child { border:none; }
   .stat-row span:first-child { color:var(--text2); flex:1; }
-  .stat-row span:last-child { color:var(--text); font-weight:700; font-family:'JetBrains Mono'; font-size:12px; flex-shrink:0; }
+  .stat-row span:last-child { color:var(--text); font-weight:700; font-family:Inter; font-size:12px; flex-shrink:0; }
 
   /* ═══════════════════════════════════════════
      MISC
@@ -605,7 +605,7 @@
     padding:13px 18px;
     background:var(--surface2);
     border-bottom:1px solid var(--border);
-    font-family:'Syne';
+    font-family:'Inter';
     font-size:13px;
     font-weight:700;
     display:flex;
@@ -615,9 +615,9 @@
   }
   .arqueo-section-body { padding:18px; }
   .denom-row { display:flex; align-items:center; gap:10px; margin-bottom:9px; }
-  .denom-label { width:88px; font-size:12.5px; color:var(--text2); font-family:'JetBrains Mono'; flex-shrink:0; }
+  .denom-label { width:88px; font-size:12.5px; color:var(--text2); font-family:Inter; flex-shrink:0; }
   .denom-input { width:80px; text-align:center; flex-shrink:0; }
-  .denom-subtotal { min-width:88px; font-family:'JetBrains Mono'; font-size:12px; color:var(--accent); text-align:right; flex:1; }
+  .denom-subtotal { min-width:88px; font-family:Inter; font-size:12px; color:var(--accent); text-align:right; flex:1; }
   .arqueo-total-box {
     background:var(--surface2);
     border:1px solid var(--border);
@@ -629,7 +629,7 @@
     margin-top:14px;
   }
   .arqueo-total-label { font-size:11px; color:var(--text3); text-transform:uppercase; letter-spacing:1.5px; font-weight:700; }
-  .arqueo-total-val { font-family:'Syne'; font-size:20px; font-weight:800; color:var(--accent); }
+  .arqueo-total-val { font-family:'Inter'; font-size:20px; font-weight:800; color:var(--accent); }
   .arqueo-diff-box {
     border-radius:var(--radius-sm);
     padding:14px 18px;
@@ -722,7 +722,7 @@
     padding:22px 24px;
   }
   .danger-zone-title {
-    font-family:'Syne';
+    font-family:'Inter';
     font-size:13px;
     font-weight:800;
     color:var(--red);
@@ -755,7 +755,7 @@
   .sar-alert .alert-icon { font-size:24px; flex-shrink:0; margin-top:1px; }
   .sar-alert .alert-body { flex:1; }
   .sar-alert .alert-title {
-    font-family:'Syne';
+    font-family:'Inter';
     font-size:12px;
     font-weight:800;
     color:var(--red);
@@ -834,7 +834,7 @@ html[data-theme=light] .marca-molina .logo-m.claro{display:block}
 .cli-pick{display:grid;grid-template-columns:1fr 170px;gap:8px;}
 .cli-pick input[readonly]{opacity:.75;}
 .scan-bar{display:flex;gap:8px;align-items:center;margin:0 0 10px;}
-.scan-bar input{flex:1;min-width:0;font-family:JetBrains Mono,monospace;}
+.scan-bar input{flex:1;min-width:0;font-family:Inter,monospace;}
 #f-scan{border:1px dashed var(--accent)!important;background:var(--accent-glow,rgba(59,130,246,.08))!important;}
 .modo-fact{border:1px solid var(--border);background:var(--surface2);border-radius:12px;padding:14px 16px;margin-bottom:16px;}
 .modo-tit{font-size:11px;font-weight:800;text-transform:uppercase;letter-spacing:1px;color:var(--accent);margin-bottom:10px;}
@@ -864,7 +864,7 @@ html[data-theme=light] .marca-molina .logo-m.claro{display:block}
   </div>
   <nav class="nav">
     <div class="nav-section">Principal</div>
-    <div class="nav-item active" onclick="showSection('dashboard',this)"><span class="nav-icon">📊</span> Dashboard</div>
+    <div class="nav-item active" onclick="showSection('dashboard',this)"><span class="nav-icon">📊</span> Inicio</div>
     <div class="nav-item" onclick="showSection('facturas',this)"><span class="nav-icon">🧾</span> Facturas</div>
     <div class="nav-item" onclick="showSection('inventario',this)"><span class="nav-icon">📦</span> Inventario</div>
     <div class="nav-item" onclick="showSection('clientes',this)"><span class="nav-icon">👥</span> Clientes</div>
@@ -874,14 +874,13 @@ html[data-theme=light] .marca-molina .logo-m.claro{display:block}
     <div class="nav-item" onclick="showSection('reportes',this)"><span class="nav-icon">📈</span> Reportes</div>
     <div class="nav-section">Configuración</div>
     <div class="nav-item" onclick="showSection('empresa',this)"><span class="nav-icon">🏢</span> Mi Empresa</div>
-    <div class="nav-item" onclick="showSection('backup',this)"><span class="nav-icon">🛡</span> Datos & Backup</div>
+    <div class="nav-item" onclick="showSection('backup',this)"><span class="nav-icon">🛡</span> Respaldo de datos</div>
   </nav>
   <div class="sidebar-footer">
     <!-- Indicador turno activo -->
     <div id="sidebar-turno-badge" onclick="showSection('arqueo',document.querySelector('.nav-item[onclick*=arqueo]'))" style="cursor:pointer;padding:9px 12px;border-radius:8px;margin-bottom:8px;font-size:11px;font-weight:700;text-align:center;transition:all 0.2s;">
     </div>
-    <div class="sar-badge">ISV 15% / 18% aplicado<br>Correlativo asignado por el servidor</div>
-    <button id="btn-theme-toggle" onclick="toggleTheme()" style="margin-top:10px;width:100%;padding:8px 12px;border-radius:8px;border:1px solid var(--border2);background:var(--surface2);color:var(--text2);font-family:Nunito;font-size:12px;cursor:pointer;display:flex;align-items:center;justify-content:center;gap:7px;transition:all 0.2s;" onmouseover="this.style.background='var(--surface3)'" onmouseout="this.style.background='var(--surface2)'">
+    <button id="btn-theme-toggle" onclick="toggleTheme()" style="margin-top:10px;width:100%;padding:8px 12px;border-radius:8px;border:1px solid var(--border2);background:var(--surface2);color:var(--text2);font-family:Inter;font-size:12px;cursor:pointer;display:flex;align-items:center;justify-content:center;gap:7px;transition:all 0.2s;" onmouseover="this.style.background='var(--surface3)'" onmouseout="this.style.background='var(--surface2)'">
       <span id="theme-icon">☀️</span><span id="theme-label">Modo Claro</span>
     </button>
     <div class="marca-molina"><small>Desarrollado por</small>
@@ -898,12 +897,12 @@ html[data-theme=light] .marca-molina .logo-m.claro{display:block}
   <div id="sec-dashboard" class="section active">
     <div class="topbar">
       <div>
-        <div class="page-title">Dashboard</div>
+        <div class="page-title">Inicio</div>
         <div class="page-sub" id="dash-empresa-sub">Resumen general del negocio</div>
       </div>
       <div class="btn-group" style="align-items:center;">
-        <select id="dash-mes" onchange="renderDashboard()" style="background:var(--surface2);border:1px solid var(--border);border-radius:8px;padding:8px 12px;color:var(--text);font-family:'Nunito';font-size:13px;outline:none;"></select>
-        <select id="dash-anio" onchange="renderDashboard()" style="background:var(--surface2);border:1px solid var(--border);border-radius:8px;padding:8px 12px;color:var(--text);font-family:'Nunito';font-size:13px;outline:none;"></select>
+        <select id="dash-mes" onchange="renderDashboard()" style="background:var(--surface2);border:1px solid var(--border);border-radius:8px;padding:8px 12px;color:var(--text);font-family:'Inter';font-size:13px;outline:none;"></select>
+        <select id="dash-anio" onchange="renderDashboard()" style="background:var(--surface2);border:1px solid var(--border);border-radius:8px;padding:8px 12px;color:var(--text);font-family:'Inter';font-size:13px;outline:none;"></select>
       </div>
     </div>
 
@@ -911,11 +910,11 @@ html[data-theme=light] .marca-molina .logo-m.claro{display:block}
     <div id="dash-empresa-banner" style="display:flex;align-items:center;gap:20px;padding:16px 20px;background:var(--surface);border:1px solid var(--border);border-radius:12px;margin-bottom:18px;box-shadow:var(--shadow-sm);">
       <div id="dash-logo-wrap" style="width:90px;height:90px;border-radius:10px;overflow:hidden;background:var(--surface2);border:1px solid var(--border);display:flex;align-items:center;justify-content:center;flex-shrink:0;">
         <img id="dash-logo-img" src="" alt="Logo" style="width:100%;height:100%;object-fit:contain;display:none;">
-        <span id="dash-logo-placeholder" style="font-size:38px;">🏪</span>
+        <span id="dash-logo-placeholder" style="display:grid;place-items:center;color:var(--text3);"><svg viewBox="0 0 24 24" width="38" height="38" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M6 22V4a2 2 0 0 1 2-2h8a2 2 0 0 1 2 2v18Z"/><path d="M6 12H4a2 2 0 0 0-2 2v8h4"/><path d="M18 9h2a2 2 0 0 1 2 2v11h-4"/><path d="M10 6h4"/><path d="M10 10h4"/><path d="M10 14h4"/><path d="M10 18h4"/></svg></span>
       </div>
       <div style="flex:1;min-width:0;">
-        <div id="dash-banner-nombre" style="font-family:Syne;font-size:22px;font-weight:800;color:var(--text);line-height:1.2;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">Mi Empresa</div>
-        <div id="dash-banner-rtn" style="font-size:12px;color:var(--text3);margin-top:3px;font-family:JetBrains Mono;"></div>
+        <div id="dash-banner-nombre" style="font-family:Inter;font-size:22px;font-weight:800;color:var(--text);line-height:1.2;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">Mi Empresa</div>
+        <div id="dash-banner-rtn" style="font-size:12px;color:var(--text3);margin-top:3px;font-family:Inter;"></div>
         <div id="dash-banner-dir" style="font-size:12px;color:var(--text3);margin-top:1px;"></div>
         <div id="dash-banner-contacto" style="font-size:12px;color:var(--text3);margin-top:1px;"></div>
       </div>
@@ -928,12 +927,12 @@ html[data-theme=light] .marca-molina .logo-m.claro{display:block}
     <div class="cards-row" id="dash-cards"></div>
     <div style="display:grid;grid-template-columns:1fr 1fr;gap:18px;">
       <div class="table-wrap">
-        <div class="table-header"><span class="table-title">🧾 Últimas Facturas</span></div>
+        <div class="table-header"><span class="table-title">Últimas facturas</span></div>
         <table><thead><tr><th>N° SAR</th><th>Cliente</th><th>Total</th><th>Estado</th></tr></thead>
         <tbody id="dash-recent-invoices"></tbody></table>
       </div>
       <div class="table-wrap">
-        <div class="table-header"><span class="table-title">⚠ Stock Bajo</span></div>
+        <div class="table-header"><span class="table-title">Stock bajo</span></div>
         <table><thead><tr><th>Producto</th><th>Stock</th><th>Mínimo</th></tr></thead>
         <tbody id="dash-low-stock"></tbody></table>
       </div>
@@ -945,7 +944,7 @@ html[data-theme=light] .marca-molina .logo-m.claro{display:block}
     <div class="topbar">
       <div><div class="page-title">Facturas</div><div class="page-sub">Comprobantes fiscales y créditos</div></div>
       <div class="btn-group">
-        <button class="btn btn-ghost" onclick="printFactura()">🖨 Imprimir</button>
+        <button class="btn btn-ghost" onclick="printFactura()">Imprimir</button>
         <button class="btn btn-primary" onclick="openModal('modal-factura')">+ Nueva Factura</button>
       </div>
     </div>
@@ -959,7 +958,7 @@ html[data-theme=light] .marca-molina .logo-m.claro{display:block}
     <div id="fact-tab-fact" class="tab-panel active">
       <div class="search-bar">
         <input class="search-input" id="search-facturas" placeholder="🔍 Buscar por N° SAR, cliente..." oninput="renderFacturas()">
-        <select id="filter-estado" onchange="renderFacturas()" style="background:var(--surface);border:1px solid var(--border);border-radius:8px;padding:9px 12px;color:var(--text);font-family:Nunito;font-size:13px;outline:none;">
+        <select id="filter-estado" onchange="renderFacturas()" style="background:var(--surface);border:1px solid var(--border);border-radius:8px;padding:9px 12px;color:var(--text);font-family:Inter;font-size:13px;outline:none;">
           <option value="">Todos los estados</option>
           <option value="pagada">Pagada</option>
           <option value="credito">Crédito</option>
@@ -975,8 +974,8 @@ html[data-theme=light] .marca-molina .logo-m.claro{display:block}
     <!-- TAB: POR CLIENTE -->
     <div id="fact-tab-cliente" class="tab-panel">
       <div class="search-bar" style="justify-content:space-between;align-items:center;gap:10px;">
-        <input type="text" id="fact-cli-buscar" placeholder="🔍 Buscar cliente por nombre o RTN..." oninput="filtrarSelectCliente()" style="flex:1;max-width:320px;padding:9px 14px;border-radius:8px;border:1px solid var(--border);background:var(--surface);color:var(--text);font-family:Nunito;font-size:13px;outline:none;">
-        <select id="fact-cli-sel" onchange="renderFacturasCliente()" style="background:var(--surface);border:1px solid var(--border);border-radius:8px;padding:9px 14px;color:var(--text);font-family:Nunito;font-size:13px;outline:none;flex:1;max-width:360px;">
+        <input type="text" id="fact-cli-buscar" placeholder="🔍 Buscar cliente por nombre o RTN..." oninput="filtrarSelectCliente()" style="flex:1;max-width:320px;padding:9px 14px;border-radius:8px;border:1px solid var(--border);background:var(--surface);color:var(--text);font-family:Inter;font-size:13px;outline:none;">
+        <select id="fact-cli-sel" onchange="renderFacturasCliente()" style="background:var(--surface);border:1px solid var(--border);border-radius:8px;padding:9px 14px;color:var(--text);font-family:Inter;font-size:13px;outline:none;flex:1;max-width:360px;">
           <option value="">— Selecciona un cliente —</option>
         </select>
         <div id="fact-cli-resumen" style="font-size:12px;color:var(--text3);"></div>
@@ -991,7 +990,7 @@ html[data-theme=light] .marca-molina .logo-m.claro{display:block}
       <div><div class="page-title">Inventario</div><div class="page-sub">Control de productos, precios y compras</div></div>
       <div class="btn-group">
         <button class="btn btn-primary" onclick="openModal('modal-producto')">+ Nuevo Producto</button>
-        <button class="btn btn-gold" onclick="abrirModalCompra()">🛒 Registrar Compra</button>
+        <button class="btn btn-gold" onclick="abrirModalCompra()">Registrar Compra</button>
       </div>
     </div>
 
@@ -1005,7 +1004,7 @@ html[data-theme=light] .marca-molina .logo-m.claro{display:block}
       <div class="search-bar">
         <input class="search-input" id="search-inventario" placeholder="🔍 Buscar por nombre, código o código de barras..." oninput="renderInventario()">
         <button type="button" class="btn btn-ghost btn-sm" onclick="escanearEnInventario()" title="Buscar escaneando con la cámara">📷</button>
-        <select id="filter-cat" onchange="renderInventario()" style="background:var(--surface);border:1px solid var(--border);border-radius:8px;padding:9px 12px;color:var(--text);font-family:Nunito;font-size:13px;outline:none;">
+        <select id="filter-cat" onchange="renderInventario()" style="background:var(--surface);border:1px solid var(--border);border-radius:8px;padding:9px 12px;color:var(--text);font-family:Inter;font-size:13px;outline:none;">
           <option value="">Todas las categorías</option>
         </select>
       </div>
@@ -1020,7 +1019,7 @@ html[data-theme=light] .marca-molina .logo-m.claro{display:block}
       <div class="search-bar" style="justify-content:space-between;align-items:center;">
         <input class="search-input" id="search-compras" placeholder="🔍 Buscar por producto, proveedor..." oninput="renderCompras()" style="max-width:340px;">
         <div style="display:flex;gap:10px;align-items:center;">
-          <select id="filter-compras-pago" onchange="renderCompras()" style="background:var(--surface);border:1px solid var(--border);border-radius:8px;padding:9px 12px;color:var(--text);font-family:Nunito;font-size:13px;outline:none;">
+          <select id="filter-compras-pago" onchange="renderCompras()" style="background:var(--surface);border:1px solid var(--border);border-radius:8px;padding:9px 12px;color:var(--text);font-family:Inter;font-size:13px;outline:none;">
             <option value="">Todos los pagos</option>
             <option value="caja">💵 Pagado de Caja</option>
             <option value="independiente">📦 Compra Independiente</option>
@@ -1065,8 +1064,8 @@ html[data-theme=light] .marca-molina .logo-m.claro{display:block}
     <div class="topbar">
       <div><div class="page-title">Arqueo de Caja</div><div class="page-sub">Control y cierre de efectivo diario</div></div>
       <div class="btn-group">
-        <button class="btn btn-gold" onclick="imprimirArqueo()">🖨 Imprimir Arqueo</button>
-        <button class="btn btn-primary" onclick="cerrarArqueo()">✅ Cerrar Caja</button>
+        <button class="btn btn-gold" onclick="imprimirArqueo()">Imprimir Arqueo</button>
+        <button class="btn btn-primary" onclick="cerrarArqueo()">Cerrar Caja</button>
       </div>
     </div>
 
@@ -1124,7 +1123,7 @@ html[data-theme=light] .marca-molina .logo-m.claro{display:block}
           <!-- Total efectivo global -->
           <div style="margin-top:14px;background:linear-gradient(135deg,rgba(0,212,180,0.08),rgba(59,130,246,0.05));border:1px solid rgba(0,212,180,0.25);border-radius:var(--radius-sm);padding:14px 18px;display:flex;justify-content:space-between;align-items:center;">
             <span style="font-size:11px;color:var(--text3);text-transform:uppercase;letter-spacing:1.5px;font-weight:700;">💰 Total Efectivo Físico</span>
-            <span id="total-efectivo-display" style="font-family:'Syne';font-size:22px;font-weight:800;color:var(--accent);">L 0.00</span>
+            <span id="total-efectivo-display" style="font-family:'Inter';font-size:22px;font-weight:800;color:var(--accent);">L 0.00</span>
           </div>
         </div>
       </div>
@@ -1155,15 +1154,15 @@ html[data-theme=light] .marca-molina .logo-m.claro{display:block}
           <div style="display:grid;grid-template-columns:1fr 1fr 1fr;gap:14px;">
             <div>
               <div style="font-size:10px;color:var(--text3);text-transform:uppercase;letter-spacing:1px;margin-bottom:6px;font-weight:700;">Fondo Inicial</div>
-              <input type="number" id="arq-fondo-inicial" value="500" step="0.01" placeholder="L 0.00" oninput="data.arqueoActual.fondoInicial=parseFloat(this.value)||0;calcArqueo();" style="font-family:JetBrains Mono;">
+              <input type="number" id="arq-fondo-inicial" value="500" step="0.01" placeholder="L 0.00" oninput="data.arqueoActual.fondoInicial=parseFloat(this.value)||0;calcArqueo();" style="font-family:Inter;">
             </div>
             <div>
               <div style="font-size:10px;color:var(--text3);text-transform:uppercase;letter-spacing:1px;margin-bottom:6px;font-weight:700;">Ingresos del Turno</div>
-              <input type="number" id="arq-ingresos" readonly style="color:var(--green);font-family:JetBrains Mono;">
+              <input type="number" id="arq-ingresos" readonly style="color:var(--green);font-family:Inter;">
             </div>
             <div>
               <div style="font-size:10px;color:var(--text3);text-transform:uppercase;letter-spacing:1px;margin-bottom:6px;font-weight:700;">Egresos del Turno</div>
-              <input type="number" id="arq-egresos" readonly style="color:var(--red);font-family:JetBrains Mono;">
+              <input type="number" id="arq-egresos" readonly style="color:var(--red);font-family:Inter;">
             </div>
           </div>
           <div style="margin-top:14px;" id="arqueo-resumen-rows"></div>
@@ -1173,7 +1172,7 @@ html[data-theme=light] .marca-molina .logo-m.claro{display:block}
       <!-- Botón agregar movimiento -->
       <div style="display:flex;gap:10px;margin-bottom:18px;">
         <button class="btn btn-green btn-sm" onclick="openModal('modal-movimiento')">+ Agregar Movimiento</button>
-        <button class="btn btn-ghost btn-sm" onclick="resetConteo()">🔄 Limpiar Conteo</button>
+        <button class="btn btn-ghost btn-sm" onclick="resetConteo()">Limpiar Conteo</button>
       </div>
     </div>
 
@@ -1181,7 +1180,7 @@ html[data-theme=light] .marca-molina .logo-m.claro{display:block}
     <div id="tab-movimientos" class="tab-panel">
       <div class="table-wrap">
         <div class="table-header">
-          <span class="table-title">📋 Movimientos del Turno</span>
+          <span class="table-title">Movimientos del turno</span>
           <button class="btn btn-ghost btn-sm" onclick="openModal('modal-movimiento')">+ Agregar</button>
         </div>
         <table>
@@ -1194,7 +1193,7 @@ html[data-theme=light] .marca-molina .logo-m.claro{display:block}
     <!-- TAB: HISTORIAL -->
     <div id="tab-historial" class="tab-panel">
       <div class="table-wrap">
-        <div class="table-header"><span class="table-title">🗂 Historial de Cierres</span></div>
+        <div class="table-header"><span class="table-title">Historial de cierres</span></div>
         <table>
           <thead><tr><th>Fecha</th><th>Apertura</th><th>Cierre</th><th>Fondo Ini.</th><th>Ventas</th><th>Total Físico</th><th>Diferencia</th><th>Estado</th></tr></thead>
           <tbody id="tabla-historial-arqueo"></tbody>
@@ -1208,8 +1207,8 @@ html[data-theme=light] .marca-molina .logo-m.claro{display:block}
     <div class="topbar">
       <div><div class="page-title">Reportes</div><div class="page-sub">Análisis financiero en Lempiras</div></div>
       <div class="btn-group">
-        <button class="btn btn-gold" onclick="exportarExcelFacturas_Reporte()">📊 Excel</button>
-        <button class="btn btn-ghost" onclick="imprimirReportes()">🖨 Imprimir</button>
+        <button class="btn btn-gold" onclick="exportarExcelFacturas_Reporte()">Excel</button>
+        <button class="btn btn-ghost" onclick="imprimirReportes()">Imprimir</button>
       </div>
     </div>
 
@@ -1233,9 +1232,9 @@ html[data-theme=light] .marca-molina .logo-m.claro{display:block}
     <div id="rep-tab-dia" class="tab-panel">
       <div style="display:flex;align-items:center;gap:12px;padding:12px 0 16px;">
         <label style="font-size:13px;color:var(--text2);font-weight:600;">Ver fecha:</label>
-        <input type="date" id="rep-dia-fecha" style="font-family:JetBrains Mono;padding:8px 12px;border-radius:8px;border:1px solid var(--border);background:var(--surface);color:var(--text);" onchange="renderReporteDia()">
+        <input type="date" id="rep-dia-fecha" style="font-family:Inter;padding:8px 12px;border-radius:8px;border:1px solid var(--border);background:var(--surface);color:var(--text);" onchange="renderReporteDia()">
         <button class="btn btn-ghost btn-sm" onclick="document.getElementById('rep-dia-fecha').value=today();renderReporteDia();">Hoy</button>
-        <button class="btn btn-ghost btn-sm" onclick="imprimirReporteDia()">🖨 Imprimir</button>
+        <button class="btn btn-ghost btn-sm" onclick="imprimirReporteDia()">Imprimir</button>
       </div>
       <div id="reporte-dia-content"></div>
     </div>
@@ -1249,11 +1248,11 @@ html[data-theme=light] .marca-molina .logo-m.claro{display:block}
       <div style="display:flex;flex-direction:column;align-items:center;justify-content:center;min-height:60vh;gap:0;">
         <div style="background:var(--surface);border:1px solid var(--border);border-radius:16px;padding:40px 44px;width:360px;text-align:center;box-shadow:var(--shadow);">
           <div style="font-size:42px;margin-bottom:14px;">🔐</div>
-          <div style="font-family:Syne;font-size:22px;font-weight:800;color:var(--text);margin-bottom:4px;">Administración</div>
+          <div style="font-family:Inter;font-size:22px;font-weight:800;color:var(--text);margin-bottom:4px;">Administración</div>
           <div style="font-size:12px;color:var(--text3);margin-bottom:28px;">Ingresa la contraseña de administrador para acceder</div>
           <div style="position:relative;margin-bottom:16px;">
             <input type="password" id="admin-pass-input" placeholder="Contraseña" maxlength="30"
-              style="width:100%;padding:11px 44px 11px 14px;font-size:14px;border-radius:8px;border:1px solid var(--border);background:var(--surface2);color:var(--text);font-family:Nunito;outline:none;transition:border 0.2s;"
+              style="width:100%;padding:11px 44px 11px 14px;font-size:14px;border-radius:8px;border:1px solid var(--border);background:var(--surface2);color:var(--text);font-family:Inter;outline:none;transition:border 0.2s;"
               onkeydown="if(event.key==='Enter')verificarAdminPass()"
               onfocus="this.style.borderColor='var(--accent)'" onblur="this.style.borderColor='var(--border)'">
             <span onclick="togglePassVis('admin-pass-input',this)" style="position:absolute;right:12px;top:50%;transform:translateY(-50%);cursor:pointer;font-size:16px;color:var(--text3);" title="Mostrar/ocultar">👁</span>
@@ -1272,8 +1271,8 @@ html[data-theme=light] .marca-molina .logo-m.claro{display:block}
           <div class="page-sub">Configuración de empresa y seguridad del sistema</div>
         </div>
         <div class="btn-group">
-          <button class="btn btn-primary" onclick="guardarEmpresa()">💾 Guardar Empresa</button>
-          <button class="btn btn-ghost" onclick="cerrarAdminPanel()">🔒 Cerrar sesión</button>
+          <button class="btn btn-primary" onclick="guardarEmpresa()">Guardar Empresa</button>
+          <button class="btn btn-ghost" onclick="cerrarAdminPanel()">Cerrar sesión</button>
         </div>
       </div>
 
@@ -1310,8 +1309,8 @@ html[data-theme=light] .marca-molina .logo-m.claro{display:block}
                 </div>
                 <div style="flex:1;min-width:200px;">
                   <input type="file" id="logo-file-input" accept="image/*" style="display:none;" onchange="handleLogoUpload(event)">
-                  <button class="btn btn-ghost" onclick="document.getElementById('logo-file-input').click()" style="margin-bottom:8px;width:100%;">📁 Seleccionar imagen…</button>
-                  <button class="btn btn-danger btn-xs" onclick="eliminarLogo()" id="btn-eliminar-logo" style="width:100%;display:none;">🗑 Eliminar logo</button>
+                  <button class="btn btn-ghost" onclick="document.getElementById('logo-file-input').click()" style="margin-bottom:8px;width:100%;">Seleccionar imagen…</button>
+                  <button class="btn btn-danger btn-xs" onclick="eliminarLogo()" id="btn-eliminar-logo" style="width:100%;display:none;">Eliminar logo</button>
                   <div style="font-size:10px;color:var(--text3);margin-top:6px;line-height:1.5;">PNG, JPG o SVG. Recomendado fondo transparente.<br>Se mostrará en la vista previa y en la factura impresa.</div>
                 </div>
               </div>
@@ -1338,7 +1337,7 @@ html[data-theme=light] .marca-molina .logo-m.claro{display:block}
           </div>
           <div style="background:rgba(0,212,180,0.06);border:1px solid rgba(0,212,180,0.18);border-radius:var(--radius-sm);padding:14px 16px;">
             <div style="font-size:10px;color:var(--accent);font-weight:700;text-transform:uppercase;letter-spacing:1.5px;margin-bottom:8px;">Vista previa de encabezado de factura</div>
-            <div id="preview-encabezado" style="font-size:12px;color:var(--text2);font-family:JetBrains Mono;line-height:1.9;"></div>
+            <div id="preview-encabezado" style="font-size:12px;color:var(--text2);font-family:Inter;line-height:1.9;"></div>
           </div>
         </div>
       </div>
@@ -1380,7 +1379,7 @@ html[data-theme=light] .marca-molina .logo-m.claro{display:block}
 
           <!-- CAMBIAR CONTRASEÑA ADMIN -->
           <div class="card c-teal" style="padding:24px;">
-            <div style="font-family:Syne;font-size:15px;font-weight:800;margin-bottom:6px;color:var(--text);">🔐 Contraseña de Administrador</div>
+            <div style="font-family:Inter;font-size:15px;font-weight:800;margin-bottom:6px;color:var(--text);">🔐 Contraseña de Administrador</div>
             <p style="font-size:12px;color:var(--text2);margin-bottom:18px;line-height:1.6;">Protege el acceso al panel de administración (empresa, configuración y seguridad).</p>
             <div class="form-group" style="margin-bottom:12px;">
               <label>Contraseña actual</label>
@@ -1408,21 +1407,21 @@ html[data-theme=light] .marca-molina .logo-m.claro{display:block}
 
           <!-- CAMBIAR PIN DE SEGURIDAD -->
           <div class="card c-gold" style="padding:24px;">
-            <div style="font-family:Syne;font-size:15px;font-weight:800;margin-bottom:6px;color:var(--text);">🔢 PIN de Seguridad</div>
+            <div style="font-family:Inter;font-size:15px;font-weight:800;margin-bottom:6px;color:var(--text);">🔢 PIN de Seguridad</div>
             <p style="font-size:12px;color:var(--text2);margin-bottom:18px;line-height:1.6;">Se usa para eliminar facturas, borrar datos y acciones irreversibles en el sistema.</p>
             <div style="background:rgba(245,158,11,0.07);border:1px solid rgba(245,158,11,0.2);border-radius:var(--radius-sm);padding:10px 14px;margin-bottom:16px;font-size:12px;color:var(--yellow);display:flex;align-items:center;justify-content:space-between;">
-              <span>PIN actual: <span id="pin-actual-display" style="font-family:JetBrains Mono;font-weight:700;letter-spacing:4px;">••••</span></span>
+              <span>PIN actual: <span id="pin-actual-display" style="font-family:Inter;font-weight:700;letter-spacing:4px;">••••</span></span>
               <span onclick="togglePinDisplay()" style="cursor:pointer;font-size:14px;color:var(--text3);padding:2px 6px;" title="Mostrar PIN">👁</span>
             </div>
             <div class="form-group" style="margin-bottom:12px;">
               <label>Nuevo PIN (4 dígitos)</label>
               <input type="password" id="pin-nuevo" placeholder="####" maxlength="4" pattern="[0-9]{4}"
-                oninput="this.value=this.value.replace(/\D/g,'')" style="font-family:JetBrains Mono;font-size:20px;letter-spacing:8px;text-align:center;">
+                oninput="this.value=this.value.replace(/\D/g,'')" style="font-family:Inter;font-size:20px;letter-spacing:8px;text-align:center;">
             </div>
             <div class="form-group" style="margin-bottom:18px;">
               <label>Confirmar PIN</label>
               <input type="password" id="pin-confirmar" placeholder="####" maxlength="4" pattern="[0-9]{4}"
-                oninput="this.value=this.value.replace(/\D/g,'')" style="font-family:JetBrains Mono;font-size:20px;letter-spacing:8px;text-align:center;">
+                oninput="this.value=this.value.replace(/\D/g,'')" style="font-family:Inter;font-size:20px;letter-spacing:8px;text-align:center;">
             </div>
             <button class="btn btn-gold" onclick="cambiarPIN()" style="width:100%;">Cambiar PIN</button>
           </div>
@@ -1434,7 +1433,7 @@ html[data-theme=light] .marca-molina .logo-m.claro{display:block}
               • La <strong style="color:var(--text);">contraseña de administrador</strong> protege esta sección (datos de empresa, CAI, rangos SAR).<br>
               • El <strong style="color:var(--text);">PIN de seguridad</strong> se requiere para eliminar facturas y borrar datos.<br>
               • Ambos se guardan localmente en este navegador — no se envían a ningún servidor.<br>
-              • <strong style="color:var(--yellow);">Contraseña inicial: <span style="font-family:JetBrains Mono;">admin1234</span></strong> — cámbiala antes de usar el sistema en producción.
+              • <strong style="color:var(--yellow);">Contraseña inicial: <span style="font-family:Inter;">admin1234</span></strong> — cámbiala antes de usar el sistema en producción.
             </div>
           </div>
         </div>
@@ -1446,7 +1445,7 @@ html[data-theme=light] .marca-molina .logo-m.claro{display:block}
   <!-- ===== DATOS & BACKUP ===== -->
   <div id="sec-backup" class="section">
     <div class="topbar">
-      <div><div class="page-title">Datos & Backup</div><div class="page-sub">Historial en la nube · Respaldos y exportación de datos</div></div>
+      <div><div class="page-title">Respaldo de datos</div><div class="page-sub">Historial en la nube · Respaldos y exportación de datos</div></div>
     </div>
 
     <div class="info-box" id="storage-info-box" style="margin-bottom:20px;">
@@ -1458,7 +1457,7 @@ html[data-theme=light] .marca-molina .logo-m.claro{display:block}
       <div class="card c-teal" style="padding:24px;">
         <div class="card-label" style="margin-bottom:12px;">📤 Exportar Copia de Seguridad</div>
         <p style="font-size:12px;color:var(--text2);margin-bottom:18px;line-height:1.6;">Descarga todos tus datos (facturas, clientes, productos, arqueos, empresa) en un archivo JSON. Guárdalo en un lugar seguro.</p>
-        <button class="btn btn-primary" onclick="exportarBackup()" style="width:100%;">⬇ Descargar Backup (.json)</button>
+        <button class="btn btn-primary" onclick="exportarBackup()" style="width:100%;">Descargar Backup (.json)</button>
       </div>
 
       <div class="card c-purple" style="padding:24px;">
@@ -1484,22 +1483,22 @@ html[data-theme=light] .marca-molina .logo-m.claro{display:block}
             <option value="credito">Solo Créditos</option>
             <option value="cancelada">Solo Anuladas</option>
           </select>
-          <button class="btn btn-gold" onclick="exportarExcelFacturas()" style="width:100%;">⬇ Exportar Facturas (.xlsx)</button>
+          <button class="btn btn-gold" onclick="exportarExcelFacturas()" style="width:100%;">Exportar Facturas (.xlsx)</button>
         </div>
       </div>
 
       <div class="card c-green" style="padding:24px;">
         <div class="card-label" style="margin-bottom:12px;">💰 Exportar Movimientos de Caja</div>
         <p style="font-size:12px;color:var(--text2);margin-bottom:16px;line-height:1.6;">Historial de movimientos del arqueo actual y cierres anteriores en formato Excel.</p>
-        <button class="btn btn-green" onclick="exportarExcelMovimientos()" style="width:100%;margin-bottom:8px;">⬇ Movimientos Actuales (.xlsx)</button>
-        <button class="btn btn-ghost" onclick="exportarExcelHistorialArqueo()" style="width:100%;">⬇ Historial de Cierres (.xlsx)</button>
+        <button class="btn btn-green" onclick="exportarExcelMovimientos()" style="width:100%;margin-bottom:8px;">Movimientos Actuales (.xlsx)</button>
+        <button class="btn btn-ghost" onclick="exportarExcelHistorialArqueo()" style="width:100%;">Historial de Cierres (.xlsx)</button>
       </div>
     </div>
 
     <div class="table-wrap">
       <div class="table-header">
-        <span class="table-title">🕒 Backups Automáticos Recientes</span>
-        <button class="btn btn-ghost btn-sm" onclick="renderBackupSection()">🔄 Actualizar</button>
+        <span class="table-title">Respaldos automáticos recientes</span>
+        <button class="btn btn-ghost btn-sm" onclick="renderBackupSection()">Actualizar</button>
       </div>
       <table>
         <thead><tr><th>Fecha y Hora</th><th>Facturas</th><th>Clientes</th><th>Productos</th><th>Tamaño</th><th>Acciones</th></tr></thead>
@@ -1510,17 +1509,17 @@ html[data-theme=light] .marca-molina .logo-m.claro{display:block}
     <div class="danger-zone">
       <div class="danger-zone-title">⚠ Zona Peligrosa</div>
       <p style="font-size:12px;color:var(--text2);margin-bottom:16px;line-height:1.6;">Estas acciones son irreversibles. Asegúrate de tener un backup antes de continuar.</p>
-      <button class="btn btn-danger" onclick="borrarTodoConPin()">🗑 Borrar TODOS los Datos</button>
+      <button class="btn btn-danger" onclick="borrarTodoConPin()">Borrar TODOS los Datos</button>
     </div>
   </div>
 
 <!-- ===== CAJEROS & TURNOS ===== -->
   <div id="sec-cajeros" class="section">
     <div class="topbar">
-      <div><div class="page-title">Cajeros & Turnos</div><div class="page-sub">Administra el personal de caja y apertura de turnos</div></div>
+      <div><div class="page-title">Cajeros y turnos</div><div class="page-sub">Administra el personal de caja y apertura de turnos</div></div>
       <div class="btn-group">
         <button class="btn btn-primary" onclick="openModal('modal-cajero');editingCaj=null;initModalCajero();">+ Nuevo Cajero</button>
-        <button class="btn btn-gold" onclick="abrirAperturaTurno()">🔓 Abrir Turno</button>
+        <button class="btn btn-gold" onclick="abrirAperturaTurno()">Abrir Turno</button>
       </div>
     </div>
     <div id="cajeros-turno-status" style="margin-bottom:18px;"></div>
@@ -1541,7 +1540,7 @@ html[data-theme=light] .marca-molina .logo-m.claro{display:block}
     <div class="arqueo-section">
       <div class="arqueo-section-header" style="display:flex;justify-content:space-between;align-items:center;">
         <span>📋 Historial de Turnos</span>
-        <button class="btn btn-ghost btn-sm" onclick="imprimirReporteTurnos()">🖨 Imprimir Reporte</button>
+        <button class="btn btn-ghost btn-sm" onclick="imprimirReporteTurnos()">Imprimir Reporte</button>
       </div>
       <div class="arqueo-section-body" style="padding:0;">
         <table style="width:100%;border-collapse:collapse;">
@@ -1572,7 +1571,7 @@ html[data-theme=light] .marca-molina .logo-m.claro{display:block}
     <div class="cards-row-3" id="cpc-cards" style="margin-bottom:18px;"></div>
     <div class="search-bar" style="justify-content:space-between;">
       <input class="search-input" id="search-cpc" placeholder="🔍 Buscar por cliente o factura..." oninput="renderCPC()" style="max-width:300px;">
-      <select id="filter-cpc-estado" onchange="renderCPC()" style="background:var(--surface);border:1px solid var(--border);border-radius:8px;padding:9px 12px;color:var(--text);font-family:Nunito;font-size:13px;outline:none;">
+      <select id="filter-cpc-estado" onchange="renderCPC()" style="background:var(--surface);border:1px solid var(--border);border-radius:8px;padding:9px 12px;color:var(--text);font-family:Inter;font-size:13px;outline:none;">
         <option value="">Todos</option>
         <option value="vigente">🟢 Vigente</option>
         <option value="por_vencer">🟡 Por vencer</option>
@@ -1598,7 +1597,7 @@ html[data-theme=light] .marca-molina .logo-m.claro{display:block}
 </div><!-- /app -->
 <div class="modal-overlay" id="modal-factura">
   <div class="modal" style="width:760px;">
-    <div class="modal-title" id="f-titulo">🧾 Nueva Factura — SAR Honduras</div>
+    <div class="modal-title" id="f-titulo">Nueva factura</div>
     <div class="form-grid-3" style="margin-bottom:14px;">
       <div class="form-group">
         <label id="f-numero-label">N° Factura (SAR)</label>
@@ -1622,7 +1621,7 @@ html[data-theme=light] .marca-molina .logo-m.claro{display:block}
         <input type="hidden" id="f-cliente" value="">
       </div>
     </div>
-    <div style="background:var(--surface2);border:1px solid var(--border);border-radius:8px;padding:10px 14px;margin-bottom:12px;font-size:11px;color:var(--text3);font-family:JetBrains Mono;" id="f-datos-cliente">Sin cliente: se emite a Consumidor Final.</div>
+    <div style="background:var(--surface2);border:1px solid var(--border);border-radius:8px;padding:10px 14px;margin-bottom:12px;font-size:11px;color:var(--text3);font-family:Inter;" id="f-datos-cliente">Sin cliente: se emite a Consumidor Final.</div>
     <div class="exo-box fila-fiscal" id="f-exo">
       <label class="exo-chk"><input type="checkbox" id="f-exonerada" onchange="toggleExonerada(this.checked)"> Venta exonerada de ISV <span>(el comprador presenta orden de compra exenta)</span></label>
       <div class="exo-grid" id="f-exo-campos" style="display:none;">
@@ -1635,13 +1634,13 @@ html[data-theme=light] .marca-molina .logo-m.claro{display:block}
     <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px;">
       <strong style="font-size:13px;">Productos / Servicios</strong>
       <div style="display:flex;gap:8px;">
-        <button class="btn btn-gold btn-sm" id="btn-tercera-edad" onclick="toggleTerceraEdad()" title="Descuento 25% — Art. 8 Ley Adulto Mayor">👴 3ª Edad (25%)</button>
+        <button class="btn btn-gold btn-sm" id="btn-tercera-edad" onclick="toggleTerceraEdad()" title="Descuento 25% — Art. 8 Ley Adulto Mayor">Tercera edad (25%)</button>
         <button class="btn btn-ghost btn-sm" onclick="addInvoiceRow()">+ Agregar ítem</button>
       </div>
     </div>
     <div class="scan-bar">
       <input type="text" id="f-scan" placeholder="Escanea o escribe el código de barras y presiona Enter" autocomplete="off" enterkeyhint="done">
-      <button type="button" class="btn btn-ghost btn-sm" onclick="escanearEnFactura()" title="Escanear con la cámara">📷 Cámara</button>
+      <button type="button" class="btn btn-ghost btn-sm" onclick="escanearEnFactura()" title="Escanear con la cámara">Cámara</button>
     </div>
     <table class="invoice-items-table">
       <thead><tr><th style="width:32%;">Producto</th><th>Cant.</th><th>P. Unit. (L)</th><th>Desc.%</th><th>ISV%</th><th>Subtotal</th><th></th></tr></thead>
@@ -1649,7 +1648,7 @@ html[data-theme=light] .marca-molina .logo-m.claro{display:block}
     </table>
     <div class="invoice-total">
       <div class="invoice-total-row"><span>Importe Bruto:</span><span id="inv-subtotal">L 0.00</span></div>
-      <div class="invoice-total-row" id="row-descuento-3edad" style="display:none;color:var(--gold);"><span>Descuento 3ª Edad (25%):</span><span id="inv-descuento">- L 0.00</span></div>
+      <div class="invoice-total-row" id="row-descuento-3edad" style="display:none;color:var(--gold);"><span>Descuento Tercera edad (25%):</span><span id="inv-descuento">- L 0.00</span></div>
       <div class="invoice-total-row" id="row-desc-general" style="display:none;color:var(--red);"><span>Descuentos y Rebajas:</span><span id="inv-desc-general">- L 0.00</span></div>
       <div class="invoice-total-row fila-fiscal" style="border-top:1px solid var(--border);margin-top:4px;padding-top:6px;"><span>Importe Gravado (con ISV):</span><span id="inv-importe-gravado">L 0.00</span></div>
       <div class="invoice-total-row fila-fiscal"><span>Importe Exento de ISV:</span><span id="inv-importe-exento">L 0.00</span></div>
@@ -1682,9 +1681,9 @@ html[data-theme=light] .marca-molina .logo-m.claro{display:block}
       <div style="display:flex;gap:14px;align-items:center;padding-top:10px;border-top:1px solid rgba(59,130,246,0.2);margin-top:6px;flex-wrap:wrap;">
         <button type="button" onclick="agregarFilaPago()" style="width:32px;height:32px;border-radius:50%;border:2px solid var(--accent);background:transparent;color:var(--accent);font-size:18px;font-weight:700;cursor:pointer;line-height:1;flex-shrink:0;" title="Agregar método de pago">+</button>
         <div style="flex:1;display:flex;gap:14px;flex-wrap:wrap;">
-          <div><span style="font-size:11px;color:var(--text3);">Total:</span> <span id="mp-total-label" style="font-family:JetBrains Mono;font-weight:700;color:var(--text);font-size:13px;"></span></div>
-          <div><span style="font-size:11px;color:var(--text3);">Ingresado:</span> <span id="mp-ingresado-label" style="font-family:JetBrains Mono;font-weight:700;font-size:13px;"></span></div>
-          <div><span style="font-size:11px;color:var(--text3);">Cambio:</span> <span id="mp-cambio-label" style="font-family:JetBrains Mono;font-weight:700;color:var(--green);font-size:13px;"></span></div>
+          <div><span style="font-size:11px;color:var(--text3);">Total:</span> <span id="mp-total-label" style="font-family:Inter;font-weight:700;color:var(--text);font-size:13px;"></span></div>
+          <div><span style="font-size:11px;color:var(--text3);">Ingresado:</span> <span id="mp-ingresado-label" style="font-family:Inter;font-weight:700;font-size:13px;"></span></div>
+          <div><span style="font-size:11px;color:var(--text3);">Cambio:</span> <span id="mp-cambio-label" style="font-family:Inter;font-weight:700;color:var(--green);font-size:13px;"></span></div>
         </div>
       </div>
       <div class="form-group" id="mp-ref-row" style="margin-top:10px;display:none;">
@@ -1707,7 +1706,7 @@ html[data-theme=light] .marca-molina .logo-m.claro{display:block}
 <!-- ===== MODAL: NUEVO PRODUCTO ===== -->
 <div class="modal-overlay" id="modal-producto">
   <div class="modal">
-    <div class="modal-title" id="modal-prod-title">📦 Nuevo Producto</div>
+    <div class="modal-title" id="modal-prod-title">Nuevo Producto</div>
     <div class="form-grid">
       <div class="form-group"><label>Código</label><input type="text" id="p-codigo" placeholder="PRD-001"></div>
       <div class="form-group"><label>Código de barras</label><div class="scan-bar" style="margin:0;"><input type="text" id="p-barras" placeholder="Escanea o escríbelo" autocomplete="off" inputmode="numeric"><button type="button" class="btn btn-ghost btn-sm" onclick="escanearEnProducto()" title="Escanear con la cámara">📷</button></div></div>
@@ -1721,7 +1720,7 @@ html[data-theme=light] .marca-molina .logo-m.claro{display:block}
       <div class="form-group"><label>Tasa ISV</label>
         <select id="p-isv"><option value="15">15% — General</option><option value="18">18% — Bebidas alcohólicas / Tabaco / Telecomunicaciones</option><option value="0">0% — Exento</option></select>
       </div>
-      <div class="form-group"><label>Margen de Ganancia</label><input type="text" id="p-margen" readonly style="color:var(--green);font-family:JetBrains Mono;"></div>
+      <div class="form-group"><label>Margen de Ganancia</label><input type="text" id="p-margen" readonly style="color:var(--green);font-family:Inter;"></div>
       <div class="form-group"><label>Stock Actual</label><input type="number" id="p-stock" placeholder="0"></div>
       <div class="form-group"><label>Stock Mínimo</label><input type="number" id="p-stock-min" placeholder="5"></div>
       <div class="form-group full"><label>Descripción</label><input type="text" id="p-desc" placeholder="Descripción breve"></div>
@@ -1736,7 +1735,7 @@ html[data-theme=light] .marca-molina .logo-m.claro{display:block}
 <!-- ===== MODAL: NUEVO CLIENTE ===== -->
 <div class="modal-overlay" id="modal-cliente">
   <div class="modal">
-    <div class="modal-title" id="modal-cli-title">👤 Nuevo Cliente</div>
+    <div class="modal-title" id="modal-cli-title">Nuevo Cliente</div>
     <div class="info-box"><strong>📋 Requisito SAR Honduras</strong>Para emitir facturas con crédito fiscal, el cliente debe tener RTN: 13 dígitos para persona natural, 14 dígitos para persona jurídica.</div>
     <div class="form-grid">
       <div class="form-group"><label>Nombre / Razón Social</label><input type="text" id="c-nombre" placeholder="Juan Pérez / Empresa S.A."></div>
@@ -1767,7 +1766,7 @@ html[data-theme=light] .marca-molina .logo-m.claro{display:block}
 <!-- ===== MODAL: REGISTRAR COMPRA ===== -->
 <div class="modal-overlay" id="modal-compra">
   <div class="modal" style="width:600px;">
-    <div class="modal-title">🛒 Registrar Compra / Entrada de Stock</div>
+    <div class="modal-title">Registrar Compra / Entrada de Stock</div>
 
     <!-- Selector de producto -->
     <div class="form-group full" style="margin-bottom:14px;">
@@ -1788,7 +1787,7 @@ html[data-theme=light] .marca-molina .logo-m.claro{display:block}
       </div>
       <div class="form-group">
         <label>Total de compra</label>
-        <input type="text" id="compra-total" readonly style="font-family:JetBrains Mono;color:var(--gold);font-weight:700;">
+        <input type="text" id="compra-total" readonly style="font-family:Inter;color:var(--gold);font-weight:700;">
       </div>
       <div class="form-group">
         <label>Proveedor</label>
@@ -1836,7 +1835,7 @@ html[data-theme=light] .marca-molina .logo-m.claro{display:block}
 
     <div class="modal-footer">
       <button class="btn btn-ghost" onclick="closeModal('modal-compra')">Cancelar</button>
-      <button class="btn btn-gold" onclick="guardarCompra()">💾 Registrar Compra</button>
+      <button class="btn btn-gold" onclick="guardarCompra()">Registrar Compra</button>
     </div>
   </div>
 </div>
@@ -1847,7 +1846,7 @@ html[data-theme=light] .marca-molina .logo-m.claro{display:block}
       <button class="btn btn-ghost" onclick="closeModal('modal-ver-factura')">Cerrar</button>
       <button class="btn btn-ghost" onclick="descargarPDFFactura()">Descargar PDF</button>
       <button class="btn btn-wa" onclick="enviarFacturaWhatsApp()">Enviar por WhatsApp</button>
-      <button class="btn btn-primary" onclick="printFactura()">🖨 Imprimir</button>
+      <button class="btn btn-primary" onclick="printFactura()">Imprimir</button>
     </div>
   </div>
 </div>
@@ -1859,7 +1858,7 @@ html[data-theme=light] .marca-molina .logo-m.claro{display:block}
 <!-- ===== MODAL: APERTURA DE TURNO ===== -->
 <div class="modal-overlay" id="modal-apertura-turno">
   <div class="modal" style="width:480px;">
-    <div class="modal-title">🔓 Apertura de Turno</div>
+    <div class="modal-title">Apertura de Turno</div>
     <div style="text-align:center;padding:8px 0 20px;">
       <div style="font-size:40px;margin-bottom:8px;">🏪</div>
       <div style="font-size:16px;font-weight:700;color:var(--text);margin-bottom:4px;" id="apertura-empresa-nombre">Mi Empresa</div>
@@ -1873,19 +1872,19 @@ html[data-theme=light] .marca-molina .logo-m.claro{display:block}
     </div>
     <div class="form-group" style="margin-bottom:16px;">
       <label>PIN de acceso</label>
-      <input type="password" id="apertura-pin" maxlength="8" placeholder="••••" style="font-size:20px;letter-spacing:6px;text-align:center;font-family:JetBrains Mono;"
+      <input type="password" id="apertura-pin" maxlength="8" placeholder="••••" style="font-size:20px;letter-spacing:6px;text-align:center;font-family:Inter;"
         onkeydown="if(event.key==='Enter')confirmarAperturaTurno()">
     </div>
     <div class="form-group" style="margin-bottom:16px;">
       <label>Fondo inicial de caja (L)</label>
-      <input type="number" id="apertura-fondo" placeholder="0.00" step="0.01" min="0" style="font-family:JetBrains Mono;">
+      <input type="number" id="apertura-fondo" placeholder="0.00" step="0.01" min="0" style="font-family:Inter;">
     </div>
     <div id="apertura-error" style="display:none;padding:10px 14px;background:var(--red-glow);border:1px solid var(--red);border-radius:8px;font-size:12px;color:var(--red);margin-bottom:12px;">
       ❌ PIN incorrecto. Verifica e intenta de nuevo.
     </div>
     <div class="modal-footer">
       <button class="btn btn-ghost" onclick="closeModal('modal-apertura-turno')">Cancelar</button>
-      <button class="btn btn-primary" onclick="confirmarAperturaTurno()">🔓 Abrir Turno</button>
+      <button class="btn btn-primary" onclick="confirmarAperturaTurno()">Abrir Turno</button>
     </div>
   </div>
 </div>
@@ -1893,18 +1892,18 @@ html[data-theme=light] .marca-molina .logo-m.claro{display:block}
 <!-- ===== MODAL: CAJERO ===== -->
 <div class="modal-overlay" id="modal-cajero">
   <div class="modal" style="width:420px;">
-    <div class="modal-title" id="modal-cajero-title">👤 Nuevo Cajero</div>
+    <div class="modal-title" id="modal-cajero-title">Nuevo Cajero</div>
     <div class="form-group" style="margin-bottom:14px;">
       <label>Nombre completo</label>
       <input type="text" id="caj-nombre" placeholder="Ej: Ana García">
     </div>
     <div class="form-group" style="margin-bottom:14px;">
       <label>PIN de acceso (4–8 dígitos numéricos)</label>
-      <input type="password" id="caj-pin" maxlength="8" placeholder="••••" style="font-family:JetBrains Mono;letter-spacing:4px;text-align:center;">
+      <input type="password" id="caj-pin" maxlength="8" placeholder="••••" style="font-family:Inter;letter-spacing:4px;text-align:center;">
     </div>
     <div class="form-group" style="margin-bottom:14px;">
       <label>Confirmar PIN</label>
-      <input type="password" id="caj-pin2" maxlength="8" placeholder="••••" style="font-family:JetBrains Mono;letter-spacing:4px;text-align:center;">
+      <input type="password" id="caj-pin2" maxlength="8" placeholder="••••" style="font-family:Inter;letter-spacing:4px;text-align:center;">
     </div>
     <div class="form-group" style="margin-bottom:6px;">
       <label style="display:flex;align-items:center;gap:8px;cursor:pointer;">
@@ -1914,7 +1913,7 @@ html[data-theme=light] .marca-molina .logo-m.claro{display:block}
     </div>
     <div class="modal-footer">
       <button class="btn btn-ghost" onclick="closeModal('modal-cajero');editingCaj=null;">Cancelar</button>
-      <button class="btn btn-primary" onclick="guardarCajero()">💾 Guardar</button>
+      <button class="btn btn-primary" onclick="guardarCajero()">Guardar</button>
     </div>
   </div>
 </div>
@@ -1922,11 +1921,11 @@ html[data-theme=light] .marca-molina .logo-m.claro{display:block}
 <!-- ===== MODAL: ABONO CPC ===== -->
 <div class="modal-overlay" id="modal-abono">
   <div class="modal" style="width:460px;">
-    <div class="modal-title">💰 Registrar Abono</div>
+    <div class="modal-title">Registrar Abono</div>
     <div id="abono-info" style="background:var(--surface2);border-radius:8px;padding:12px 16px;margin-bottom:16px;font-size:13px;"></div>
     <div class="form-group" style="margin-bottom:14px;">
       <label>Monto del abono (L)</label>
-      <input type="number" id="abono-monto" step="0.01" min="0.01" placeholder="0.00" style="font-family:JetBrains Mono;font-size:18px;" oninput="calcAbonoChange()">
+      <input type="number" id="abono-monto" step="0.01" min="0.01" placeholder="0.00" style="font-family:Inter;font-size:18px;" oninput="calcAbonoChange()">
       <div id="abono-saldo-rest" style="font-size:11px;color:var(--text3);margin-top:4px;"></div>
     </div>
     <div class="form-group" style="margin-bottom:14px;">
@@ -1944,7 +1943,7 @@ html[data-theme=light] .marca-molina .logo-m.claro{display:block}
     </div>
     <div class="modal-footer">
       <button class="btn btn-ghost" onclick="closeModal('modal-abono')">Cancelar</button>
-      <button class="btn btn-primary" onclick="guardarAbono()">✅ Registrar Abono</button>
+      <button class="btn btn-primary" onclick="guardarAbono()">Registrar Abono</button>
     </div>
   </div>
 </div>
@@ -1952,7 +1951,7 @@ html[data-theme=light] .marca-molina .logo-m.claro{display:block}
 <!-- ===== MODAL: DETALLE CPC ===== -->
 <div class="modal-overlay" id="modal-cpc-detalle">
   <div class="modal" style="width:560px;max-height:85vh;overflow-y:auto;">
-    <div class="modal-title">📄 Detalle de Cuenta por Cobrar</div>
+    <div class="modal-title">Detalle de Cuenta por Cobrar</div>
     <div id="cpc-detalle-content"></div>
     <div class="modal-footer">
       <button class="btn btn-ghost" onclick="closeModal('modal-cpc-detalle')">Cerrar</button>
@@ -1963,7 +1962,7 @@ html[data-theme=light] .marca-molina .logo-m.claro{display:block}
 <!-- ===== MODAL: MOVIMIENTO DE CAJA ===== -->
 <div class="modal-overlay" id="modal-movimiento">
   <div class="modal" style="width:460px;">
-    <div class="modal-title">💸 Registrar Movimiento</div>
+    <div class="modal-title">Registrar Movimiento</div>
     <div class="form-grid">
       <div class="form-group"><label>Tipo</label>
         <select id="mov-tipo">
@@ -2144,7 +2143,7 @@ function toast(msg, type='success'){
     padding:12px 18px;
     border-radius:10px;
     font-size:13px;
-    font-family:Nunito;
+    font-family:Inter;
     font-weight:600;
     box-shadow:0 8px 24px rgba(0,0,0,0.5);
     animation:fadeUp 0.25s ease;
@@ -2152,7 +2151,11 @@ function toast(msg, type='success'){
     line-height:1.4;
     cursor:pointer;
   `;
-  t.textContent = msg;
+  const limpio = String(msg==null?'':msg).replace(/^(?:\p{Extended_Pictographic}|\uFE0F|\u200D|[⚠✓✔]|\s)+/u,'');
+  const ico = type==='success' ? '<path d="m5 12 5 5 9-10"/>' : type==='error' ? '<circle cx="12" cy="12" r="9"/><path d="M12 8v5"/><path d="M12 16h.01"/>' : '<circle cx="12" cy="12" r="9"/><path d="M12 11v5"/><path d="M12 8h.01"/>';
+  t.style.display='flex'; t.style.gap='10px'; t.style.alignItems='flex-start';
+  t.innerHTML = `<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="${color}" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" style="flex-shrink:0;margin-top:1px">${ico}</svg><span></span>`;
+  t.lastChild.textContent = limpio;
   t.onclick = () => t.remove();
   container.appendChild(t);
   setTimeout(() => { t.style.opacity='0'; t.style.transition='opacity 0.3s'; setTimeout(()=>t.remove(),320); }, 3200);
@@ -2303,7 +2306,7 @@ function renderDashboard(){
   if(tb){
     const a=data.arqueoActual;
     if(!a.turnoCerrado&&a.apertura){
-      tb.textContent=`🔓 Turno #${a.turno} — ${a.cajero}`;
+      tb.textContent=`Turno #${a.turno} — ${a.cajero}`;
       tb.style.background='var(--green-glow)'; tb.style.border='1px solid rgba(16,185,129,0.4)'; tb.style.color='var(--green)';
     } else {
       tb.textContent='🔒 Caja Cerrada';
@@ -2327,19 +2330,19 @@ function renderDashboard(){
 
   document.getElementById('dash-cards').innerHTML=`
     <div class="card c-teal"><div class="card-label">Ventas Cobradas</div><div class="card-value">${L(totalVentas)}</div><div class="card-delta up">↑ ${pagadas.length} facturas</div></div>
-    <div class="card c-gold"><div class="card-label">ISV Retenido</div><div class="card-value">${L(totalISV)}</div><div class="card-delta">Para declarar al SAR</div></div>
+    <div class="card c-gold"><div class="card-label">ISV cobrado</div><div class="card-value">${L(totalISV)}</div><div class="card-delta">Para declarar al SAR</div></div>
     <div class="card c-red"><div class="card-label">Por Cobrar</div><div class="card-value">${L(totalPend)}</div><div class="card-delta">${créditos.length} créditos</div></div>
     <div class="card c-green"><div class="card-label">Clientes</div><div class="card-value">${data.clientes.length}</div><div class="card-delta ${lowStock.length>0?'down':''}">${lowStock.length} con stock bajo</div></div>
   `;
 
   const recent=[...facturasFiltradas].sort((a,b)=>b.id-a.id).slice(0,8);
   document.getElementById('dash-recent-invoices').innerHTML=recent.length?recent.map(f=>`
-    <tr><td><span style="font-family:JetBrains Mono;font-size:11px;">${f.numero}</span></td><td>${cliDoc(f).nombre}</td><td style="font-family:JetBrains Mono;color:var(--accent);">${L(totalFactura(f))}</td><td>${estadoBadge(f.estado)}</td></tr>
+    <tr><td><span style="font-family:Inter;font-size:11px;">${f.numero}</span></td><td>${cliDoc(f).nombre}</td><td style="font-family:Inter;color:var(--accent);">${L(totalFactura(f))}</td><td>${estadoBadge(f.estado)}</td></tr>
   `).join(''):`<tr><td colspan="4" style="text-align:center;padding:18px;color:var(--text3);">Sin facturas en este período</td></tr>`;
 
   document.getElementById('dash-low-stock').innerHTML=lowStock.length?lowStock.map(p=>`
     <tr><td>${p.nombre}</td><td class="stock-low">${p.stock}</td><td>${p.stockMin}</td></tr>
-  `).join(''):`<tr><td colspan="3" style="text-align:center;padding:18px;color:var(--text3);">✅ Sin alertas de stock</td></tr>`;
+  `).join(''):`<tr><td colspan="3" style="text-align:center;padding:18px;color:var(--text3);">Sin alertas de stock</td></tr>`;
 }
 
 // ============================================================
@@ -2358,19 +2361,19 @@ function renderFacturas(){
     const cli=cliDoc(f);
     const isCrédito=f.estado==='credito';
     return `<tr>
-      <td><span style="font-family:JetBrains Mono;font-size:11px;">${f.numero}</span></td>
-      <td><span style="font-family:JetBrains Mono;font-size:11px;">${cli.rtn}</span></td>
+      <td><span style="font-family:Inter;font-size:11px;">${f.numero}</span></td>
+      <td><span style="font-family:Inter;font-size:11px;">${cli.rtn}</span></td>
       <td>${cli.nombre}</td>
       <td style="font-size:12px;color:var(--text3);">${f.fecha}</td>
-      <td style="font-family:JetBrains Mono;font-size:12px;">${L(sub)}</td>
-      <td style="font-family:JetBrains Mono;font-size:12px;color:var(--yellow);">${L(isv)}</td>
-      <td style="font-family:JetBrains Mono;font-weight:700;color:var(--accent);">${L(tot)}</td>
+      <td style="font-family:Inter;font-size:12px;">${L(sub)}</td>
+      <td style="font-family:Inter;font-size:12px;color:var(--yellow);">${L(isv)}</td>
+      <td style="font-family:Inter;font-weight:700;color:var(--accent);">${L(tot)}</td>
       <td>${estadoBadge(f.estado)}</td>
       <td><div class="action-row">
         <button class="btn btn-ghost btn-xs" onclick="verFactura(${f.id})">Ver</button>
-        ${isCrédito?`<button class="btn btn-green btn-xs" onclick="pagarFactura(${f.id})">✅ Pagar</button>`:''}
-        <button class="btn btn-danger btn-xs" onclick="eliminarFacturaPIN(${f.id})">🗑 Eliminar</button>
-        <button class="btn btn-ghost btn-xs" onclick="anularFactura(${f.id})">✕ Anular</button>
+        ${isCrédito?`<button class="btn btn-green btn-xs" onclick="pagarFactura(${f.id})">Pagar</button>`:''}
+        <button class="btn btn-danger btn-xs" onclick="eliminarFacturaPIN(${f.id})">Eliminar</button>
+        <button class="btn btn-ghost btn-xs" onclick="anularFactura(${f.id})">Anular</button>
       </div></td>
     </tr>`;
   }).join(''):`<tr><td colspan="9"><div class="empty-state"><div class="icon">🧾</div><p>No hay facturas registradas</p></div></td></tr>`;
@@ -2412,7 +2415,7 @@ function initFacturaModal(){
   elegirClienteFactura();
   // Modo de facturación de la empresa
   const interno=modoInterno();
-  document.getElementById('f-titulo').textContent = interno ? '📄 Nuevo Recibo — sin SAR' : '🧾 Nueva Factura — SAR Honduras';
+  document.getElementById('f-titulo').textContent = interno ? 'Nuevo recibo — sin SAR' : 'Nueva factura';
   document.getElementById('f-numero-label').textContent = interno ? 'N° Recibo' : 'N° Factura (SAR)';
   document.querySelectorAll('#modal-factura .fila-fiscal').forEach(el=>{ el.style.display = interno ? 'none' : ''; });
   // Lector de códigos: Enter en el campo agrega el producto (pistola o escrito a mano)
@@ -2500,20 +2503,20 @@ function renderInvoiceRows(){
     const subtotal = it.qty * precioConDesc * (1 + efectivoIsv/100);
     return `
     <tr>
-      <td><select onchange="invoiceItemChange(${i},'prod',this.value)" style="width:100%;background:var(--surface2);border:1px solid var(--border);border-radius:6px;padding:5px;color:var(--text);font-family:Nunito;font-size:12px;outline:none;">
+      <td><select onchange="invoiceItemChange(${i},'prod',this.value)" style="width:100%;background:var(--surface2);border:1px solid var(--border);border-radius:6px;padding:5px;color:var(--text);font-family:Inter;font-size:12px;outline:none;">
         <option value="">Seleccionar...</option>
         ${data.productos.map(p=>`<option value="${p.id}" ${it.prodId==p.id?'selected':''}>${p.nombre}</option>`).join('')}
       </select></td>
       <td><input type="number" value="${it.qty}" min="1" style="width:55px;" onchange="invoiceItemChange(${i},'qty',this.value)"></td>
-      <td><input type="number" value="${it.precio||''}" step="0.01" style="width:90px;font-family:JetBrains Mono;" placeholder="0.00" onchange="invoiceItemChange(${i},'precio',this.value)"></td>
-      <td><input type="number" value="${desc||''}" min="0" max="100" step="0.1" style="width:58px;text-align:center;font-family:JetBrains Mono;${desc>0?'color:var(--red);font-weight:700;':''}" placeholder="0" title="Descuento % sobre este ítem" onchange="invoiceItemChange(${i},'desc',this.value)"></td>
+      <td><input type="number" value="${it.precio||''}" step="0.01" style="width:90px;font-family:Inter;" placeholder="0.00" onchange="invoiceItemChange(${i},'precio',this.value)"></td>
+      <td><input type="number" value="${desc||''}" min="0" max="100" step="0.1" style="width:58px;text-align:center;font-family:Inter;${desc>0?'color:var(--red);font-weight:700;':''}" placeholder="0" title="Descuento % sobre este ítem" onchange="invoiceItemChange(${i},'desc',this.value)"></td>
       <td>${modoInterno()
         ? `<span class="badge" style="opacity:.6;">—</span>`
         : clienteExento
         ? `<span class="badge badge-purple">${it.isv>0?'Exonerado':'Exento'}</span>`
         : `<span class="badge ${it.isv===0?'badge-purple':it.isv===18?'badge-yellow':'badge-teal'}">${it.isv}%</span>`
       }</td>
-      <td style="font-family:JetBrains Mono;font-size:12px;color:var(--text2);">${L(subtotal)}${desc>0?`<br><span style="font-size:10px;color:var(--red);">-${desc}%</span>`:''}</td>
+      <td style="font-family:Inter;font-size:12px;color:var(--text2);">${L(subtotal)}${desc>0?`<br><span style="font-size:10px;color:var(--red);">-${desc}%</span>`:''}</td>
       <td><button class="btn btn-danger btn-xs" onclick="removeInvoiceRow(${i})">✕</button></td>
     </tr>`;
   }).join('');
@@ -2563,14 +2566,14 @@ function agregarFilaPago(metodoDefault='efectivo'){
   fila.id=`mp-fila-${id}`;
   fila.style.cssText='display:flex;gap:8px;align-items:center;margin-bottom:8px;';
   fila.innerHTML=`
-    <select onchange="calcPagosMultiples()" style="flex:1;background:var(--surface);border:1px solid var(--border);border-radius:7px;padding:8px 10px;color:var(--text);font-family:Nunito;font-size:13px;outline:none;">
+    <select onchange="calcPagosMultiples()" style="flex:1;background:var(--surface);border:1px solid var(--border);border-radius:7px;padding:8px 10px;color:var(--text);font-family:Inter;font-size:13px;outline:none;">
       <option value="efectivo"   ${metodoDefault==='efectivo'?'selected':''}>💵 Efectivo</option>
       <option value="tarjeta"    ${metodoDefault==='tarjeta'?'selected':''}>💳 Tarjeta</option>
       <option value="transferencia" ${metodoDefault==='transferencia'?'selected':''}>🏦 Transferencia</option>
       <option value="cheque"     ${metodoDefault==='cheque'?'selected':''}>📄 Cheque</option>
     </select>
     <input type="number" placeholder="0.00" step="0.01" min="0"
-      style="width:130px;font-family:JetBrains Mono;text-align:right;"
+      style="width:130px;font-family:Inter;text-align:right;"
       oninput="calcPagosMultiples()">
     <button type="button" class="btn btn-danger btn-xs" onclick="eliminarFilaPago(${id})" title="Eliminar">✕</button>
   `;
@@ -2630,7 +2633,7 @@ function toggleTerceraEdad(){
     btn.style.color='#fff';
     btn.style.borderColor='var(--gold)';
     row.style.display='flex';
-    toast('👴 Descuento 3ª Edad (25%) activado','success');
+    toast('👴 Descuento Tercera edad (25%) activado','success');
   } else {
     btn.style.background='rgba(240,165,0,0.12)';
     btn.style.color='var(--gold)';
@@ -2907,14 +2910,14 @@ function verFactura(id){
       <div style="display:flex;align-items:center;gap:14px;margin-bottom:10px;">
         ${emp.logo ? `<img src="${emp.logo}" alt="Logo" style="height:64px;width:64px;object-fit:contain;flex-shrink:0;border-radius:6px;">` : ''}
         <div>
-          <div style="font-family:Syne;font-size:22px;font-weight:800;color:var(--accent);">${emp.nombre}</div>
-          <div style="font-size:11px;color:var(--text3);margin-top:2px;">RTN: <span style="font-family:JetBrains Mono;color:var(--text2);">${emp.rtn}</span></div>
+          <div style="font-family:Inter;font-size:22px;font-weight:800;color:var(--accent);">${emp.nombre}</div>
+          <div style="font-size:11px;color:var(--text3);margin-top:2px;">RTN: <span style="font-family:Inter;color:var(--text2);">${emp.rtn}</span></div>
           <div style="font-size:11px;color:var(--text3);">${emp.direccion}</div>
           <div style="font-size:11px;color:var(--text3);">${emp.tel} | ${emp.email}</div>
         </div>
       </div>
       <!-- CAI -->
-      ${esRecibo ? `<div style="background:var(--surface2);border-radius:6px;padding:8px 12px;font-size:11px;color:var(--text2);font-weight:700;margin-bottom:10px;text-align:center;letter-spacing:1px;">RECIBO INTERNO</div>` : `<div style="background:var(--surface2);border-radius:6px;padding:8px 12px;font-size:10px;color:var(--text3);font-family:JetBrains Mono;margin-bottom:10px;">
+      ${esRecibo ? `<div style="background:var(--surface2);border-radius:6px;padding:8px 12px;font-size:11px;color:var(--text2);font-weight:700;margin-bottom:10px;text-align:center;letter-spacing:1px;">RECIBO INTERNO</div>` : `<div style="background:var(--surface2);border-radius:6px;padding:8px 12px;font-size:10px;color:var(--text3);font-family:Inter;margin-bottom:10px;">
         CAI: ${emp.cai}<br>
         Rango: ${emp.rangoDesde} — ${emp.rangoHasta} &nbsp;|&nbsp; Fecha límite emisión: ${emp.fechaLimite}
       </div>`}
@@ -2922,11 +2925,11 @@ function verFactura(id){
       <div style="display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:8px;padding:10px 14px;background:var(--surface3);border-radius:8px;border:1px solid var(--border);">
         <div style="display:flex;align-items:center;gap:6px;">
           <span style="font-size:11px;color:var(--text3);text-transform:uppercase;letter-spacing:1px;">${esRecibo?'N° Recibo':'N° Factura'}</span>
-          <span style="font-family:JetBrains Mono;font-size:13px;font-weight:700;color:var(--text);">${f.numero}</span>
+          <span style="font-family:Inter;font-size:13px;font-weight:700;color:var(--text);">${f.numero}</span>
         </div>
         <div style="display:flex;align-items:center;gap:6px;">
           <span style="font-size:11px;color:var(--text3);text-transform:uppercase;letter-spacing:1px;">Fecha</span>
-          <span style="font-family:JetBrains Mono;font-size:13px;font-weight:700;color:var(--text);">${f.fecha}</span>
+          <span style="font-family:Inter;font-size:13px;font-weight:700;color:var(--text);">${f.fecha}</span>
         </div>
         <div style="display:flex;align-items:center;gap:8px;">
           ${estadoBadge(f.estado)}
@@ -2937,8 +2940,8 @@ function verFactura(id){
     <div style="margin-bottom:14px;background:var(--surface2);border-radius:8px;padding:10px 14px;">
       <div style="font-size:10px;color:var(--text3);text-transform:uppercase;letter-spacing:1px;margin-bottom:4px;">Cliente</div>
       <div style="font-size:14px;font-weight:700;">${cli.nombre}</div>
-      ${cli.libre ? (cli.rtn && cli.rtn!=='—' ? `<div style="font-size:11px;color:var(--text3);font-family:JetBrains Mono;">RTN: ${cli.rtn}</div>` : '')
-        : `<div style="font-size:11px;color:var(--text3);font-family:JetBrains Mono;">RTN: ${cli.rtn} &nbsp;|&nbsp; ${cli.tipo==='juridica'?'Persona Jurídica':'Persona Natural'}</div>
+      ${cli.libre ? (cli.rtn && cli.rtn!=='—' ? `<div style="font-size:11px;color:var(--text3);font-family:Inter;">RTN: ${cli.rtn}</div>` : '')
+        : `<div style="font-size:11px;color:var(--text3);font-family:Inter;">RTN: ${cli.rtn} &nbsp;|&nbsp; ${cli.tipo==='juridica'?'Persona Jurídica':'Persona Natural'}</div>
       <div style="font-size:11px;color:var(--text3);">${[cli.ciudad,cli.depto].filter(Boolean).join(', ')}</div>`}
     </div>
     ${f.clienteExentoSnap && !esRecibo ? `<div style="margin-bottom:14px;background:rgba(139,92,246,0.08);border:1px solid rgba(139,92,246,0.25);border-radius:8px;padding:10px 14px;font-size:11.5px;color:var(--text2);">
@@ -2955,23 +2958,23 @@ function verFactura(id){
         return`<tr>
         <td style="padding:7px 10px;font-size:12px;">${p.nombre}${it.terceraEdad?`<br><span style="font-size:10px;color:var(--gold);">3ª Edad (-25%)</span>`:''}</td>
         <td style="padding:7px 10px;font-size:12px;">${it.qty}</td>
-        <td style="padding:7px 10px;font-size:12px;font-family:JetBrains Mono;">${L(precioBase)}</td>
+        <td style="padding:7px 10px;font-size:12px;font-family:Inter;">${L(precioBase)}</td>
         <td style="padding:7px 10px;font-size:12px;text-align:center;">${descPct>0?`<span style="color:var(--red);font-weight:700;">-${descPct}%</span>`:'—'}</td>
         ${esRecibo?'':`<td style="padding:7px 10px;"><span class="badge ${it.isv===18?'badge-yellow':it.isv===0?'badge-purple':'badge-teal'}">${it.isv}%</span></td>
-        <td style="padding:7px 10px;font-size:12px;font-family:JetBrains Mono;color:var(--yellow);">${L(isvAmt)}</td>`}
-        <td style="padding:7px 10px;font-size:12px;font-family:JetBrains Mono;font-weight:700;">${L(it.qty*precioFinal+isvAmt)}</td>
+        <td style="padding:7px 10px;font-size:12px;font-family:Inter;color:var(--yellow);">${L(isvAmt)}</td>`}
+        <td style="padding:7px 10px;font-size:12px;font-family:Inter;font-weight:700;">${L(it.qty*precioFinal+isvAmt)}</td>
       </tr>`}).join('')}</tbody>
     </table>
     <div style="text-align:right;margin-top:12px;">
-      <div style="display:flex;justify-content:flex-end;gap:20px;padding:3px 0;font-size:12px;color:var(--text3);"><span>Importe Bruto:</span><span style="font-family:JetBrains Mono;">${L(sub)}</span></div>
-      ${tiene3edad&&descuento3edad>0?`<div style="display:flex;justify-content:flex-end;gap:20px;padding:3px 0;font-size:12px;color:var(--gold);"><span>Descuento 3ª Edad (25%):</span><span style="font-family:JetBrains Mono;">- ${L(descuento3edad)}</span></div>`:''}
-      ${(()=>{const descIt=f.items.reduce((s,it)=>s+it.qty*(it.precioOriginal||it.precio||0)*(it.descPct||0)/100,0);return descIt>0?`<div style="display:flex;justify-content:flex-end;gap:20px;padding:3px 0;font-size:12px;color:var(--red);"><span>Descuentos y Rebajas:</span><span style="font-family:JetBrains Mono;">- ${L(descIt)}</span></div>`:''})()}
-      ${esRecibo?'':`<div style="display:flex;justify-content:flex-end;gap:20px;padding:3px 0;font-size:12px;color:var(--text3);"><span>Importe Gravado:</span><span style="font-family:JetBrains Mono;">${L(importeGravado)}</span></div>
-      <div style="display:flex;justify-content:flex-end;gap:20px;padding:3px 0;font-size:12px;color:var(--text3);"><span>Importe Exento de ISV:</span><span style="font-family:JetBrains Mono;">${L(importeExento)}</span></div>
-      <div style="display:flex;justify-content:flex-end;gap:20px;padding:3px 0;font-size:12px;color:var(--text3);"><span>Importe Exonerado:</span><span style="font-family:JetBrains Mono;">${L(importeExonerado)}</span></div>
-      ${isv15>0?`<div style="display:flex;justify-content:flex-end;gap:20px;padding:3px 0;font-size:12px;color:var(--text3);"><span>ISV 15%:</span><span style="font-family:JetBrains Mono;">${L(isv15)}</span></div>`:''}
-      ${isv18>0?`<div style="display:flex;justify-content:flex-end;gap:20px;padding:3px 0;font-size:12px;color:var(--text3);"><span>ISV 18%:</span><span style="font-family:JetBrains Mono;">${L(isv18)}</span></div>`:''}`}
-      <div style="display:flex;justify-content:flex-end;gap:20px;padding:10px 0 0;font-size:19px;color:var(--text);font-weight:800;border-top:1px solid var(--border);margin-top:8px;"><span>TOTAL:</span><span style="font-family:JetBrains Mono;color:var(--accent);">${L(tot)}</span></div>
+      <div style="display:flex;justify-content:flex-end;gap:20px;padding:3px 0;font-size:12px;color:var(--text3);"><span>Importe Bruto:</span><span style="font-family:Inter;">${L(sub)}</span></div>
+      ${tiene3edad&&descuento3edad>0?`<div style="display:flex;justify-content:flex-end;gap:20px;padding:3px 0;font-size:12px;color:var(--gold);"><span>Descuento Tercera edad (25%):</span><span style="font-family:Inter;">- ${L(descuento3edad)}</span></div>`:''}
+      ${(()=>{const descIt=f.items.reduce((s,it)=>s+it.qty*(it.precioOriginal||it.precio||0)*(it.descPct||0)/100,0);return descIt>0?`<div style="display:flex;justify-content:flex-end;gap:20px;padding:3px 0;font-size:12px;color:var(--red);"><span>Descuentos y Rebajas:</span><span style="font-family:Inter;">- ${L(descIt)}</span></div>`:''})()}
+      ${esRecibo?'':`<div style="display:flex;justify-content:flex-end;gap:20px;padding:3px 0;font-size:12px;color:var(--text3);"><span>Importe Gravado:</span><span style="font-family:Inter;">${L(importeGravado)}</span></div>
+      <div style="display:flex;justify-content:flex-end;gap:20px;padding:3px 0;font-size:12px;color:var(--text3);"><span>Importe Exento de ISV:</span><span style="font-family:Inter;">${L(importeExento)}</span></div>
+      <div style="display:flex;justify-content:flex-end;gap:20px;padding:3px 0;font-size:12px;color:var(--text3);"><span>Importe Exonerado:</span><span style="font-family:Inter;">${L(importeExonerado)}</span></div>
+      ${isv15>0?`<div style="display:flex;justify-content:flex-end;gap:20px;padding:3px 0;font-size:12px;color:var(--text3);"><span>ISV 15%:</span><span style="font-family:Inter;">${L(isv15)}</span></div>`:''}
+      ${isv18>0?`<div style="display:flex;justify-content:flex-end;gap:20px;padding:3px 0;font-size:12px;color:var(--text3);"><span>ISV 18%:</span><span style="font-family:Inter;">${L(isv18)}</span></div>`:''}`}
+      <div style="display:flex;justify-content:flex-end;gap:20px;padding:10px 0 0;font-size:19px;color:var(--text);font-weight:800;border-top:1px solid var(--border);margin-top:8px;"><span>TOTAL:</span><span style="font-family:Inter;color:var(--accent);">${L(tot)}</span></div>
     </div>
     ${f.obs?`<div style="margin-top:10px;padding:9px 12px;background:var(--surface2);border-radius:7px;font-size:12px;color:var(--text3);">📝 ${f.obs}</div>`:''}
     ${(f.pagos&&f.pagos.length>0)||f.metodoPago?`<div style="margin-top:10px;padding:10px 14px;background:rgba(59,130,246,0.08);border:1px solid rgba(59,130,246,0.2);border-radius:7px;">
@@ -2979,13 +2982,13 @@ function verFactura(id){
       ${(f.pagos&&f.pagos.length>0)?f.pagos.map(pg=>`
         <div style="display:flex;justify-content:space-between;font-size:13px;padding:3px 0;">
           <span>${{efectivo:'💵 Efectivo',tarjeta:'💳 Tarjeta',transferencia:'🏦 Transferencia',cheque:'📄 Cheque'}[pg.metodo]||pg.metodo}</span>
-          <span style="font-family:JetBrains Mono;font-weight:700;">${L(pg.monto)}</span>
+          <span style="font-family:Inter;font-weight:700;">${L(pg.monto)}</span>
         </div>`).join('')
       :`<div style="font-size:13px;font-weight:700;">${{efectivo:'💵 Efectivo',tarjeta:'💳 Tarjeta',transferencia:'🏦 Transferencia',cheque:'📄 Cheque',mixto:'🔀 Pago Mixto'}[f.metodoPago]||f.metodoPago}</div>`}
       ${f.refPago?`<div style="margin-top:6px;font-size:11px;color:var(--text3);">Ref: ${f.refPago}</div>`:''}
       ${(()=>{const cambio=Math.max(0,(f.montoPagado||0)-tot);return cambio>0?`<div style="margin-top:6px;font-size:12px;color:var(--green);">Cambio: ${L(cambio)}</div>`:''})()}
     </div>`:''}
-    <div style="margin-top:12px;padding:8px 12px;background:var(--surface2);border-radius:7px;font-size:10px;color:var(--text3);text-align:center;font-family:JetBrains Mono;">
+    <div style="margin-top:12px;padding:8px 12px;background:var(--surface2);border-radius:7px;font-size:10px;color:var(--text3);text-align:center;font-family:Inter;">
       ${esRecibo?'Comprobante interno — no es factura y no es válido para crédito fiscal':'Original: Cliente · Copia: Emisor'}
     </div>
   `;
@@ -3012,11 +3015,11 @@ function renderInventario(){
     const margen=p.costo>0?((p.precio-p.costo)/p.costo*100).toFixed(1)+'%':'—';
     const stockClass=p.stock<=p.stockMin?'stock-low':'stock-ok';
     return`<tr>
-      <td style="font-family:JetBrains Mono;font-size:11px;">${p.codigo}${p.barras?`<br><span style="font-size:10px;color:var(--text3);">▥ ${p.barras}</span>`:''}</td>
+      <td style="font-family:Inter;font-size:11px;">${p.codigo}${p.barras?`<br><span style="font-size:10px;color:var(--text3);">▥ ${p.barras}</span>`:''}</td>
       <td>${p.nombre}<br><span style="font-size:11px;color:var(--text3);">${p.desc}</span></td>
       <td><span class="badge badge-blue">${p.categoria}</span></td>
-      <td style="font-family:JetBrains Mono;font-size:12px;">${L(p.costo)}</td>
-      <td style="font-family:JetBrains Mono;font-size:12px;color:var(--green);font-weight:700;">${L(p.precio)}</td>
+      <td style="font-family:Inter;font-size:12px;">${L(p.costo)}</td>
+      <td style="font-family:Inter;font-size:12px;color:var(--green);font-weight:700;">${L(p.precio)}</td>
       <td><span class="badge ${p.isv===18?'badge-yellow':p.isv===0?'badge-purple':'badge-teal'}">${p.isv}%</span></td>
       <td style="color:var(--yellow);">${margen}</td>
       <td class="${stockClass}">${p.stock} ${p.unidad}</td>
@@ -3108,10 +3111,10 @@ function renderClientes(){
   document.getElementById('tabla-clientes').innerHTML=list.length?list.map(c=>`
     <tr>
       <td>${c.nombre}</td>
-      <td style="font-family:JetBrains Mono;font-size:11px;">${c.rtn}</td>
+      <td style="font-family:Inter;font-size:11px;">${c.rtn}</td>
       <td><span class="badge ${c.tipo==='juridica'?'badge-blue':c.tipo==='extranjero'?'badge-purple':'badge-teal'}">${c.tipo==='juridica'?'Jurídica':c.tipo==='extranjero'?'Extranjero':'Natural'}</span> ${c.exento==='si'?'<span class="badge badge-yellow">Exento</span>':''}</td>
       <td style="font-size:12px;">${c.email}</td>
-      <td style="font-size:12px;font-family:JetBrains Mono;">${c.tel}</td>
+      <td style="font-size:12px;font-family:Inter;">${c.tel}</td>
       <td style="font-size:12px;">${c.ciudad}, ${c.depto}</td>
       <td><div class="action-row">
         <button class="btn btn-ghost btn-xs" onclick="editarCliente(${c.id})">✏</button>
@@ -3262,16 +3265,16 @@ function renderArqueo(){
     return `<div style="display:flex;align-items:center;gap:8px;padding:9px 0;border-bottom:1px solid rgba(37,44,61,0.5);">
       <span style="width:36px;font-size:18px;text-align:center;">${m.label.split(' ')[0]}</span>
       <span style="flex:1;font-size:13px;font-weight:600;color:${m.color};">${m.label.replace(/^\S+\s/,'')}</span>
-      <span style="width:130px;text-align:right;font-family:JetBrains Mono;font-size:12px;color:var(--text2);">${L(sis)}</span>
+      <span style="width:130px;text-align:right;font-family:Inter;font-size:12px;color:var(--text2);">${L(sis)}</span>
       <div style="width:130px;">
         <input type="number" step="0.01" min="0" placeholder="0.00"
           id="noef-${m.key}"
           value="${fis!==null?fis:''}"
           oninput="calcArqueo()"
-          style="width:100%;text-align:right;font-family:JetBrains Mono;font-size:12px;padding:5px 8px;border-radius:6px;border:1px solid var(--border);background:var(--surface2);color:var(--text);outline:none;"
+          style="width:100%;text-align:right;font-family:Inter;font-size:12px;padding:5px 8px;border-radius:6px;border:1px solid var(--border);background:var(--surface2);color:var(--text);outline:none;"
           onfocus="this.style.borderColor='var(--accent)'" onblur="this.style.borderColor='var(--border)'">
       </div>
-      <span id="noef-dif-${m.key}" style="width:100px;text-align:right;font-family:JetBrains Mono;font-size:12px;font-weight:700;color:${difColor};">${difText}</span>
+      <span id="noef-dif-${m.key}" style="width:100px;text-align:right;font-family:Inter;font-size:12px;font-weight:700;color:${difColor};">${difText}</span>
     </div>`;
   }).join('');
 
@@ -3380,30 +3383,30 @@ function calcArqueo(){
 
           <div style="display:flex;justify-content:space-between;align-items:center;padding:7px 0;border-bottom:1px solid var(--border);">
             <span style="font-size:13px;color:var(--text2);">Ventas Totales</span>
-            <span style="font-family:JetBrains Mono;font-size:15px;font-weight:800;color:var(--text);">${L(ingresos)}</span>
+            <span style="font-family:Inter;font-size:15px;font-weight:800;color:var(--text);">${L(ingresos)}</span>
           </div>
           <div style="display:flex;justify-content:space-between;align-items:center;padding:6px 0 6px 16px;border-bottom:1px solid var(--border);">
             <span style="font-size:12px;color:var(--text3);">↳ 💵 Efectivo</span>
-            <span style="font-family:JetBrains Mono;font-size:13px;color:var(--green);">${L(ingresosEfectivo)}</span>
+            <span style="font-family:Inter;font-size:13px;color:var(--green);">${L(ingresosEfectivo)}</span>
           </div>
           <div style="display:flex;justify-content:space-between;align-items:center;padding:6px 0 6px 16px;border-bottom:1px solid var(--border);">
             <span style="font-size:12px;color:var(--text3);">↳ 💳 Pagos Electrónicos</span>
-            <span style="font-family:JetBrains Mono;font-size:13px;color:var(--accent2);">${L(noEfectivoSistema)}</span>
+            <span style="font-family:Inter;font-size:13px;color:var(--accent2);">${L(noEfectivoSistema)}</span>
           </div>
 
           ${egresos>0?`<div style="display:flex;justify-content:space-between;align-items:center;padding:6px 0 6px 16px;border-bottom:1px solid var(--border);">
             <span style="font-size:12px;color:var(--text3);">↳ 📤 Egresos</span>
-            <span style="font-family:JetBrains Mono;font-size:13px;color:var(--red);">−${L(egresos)}</span>
+            <span style="font-family:Inter;font-size:13px;color:var(--red);">−${L(egresos)}</span>
           </div>`:''}
 
           <div style="display:flex;justify-content:space-between;align-items:center;padding:7px 0;border-bottom:1px solid var(--border);">
             <span style="font-size:13px;color:var(--text2);">Fondo de Caja</span>
-            <span style="font-family:JetBrains Mono;font-size:15px;font-weight:800;color:var(--text);">${L(fondoInicial)}</span>
+            <span style="font-family:Inter;font-size:15px;font-weight:800;color:var(--text);">${L(fondoInicial)}</span>
           </div>
 
           <div style="display:flex;justify-content:space-between;align-items:center;padding:10px 0 0;">
             <span style="font-size:14px;font-weight:700;color:var(--text);">Total Esperado</span>
-            <span style="font-family:JetBrains Mono;font-size:18px;font-weight:800;color:var(--accent);">${L(fondoInicial + ingresosEfectivo - egresos + noEfectivoSistema)}</span>
+            <span style="font-family:Inter;font-size:18px;font-weight:800;color:var(--accent);">${L(fondoInicial + ingresosEfectivo - egresos + noEfectivoSistema)}</span>
           </div>
           <div style="font-size:10px;color:var(--text3);margin-top:4px;line-height:1.5;">
             Fondo ${L(fondoInicial)} + Efectivo ${L(ingresosEfectivo)} + Electrónico ${L(noEfectivoSistema)}${egresos>0?` − Egresos ${L(egresos)}`:''}
@@ -3419,7 +3422,7 @@ function calcArqueo(){
 
           <div style="display:flex;justify-content:space-between;align-items:center;padding:6px 0;border-bottom:1px solid var(--border);">
             <span style="font-size:12px;color:var(--text3);">💵 Efectivo contado</span>
-            <span style="font-family:JetBrains Mono;font-size:13px;color:var(--green);">${L(totalEfectivoFisico)}</span>
+            <span style="font-family:Inter;font-size:13px;color:var(--green);">${L(totalEfectivoFisico)}</span>
           </div>
 
           ${METODOS_NO_EFECTIVO.map(m=>{
@@ -3430,15 +3433,15 @@ function calcArqueo(){
             return `<div style="display:flex;justify-content:space-between;align-items:center;padding:6px 0;border-bottom:1px solid var(--border);">
               <span style="font-size:12px;color:var(--text3);">${m.label}</span>
               <div style="display:flex;align-items:center;gap:8px;">
-                ${fis!==null?`<span style="font-family:JetBrains Mono;font-size:13px;color:var(--accent2);">${L(fis)}</span>`:'<span style="font-size:11px;color:var(--text3);">sin registrar</span>'}
-                ${dif!==null&&Math.abs(dif)>0.01?`<span style="font-size:10px;font-family:JetBrains Mono;font-weight:700;color:${dif>0?'var(--yellow)':'var(--red)'};">${dif>0?'+':''}${L(dif)}</span>`:''}
+                ${fis!==null?`<span style="font-family:Inter;font-size:13px;color:var(--accent2);">${L(fis)}</span>`:'<span style="font-size:11px;color:var(--text3);">sin registrar</span>'}
+                ${dif!==null&&Math.abs(dif)>0.01?`<span style="font-size:10px;font-family:Inter;font-weight:700;color:${dif>0?'var(--yellow)':'var(--red)'};">${dif>0?'+':''}${L(dif)}</span>`:''}
               </div>
             </div>`;
           }).join('')}
 
           <div style="display:flex;justify-content:space-between;align-items:center;padding:10px 0 0;margin-top:4px;border-top:2px solid var(--border);">
             <span style="font-size:14px;font-weight:700;color:var(--text);">Total Arqueo</span>
-            <span style="font-family:JetBrains Mono;font-size:18px;font-weight:800;color:var(--accent);">${L(totalFisicoGlobal)}</span>
+            <span style="font-family:Inter;font-size:18px;font-weight:800;color:var(--accent);">${L(totalFisicoGlobal)}</span>
           </div>
           <div style="font-size:10px;color:var(--text3);margin-top:4px;">
             Efectivo ${L(totalEfectivoFisico)} + Electrónico ${L(totalNoEfectivoFisico)}
@@ -3464,7 +3467,7 @@ function calcArqueo(){
             Total arqueo ${L(totalFisicoGlobal)} vs total esperado ${L(totalEsperado)}
           </div>
         </div>
-        <div style="font-family:JetBrains Mono;font-size:28px;font-weight:800;color:${dc==='ok'?'var(--green)':dc==='over'?'var(--yellow)':'var(--red)'};">
+        <div style="font-family:Inter;font-size:28px;font-weight:800;color:${dc==='ok'?'var(--green)':dc==='over'?'var(--yellow)':'var(--red)'};">
           ${difGlobal>=0?'+':''}${L(difGlobal)}
         </div>
       </div>`;
@@ -3487,10 +3490,10 @@ function renderMovimientos(){
   const movs=data.arqueoActual.movimientos;
   document.getElementById('tabla-movimientos').innerHTML=movs.length?[...movs].reverse().map(m=>`
     <tr>
-      <td style="font-family:JetBrains Mono;font-size:11px;">${m.hora}</td>
+      <td style="font-family:Inter;font-size:11px;">${m.hora}</td>
       <td><span class="badge ${m.tipo==='ingreso'?'badge-green':'badge-red'}">${m.tipo==='ingreso'?'⬆ Ingreso':'⬇ Egreso'}</span></td>
       <td>${m.concepto}</td>
-      <td style="font-family:JetBrains Mono;font-weight:700;color:${m.tipo==='ingreso'?'var(--green)':'var(--red)'};">${m.tipo==='egreso'?'-':'+'} ${L(m.monto)}</td>
+      <td style="font-family:Inter;font-weight:700;color:${m.tipo==='ingreso'?'var(--green)':'var(--red)'};">${m.tipo==='egreso'?'-':'+'} ${L(m.monto)}</td>
       <td style="font-size:11px;color:var(--text3);">${m.ref||'—'}</td>
       <td style="font-size:12px;">${m.usuario}</td>
     </tr>
@@ -3589,12 +3592,12 @@ function renderHistorialArqueo(){
   document.getElementById('tabla-historial-arqueo').innerHTML=data.historialArqueos.length?[...data.historialArqueos].reverse().map(h=>`
     <tr>
       <td>${h.fecha}</td>
-      <td style="font-family:JetBrains Mono;font-size:11px;">${h.apertura}</td>
-      <td style="font-family:JetBrains Mono;font-size:11px;">${h.cierre}</td>
-      <td style="font-family:JetBrains Mono;font-size:12px;">${L(h.fondoInicial)}</td>
-      <td style="font-family:JetBrains Mono;font-size:12px;color:var(--green);">${L(h.ventas)}</td>
-      <td style="font-family:JetBrains Mono;font-size:12px;color:var(--accent);">${L(h.totalFisico)}</td>
-      <td style="font-family:JetBrains Mono;font-size:12px;color:${h.difClass==='ok'?'var(--green)':h.difClass==='over'?'var(--yellow)':'var(--red)'};">${h.diferencia>=0?'+':''}${L(h.diferencia)}</td>
+      <td style="font-family:Inter;font-size:11px;">${h.apertura}</td>
+      <td style="font-family:Inter;font-size:11px;">${h.cierre}</td>
+      <td style="font-family:Inter;font-size:12px;">${L(h.fondoInicial)}</td>
+      <td style="font-family:Inter;font-size:12px;color:var(--green);">${L(h.ventas)}</td>
+      <td style="font-family:Inter;font-size:12px;color:var(--accent);">${L(h.totalFisico)}</td>
+      <td style="font-family:Inter;font-size:12px;color:${h.difClass==='ok'?'var(--green)':h.difClass==='over'?'var(--yellow)':'var(--red)'};">${h.diferencia>=0?'+':''}${L(h.diferencia)}</td>
       <td><span class="badge ${h.difClass==='ok'?'badge-green':h.difClass==='over'?'badge-yellow':'badge-red'}">${h.difClass==='ok'?'Cuadra':h.difClass==='over'?'Sobrante':'Faltante'}</span></td>
     </tr>
   `).join(''):`<tr><td colspan="8"><div class="empty-state"><div class="icon">🗂</div><p>Sin cierres registrados</p></div></td></tr>`;
@@ -3771,7 +3774,7 @@ function imprimirArqueo(){
   </div>
 </div>
 
-<h2>📋 Movimientos del Turno (${a.movimientos.length} total)</h2>
+<h2>Movimientos del turno (${a.movimientos.length} total)</h2>
 <table>
   <thead><tr><th style="width:55px">Hora</th><th style="width:35px">Tipo</th><th>Concepto</th><th style="text-align:right;width:80px">Monto</th></tr></thead>
   <tbody>${movsHTML}</tbody>
@@ -3887,7 +3890,7 @@ function renderFacturasCliente(){
     <!-- Info cliente -->
     <div style="background:var(--surface);border:1px solid var(--border);border-radius:10px;padding:14px 16px;margin-bottom:14px;display:flex;gap:20px;flex-wrap:wrap;">
       <div><div style="font-size:10px;color:var(--text3);text-transform:uppercase;letter-spacing:1px;margin-bottom:2px;">Cliente</div><div style="font-weight:700;font-size:14px;">${cli.nombre}</div></div>
-      <div><div style="font-size:10px;color:var(--text3);text-transform:uppercase;letter-spacing:1px;margin-bottom:2px;">RTN</div><div style="font-family:JetBrains Mono;font-size:12px;">${cli.rtn||'—'}</div></div>
+      <div><div style="font-size:10px;color:var(--text3);text-transform:uppercase;letter-spacing:1px;margin-bottom:2px;">RTN</div><div style="font-family:Inter;font-size:12px;">${cli.rtn||'—'}</div></div>
       <div><div style="font-size:10px;color:var(--text3);text-transform:uppercase;letter-spacing:1px;margin-bottom:2px;">Teléfono</div><div style="font-size:12px;">${cli.tel||'—'}</div></div>
       <div><div style="font-size:10px;color:var(--text3);text-transform:uppercase;letter-spacing:1px;margin-bottom:2px;">Email</div><div style="font-size:12px;">${cli.email||'—'}</div></div>
       <div><div style="font-size:10px;color:var(--text3);text-transform:uppercase;letter-spacing:1px;margin-bottom:2px;">Ciudad</div><div style="font-size:12px;">${cli.ciudad||'—'}</div></div>
@@ -3901,8 +3904,8 @@ function renderFacturasCliente(){
           <thead><tr><th style="${thS}">Producto</th><th style="${thS};text-align:right">Cant.</th><th style="${thS};text-align:right">Total</th></tr></thead>
           <tbody>${topProds.map(([nom,v])=>`<tr>
             <td style="${tdS}">${nom}</td>
-            <td style="${tdS};text-align:right;font-family:JetBrains Mono;">${v.qty}</td>
-            <td style="${tdS};text-align:right;font-family:JetBrains Mono;font-weight:700;color:var(--accent);">${L(v.total)}</td>
+            <td style="${tdS};text-align:right;font-family:Inter;">${v.qty}</td>
+            <td style="${tdS};text-align:right;font-family:Inter;font-weight:700;color:var(--accent);">${L(v.total)}</td>
           </tr>`).join('')}</tbody>
         </table></div>`:'<div style="color:var(--text3);font-size:12px;padding:8px 0;">Sin productos</div>'}
       </div>
@@ -3912,9 +3915,9 @@ function renderFacturasCliente(){
         ${abonosCli.length?`<div class="table-wrap" style="margin:0;"><table>
           <thead><tr><th style="${thS}">Fecha</th><th style="${thS}">Factura</th><th style="${thS};text-align:right">Monto</th><th style="${thS}">Método</th></tr></thead>
           <tbody>${abonosCli.slice(0,8).map(a=>`<tr>
-            <td style="${tdS};font-family:JetBrains Mono;font-size:11px;">${a.fecha}</td>
+            <td style="${tdS};font-family:Inter;font-size:11px;">${a.fecha}</td>
             <td style="${tdS};font-size:11px;">${a.factNum}</td>
-            <td style="${tdS};text-align:right;font-family:JetBrains Mono;color:var(--green);font-weight:700;">${L(a.monto)}</td>
+            <td style="${tdS};text-align:right;font-family:Inter;color:var(--green);font-weight:700;">${L(a.monto)}</td>
             <td style="${tdS};font-size:11px;">${{efectivo:'💵 Efectivo',tarjeta:'💳 Tarjeta',transferencia:'🏦 Transf.',cheque:'📄 Cheque'}[a.metodo]||a.metodo}</td>
           </tr>`).join('')}</tbody>
         </table></div>`:'<div style="color:var(--text3);font-size:12px;padding:8px 0;">Sin abonos</div>'}
@@ -3938,16 +3941,16 @@ function renderFacturasCliente(){
         <tbody>
           ${factsCli.map(f=>`
             <tr id="fila-cli-fact-${f.id}">
-              <td style="${tdS};font-family:JetBrains Mono;font-size:11px;">${f.numero}</td>
-              <td style="${tdS};font-family:JetBrains Mono;font-size:12px;">${f.fecha}</td>
-              <td style="${tdS};text-align:right;font-family:JetBrains Mono;">${L(subtotalFactura(f))}</td>
-              <td style="${tdS};text-align:right;font-family:JetBrains Mono;color:var(--yellow);">${L(isvFactura(f))}</td>
-              <td style="${tdS};text-align:right;font-family:JetBrains Mono;font-weight:700;">${L(totalFactura(f))}</td>
+              <td style="${tdS};font-family:Inter;font-size:11px;">${f.numero}</td>
+              <td style="${tdS};font-family:Inter;font-size:12px;">${f.fecha}</td>
+              <td style="${tdS};text-align:right;font-family:Inter;">${L(subtotalFactura(f))}</td>
+              <td style="${tdS};text-align:right;font-family:Inter;color:var(--yellow);">${L(isvFactura(f))}</td>
+              <td style="${tdS};text-align:right;font-family:Inter;font-weight:700;">${L(totalFactura(f))}</td>
               <td style="${tdS}">${estadoBadge(f.estado)}</td>
               <td style="${tdS};font-size:11px;color:var(--text3);">${f.metodoPago?({efectivo:'💵 Efectivo',tarjeta:'💳 Tarjeta',transferencia:'🏦 Transf.',cheque:'📄 Cheque',mixto:'🔀 Mixto'}[f.metodoPago]||f.metodoPago):'—'}</td>
               <td style="${tdS};">
                 <div style="display:flex;gap:4px;align-items:center;">
-                  <button class="btn btn-ghost btn-xs" onclick="verFactura(${f.id})">👁 Ver</button>
+                  <button class="btn btn-ghost btn-xs" onclick="verFactura(${f.id})">Ver</button>
                   <button class="btn btn-ghost btn-xs" onclick="toggleDetalleFactCliente(${f.id})" title="Ver productos">📦</button>
                 </div>
               </td>
@@ -3969,9 +3972,9 @@ function renderFacturasCliente(){
                         return `<tr>
                           <td style="padding:5px 10px;font-size:12px;">${p.nombre}</td>
                           <td style="padding:5px 10px;font-size:12px;text-align:center;">${it.qty}</td>
-                          <td style="padding:5px 10px;font-size:12px;text-align:right;font-family:JetBrains Mono;">${L(it.precioOriginal||it.precio)}</td>
+                          <td style="padding:5px 10px;font-size:12px;text-align:right;font-family:Inter;">${L(it.precioOriginal||it.precio)}</td>
                           <td style="padding:5px 10px;font-size:12px;text-align:center;color:var(--red);">${it.descPct>0?it.descPct+'%':'—'}</td>
-                          <td style="padding:5px 10px;font-size:12px;text-align:right;font-family:JetBrains Mono;font-weight:700;">${L(it.qty*it.precio*(1+it.isv/100))}</td>
+                          <td style="padding:5px 10px;font-size:12px;text-align:right;font-family:Inter;font-weight:700;">${L(it.qty*it.precio*(1+it.isv/100))}</td>
                         </tr>`;
                       }).join('')}
                     </tbody>
@@ -4048,10 +4051,10 @@ function renderReporteDia(){
   el.innerHTML=`
     <!-- Cards resumen -->
     <div class="cards-row" style="margin-bottom:18px;">
-      <div style="${cardStyle}"><div style="font-size:10px;color:var(--text3);text-transform:uppercase;letter-spacing:1px;margin-bottom:6px;">💰 Vendido</div><div style="font-family:JetBrains Mono;font-size:18px;font-weight:800;color:var(--accent);">${L(totalVendido)}</div><div style="font-size:11px;color:var(--text3);margin-top:3px;">${pagadasDia.length} fact. pagadas · ISV: ${L(totalISVDia)}</div></div>
-      <div style="${cardStyle}"><div style="font-size:10px;color:var(--text3);text-transform:uppercase;letter-spacing:1px;margin-bottom:6px;">📦 Compras</div><div style="font-family:JetBrains Mono;font-size:18px;font-weight:800;color:var(--gold);">${L(totalComprasCaja+totalComprasIndep)}</div><div style="font-size:11px;color:var(--text3);margin-top:3px;">Caja: ${L(totalComprasCaja)} · Indep: ${L(totalComprasIndep)}</div></div>
-      <div style="${cardStyle}"><div style="font-size:10px;color:var(--text3);text-transform:uppercase;letter-spacing:1px;margin-bottom:6px;">💳 Abonos CPC</div><div style="font-family:JetBrains Mono;font-size:18px;font-weight:800;color:var(--green);">${L(totalAbonosDia)}</div><div style="font-size:11px;color:var(--text3);margin-top:3px;">${abonosDia.length} abono(s) registrado(s)</div></div>
-      <div style="${cardStyle}"><div style="font-size:10px;color:var(--text3);text-transform:uppercase;letter-spacing:1px;margin-bottom:6px;">📊 Margen Bruto</div><div style="font-family:JetBrains Mono;font-size:18px;font-weight:800;color:var(--purple);">${L(Math.max(0,totalVendido-totalISVDia-totalCostoDia))}</div><div style="font-size:11px;color:var(--text3);margin-top:3px;">${totalVendido>0?(((totalVendido-totalISVDia-totalCostoDia)/totalVendido)*100).toFixed(1)+'% del total':''}</div></div>
+      <div style="${cardStyle}"><div style="font-size:10px;color:var(--text3);text-transform:uppercase;letter-spacing:1px;margin-bottom:6px;">💰 Vendido</div><div style="font-family:Inter;font-size:18px;font-weight:800;color:var(--accent);">${L(totalVendido)}</div><div style="font-size:11px;color:var(--text3);margin-top:3px;">${pagadasDia.length} fact. pagadas · ISV: ${L(totalISVDia)}</div></div>
+      <div style="${cardStyle}"><div style="font-size:10px;color:var(--text3);text-transform:uppercase;letter-spacing:1px;margin-bottom:6px;">📦 Compras</div><div style="font-family:Inter;font-size:18px;font-weight:800;color:var(--gold);">${L(totalComprasCaja+totalComprasIndep)}</div><div style="font-size:11px;color:var(--text3);margin-top:3px;">Caja: ${L(totalComprasCaja)} · Indep: ${L(totalComprasIndep)}</div></div>
+      <div style="${cardStyle}"><div style="font-size:10px;color:var(--text3);text-transform:uppercase;letter-spacing:1px;margin-bottom:6px;">💳 Abonos CPC</div><div style="font-family:Inter;font-size:18px;font-weight:800;color:var(--green);">${L(totalAbonosDia)}</div><div style="font-size:11px;color:var(--text3);margin-top:3px;">${abonosDia.length} abono(s) registrado(s)</div></div>
+      <div style="${cardStyle}"><div style="font-size:10px;color:var(--text3);text-transform:uppercase;letter-spacing:1px;margin-bottom:6px;">📊 Margen Bruto</div><div style="font-family:Inter;font-size:18px;font-weight:800;color:var(--purple);">${L(Math.max(0,totalVendido-totalISVDia-totalCostoDia))}</div><div style="font-size:11px;color:var(--text3);margin-top:3px;">${totalVendido>0?(((totalVendido-totalISVDia-totalCostoDia)/totalVendido)*100).toFixed(1)+'% del total':''}</div></div>
     </div>
 
     <!-- Facturas -->
@@ -4061,9 +4064,9 @@ function renderReporteDia(){
         <th style="${thStyle}">N° Factura</th><th style="${thStyle}">Cliente</th>
         <th style="${thStyle};text-align:right">Total</th><th style="${thStyle}">Estado</th><th style="${thStyle}">Método</th>
       </tr></thead><tbody>${factsDia.map(f=>`<tr>
-        <td style="${tdStyle};font-family:JetBrains Mono;font-size:11px;">${f.numero}</td>
+        <td style="${tdStyle};font-family:Inter;font-size:11px;">${f.numero}</td>
         <td style="${tdStyle}">${cliDoc(f).nombre}</td>
-        <td style="${tdStyle};text-align:right;font-family:JetBrains Mono;font-weight:700;">${L(totalFactura(f))}</td>
+        <td style="${tdStyle};text-align:right;font-family:Inter;font-weight:700;">${L(totalFactura(f))}</td>
         <td style="${tdStyle}">${estadoBadge(f.estado)}</td>
         <td style="${tdStyle};font-size:11px;color:var(--text3);">${f.metodoPago?({efectivo:'💵 Efectivo',tarjeta:'💳 Tarjeta',transferencia:'🏦 Transf.',cheque:'📄 Cheque',mixto:'🔀 Mixto'}[f.metodoPago]||f.metodoPago):'—'}</td>
       </tr>`).join('')}</tbody></table></div>`
@@ -4079,8 +4082,8 @@ function renderReporteDia(){
       </tr></thead><tbody>${comprasDia.map(c=>`<tr>
         <td style="${tdStyle}"><strong>${c.prodNombre}</strong><br><span style="font-size:10px;color:var(--text3);">${c.prodCodigo}</span></td>
         <td style="${tdStyle};color:var(--text2);">${c.proveedor||'—'}</td>
-        <td style="${tdStyle};text-align:right;font-family:JetBrains Mono;">${c.qty}</td>
-        <td style="${tdStyle};text-align:right;font-family:JetBrains Mono;font-weight:700;color:var(--gold);">${L(c.total)}</td>
+        <td style="${tdStyle};text-align:right;font-family:Inter;">${c.qty}</td>
+        <td style="${tdStyle};text-align:right;font-family:Inter;font-weight:700;color:var(--gold);">${L(c.total)}</td>
         <td style="${tdStyle}">${c.pago==='caja'?'<span class="badge badge-red">💵 Caja</span>':'<span class="badge badge-yellow">📦 Indep.</span>'}</td>
       </tr>`).join('')}</tbody></table></div>`
       :`<div style="color:var(--text3);font-size:13px;padding:16px 0;">Sin compras este día</div>`}
@@ -4093,9 +4096,9 @@ function renderReporteDia(){
         <th style="${thStyle}">Factura</th><th style="${thStyle}">Cliente</th>
         <th style="${thStyle};text-align:right">Monto</th><th style="${thStyle}">Método</th><th style="${thStyle}">Ref.</th>
       </tr></thead><tbody>${abonosDia.map(a=>`<tr>
-        <td style="${tdStyle};font-family:JetBrains Mono;font-size:11px;">${a.cpcNumero}</td>
+        <td style="${tdStyle};font-family:Inter;font-size:11px;">${a.cpcNumero}</td>
         <td style="${tdStyle}">${a.cliente}</td>
-        <td style="${tdStyle};text-align:right;font-family:JetBrains Mono;font-weight:700;color:var(--green);">${L(a.monto)}</td>
+        <td style="${tdStyle};text-align:right;font-family:Inter;font-weight:700;color:var(--green);">${L(a.monto)}</td>
         <td style="${tdStyle};font-size:11px;">${{efectivo:'💵 Efectivo',tarjeta:'💳 Tarjeta',transferencia:'🏦 Transf.',cheque:'📄 Cheque'}[a.metodo]||a.metodo}</td>
         <td style="${tdStyle};font-size:11px;color:var(--text3);">${a.ref||'—'}</td>
       </tr>`).join('')}</tbody></table></div>`
@@ -4199,7 +4202,7 @@ function renderReportes(){
     if(venta===0) return `<div class="bar-row" style="opacity:0.35;">
       <div class="bar-label">${m}</div>
       <div class="bar-track" style="flex:1;"><div class="bar-fill" style="width:0%;background:#333;"></div></div>
-      <div style="width:88px;font-family:JetBrains Mono;font-size:10px;color:var(--text3);text-align:right;">—</div>
+      <div style="width:88px;font-family:Inter;font-size:10px;color:var(--text3);text-align:right;">—</div>
     </div>`;
     return `<div style="margin-bottom:6px;">
       <div style="display:flex;align-items:center;gap:6px;margin-bottom:2px;">
@@ -4210,9 +4213,9 @@ function renderReportes(){
             <div class="bar-fill" style="width:${(costo/maxMes*100)}%;background:rgba(244,63,94,0.5);height:5px;position:absolute;bottom:0;left:0;border-radius:3px;"></div>
           </div>
         </div>
-        <div style="width:80px;font-family:JetBrains Mono;font-size:11px;color:var(--text2);text-align:right;">${L(venta)}</div>
+        <div style="width:80px;font-family:Inter;font-size:11px;color:var(--text2);text-align:right;">${L(venta)}</div>
       </div>
-      <div style="display:flex;gap:10px;padding-left:86px;font-family:JetBrains Mono;font-size:10px;">
+      <div style="display:flex;gap:10px;padding-left:86px;font-family:Inter;font-size:10px;">
         <span style="color:var(--red);opacity:0.8;">− ${L(costo)}</span>
         <span style="color:${margenColor};font-weight:700;">= ${L(margen)} <span style="opacity:0.8;">(${margenPct}%)</span></span>
       </div>
@@ -4355,7 +4358,7 @@ function renderCajerosEmpresa(){
   tbody.innerHTML=data.cajeros.map(c=>`
     <tr style="border-bottom:1px solid var(--border);">
       <td style="padding:10px 16px;font-size:13px;font-weight:600;">${c.nombre}${c.id===1?'<span style="font-size:10px;color:var(--text3);margin-left:6px;">(Admin)</span>':''}</td>
-      <td style="padding:10px 16px;text-align:center;font-family:JetBrains Mono;color:var(--text3);">${'•'.repeat((c.pin||'').length)}</td>
+      <td style="padding:10px 16px;text-align:center;font-family:Inter;color:var(--text3);">${'•'.repeat((c.pin||'').length)}</td>
       <td style="padding:10px 16px;text-align:center;">
         <label style="display:inline-flex;align-items:center;gap:6px;cursor:pointer;">
           <input type="checkbox" ${c.activo?'checked':''} onchange="toggleCajeroActivo(${c.id},this.checked)" style="accent-color:var(--accent);">
@@ -4363,7 +4366,7 @@ function renderCajerosEmpresa(){
         </label>
       </td>
       <td style="padding:10px 16px;text-align:right;">
-        <button class="btn btn-ghost btn-xs" onclick="editarCajeroEmpresa(${c.id})">✏ Editar</button>
+        <button class="btn btn-ghost btn-xs" onclick="editarCajeroEmpresa(${c.id})">Editar</button>
         ${c.id!==1?`<button class="btn btn-danger btn-xs" onclick="eliminarCajero(${c.id})">✕</button>`:''}
       </td>
     </tr>`).join('');
@@ -4900,13 +4903,13 @@ function renderCompras(){
       ? `<span class="badge badge-red" style="white-space:nowrap;">💵 Caja</span>`
       : `<span class="badge badge-yellow" style="white-space:nowrap;">📦 Independiente</span>`;
     return `<tr>
-      <td style="font-family:JetBrains Mono;font-size:12px;">${c.fecha}</td>
+      <td style="font-family:Inter;font-size:12px;">${c.fecha}</td>
       <td><strong>${c.prodNombre}</strong><br><span style="font-size:10px;color:var(--text3);">${c.prodCodigo}</span></td>
       <td style="color:var(--text2);">${c.proveedor||'—'}</td>
-      <td style="font-family:JetBrains Mono;font-size:12px;color:var(--text3);">${c.ref||'—'}</td>
-      <td style="text-align:right;font-family:JetBrains Mono;">${c.qty}</td>
-      <td style="text-align:right;font-family:JetBrains Mono;">${L(c.costo)}</td>
-      <td style="text-align:right;font-family:JetBrains Mono;font-weight:700;color:${c.pago==='caja'?'var(--red)':'var(--gold)'};">${L(c.total)}</td>
+      <td style="font-family:Inter;font-size:12px;color:var(--text3);">${c.ref||'—'}</td>
+      <td style="text-align:right;font-family:Inter;">${c.qty}</td>
+      <td style="text-align:right;font-family:Inter;">${L(c.costo)}</td>
+      <td style="text-align:right;font-family:Inter;font-weight:700;color:${c.pago==='caja'?'var(--red)':'var(--gold)'};">${L(c.total)}</td>
       <td>${pagoBadge}</td>
       <td style="font-size:11px;color:var(--text3);">${c.obs||'—'}</td>
     </tr>`;
@@ -4925,7 +4928,7 @@ function renderCompras(){
     .map(([nom,v])=>`
       <div style="display:flex;justify-content:space-between;align-items:center;padding:7px 12px;border-bottom:1px solid var(--border);font-size:12px;">
         <span style="color:var(--text2);">${nom}</span>
-        <div style="display:flex;gap:18px;font-family:JetBrains Mono;">
+        <div style="display:flex;gap:18px;font-family:Inter;">
           <span style="color:var(--text3);">Cant: <strong style="color:var(--text);">${v.qty}</strong></span>
           <span style="color:var(--red);">💵 ${L(v.totalCaja)}</span>
           <span style="color:var(--gold);font-weight:700;">${L(v.total)}</span>
@@ -4939,7 +4942,7 @@ function renderCompras(){
         ${resumenRows}
         <div style="display:flex;justify-content:space-between;align-items:center;padding:10px 12px;font-size:13px;font-weight:700;background:var(--surface2);">
           <span>TOTAL INVERTIDO</span>
-          <div style="display:flex;gap:18px;font-family:JetBrains Mono;">
+          <div style="display:flex;gap:18px;font-family:Inter;">
             <span style="color:var(--red);">💵 Caja: ${L(totalCaja)}</span>
             <span style="color:var(--gold);">📦 Independ.: ${L(totalIndep)}</span>
             <span style="color:var(--green);">TOTAL: ${L(totalGral)}</span>
@@ -4962,7 +4965,7 @@ function renderCajeros(){
     tbody.innerHTML = data.cajeros.map(c=>`
       <tr style="border-bottom:1px solid var(--border);">
         <td style="padding:10px 14px;font-size:13px;font-weight:600;">${c.nombre}</td>
-        <td style="padding:10px 14px;text-align:center;font-family:JetBrains Mono;color:var(--text3);">${'•'.repeat((c.pin||'').length)}</td>
+        <td style="padding:10px 14px;text-align:center;font-family:Inter;color:var(--text3);">${'•'.repeat((c.pin||'').length)}</td>
         <td style="padding:10px 14px;text-align:center;">
           <span class="badge ${c.activo?'badge-teal':'badge-red'}">${c.activo?'Activo':'Inactivo'}</span>
         </td>
@@ -4980,14 +4983,14 @@ function renderCajeros(){
       const dif = (h.totalEfectivo||0) - (h.esperado||0);
       const difColor = Math.abs(dif)<0.01?'var(--green)':dif>0?'var(--accent)':'var(--red)';
       return `<tr style="border-bottom:1px solid var(--border);">
-        <td style="padding:9px 14px;font-family:JetBrains Mono;font-weight:700;">#${h.turno}</td>
+        <td style="padding:9px 14px;font-family:Inter;font-weight:700;">#${h.turno}</td>
         <td style="padding:9px 14px;">${h.cajero||'—'}</td>
         <td style="padding:9px 14px;font-size:12px;color:var(--text3);">${h.apertura||'—'}</td>
         <td style="padding:9px 14px;font-size:12px;color:var(--text3);">${h.cierre||'—'}</td>
-        <td style="padding:9px 14px;text-align:right;font-family:JetBrains Mono;">${L(h.fondoInicial||0)}</td>
-        <td style="padding:9px 14px;text-align:right;font-family:JetBrains Mono;color:var(--green);">${L(h.totalIngresos||0)}</td>
-        <td style="padding:9px 14px;text-align:right;font-family:JetBrains Mono;color:var(--red);">${L(h.totalEgresos||0)}</td>
-        <td style="padding:9px 14px;text-align:right;font-family:JetBrains Mono;font-weight:700;color:${difColor};">${dif>=0?'+':''}${L(dif)}</td>
+        <td style="padding:9px 14px;text-align:right;font-family:Inter;">${L(h.fondoInicial||0)}</td>
+        <td style="padding:9px 14px;text-align:right;font-family:Inter;color:var(--green);">${L(h.totalIngresos||0)}</td>
+        <td style="padding:9px 14px;text-align:right;font-family:Inter;color:var(--red);">${L(h.totalEgresos||0)}</td>
+        <td style="padding:9px 14px;text-align:right;font-family:Inter;font-weight:700;color:${difColor};">${dif>=0?'+':''}${L(dif)}</td>
       </tr>`;
     }).join('') : `<tr><td colspan="8" style="text-align:center;padding:24px;color:var(--text3);">Sin turnos registrados</td></tr>`;
   }
@@ -5003,15 +5006,15 @@ function renderTurnoStatus(){
   if(a.turnoCerrado || !a.apertura){
     el.innerHTML = `<div style="padding:16px 20px;background:var(--red-glow);border:1px solid var(--red);border-radius:10px;display:flex;justify-content:space-between;align-items:center;">
       <div><span style="font-size:18px;">🔒</span> <strong style="color:var(--red);">Caja Cerrada</strong> — No se puede facturar sin apertura de turno</div>
-      <button class="btn btn-primary" onclick="abrirAperturaTurno()">🔓 Abrir Turno</button>
+      <button class="btn btn-primary" onclick="abrirAperturaTurno()">Abrir Turno</button>
     </div>`;
   } else {
     const ap = new Date(a.apertura);
     el.innerHTML = `<div style="padding:16px 20px;background:var(--green-glow);border:1px solid var(--green);border-radius:10px;display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:10px;">
       <div><span style="font-size:18px;">🔓</span> <strong style="color:var(--green);">Turno #${a.turno} Activo</strong>
         &nbsp;|&nbsp; Cajero: <strong>${a.cajero}</strong>
-        &nbsp;|&nbsp; Apertura: <span style="font-family:JetBrains Mono;font-size:12px;">${ap.toLocaleString('es-HN')}</span>
-        &nbsp;|&nbsp; Fondo: <span style="font-family:JetBrains Mono;">${L(a.fondoInicial)}</span>
+        &nbsp;|&nbsp; Apertura: <span style="font-family:Inter;font-size:12px;">${ap.toLocaleString('es-HN')}</span>
+        &nbsp;|&nbsp; Fondo: <span style="font-family:Inter;">${L(a.fondoInicial)}</span>
       </div>
       <button class="btn btn-danger btn-xs" onclick="showSection('arqueo',document.querySelector('.nav-item[onclick*=arqueo]'))">Ver Arqueo</button>
     </div>`;
@@ -5029,7 +5032,7 @@ function actualizarSidebarTurno(){
     el.style.color = 'var(--red)';
     el.onclick = () => abrirAperturaTurno();
   } else {
-    el.innerHTML = `🔓 Turno #${a.turno} — ${a.cajero}`;
+    el.innerHTML = `Turno #${a.turno} — ${a.cajero}`;
     el.style.background = 'var(--green-glow)';
     el.style.border = '1px solid var(--green)';
     el.style.color = 'var(--green)';
@@ -5277,18 +5280,18 @@ function renderCPC(){
       :diasDiff===0?`<br><span style="font-size:10px;color:var(--red);">Vence hoy</span>`
       :`<br><span style="font-size:10px;color:var(--text3);">En ${diasDiff}d</span>`;
     return `<tr>
-      <td style="font-family:JetBrains Mono;font-size:11px;">${c.numero}</td>
+      <td style="font-family:Inter;font-size:11px;">${c.numero}</td>
       <td><strong>${cli.nombre}</strong></td>
-      <td style="font-family:JetBrains Mono;font-size:12px;">${c.fechaEmision}</td>
-      <td style="font-family:JetBrains Mono;font-size:12px;">${c.fechaVencimiento}${diasLabel}</td>
-      <td style="text-align:right;font-family:JetBrains Mono;">${L(c.totalOriginal)}</td>
-      <td style="text-align:right;font-family:JetBrains Mono;color:var(--green);">${L(c.totalOriginal-c.saldo)}</td>
-      <td style="text-align:right;font-family:JetBrains Mono;font-weight:700;color:${c.saldo>0.01?'var(--red)':'var(--text3)'};">${L(c.saldo)}</td>
+      <td style="font-family:Inter;font-size:12px;">${c.fechaEmision}</td>
+      <td style="font-family:Inter;font-size:12px;">${c.fechaVencimiento}${diasLabel}</td>
+      <td style="text-align:right;font-family:Inter;">${L(c.totalOriginal)}</td>
+      <td style="text-align:right;font-family:Inter;color:var(--green);">${L(c.totalOriginal-c.saldo)}</td>
+      <td style="text-align:right;font-family:Inter;font-weight:700;color:${c.saldo>0.01?'var(--red)':'var(--text3)'};">${L(c.saldo)}</td>
       <td>${getCPCBadge(c._estado)}</td>
       <td>
         <div class="btn-group">
           <button class="btn btn-ghost btn-xs" onclick="verDetalleCPC(${c.id})">👁</button>
-          ${c.saldo>0.01?`<button class="btn btn-primary btn-xs" onclick="abrirAbono(${c.id})">💰 Abonar</button>`:''}
+          ${c.saldo>0.01?`<button class="btn btn-primary btn-xs" onclick="abrirAbono(${c.id})">Abonar</button>`:''}
         </div>
       </td>
     </tr>`;
@@ -5303,7 +5306,7 @@ function abrirAbono(cpcId){
   document.getElementById('abono-info').innerHTML=`
     <div style="font-size:12px;color:var(--text3);margin-bottom:4px;">Factura / Cliente</div>
     <div style="font-weight:700;">${cpc.numero} — ${cli.nombre}</div>
-    <div style="display:flex;gap:20px;margin-top:8px;font-family:JetBrains Mono;font-size:13px;">
+    <div style="display:flex;gap:20px;margin-top:8px;font-family:Inter;font-size:13px;">
       <span>Total: <strong>${L(cpc.totalOriginal)}</strong></span>
       <span>Abonado: <strong style="color:var(--green)">${L(cpc.totalOriginal-cpc.saldo)}</strong></span>
       <span>Saldo: <strong style="color:var(--red)">${L(cpc.saldo)}</strong></span>
@@ -5370,18 +5373,18 @@ function verDetalleCPC(cpcId){
     <tr style="border-bottom:1px solid var(--border);">
       <td style="padding:7px 10px;font-size:12px;">${a.fecha}</td>
       <td style="padding:7px 10px;font-size:12px;color:var(--text3);">${a.hora}</td>
-      <td style="padding:7px 10px;text-align:right;font-family:JetBrains Mono;font-weight:700;color:var(--green);">${L(a.monto)}</td>
+      <td style="padding:7px 10px;text-align:right;font-family:Inter;font-weight:700;color:var(--green);">${L(a.monto)}</td>
       <td style="padding:7px 10px;font-size:12px;">${{efectivo:'💵 Efectivo',tarjeta:'💳 Tarjeta',transferencia:'🏦 Transferencia',cheque:'📄 Cheque'}[a.metodo]||a.metodo}</td>
       <td style="padding:7px 10px;font-size:12px;color:var(--text3);">${a.ref||'—'}</td>
     </tr>`).join('');
   document.getElementById('cpc-detalle-content').innerHTML=`
     <div style="display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-bottom:16px;">
-      <div><div style="font-size:10px;color:var(--text3);text-transform:uppercase;letter-spacing:1px;margin-bottom:3px;">Factura</div><div style="font-family:JetBrains Mono;font-size:13px;">${cpc.numero}</div></div>
+      <div><div style="font-size:10px;color:var(--text3);text-transform:uppercase;letter-spacing:1px;margin-bottom:3px;">Factura</div><div style="font-family:Inter;font-size:13px;">${cpc.numero}</div></div>
       <div><div style="font-size:10px;color:var(--text3);text-transform:uppercase;letter-spacing:1px;margin-bottom:3px;">Cliente</div><div style="font-size:13px;font-weight:700;">${cli.nombre}</div></div>
-      <div><div style="font-size:10px;color:var(--text3);text-transform:uppercase;letter-spacing:1px;margin-bottom:3px;">Emisión</div><div style="font-family:JetBrains Mono;font-size:13px;">${cpc.fechaEmision}</div></div>
-      <div><div style="font-size:10px;color:var(--text3);text-transform:uppercase;letter-spacing:1px;margin-bottom:3px;">Vencimiento</div><div style="font-family:JetBrains Mono;font-size:13px;">${cpc.fechaVencimiento}</div></div>
+      <div><div style="font-size:10px;color:var(--text3);text-transform:uppercase;letter-spacing:1px;margin-bottom:3px;">Emisión</div><div style="font-family:Inter;font-size:13px;">${cpc.fechaEmision}</div></div>
+      <div><div style="font-size:10px;color:var(--text3);text-transform:uppercase;letter-spacing:1px;margin-bottom:3px;">Vencimiento</div><div style="font-family:Inter;font-size:13px;">${cpc.fechaVencimiento}</div></div>
     </div>
-    <div style="display:flex;gap:16px;padding:12px 16px;background:var(--surface2);border-radius:8px;margin-bottom:16px;font-family:JetBrains Mono;font-size:13px;">
+    <div style="display:flex;gap:16px;padding:12px 16px;background:var(--surface2);border-radius:8px;margin-bottom:16px;font-family:Inter;font-size:13px;">
       <span>Total: <strong>${L(cpc.totalOriginal)}</strong></span>
       <span>Abonado: <strong style="color:var(--green)">${L(cpc.totalOriginal-cpc.saldo)}</strong></span>
       <span>Saldo: <strong style="color:var(--red)">${L(cpc.saldo)}</strong></span>
@@ -5395,7 +5398,7 @@ function verDetalleCPC(cpcId){
       <th style="padding:7px 10px;text-align:left;font-size:11px;color:var(--text3);">Método</th>
       <th style="padding:7px 10px;text-align:left;font-size:11px;color:var(--text3);">Referencia</th>
     </tr></thead><tbody>${abonos}</tbody></table>`:'<div style="text-align:center;padding:20px;color:var(--text3);">Sin abonos registrados</div>'}
-    ${cpc.saldo>0.01?`<div style="margin-top:16px;text-align:right;"><button class="btn btn-primary" onclick="closeModal('modal-cpc-detalle');abrirAbono(${cpc.id});">💰 Registrar Abono</button></div>`:''}`;
+    ${cpc.saldo>0.01?`<div style="margin-top:16px;text-align:right;"><button class="btn btn-primary" onclick="closeModal('modal-cpc-detalle');abrirAbono(${cpc.id});">Registrar Abono</button></div>`:''}`;
   openModal('modal-cpc-detalle');
 }
 
@@ -5606,12 +5609,12 @@ function renderBackupSection(){
         const fecha = new Date(b.ts).toLocaleString('es-HN');
         const kb = (b.payload.length*2/1024).toFixed(1);
         return `<tr>
-          <td style="font-family:JetBrains Mono;font-size:11px;">${fecha}</td>
+          <td style="font-family:Inter;font-size:11px;">${fecha}</td>
           <td>${b.nFacturas}</td><td>${b.nClientes}</td><td>${b.nProductos}</td>
-          <td style="font-family:JetBrains Mono;font-size:11px;">${kb} KB</td>
+          <td style="font-family:Inter;font-size:11px;">${kb} KB</td>
           <td><div class="action-row">
-            <button class="btn btn-ghost btn-xs" onclick="descargarAutoBackup(${i})">⬇ Descargar</button>
-            <button class="btn btn-green btn-xs" onclick="restaurarAutoBackup(${i})">↩ Restaurar</button>
+            <button class="btn btn-ghost btn-xs" onclick="descargarAutoBackup(${i})">Descargar</button>
+            <button class="btn btn-green btn-xs" onclick="restaurarAutoBackup(${i})">Restaurar</button>
           </div></td>
         </tr>`;
       }).join('');

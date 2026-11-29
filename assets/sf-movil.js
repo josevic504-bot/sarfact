@@ -23,7 +23,7 @@
       '<button type="button" class="sfm-btn" id="sfm-abrir" aria-label="Abrir menú">☰</button>' +
       '<div class="sfm-titulo">' +
         '<div class="sfm-marca">SarFact-VM</div>' +
-        '<div class="sfm-seccion" id="sfm-seccion">Dashboard</div>' +
+        '<div class="sfm-seccion" id="sfm-seccion">Inicio</div>' +
       '</div>' +
       '<button type="button" class="tema-btn sfm-tema" id="sfm-tema" aria-label="Cambiar tema">' +
         (document.documentElement.getAttribute('data-theme') === 'light' ? '🌙' : '☀️') + '</button>' +

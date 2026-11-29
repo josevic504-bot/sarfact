@@ -54,12 +54,12 @@
     font-size: 20px; cursor: pointer; line-height: 1;
   }
   .sfm-titulo { flex: 1; min-width: 0; }
-  .sfm-marca { font-family: 'Syne', sans-serif; font-weight: 800; font-size: 13px; color: var(--accent); letter-spacing: .5px; }
+  .sfm-marca { font-family: 'Inter', sans-serif; font-weight: 800; font-size: 13px; color: var(--accent); letter-spacing: .5px; }
   .sfm-seccion { font-size: 16px; font-weight: 800; color: var(--text); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
   .sfm-nueva {
     height: 40px; padding: 0 14px; border: none; border-radius: 10px; flex-shrink: 0;
     background: linear-gradient(135deg, var(--accent), var(--accent2)); color: #fff;
-    font-weight: 800; font-size: 14px; font-family: 'Nunito', sans-serif; cursor: pointer;
+    font-weight: 800; font-size: 14px; font-family: 'Inter', sans-serif; cursor: pointer;
   }
   .sfm-nueva[hidden] { display: none; }
 
