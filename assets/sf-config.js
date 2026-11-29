@@ -16,6 +16,11 @@ window.SF_CONFIG = {
   MARCA: 'SarFact-VM',
   SUBMARCA: 'Facturación Honduras · SAR',
 
+  /* Soporte (botón Ayuda y «Acerca de») */
+  SOPORTE_NOMBRE: 'Molina Soluciones Digitales',
+  SOPORTE_WA: '50433130265',          // WhatsApp de soporte, con código de país
+  SOPORTE_WEB: 'molinasoluciones.com',
+
   /* Sincronización */
   SYNC_DEBOUNCE_MS: 1200,   // espera antes de enviar cambios al servidor
   SYNC_POLL_MS:     20000,  // cada cuánto pregunta al servidor por cambios

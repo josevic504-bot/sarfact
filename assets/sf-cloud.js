@@ -17,7 +17,7 @@
 
   var CFG = window.SF_CONFIG || {};
   var SF = window.SF = {
-    version: '7.3.0',
+    version: '7.4.0',
     token: null,
     sesion: null,
     permisos: [],
@@ -164,6 +164,8 @@
     backup:     '<path d="M20 13c0 5-3.5 7.5-7.7 9a1 1 0 0 1-.6 0C7.5 20.5 4 18 4 13V6a1 1 0 0 1 1-1c2 0 4.5-1.2 6.2-2.7a1.2 1.2 0 0 1 1.6 0C14.5 3.8 17 5 19 5a1 1 0 0 1 1 1Z"/><path d="m9 12 2 2 4-4"/>',
     usuarios:   '<rect x="3" y="4" width="18" height="16" rx="2"/><circle cx="9" cy="11" r="2.5"/><path d="M5.5 17a3.5 3.5 0 0 1 7 0"/><path d="M15 9h3"/><path d="M15 13h3"/>',
     bitacora:   '<path d="M12 8v4l3 2"/><path d="M3.05 11a9 9 0 1 1 .5 4"/><path d="M3 4v5h5"/>',
+    ayuda:      '<circle cx="12" cy="12" r="10"/><path d="M9.1 9a3 3 0 0 1 5.8 1c0 2-3 3-3 3"/><path d="M12 17h.01"/>',
+    acerca:     '<circle cx="12" cy="12" r="10"/><path d="M12 16v-4"/><path d="M12 8h.01"/>',
     compras:    '<circle cx="8" cy="21" r="1"/><circle cx="19" cy="21" r="1"/><path d="M2 2h3l2.7 12.4a2 2 0 0 0 2 1.6h9.7a2 2 0 0 0 2-1.6L23 6H6"/>'
   };
   function svgMenu(id) { return '<svg class="sf-ico" viewBox="0 0 24 24" aria-hidden="true">' + (ICONOS_MENU[id] || ICONOS_MENU.dashboard) + '</svg>'; }
@@ -300,6 +302,34 @@
     '.sfd-btn.pri{background:linear-gradient(135deg,#3b82f6,#2563eb);color:#fff;}.sfd-btn.rojo{background:linear-gradient(135deg,#f43f5e,#e11d48);color:#fff;}',
     '.sfd-btn:focus-visible{outline:2px solid #93c5fd;outline-offset:2px;}',
     '@media(max-width:480px){.sfd-pie{flex-direction:column-reverse}.sfd-btn{width:100%}}',
+    '.sfd-caja.ancha{max-width:560px;max-height:calc(100vh - 36px);overflow:auto;}',
+    '.sfd-caja{position:relative;}.sfv-x{position:absolute;top:12px;right:12px;width:32px;height:32px;border-radius:9px;border:0;background:transparent;color:var(--text3,#5a6f96);font-size:22px;cursor:pointer;line-height:1;}',
+    '.sfv-x:hover{background:var(--surface2,#111d35);color:var(--text,#dce8ff);}',
+    '.sfa-lista{display:grid;gap:8px;margin-bottom:16px;}',
+    '.sfa-item{border:1px solid var(--border2,#24365e);border-radius:11px;background:var(--surface2,#111d35);}',
+    '.sfa-item summary{cursor:pointer;padding:12px 14px;font-weight:800;font-size:14px;list-style:none;display:flex;justify-content:space-between;align-items:center;}',
+    '.sfa-item summary::-webkit-details-marker{display:none;}.sfa-item summary::after{content:"+";font-size:18px;color:var(--text3,#5a6f96);}',
+    '.sfa-item[open] summary::after{content:"−";}.sfa-item p{margin:0;padding:0 14px 14px;font-size:13.5px;line-height:1.6;color:var(--text2,#8ea6cc);}',
+    '.sfa-item p b{color:var(--text,#dce8ff);}',
+    '.sfa-soporte{display:flex;align-items:center;gap:12px;flex-wrap:wrap;padding:14px;border-radius:12px;background:rgba(16,185,129,.08);border:1px solid rgba(16,185,129,.25);}',
+    '.sfa-soporte div{flex:1;min-width:180px;}.sfa-soporte b{display:block;font-size:14px;}.sfa-soporte small{display:block;font-size:12.5px;color:var(--text2,#8ea6cc);margin-top:2px;}',
+    '.sfd-btn.wa{background:#16a34a;color:#fff;display:inline-flex;align-items:center;gap:8px;justify-content:center;text-decoration:none;}',
+    '.sfd-btn.wa svg{width:18px;height:18px;fill:none;stroke:#fff;stroke-width:2;stroke-linecap:round;stroke-linejoin:round;}',
+    'a.sfd-btn{display:inline-flex;align-items:center;justify-content:center;text-decoration:none;box-sizing:border-box;}',
+    '.sfab-cab{display:flex;align-items:center;gap:14px;margin:2px 30px 16px 0;}.sfab-cab img{width:56px;height:56px;border-radius:14px;}',
+    '.sfab-cab h3{margin:0;font-size:20px;font-weight:800;}.sfab-cab small{color:var(--text2,#8ea6cc);font-size:12.5px;}',
+    '.sfab-tabla{border:1px solid var(--border2,#24365e);border-radius:12px;overflow:hidden;margin-bottom:16px;}',
+    '.sfab-f{display:flex;justify-content:space-between;gap:12px;padding:11px 14px;font-size:13.5px;border-top:1px solid var(--border,#1e2f52);}',
+    '.sfab-f:first-child{border-top:0;}.sfab-f span{color:var(--text3,#5a6f96);}.sfab-f b{text-align:right;}',
+    '.sfab-cod{font-family:"JetBrains Mono",monospace;}',
+    '.sfab-est{padding:2px 10px;border-radius:99px;font-size:12px;background:rgba(16,185,129,.14);color:#34d399;}',
+    '.sfab-est.prueba{background:rgba(245,158,11,.14);color:#fbbf24;}.sfab-est.suspendida{background:rgba(244,63,94,.14);color:#fb7185;}',
+    '.sfab-pie{text-align:center;padding:4px 0 6px;}.sfab-pie small{display:block;font-size:11px;color:var(--text3,#5a6f96);}',
+    '.sfab-pie small:first-child{text-transform:uppercase;letter-spacing:.6px;}.sfab-pie .sf-logo-m{width:180px;margin:8px auto;}',
+    '.sf-nueva{position:fixed;left:50%;bottom:18px;transform:translateX(-50%);z-index:99990;display:flex;align-items:center;gap:12px;max-width:calc(100% - 24px);width:520px;box-sizing:border-box;padding:12px 14px;border-radius:14px;background:var(--surface,#0c1424);border:1px solid #3b82f6;box-shadow:0 18px 40px rgba(0,0,0,.4);font-family:Nunito,system-ui,sans-serif;color:var(--text,#dce8ff);animation:sfdUp .2s ease;}',
+    '.sf-nueva svg{flex-shrink:0;width:22px;height:22px;fill:none;stroke:#60a5fa;stroke-width:2;stroke-linecap:round;stroke-linejoin:round;}',
+    '.sf-nueva div{flex:1;min-width:0;}.sf-nueva b{display:block;font-size:13.5px;}.sf-nueva small{display:block;font-size:12px;color:var(--text2,#8ea6cc);}',
+    '.sf-nueva .sfd-btn{min-width:0;padding:9px 14px;}',
     '.nav-icon .sf-ico{width:18px;height:18px;vertical-align:-3px;opacity:.9;}',
     '.sf-puntos{list-style:none;margin:0;padding:0;display:grid;gap:9px;}',
     '.sf-puntos li{display:flex;gap:9px;align-items:flex-start;font-size:12.5px;line-height:1.45;color:var(--text2,#8ea6cc);}',
@@ -580,6 +610,7 @@
       SF.fiscal = r.fiscal || {};
       SF.rolesInfo = r.roles || {};
       SF.solicitudesClave = r.solicitudesClave || 0;
+      SF.licencia = r.licencia || {};
 
       window.__SF_DATA__ = normalizarDatos(r.data);
       animarCinta(SF.fiscal.prefijo + String(SF.fiscal.siguiente).padStart(8, '0'));
@@ -647,7 +678,9 @@
     SF.sync.iniciarLinea();
     construirBarraUsuario();
     construirSeccionesExtra();
+    construirSoporte();
     iconizarMenu();
+    vigilarVersion();
     aplicarPermisosUI();
     envolverFunciones();
     observarDOM();
@@ -658,6 +691,114 @@
       aviso('🔑 ' + (SF.solicitudesClave === 1 ? 'Un usuario pidió' : SF.solicitudesClave + ' usuarios pidieron') +
             ' restablecer su contraseña. Míralo en «Usuarios y roles».', 'warning');
     }, 1800);
+  }
+
+  /* ======================================================================
+     SOPORTE: Ayuda, Acerca de y aviso de versión nueva
+     ====================================================================== */
+  function ventana(html, clase) {
+    var capa = document.createElement('div');
+    capa.className = 'sfd-capa';
+    capa.innerHTML = '<div class="sfd-caja ' + (clase || '') + '" role="dialog" aria-modal="true">' +
+      '<button type="button" class="sfv-x" aria-label="Cerrar">×</button>' + html + '</div>';
+    document.body.appendChild(capa);
+    function cerrar() { document.removeEventListener('keydown', esc1, true); capa.classList.add('fuera'); setTimeout(function () { capa.remove(); }, 160); }
+    function esc1(e) { if (e.key === 'Escape') { e.preventDefault(); cerrar(); } }
+    document.addEventListener('keydown', esc1, true);
+    capa.addEventListener('click', function (e) { if (e.target === capa || e.target.closest('.sfv-x') || e.target.closest('[data-cerrar]')) cerrar(); });
+    return { el: capa, cerrar: cerrar };
+  }
+  function enlaceSoporte(extra) {
+    var t = 'Hola, necesito ayuda con SarFact-VM.' +
+      (SF.sesion ? '\nEmpresa: ' + (SF.sesion.empresaNombre || '') + ' (' + (SF.sesion.empresa || '') + ')\nUsuario: ' + SF.sesion.usuario : '') +
+      (extra ? '\n' + extra : '');
+    return 'https://wa.me/' + String(CFG.SOPORTE_WA || '').replace(/\D/g, '') + '?text=' + encodeURIComponent(t);
+  }
+  var AYUDA = [
+    ['Emitir una factura', 'Toca <b>+ Factura</b>. Busca el producto por nombre o código, o escanea su código de barras con la pistola o con <b>Cámara</b>. En cliente escribe el nombre o elige uno registrado; si lo dejas vacío sale como <b>Consumidor Final</b>. Elige el estado (pagada o crédito) y guarda. El número de la factura lo asigna el servidor, así no se repite entre cajas.'],
+    ['Abrir y cerrar la caja', 'En <b>Arqueo de Caja</b> toca <b>Abrir Turno</b> y escribe el fondo inicial. Al terminar el día cuenta billetes y monedas y toca <b>Cerrar Caja</b>: la diferencia queda registrada en el historial con tu usuario.'],
+    ['Ventas al crédito y abonos', 'Al facturar elige el estado <b>Crédito</b> (el cliente debe tener nombre). La venta aparece en <b>Cuentas por Cobrar</b>, donde registras cada abono con <b>Registrar Abono</b> hasta saldarla.'],
+    ['Productos y códigos de barras', 'En <b>Inventario</b> toca <b>Nuevo Producto</b>. En «Código de barras» puedes escanear con la pistola o con la cámara del celular. Luego, al facturar, basta con escanear para agregarlo.'],
+    ['Datos fiscales (CAI y rango)', 'En <b>Mi Empresa</b> registra el RTN, el CAI, el rango autorizado y la fecha límite de emisión tal como los autorizó el SAR. El sistema avisa cuando la fecha límite se acerca o el rango se está agotando.'],
+    ['Facturar sin SAR', 'Si tu negocio aún no emite facturas fiscales, en <b>Mi Empresa</b> elige <b>Sin SAR</b>: el sistema emite recibos internos (REC-) sin CAI ni ISV. No son facturas ni sirven para crédito fiscal.'],
+    ['Usuarios y contraseñas', 'El administrador crea usuarios en <b>Usuarios y roles</b>. Para cambiar tu contraseña toca <b>Clave</b>, junto a tu nombre. Si alguien la olvida, toca «¿Olvidaste tu contraseña?» en la entrada y el administrador le dará una clave temporal.']
+  ];
+  function abrirAyuda() {
+    var v = ventana(
+      '<div class="sfd-cab"><span class="sfd-ico"><svg viewBox="0 0 24 24">' + ICONOS_MENU.ayuda + '</svg></span><h3>Ayuda</h3></div>' +
+      '<p class="sfd-msg">Toca un tema para ver cómo se hace.</p>' +
+      '<div class="sfa-lista">' + AYUDA.map(function (a) {
+        return '<details class="sfa-item"><summary>' + a[0] + '</summary><p>' + a[1] + '</p></details>';
+      }).join('') + '</div>' +
+      '<div class="sfa-soporte"><div><b>¿No encuentras lo que buscas?</b><small>Escríbenos por WhatsApp y te ayudamos.</small></div>' +
+        '<a class="sfd-btn wa" target="_blank" rel="noopener" href="' + esc(enlaceSoporte()) + '">' +
+          '<svg viewBox="0 0 24 24"><path d="M3 21l1.7-5A9 9 0 1 1 8 19.3Z"/><path d="M9 10a3 3 0 0 0 5 3l1.5.7"/></svg> Escribir a soporte</a></div>',
+      'ancha');
+    return v;
+  }
+  function diasHasta(f) {
+    if (!f) return null;
+    var hoy = new Date(); hoy.setHours(0, 0, 0, 0);
+    return Math.round((new Date(f + 'T00:00:00') - hoy) / 86400000);
+  }
+  function abrirAcerca() {
+    var l = SF.licencia || {}, d = diasHasta(l.vence);
+    var est = l.estado === 'prueba' ? 'Prueba' : l.estado === 'suspendida' ? 'Suspendida' : 'Activa';
+    var vence = l.vence ? new Date(l.vence + 'T12:00:00').toLocaleDateString('es-HN', { day: 'numeric', month: 'long', year: 'numeric' }) +
+      (d !== null && d >= 0 ? ' · ' + (d === 0 ? 'vence hoy' : 'faltan ' + d + ' día' + (d === 1 ? '' : 's')) : '') : 'Sin vencimiento';
+    var fila = function (k, v) { return '<div class="sfab-f"><span>' + k + '</span><b>' + v + '</b></div>'; };
+    ventana(
+      '<div class="sfab-cab"><img src="assets/icono-192.png" alt=""><div><h3>SarFact-VM</h3><small>Facturación, inventario y caja · versión ' + esc(SF.version) + '</small></div></div>' +
+      '<div class="sfab-tabla">' +
+        fila('Empresa', esc((SF.sesion && SF.sesion.empresaNombre) || '—')) +
+        fila('Código de empresa', '<span class="sfab-cod">' + esc((SF.sesion && SF.sesion.empresa) || '—') + '</span>') +
+        fila('Licencia', '<span class="sfab-est ' + esc(l.estado || 'activa') + '">' + est + '</span>') +
+        fila('Vigencia', esc(vence)) +
+        fila('Tu usuario', esc(SF.sesion ? SF.sesion.usuario + ' · ' + SF.sesion.rolLabel : '—')) +
+      '</div>' +
+      '<div class="sfab-pie"><small>Desarrollado por</small>' +
+        '<img class="sf-logo-m oscuro" src="assets/marca/molina-blanco.png" alt="Molina Soluciones Digitales">' +
+        '<img class="sf-logo-m claro" src="assets/marca/molina-color.png" alt="Molina Soluciones Digitales">' +
+        '<small>' + esc(CFG.SOPORTE_WEB || '') + ' · © ' + new Date().getFullYear() + '</small></div>' +
+      '<div class="sfd-pie"><a class="sfd-btn sec" target="_blank" rel="noopener" href="' + esc(enlaceSoporte('Consulta sobre mi licencia.')) + '">Contactar soporte</a>' +
+        '<button type="button" class="sfd-btn pri" data-cerrar>Cerrar</button></div>');
+  }
+  function construirSoporte() {
+    var nav = $('.nav'); if (!nav) return;
+    var t = document.createElement('div'); t.className = 'nav-section'; t.textContent = 'Soporte'; nav.appendChild(t);
+    [['ayuda', 'Ayuda', abrirAyuda], ['acerca', 'Acerca de', abrirAcerca]].forEach(function (x) {
+      var it = document.createElement('div');
+      it.className = 'nav-item sf-nav-soporte';
+      it.innerHTML = '<span class="nav-icon">' + svgMenu(x[0]) + '</span> ' + x[1];
+      it.addEventListener('click', function () { x[2](); });   // el menú móvil se cierra solo al tocar cualquier opción
+      nav.appendChild(it);
+    });
+    SF.abrirAyuda = abrirAyuda; SF.abrirAcerca = abrirAcerca;
+  }
+
+  /* Aviso de versión nueva: compara con version.json publicado junto a la app */
+  var avisoVersion = false;
+  function revisarVersion() {
+    if (avisoVersion || document.hidden) return;
+    fetch('version.json?t=' + Date.now(), { cache: 'no-store' }).then(function (r) { return r.ok ? r.json() : null; }).then(function (j) {
+      if (!j || !j.version || j.version === SF.version || avisoVersion) return;
+      avisoVersion = true;
+      var b = document.createElement('div');
+      b.className = 'sf-nueva';
+      b.innerHTML = '<svg viewBox="0 0 24 24"><path d="M21 12a9 9 0 1 1-3-6.7L21 8"/><path d="M21 3v5h-5"/></svg>' +
+        '<div><b>Hay una versión nueva de SarFact-VM (' + esc(j.version) + ')</b>' + (j.novedades ? '<small>' + esc(j.novedades) + '</small>' : '') + '</div>' +
+        '<button type="button" class="sfd-btn pri" id="sf-actualizar">Actualizar</button>';
+      document.body.appendChild(b);
+      $('#sf-actualizar').addEventListener('click', function () {
+        this.disabled = true; this.textContent = 'Guardando…';
+        SF.sync.enviarYa().catch(function () {}).then(function () { location.reload(); });
+      });
+    }).catch(function () {});
+  }
+  function vigilarVersion() {
+    setTimeout(revisarVersion, 15000);
+    setInterval(revisarVersion, 10 * 60 * 1000);
+    document.addEventListener('visibilitychange', function () { if (!document.hidden) revisarVersion(); });
   }
 
   function marcarSolicitudes(n) {
@@ -1721,7 +1862,7 @@
         if (r && r.ok) {
           if (app) app.style.display = '';
           SF.sesion = r.sesion; SF.permisos = r.permisos || []; SF.rev = r.rev || 0;
-          SF.fiscal = r.fiscal || {}; SF.rolesInfo = r.roles || {}; SF.solicitudesClave = r.solicitudesClave || 0;
+          SF.fiscal = r.fiscal || {}; SF.rolesInfo = r.roles || {}; SF.solicitudesClave = r.solicitudesClave || 0; SF.licencia = r.licencia || {};
           window.__SF_DATA__ = normalizarDatos(r.data);
           arrancarNucleo();
         } else {
