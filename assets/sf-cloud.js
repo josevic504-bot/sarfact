@@ -17,7 +17,7 @@
 
   var CFG = window.SF_CONFIG || {};
   var SF = window.SF = {
-    version: '7.6.1',
+    version: '7.7.0',
     token: null,
     sesion: null,
     permisos: [],
@@ -302,6 +302,18 @@
     '.sfd-btn.pri{background:linear-gradient(135deg,#3b82f6,#2563eb);color:#fff;}.sfd-btn.rojo{background:linear-gradient(135deg,#f43f5e,#e11d48);color:#fff;}',
     '.sfd-btn:focus-visible{outline:2px solid #93c5fd;outline-offset:2px;}',
     '@media(max-width:480px){.sfd-pie{flex-direction:column-reverse}.sfd-btn{width:100%}}',
+    '.asis{max-width:520px;}.asis-prog{display:flex;gap:6px;margin:0 0 16px;}.asis-prog i{flex:1;height:5px;border-radius:9px;background:var(--border2,#24365e);}',
+    '.asis-prog i.h{background:#3b82f6;opacity:.55;}.asis-prog i.a{background:#3b82f6;}',
+    '.asis-t{margin:0 0 4px;font-size:19px;font-weight:800;}',
+    '.asis-ops{display:grid;gap:10px;margin:6px 0 8px;}',
+    '.asis-op{text-align:left;padding:14px 16px;border-radius:12px;border:1.5px solid var(--border2,#24365e);background:var(--surface2,#111d35);color:var(--text,#dce8ff);cursor:pointer;font:inherit;}',
+    '.asis-op.on{border-color:#3b82f6;box-shadow:0 0 0 3px rgba(59,130,246,.18);}.asis-op b{display:block;font-size:15px;}.asis-op small{display:block;color:var(--text2,#8ea6cc);font-size:12.5px;margin-top:3px;}',
+    '.asis-2{display:grid;grid-template-columns:1fr 1fr;gap:10px;}@media(max-width:480px){.asis-2{grid-template-columns:1fr;}}',
+    '.asis-logo{display:flex;gap:16px;align-items:center;margin:6px 0 10px;}',
+    '.asis-prev{width:110px;height:110px;border-radius:14px;border:2px dashed var(--border2,#24365e);display:grid;place-items:center;background:#fff;overflow:hidden;flex-shrink:0;}',
+    '.asis-prev img{max-width:100%;max-height:100%;object-fit:contain;}.asis-prev span{color:#8a94a6;font-size:12px;}',
+    '.asis-nota{font-size:12.5px;color:#fbbf24;background:rgba(245,158,11,.08);border:1px solid rgba(245,158,11,.25);border-radius:10px;padding:9px 12px;margin:4px 0 6px;}',
+    '.asis-pie{justify-content:space-between;}',
     '.sfd-caja.ancha{max-width:560px;max-height:calc(100vh - 36px);overflow:auto;}',
     '.sfd-caja{position:relative;}.sfv-x{position:absolute;top:12px;right:12px;width:32px;height:32px;border-radius:9px;border:0;background:transparent;color:var(--text3,#5a6f96);font-size:22px;cursor:pointer;line-height:1;}',
     '.sfv-x:hover{background:var(--surface2,#111d35);color:var(--text,#dce8ff);}',
@@ -692,6 +704,7 @@
     SF.sync.arrancarPoll();
     aviso('Sesión iniciada como ' + SF.sesion.nombre + ' · ' + SF.sesion.rolLabel);
     marcarSolicitudes(SF.solicitudesClave);
+    setTimeout(revisarAsistente, 900);
     if (SF.solicitudesClave > 0) setTimeout(function () {
       aviso('🔑 ' + (SF.solicitudesClave === 1 ? 'Un usuario pidió' : SF.solicitudesClave + ' usuarios pidieron') +
             ' restablecer su contraseña. Míralo en «Usuarios y roles».', 'warning');
@@ -807,6 +820,205 @@
     setInterval(revisarVersion, 10 * 60 * 1000);
     document.addEventListener('visibilitychange', function () { if (!document.hidden) revisarVersion(); });
   }
+
+  /* ======================================================================
+     EMPRESA: numeración fiscal al servidor, logo y asistente de primera vez
+     ====================================================================== */
+  // Del rango autorizado (000-000-00-00000000) salen el prefijo, el siguiente número y el límite
+  function fiscalDesdeEmpresa(emp) {
+    var re = /^(\d{3}-\d{3}-\d{2}-)(\d{8})$/;
+    var a = re.exec(String(emp.rangoDesde || '').trim()), b = re.exec(String(emp.rangoHasta || '').trim());
+    if (!a || !b || a[1] !== b[1]) return null;
+    var desde = Number(a[2]), hasta = Number(b[2]);
+    if (hasta < desde) return null;
+    var sig = (SF.fiscal && SF.fiscal.prefijo === a[1]) ? Math.max(Number(SF.fiscal.siguiente) || 1, desde) : desde;
+    return { prefijo: a[1], siguiente: sig, hasta: hasta };
+  }
+  function enviarEmpresa() {
+    var interno = data.empresa && data.empresa.modoFacturacion === 'interno';
+    var f = interno ? null : fiscalDesdeEmpresa(data.empresa || {});
+    var p = { empresa: data.empresa };
+    if (f) p.fiscal = f;
+    return SF.api('guardarEmpresa', p).then(function (r) {
+      if (r.ok && f) { SF.fiscal.prefijo = f.prefijo; SF.fiscal.siguiente = f.siguiente; SF.fiscal.hasta = f.hasta; }
+      else if (!r.ok) aviso('⚠ ' + (r.error || 'No se pudieron guardar los datos fiscales.'), 'error');
+      return r;
+    });
+  }
+  SF.enviarEmpresa = enviarEmpresa;
+
+  function reducirImagen(file, max) {
+    max = max || 420;
+    return new Promise(function (ok, mal) {
+      if (!/^image\//.test(file.type)) { mal(new Error('El archivo no es una imagen.')); return; }
+      if (file.size > 8 * 1024 * 1024) { mal(new Error('La imagen pesa más de 8 MB.')); return; }
+      var img = new Image();
+      img.onload = function () {
+        var hacer = function (lado) {
+          var k = Math.min(1, lado / Math.max(img.width, img.height));
+          var c = document.createElement('canvas');
+          c.width = Math.max(1, Math.round(img.width * k)); c.height = Math.max(1, Math.round(img.height * k));
+          c.getContext('2d').drawImage(img, 0, 0, c.width, c.height);
+          var url = c.toDataURL('image/webp', 0.9);
+          if (url.indexOf('data:image/webp') !== 0) url = c.toDataURL('image/png');
+          return url;
+        };
+        var url = hacer(max);
+        if (url.length > 280000) url = hacer(260);
+        URL.revokeObjectURL(img.src);
+        ok(url);
+      };
+      img.onerror = function () { mal(new Error('No se pudo leer la imagen.')); };
+      img.src = URL.createObjectURL(file);
+    });
+  }
+
+  function necesitaAsistente() {
+    if (!SF.puede('empresa.editar')) return false;
+    var e = (window.data && data.empresa) || {};
+    if (e.asistenteHecho) return false;
+    var sinSar = e.modoFacturacion === 'interno';
+    return !e.nombre || !e.direccion || (!sinSar && (!e.rtn || !e.cai || !fiscalDesdeEmpresa(e) || !e.fechaLimite));
+  }
+  var asistenteVisto = false;
+  function revisarAsistente() {
+    if (asistenteVisto || !necesitaAsistente()) return;
+    try { if (sessionStorage.getItem('sf.asistenteLuego')) return; } catch (e) {}
+    asistenteVisto = true;
+    abrirAsistente();
+  }
+
+  function abrirAsistente() {
+    var e = data.empresa || {};
+    var st = {
+      modo: e.modoFacturacion === 'interno' ? 'interno' : 'sar',
+      nombre: e.nombre || '', nombreComercial: e.nombreComercial || '', rtn: e.rtn || '', direccion: e.direccion || '',
+      tel: e.tel || '', email: e.email || '', logo: e.logo || '',
+      cai: e.cai || '', rangoDesde: e.rangoDesde || '', rangoHasta: e.rangoHasta || '', fechaLimite: e.fechaLimite || ''
+    };
+    var pasos = function () { return st.modo === 'sar' ? ['modo', 'datos', 'logo', 'fiscal', 'fin'] : ['modo', 'datos', 'logo', 'fin']; };
+    var i = 0;
+    var capa = document.createElement('div');
+    capa.className = 'sfd-capa';
+    capa.innerHTML = '<div class="sfd-caja ancha asis" role="dialog" aria-modal="true"></div>';
+    document.body.appendChild(capa);
+    var caja = capa.firstChild;
+    var v = function (id) { var el = caja.querySelector('#' + id); return el ? el.value.trim() : ''; };
+    var campo = function (id, label, val, extra) {
+      return '<label class="sfd-campo"><span>' + label + '</span><input id="' + id + '" value="' + esc(val) + '" ' + (extra || '') + '></label>';
+    };
+    function pintar(err) {
+      var lista = pasos(), paso = lista[i];
+      var prog = '<div class="asis-prog">' + lista.map(function (p, k) { return '<i class="' + (k < i ? 'h' : k === i ? 'a' : '') + '"></i>'; }).join('') + '</div>';
+      var cuerpo = '';
+      if (paso === 'modo') {
+        cuerpo = '<h3 class="asis-t">¡Bienvenido a SarFact-VM!</h3><p class="sfd-msg">Configuremos tu empresa en pocos pasos. Primero, ¿cómo vas a facturar?</p>' +
+          '<div class="asis-ops">' +
+          '<button type="button" class="asis-op' + (st.modo === 'sar' ? ' on' : '') + '" data-modo="sar"><b>Con SAR</b><small>Facturas fiscales con CAI, rango autorizado e ISV.</small></button>' +
+          '<button type="button" class="asis-op' + (st.modo === 'interno' ? ' on' : '') + '" data-modo="interno"><b>Sin SAR</b><small>Recibos internos sin CAI ni ISV. No sirven para crédito fiscal.</small></button></div>';
+      } else if (paso === 'datos') {
+        cuerpo = '<h3 class="asis-t">Datos de la empresa</h3><p class="sfd-msg">Así aparecerán en tus ' + (st.modo === 'sar' ? 'facturas' : 'recibos') + '.</p>' +
+          campo('a-nombre', 'Nombre o razón social *', st.nombre, 'placeholder="Ej.: Inversiones El Roble S. de R.L."') +
+          campo('a-nc', 'Nombre comercial (si es distinto)', st.nombreComercial, 'placeholder="Ej.: Ferretería El Roble"') +
+          '<div class="asis-2">' + campo('a-rtn', 'RTN' + (st.modo === 'sar' ? ' *' : ''), st.rtn, 'inputmode="numeric" placeholder="14 dígitos"') +
+            campo('a-tel', 'Teléfono', st.tel, 'inputmode="tel" placeholder="2550-0000"') + '</div>' +
+          campo('a-dir', 'Dirección *', st.direccion, 'placeholder="Barrio, calle, ciudad"') +
+          campo('a-email', 'Correo', st.email, 'type="email" placeholder="ventas@empresa.com"');
+      } else if (paso === 'logo') {
+        cuerpo = '<h3 class="asis-t">Logo (opcional)</h3><p class="sfd-msg">Aparece en la factura impresa y en el PDF. Puedes agregarlo después en Mi Empresa.</p>' +
+          '<div class="asis-logo"><div class="asis-prev">' + (st.logo ? '<img src="' + st.logo + '" alt="">' : '<span>Sin logo</span>') + '</div>' +
+          '<div><button type="button" class="sfd-btn sec" id="a-logo-btn">' + (st.logo ? 'Cambiar logo' : 'Elegir imagen') + '</button>' +
+          (st.logo ? '<button type="button" class="sf-link" id="a-logo-quitar" style="text-align:left">Quitar</button>' : '') +
+          '<input type="file" id="a-logo" accept="image/*" style="display:none"></div></div>';
+      } else if (paso === 'fiscal') {
+        cuerpo = '<h3 class="asis-t">Autorización del SAR</h3><p class="sfd-msg">Escríbelos tal como aparecen en la autorización de impresión que te entregó el SAR.</p>' +
+          campo('a-cai', 'CAI *', st.cai, 'placeholder="XXXXXX-XXXXXX-XXXXXX-XXXXXX-XXXXXX-XX" style="text-transform:uppercase;font-family:monospace"') +
+          '<div class="asis-2">' + campo('a-desde', 'Rango autorizado: desde *', st.rangoDesde, 'placeholder="001-001-01-00000001" inputmode="numeric" style="font-family:monospace"') +
+            campo('a-hasta', 'Rango autorizado: hasta *', st.rangoHasta, 'placeholder="001-001-01-00005000" inputmode="numeric" style="font-family:monospace"') + '</div>' +
+          campo('a-limite', 'Fecha límite de emisión *', st.fechaLimite, 'type="date"');
+      } else {
+        var f = st.modo === 'sar' ? fiscalDesdeEmpresa(st) : null;
+        cuerpo = '<h3 class="asis-t">¡Todo listo!</h3><p class="sfd-msg">Revisa el resumen y toca <b>Guardar y empezar</b>.</p>' +
+          '<div class="sfab-tabla">' +
+            '<div class="sfab-f"><span>Empresa</span><b>' + esc(st.nombreComercial || st.nombre) + '</b></div>' +
+            '<div class="sfab-f"><span>Modo</span><b>' + (st.modo === 'sar' ? 'Facturas con SAR' : 'Recibos internos (sin SAR)') + '</b></div>' +
+            (f ? '<div class="sfab-f"><span>Primera factura</span><b class="sfab-cod">' + esc(f.prefijo + String(f.siguiente).padStart(8, '0')) + '</b></div>' +
+                 '<div class="sfab-f"><span>Facturas autorizadas</span><b>' + (f.hasta - f.siguiente + 1).toLocaleString('es-HN') + '</b></div>' +
+                 '<div class="sfab-f"><span>Fecha límite</span><b>' + esc(new Date(st.fechaLimite + 'T12:00:00').toLocaleDateString('es-HN', { day: 'numeric', month: 'long', year: 'numeric' })) + '</b></div>' : '') +
+          '</div>' +
+          (st.modo === 'sar' ? '<p class="asis-nota">Recuerda: emitir facturas desde un sistema puede requerir una autorización adicional del SAR. Consúltalo con tu contador.</p>' : '');
+      }
+      var ultimo = i === pasos().length - 1;
+      caja.innerHTML = prog + cuerpo + '<div class="sfd-err">' + esc(err || '') + '</div>' +
+        '<div class="sfd-pie asis-pie">' +
+          (i === 0 ? '<button type="button" class="sfd-btn sec" data-a="luego">Más tarde</button>' : '<button type="button" class="sfd-btn sec" data-a="atras">Atrás</button>') +
+          '<button type="button" class="sfd-btn pri" data-a="sig">' + (ultimo ? 'Guardar y empezar' : (paso === 'logo' && !st.logo ? 'Omitir' : 'Siguiente')) + '</button>' +
+        '</div>';
+      var primero = caja.querySelector('input:not([type=file])'); if (primero) setTimeout(function () { primero.focus(); }, 60);
+    }
+    function leer() {
+      var paso = pasos()[i];
+      if (paso === 'datos') {
+        st.nombre = v('a-nombre'); st.nombreComercial = v('a-nc'); st.rtn = v('a-rtn').replace(/\s|-/g, ''); st.tel = v('a-tel');
+        st.direccion = v('a-dir'); st.email = v('a-email');
+        if (!st.nombre) return 'Escribe el nombre o razón social.';
+        if (!st.direccion) return 'Escribe la dirección.';
+        if (st.modo === 'sar' && !/^\d{14}$/.test(st.rtn)) return 'El RTN de la empresa debe tener 14 dígitos.';
+        if (st.rtn && !/^\d{13,14}$/.test(st.rtn)) return 'El RTN debe tener 13 o 14 dígitos.';
+        if (st.email && !/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(st.email)) return 'Revisa el correo.';
+      }
+      if (paso === 'fiscal') {
+        st.cai = v('a-cai').toUpperCase(); st.rangoDesde = v('a-desde'); st.rangoHasta = v('a-hasta'); st.fechaLimite = v('a-limite');
+        if (st.cai.replace(/[^A-Z0-9]/g, '').length < 20) return 'Revisa el CAI: debe copiarse completo, con sus guiones.';
+        var re = /^\d{3}-\d{3}-\d{2}-\d{8}$/;
+        if (!re.test(st.rangoDesde) || !re.test(st.rangoHasta)) return 'El rango debe tener el formato 000-000-00-00000000.';
+        if (st.rangoDesde.slice(0, 11) !== st.rangoHasta.slice(0, 11)) return 'El inicio y el final del rango deben tener el mismo establecimiento, punto de emisión y tipo.';
+        if (Number(st.rangoHasta.slice(11)) < Number(st.rangoDesde.slice(11))) return 'El final del rango no puede ser menor que el inicio.';
+        if (!st.fechaLimite) return 'Escribe la fecha límite de emisión.';
+        var hoy = new Date(); hoy.setHours(0, 0, 0, 0);
+        if (new Date(st.fechaLimite + 'T00:00:00') < hoy) return 'La fecha límite de emisión ya pasó. Revisa la autorización del SAR.';
+      }
+      return '';
+    }
+    function cerrar() { capa.classList.add('fuera'); setTimeout(function () { capa.remove(); }, 160); }
+    function guardar(btn) {
+      btn.disabled = true; btn.textContent = 'Guardando…';
+      var emp = data.empresa = data.empresa || {};
+      ['nombre', 'nombreComercial', 'rtn', 'direccion', 'tel', 'email', 'logo'].forEach(function (k) { emp[k] = st[k]; });
+      emp.modoFacturacion = st.modo;
+      if (st.modo === 'sar') ['cai', 'rangoDesde', 'rangoHasta', 'fechaLimite'].forEach(function (k) { emp[k] = st[k]; });
+      emp.asistenteHecho = true;
+      saveData();
+      enviarEmpresa().then(function (r) {
+        if (!r.ok) { btn.disabled = false; btn.textContent = 'Guardar y empezar'; pintar(r.error || 'No se pudo guardar.'); return; }
+        cerrar();
+        if (typeof window.cargarCamposEmpresa === 'function') { try { window.cargarCamposEmpresa(); } catch (x) {} }
+        if (typeof window.renderLogoPreview === 'function') { try { window.renderLogoPreview(emp.logo || ''); } catch (x) {} }
+        if (typeof window.renderDashboard === 'function') { try { window.renderDashboard(); } catch (x) {} }
+        aviso('✅ Empresa configurada. Ya puedes ' + (st.modo === 'sar' ? 'facturar.' : 'emitir recibos.'));
+      }).catch(function (x) { btn.disabled = false; btn.textContent = 'Guardar y empezar'; pintar('Sin conexión: ' + x.message); });
+    }
+    caja.addEventListener('click', function (ev) {
+      var m = ev.target.closest('[data-modo]');
+      if (m) { st.modo = m.dataset.modo; pintar(); return; }
+      if (ev.target.id === 'a-logo-btn') { caja.querySelector('#a-logo').click(); return; }
+      if (ev.target.id === 'a-logo-quitar') { st.logo = ''; pintar(); return; }
+      var b = ev.target.closest('[data-a]'); if (!b) return;
+      if (b.dataset.a === 'luego') { try { sessionStorage.setItem('sf.asistenteLuego', '1'); } catch (x) {} cerrar(); aviso('Puedes completar los datos cuando quieras en Mi Empresa.'); return; }
+      if (b.dataset.a === 'atras') { leer(); i = Math.max(0, i - 1); pintar(); return; }
+      var e2 = leer(); if (e2) { pintar(e2); return; }
+      if (i === pasos().length - 1) { guardar(b); return; }
+      i++; pintar();
+    });
+    caja.addEventListener('change', function (ev) {
+      if (ev.target.id !== 'a-logo' || !ev.target.files[0]) return;
+      reducirImagen(ev.target.files[0]).then(function (url) { st.logo = url; pintar(); }).catch(function (x) { pintar(x.message); });
+    });
+    caja.addEventListener('input', function () { var er = caja.querySelector('.sfd-err'); if (er) er.textContent = ''; });
+    caja.addEventListener('keydown', function (ev) { if (ev.key === 'Enter' && ev.target.tagName === 'INPUT') { ev.preventDefault(); var b = caja.querySelector('[data-a="sig"]'); if (b) b.click(); } });
+    pintar();
+  }
+  SF.abrirAsistente = abrirAsistente;
 
   function marcarSolicitudes(n) {
     SF.solicitudesClave = n;
@@ -1016,10 +1228,22 @@
     if (typeof guardarEmp === 'function') {
       window.guardarEmpresa = function () {
         var r = guardarEmp.apply(this, arguments);
-        SF.api('guardarEmpresa', { empresa: data.empresa }).catch(function () {});
+        enviarEmpresa().catch(function () {});
         return r;
       };
     }
+
+    // El logo se reduce antes de guardarlo (el servidor acepta hasta ~300 KB)
+    window.handleLogoUpload = function (ev) {
+      var f = ev.target.files && ev.target.files[0];
+      ev.target.value = '';
+      if (!f) return;
+      reducirImagen(f).then(function (url) {
+        data.empresa.logo = url; saveData();
+        if (typeof window.renderLogoPreview === 'function') window.renderLogoPreview(url);
+        aviso('✅ Logo guardado');
+      }).catch(function (e) { aviso('⚠ ' + e.message, 'error'); });
+    };
 
     // Apertura de turno: la identidad ya está verificada por el acceso,
     // así que el PIN del cajero deja de pedirse.
