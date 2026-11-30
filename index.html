@@ -802,6 +802,22 @@
   .cot-filtro{background:var(--surface);border:1px solid var(--border);border-radius:8px;padding:9px 12px;color:var(--text);font-family:Inter;font-size:13px;outline:none;width:auto;}
   .cot-fac{font-size:10.5px;color:var(--text3);margin-top:3px;white-space:nowrap;}
   .cot-acc{flex-wrap:nowrap;align-items:center;}
+  .kx-prod{flex:1;min-width:220px;max-width:300px;padding:8px 12px;border-radius:8px;border:1px solid var(--border);background:var(--surface);color:var(--text);font-family:Inter;font-size:13px;}
+  .kx-lbl{display:flex;align-items:center;gap:6px;font-size:12px;color:var(--text3);}
+  .kx-lbl input{width:auto;padding:7px 10px;}
+  .kx-cab{display:flex;flex-wrap:wrap;gap:12px 28px;align-items:baseline;background:var(--surface);border:1px solid var(--border);border-radius:var(--radius);padding:14px 20px;margin-bottom:14px;}
+  .kx-cab b{font-size:16px;color:var(--text);} .kx-cab span{font-size:12px;color:var(--text3);}
+  .kx-tabla td.n,.kx-tabla th.n{text-align:right;white-space:nowrap;}
+  .kx-tabla .ent{color:var(--green);font-weight:600;} .kx-tabla .sal{color:var(--red);font-weight:600;}
+  .kx-tabla tr.ini td{color:var(--text3);font-style:italic;}
+  .kx-tabla tfoot td{font-weight:800;border-top:2px solid var(--border);background:var(--surface2);padding:12px 16px;}
+  .aj-tipos{display:flex;gap:8px;margin:4px 0 14px;}
+  .aj-tipos label{flex:1;cursor:pointer;}
+  .aj-tipos input{display:none;}
+  .aj-tipos span{display:block;text-align:center;padding:9px 6px;border:1px solid var(--border);border-radius:8px;font-size:13px;font-weight:600;color:var(--text2);}
+  .aj-tipos input:checked+span{border-color:var(--accent);background:var(--accent-glow);color:var(--text);}
+  .aj-res{margin-top:4px;background:var(--surface2);border:1px solid var(--border);border-radius:8px;padding:10px 14px;font-size:13px;color:var(--text2);min-height:20px;}
+  .aj-res b{color:var(--text);}
   .cot-acc .ic{width:30px;height:28px;padding:0;display:inline-grid;place-items:center;}
   .cot-acc .ic svg{width:15px;height:15px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round;}
   .f-rango{font-size:11.5px;color:var(--text3);margin-top:5px;min-height:14px;}
@@ -1067,8 +1083,9 @@ html[data-theme=light] .marca-molina .logo-m.claro{display:block}
     </div>
 
     <div class="tab-row">
-      <div class="tab active" onclick="switchInvTab('productos',this)">📦 Productos</div>
-      <div class="tab" onclick="switchInvTab('compras',this)">🛒 Historial de Compras</div>
+      <div class="tab active" onclick="switchInvTab('productos',this)">Productos</div>
+      <div class="tab" onclick="switchInvTab('compras',this)">Historial de compras</div>
+      <div class="tab" onclick="switchInvTab('kardex',this)">Kardex</div>
     </div>
 
     <!-- TAB: PRODUCTOS -->
@@ -1084,6 +1101,21 @@ html[data-theme=light] .marca-molina .logo-m.claro{display:block}
         <table><thead><tr><th>Código</th><th>Producto</th><th>Categoría</th><th>Costo (L)</th><th>Precio (L)</th><th>ISV</th><th>Margen</th><th>Stock</th><th>Acciones</th></tr></thead>
         <tbody id="tabla-inventario"></tbody></table>
       </div>
+    </div>
+
+    <!-- TAB: KARDEX -->
+    <div id="inv-tab-kardex" class="tab-panel">
+      <div class="lv-barra">
+        <input type="text" id="kx-prod" list="kx-prod-lista" class="kx-prod" placeholder="Busca un producto por nombre o código…" oninput="renderKardex()" autocomplete="off">
+        <datalist id="kx-prod-lista"></datalist>
+        <label class="kx-lbl">Desde <input type="date" id="kx-desde" onchange="renderKardex()"></label>
+        <label class="kx-lbl">Hasta <input type="date" id="kx-hasta" onchange="renderKardex()"></label>
+        <span class="lv-esp"></span>
+        <button class="btn btn-ghost btn-sm" id="kx-ajustar" onclick="abrirAjusteInventario(kardexProdId())">Ajustar inventario</button>
+        <button class="btn btn-gold btn-sm" onclick="exportarKardexExcel()">Excel</button>
+        <button class="btn btn-ghost btn-sm" onclick="imprimirKardex()">Imprimir</button>
+      </div>
+      <div id="kardex-content"></div>
     </div>
 
     <!-- TAB: HISTORIAL DE COMPRAS -->
@@ -1808,13 +1840,36 @@ html[data-theme=light] .marca-molina .logo-m.claro{display:block}
         <select id="p-isv"><option value="15">15% — General</option><option value="18">18% — Bebidas alcohólicas / Tabaco / Telecomunicaciones</option><option value="0">0% — Exento</option></select>
       </div>
       <div class="form-group"><label>Margen de Ganancia</label><input type="text" id="p-margen" readonly style="color:var(--green);font-family:Inter;"></div>
-      <div class="form-group"><label>Stock Actual</label><input type="number" id="p-stock" placeholder="0"></div>
+      <div class="form-group"><label id="p-stock-lbl">Stock inicial</label><input type="number" id="p-stock" placeholder="0"><div class="f-rango" id="p-stock-ayuda"></div></div>
       <div class="form-group"><label>Stock Mínimo</label><input type="number" id="p-stock-min" placeholder="5"></div>
       <div class="form-group full"><label>Descripción</label><input type="text" id="p-desc" placeholder="Descripción breve"></div>
     </div>
     <div class="modal-footer">
       <button class="btn btn-ghost" onclick="closeModal('modal-producto');editingProd=null;">Cancelar</button>
       <button class="btn btn-primary" onclick="guardarProducto()">Guardar Producto</button>
+    </div>
+  </div>
+</div>
+
+<!-- ===== MODAL: AJUSTE DE INVENTARIO ===== -->
+<div class="modal-overlay" id="modal-ajuste">
+  <div class="modal" style="width:520px;">
+    <div class="modal-title">Ajustar inventario</div>
+    <div class="form-group"><label>Producto</label><select id="aj-prod" onchange="calcAjuste()"></select></div>
+    <div class="aj-tipos">
+      <label><input type="radio" name="aj-tipo" value="conteo" checked onchange="cambiarTipoAjuste()"><span>Conteo físico</span></label>
+      <label><input type="radio" name="aj-tipo" value="entrada" onchange="cambiarTipoAjuste()"><span>Entrada</span></label>
+      <label><input type="radio" name="aj-tipo" value="salida" onchange="cambiarTipoAjuste()"><span>Salida</span></label>
+    </div>
+    <div class="form-grid">
+      <div class="form-group"><label id="aj-qty-lbl">Cantidad contada</label><input type="number" id="aj-qty" min="0" step="any" oninput="calcAjuste()"></div>
+      <div class="form-group"><label>Motivo</label><select id="aj-motivo"></select></div>
+      <div class="form-group full"><label>Observación <span class="lbl-ayuda">— obligatoria si el motivo es «Otro»</span></label><input type="text" id="aj-obs" placeholder="Ej.: conteo de fin de mes, bodega 2"></div>
+    </div>
+    <div class="aj-res" id="aj-res"></div>
+    <div class="modal-footer">
+      <button class="btn btn-ghost" onclick="closeModal('modal-ajuste')">Cancelar</button>
+      <button class="btn btn-primary" onclick="guardarAjusteInventario()">Guardar ajuste</button>
     </div>
   </div>
 </div>
@@ -2150,6 +2205,7 @@ const DEFAULT_DATA = {
   },
   historialArqueos: [],
   cotizaciones: [],
+  ajustesInventario: [],
   seguridad: {
     pin: '1234',
     adminPass: 'admin1234'
@@ -2292,6 +2348,9 @@ function initModalProducto(){
     const el=document.getElementById(id); if(el) el.value='';
   });
   document.getElementById('p-stock-min').value='5';
+  document.getElementById('p-stock').readOnly=false;
+  document.getElementById('p-stock-lbl').textContent='Stock inicial';
+  document.getElementById('p-stock-ayuda').textContent='';
   document.getElementById('p-unidad').value='und';
   document.getElementById('p-isv').value='15';
 }
@@ -2681,7 +2740,9 @@ const ICO_COT={
   wa:'<svg viewBox="0 0 24 24"><path d="M3 21l1.7-5A8.5 8.5 0 1 1 8 19.3Z"/><path d="M9 10c.5 2 2 3.5 4 4l1.2-1.2 2 1-.5 1.7c-3 .3-7-3.7-6.7-6.7l1.7-.5 1 2Z"/></svg>',
   ed:'<svg viewBox="0 0 24 24"><path d="M12 20h9"/><path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4Z"/></svg>',
   x:'<svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="m9 9 6 6M15 9l-6 6"/></svg>',
-  mail:'<svg viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="m3 7 9 6 9-6"/></svg>'
+  mail:'<svg viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="m3 7 9 6 9-6"/></svg>',
+  kx:'<svg viewBox="0 0 24 24"><path d="M8 6h13"/><path d="M8 12h13"/><path d="M8 18h13"/><path d="M3 6h.01"/><path d="M3 12h.01"/><path d="M3 18h.01"/></svg>',
+  aj:'<svg viewBox="0 0 24 24"><rect x="3" y="3" width="18" height="18" rx="2"/><path d="M12 6.5v6M9 9.5h6"/><path d="M9 16.5h6"/></svg>'
 };
 function renderCotizaciones(){
   const tb=document.getElementById('tabla-cot'); if(!tb) return;
@@ -3381,9 +3442,11 @@ function renderInventario(){
       <td><span class="badge ${p.isv===18?'badge-yellow':p.isv===0?'badge-purple':'badge-teal'}">${p.isv}%</span></td>
       <td style="color:var(--yellow);">${margen}</td>
       <td class="${stockClass}">${p.stock} ${p.unidad}</td>
-      <td><div class="action-row">
-        <button class="btn btn-ghost btn-xs" onclick="editarProducto(${p.id})">✏</button>
-        <button class="btn btn-danger btn-xs" onclick="eliminarProducto(${p.id})">✕</button>
+      <td><div class="action-row cot-acc">
+        <button class="btn btn-ghost btn-xs ic" title="Editar" onclick="editarProducto(${p.id})">${ICO_COT.ed}</button>
+        <button class="btn btn-ghost btn-xs ic" title="Ver kardex" onclick="verKardex(${p.id})">${ICO_COT.kx}</button>
+        <button class="btn btn-ghost btn-xs ic" title="Ajustar inventario" onclick="abrirAjusteInventario(${p.id})">${ICO_COT.aj}</button>
+        <button class="btn btn-danger btn-xs ic" title="Eliminar" onclick="eliminarProducto(${p.id})">${ICO_COT.x}</button>
       </div></td>
     </tr>`;
   }).join(''):`<tr><td colspan="9"><div class="empty-state"><div class="icon">📦</div><p>No hay productos registrados</p></div></td></tr>`;
@@ -3407,7 +3470,7 @@ function guardarProducto(){
     costo:parseFloat(document.getElementById('p-costo').value)||0,
     precio:parseFloat(document.getElementById('p-precio').value)||0,
     isv: isNaN(isv)?15:isv,
-    stock:parseInt(document.getElementById('p-stock').value)||0,
+    stock: editingProd ? ((data.productos.find(x=>x.id===editingProd)||{}).stock||0) : (parseFloat(document.getElementById('p-stock').value)||0),
     stockMin:parseInt(document.getElementById('p-stock-min').value)||5,
     desc:document.getElementById('p-desc').value.trim()
   };
@@ -3420,6 +3483,7 @@ function guardarProducto(){
   } else {
     data.productos.push(p);
     data.nextProdId++;
+    if(p.stock>0) registrarAjuste(p,'entrada',p.stock,'inicial','Inventario inicial al crear el producto',0);
   }
   saveData();
   closeModal('modal-producto');
@@ -3439,6 +3503,9 @@ function editarProducto(id){
   document.getElementById('p-costo').value   = p.costo   || 0;
   document.getElementById('p-precio').value  = p.precio  || 0;
   document.getElementById('p-stock').value   = p.stock   || 0;
+  document.getElementById('p-stock').readOnly=true;
+  document.getElementById('p-stock-lbl').textContent='Stock actual';
+  document.getElementById('p-stock-ayuda').innerHTML='Para cambiarlo usa <b>Ajustar inventario</b>, así queda en el kardex.';
   document.getElementById('p-stock-min').value = p.stockMin || 5;
   document.getElementById('p-desc').value    = p.desc    || '';
   // ISV: forzar como string para que el select lo encuentre correctamente
@@ -5409,7 +5476,169 @@ function switchInvTab(tab, el){
   if(el) el.classList.add('active');
   document.getElementById('inv-tab-productos').classList.toggle('active', tab==='productos');
   document.getElementById('inv-tab-compras').classList.toggle('active',  tab==='compras');
+  document.getElementById('inv-tab-kardex').classList.toggle('active',   tab==='kardex');
   if(tab==='compras') renderCompras();
+  if(tab==='kardex') renderKardex();
+}
+
+/* ======================= KARDEX Y AJUSTES ======================= */
+const MOTIVOS_AJUSTE={
+  conteo:[['conteo','Conteo físico']],
+  entrada:[['devolucion','Devolución de cliente'],['sobrante','Sobrante encontrado'],['otro','Otro']],
+  salida:[['merma','Merma o pérdida'],['danado','Producto dañado'],['vencido','Producto vencido'],['consumo','Consumo interno'],['otro','Otro']]
+};
+const NOMBRE_MOTIVO={inicial:'Inventario inicial',conteo:'Conteo físico',devolucion:'Devolución de cliente',sobrante:'Sobrante encontrado',merma:'Merma o pérdida',danado:'Producto dañado',vencido:'Producto vencido',consumo:'Consumo interno',otro:'Otro'};
+function registrarAjuste(p,tipo,qty,motivo,obs,antes){
+  if(!data.ajustesInventario) data.ajustesInventario=[];
+  const ahora=new Date();
+  const a={id:(window.SF&&SF.nuevoId)?SF.nuevoId('ajustesInventario'):Date.now(), fecha:hoyISO(), ts:ahora.toISOString(),
+    prodId:p.id, prodCodigo:p.codigo||'', prodNombre:p.nombre, tipo, qty:Number(qty), motivo, obs:obs||'',
+    stockAntes:Number(antes), stockDespues:Number(antes)+(tipo==='entrada'?1:-1)*Number(qty), usuario:((window.SF&&SF.sesion)||{}).usuario||''};
+  data.ajustesInventario.push(a); return a;
+}
+function abrirAjusteInventario(prodId){
+  if(!data.productos.length){ toast('Primero registra un producto','error'); return; }
+  const sel=document.getElementById('aj-prod');
+  sel.innerHTML=data.productos.slice().sort((a,b)=>a.nombre.localeCompare(b.nombre)).map(p=>`<option value="${p.id}">${escAttr(p.nombre)}${p.codigo?' · '+escAttr(p.codigo):''}</option>`).join('');
+  if(prodId) sel.value=String(prodId);
+  document.querySelector('input[name="aj-tipo"][value="conteo"]').checked=true;
+  document.getElementById('aj-qty').value=''; document.getElementById('aj-obs').value='';
+  cambiarTipoAjuste();
+  document.getElementById('modal-ajuste').classList.add('open');
+  setTimeout(()=>document.getElementById('aj-qty').focus(),80);
+}
+function tipoAjuste(){ return (document.querySelector('input[name="aj-tipo"]:checked')||{}).value||'conteo'; }
+function cambiarTipoAjuste(){
+  const t=tipoAjuste();
+  document.getElementById('aj-qty-lbl').textContent = t==='conteo' ? 'Cantidad contada' : 'Cantidad';
+  document.getElementById('aj-motivo').innerHTML=MOTIVOS_AJUSTE[t].map(m=>`<option value="${m[0]}">${m[1]}</option>`).join('');
+  calcAjuste();
+}
+function calcAjuste(){
+  const p=data.productos.find(x=>String(x.id)===document.getElementById('aj-prod').value), el=document.getElementById('aj-res');
+  if(!p){ el.textContent=''; return null; }
+  const t=tipoAjuste(), v=parseFloat(document.getElementById('aj-qty').value), antes=Number(p.stock)||0, u=p.unidad||'';
+  if(isNaN(v)||v<0){ el.innerHTML=`Stock actual en el sistema: <b>${antes} ${u}</b>`; return null; }
+  let nuevo = t==='conteo'?v : t==='entrada'?antes+v : antes-v;
+  const dif=nuevo-antes;
+  el.innerHTML=`Stock actual <b>${antes} ${u}</b> → nuevo <b>${nuevo} ${u}</b> <span style="color:${dif>0?'var(--green)':dif<0?'var(--red)':'var(--text3)'};font-weight:700;">(${dif>0?'+':''}${dif})</span>`+(nuevo<0?'<div style="color:var(--red);margin-top:4px;">El stock no puede quedar negativo.</div>':'');
+  return {p,antes,nuevo,dif};
+}
+function guardarAjusteInventario(){
+  const r=calcAjuste();
+  if(!r){ toast('Escribe la cantidad','error'); return; }
+  if(r.nuevo<0){ toast('El stock no puede quedar negativo','error'); return; }
+  if(r.dif===0){ toast('El conteo coincide con el sistema: no hay nada que ajustar'); closeModal('modal-ajuste'); return; }
+  const motivo=document.getElementById('aj-motivo').value, obs=document.getElementById('aj-obs').value.trim();
+  if(motivo==='otro' && !obs){ toast('Escribe una observación para el motivo «Otro»','error'); return; }
+  registrarAjuste(r.p, r.dif>0?'entrada':'salida', Math.abs(r.dif), motivo, obs, r.antes);
+  r.p.stock=r.nuevo;
+  saveData();
+  closeModal('modal-ajuste');
+  renderInventario();
+  if(document.getElementById('inv-tab-kardex').classList.contains('active')) renderKardex();
+  toast(`Inventario ajustado: ${r.p.nombre} ${r.dif>0?'+':''}${r.dif} (queda ${r.nuevo})`);
+}
+// Todos los movimientos de un producto: compras, ventas, anulaciones y ajustes
+function movimientosProducto(prodId){
+  const id=Number(prodId), m=[];
+  (data.compras||[]).forEach(c=>{ if(Number(c.prodId)===id) m.push({fecha:c.fecha,orden:'1'+String(c.id).padStart(12,'0'),doc:'Compra'+(c.ref?' '+c.ref:''),detalle:c.proveedor||'Compra',ent:Number(c.qty)||0,sal:0,usuario:c.usuario||''}); });
+  data.facturas.forEach(f=>{
+    const q=(f.items||[]).filter(it=>Number(it.prodId)===id).reduce((s,it)=>s+(Number(it.qty)||0),0);
+    if(!q) return;
+    const tipo=f.tipoDoc==='recibo'?'Recibo':'Factura';
+    m.push({fecha:f.fecha,orden:'2'+String(f.id).padStart(12,'0'),doc:tipo+' '+f.numero,detalle:'Venta · '+cliDoc(f).nombre,ent:0,sal:q,usuario:f.usuario||''});
+    if(f.estado==='cancelada'){
+      const fa=f.anuladaEl?String(f.anuladaEl).slice(0,10):f.fecha;
+      m.push({fecha:fa,orden:'3'+(f.anuladaEl||''),doc:'Anulación '+f.numero,detalle:'Devuelve el producto al inventario',ent:q,sal:0,usuario:f.anuladaPor||''});
+    }
+  });
+  (data.ajustesInventario||[]).forEach(a=>{ if(Number(a.prodId)===id) m.push({fecha:a.fecha,orden:'4'+(a.ts||''),doc:'Ajuste',detalle:(NOMBRE_MOTIVO[a.motivo]||a.motivo)+(a.obs?' · '+a.obs:''),ent:a.tipo==='entrada'?Number(a.qty)||0:0,sal:a.tipo==='salida'?Number(a.qty)||0:0,usuario:a.usuario||''}); });
+  m.sort((a,b)=>String(a.fecha).localeCompare(String(b.fecha))||a.orden.localeCompare(b.orden));
+  return m;
+}
+function kardexProdId(){
+  const v=(document.getElementById('kx-prod').value||'').trim().toLowerCase(); if(!v) return null;
+  const p=data.productos.find(p=>(p.nombre+(p.codigo?' · '+p.codigo:'')).toLowerCase()===v)||data.productos.find(p=>p.nombre.toLowerCase()===v||String(p.codigo||'').toLowerCase()===v);
+  return p?p.id:null;
+}
+function verKardex(prodId){
+  const p=data.productos.find(x=>x.id===prodId); if(!p) return;
+  switchInvTab('kardex',[...document.querySelectorAll('#sec-inventario .tab')].find(t=>t.textContent.trim()==='Kardex'));
+  document.getElementById('kx-prod').value=p.nombre+(p.codigo?' · '+p.codigo:'');
+  renderKardex();
+}
+function datosKardex(){
+  const pid=kardexProdId(), p=pid?data.productos.find(x=>x.id===pid):null;
+  if(!p) return null;
+  const desde=document.getElementById('kx-desde').value, hasta=document.getElementById('kx-hasta').value;
+  const todos=movimientosProducto(p.id);
+  const neto=todos.reduce((s,x)=>s+x.ent-x.sal,0);
+  const base=(Number(p.stock)||0)-neto;     // existencia que no tiene documento (antes de usar el kardex o ediciones manuales)
+  let saldo=base; const antes=[], dentro=[];
+  todos.forEach(x=>{ saldo+=x.ent-x.sal; x.saldo=saldo; if(desde && x.fecha<desde) antes.push(x); else if(!hasta || x.fecha<=hasta) dentro.push(x); });
+  const inicial = antes.length ? antes[antes.length-1].saldo : base;
+  const ent=dentro.reduce((s,x)=>s+x.ent,0), sal=dentro.reduce((s,x)=>s+x.sal,0);
+  return {p,desde,hasta,base,inicial,filas:dentro,ent,sal,final:inicial+ent-sal};
+}
+function renderKardex(){
+  const el=document.getElementById('kardex-content'); if(!el) return;
+  const dl=document.getElementById('kx-prod-lista');
+  if(dl && dl.options.length!==data.productos.length) dl.innerHTML=data.productos.map(p=>`<option value="${escAttr(p.nombre+(p.codigo?' · '+p.codigo:''))}"></option>`).join('');
+  if(window.SF && SF.puede && !SF.puede('factura.ver.todas')){
+    el.innerHTML='<div class="info-box">Tu usuario solo puede ver sus propias facturas, así que el kardex saldría incompleto. El kardex completo lo ven el administrador, el auditor y el facturador 2.</div>'; return;
+  }
+  const D=datosKardex();
+  if(!D){ el.innerHTML=`<div class="empty-state"><p>Elige un producto para ver todas sus entradas y salidas.</p></div>`; return; }
+  const E=x=>String(x==null?'':x).replace(/&/g,'&amp;').replace(/</g,'&lt;'), u=D.p.unidad||'';
+  const nf=v=>Number(v).toLocaleString('en-US',{maximumFractionDigits:2});
+  const periodo=(D.desde||D.hasta)?`${D.desde?fechaCorta(D.desde):'el inicio'} al ${D.hasta?fechaCorta(D.hasta):'hoy'}`:'Todo el historial';
+  el.innerHTML=`
+    <div class="kx-cab"><div><span>Producto</span><br><b>${E(D.p.nombre)}</b> <span>${E(D.p.codigo||'')}</span></div>
+      <div><span>Período</span><br><b style="font-size:14px">${periodo}</b></div>
+      <div><span>Saldo inicial</span><br><b>${nf(D.inicial)}</b></div>
+      <div><span>Entradas</span><br><b style="color:var(--green)">+${nf(D.ent)}</b></div>
+      <div><span>Salidas</span><br><b style="color:var(--red)">−${nf(D.sal)}</b></div>
+      <div><span>Saldo final</span><br><b>${nf(D.final)} ${E(u)}</b></div>
+      <div><span>Stock en sistema</span><br><b>${nf(D.p.stock)} ${E(u)}</b></div></div>
+    <div class="table-wrap kx-tabla"><table>
+      <thead><tr><th>Fecha</th><th>Documento</th><th>Detalle</th><th class="n">Entrada</th><th class="n">Salida</th><th class="n">Saldo</th><th>Usuario</th></tr></thead>
+      <tbody><tr class="ini"><td>${D.desde?fechaCorta(D.desde):''}</td><td>Saldo inicial</td><td>${!D.desde&&D.base?'Existencia sin documento (antes del kardex o editada a mano)':''}</td><td></td><td></td><td class="n">${nf(D.inicial)}</td><td></td></tr>
+      ${D.filas.map(x=>`<tr><td style="white-space:nowrap">${fechaCorta(x.fecha)}</td><td style="white-space:nowrap">${E(x.doc)}</td><td>${E(x.detalle)}</td><td class="n ent">${x.ent?'+'+nf(x.ent):''}</td><td class="n sal">${x.sal?'−'+nf(x.sal):''}</td><td class="n"><b>${nf(x.saldo)}</b></td><td style="font-size:12px;color:var(--text3)">${E(x.usuario)}</td></tr>`).join('')
+        || '<tr><td colspan="7" style="text-align:center;color:var(--text3);padding:18px">Sin movimientos en este período</td></tr>'}
+      </tbody>
+      <tfoot><tr><td colspan="3">Totales del período</td><td class="n" style="color:var(--green)">+${nf(D.ent)}</td><td class="n" style="color:var(--red)">−${nf(D.sal)}</td><td class="n">${nf(D.final)}</td><td></td></tr></tfoot>
+    </table></div>`;
+}
+function exportarKardexExcel(){
+  const D=datosKardex(); if(!D){ toast('Elige un producto primero','error'); return; }
+  const filas=[{'Fecha':D.desde||'','Documento':'Saldo inicial','Detalle':'','Entrada':'','Salida':'','Saldo':D.inicial,'Usuario':''}]
+    .concat(D.filas.map(x=>({'Fecha':x.fecha,'Documento':x.doc,'Detalle':x.detalle,'Entrada':x.ent||'','Salida':x.sal||'','Saldo':x.saldo,'Usuario':x.usuario})));
+  filas.push({'Fecha':'','Documento':'TOTALES','Detalle':'','Entrada':D.ent,'Salida':D.sal,'Saldo':D.final,'Usuario':''});
+  const ws=XLSX.utils.json_to_sheet(filas); ws['!cols']=[{wch:11},{wch:26},{wch:40},{wch:9},{wch:9},{wch:9},{wch:12}];
+  const wb=XLSX.utils.book_new(); XLSX.utils.book_append_sheet(wb,ws,'Kardex');
+  XLSX.writeFile(wb,'Kardex-'+String(D.p.codigo||D.p.nombre).replace(/[^\w-]+/g,'_')+'.xlsx');
+  toast('Kardex descargado — '+D.p.nombre);
+}
+function imprimirKardex(){
+  const D=datosKardex(); if(!D){ toast('Elige un producto primero','error'); return; }
+  const emp=data.empresa||{}, E=x=>String(x==null?'':x).replace(/&/g,'&amp;').replace(/</g,'&lt;'), nf=v=>Number(v).toLocaleString('en-US',{maximumFractionDigits:2});
+  const periodo=(D.desde||D.hasta)?`${D.desde?fechaCorta(D.desde):'el inicio'} al ${D.hasta?fechaCorta(D.hasta):'hoy'}`:'Todo el historial';
+  const html=`<!DOCTYPE html><html lang="es"><head><meta charset="utf-8"><title>Kardex ${E(D.p.nombre)}</title><style>
+  body{font-family:Arial,Helvetica,sans-serif;font-size:10px;color:#111;margin:0}*{box-sizing:border-box}
+  .cab{display:flex;justify-content:space-between;border-bottom:2px solid #111;padding-bottom:6px;margin-bottom:8px}.cab h1{font-size:15px;margin:0 0 3px}
+  .res{display:flex;gap:22px;margin:6px 0 10px;font-size:10.5px}.res b{font-size:12px}
+  table{width:100%;border-collapse:collapse}th{background:#eee;border:1px solid #999;padding:4px 5px;text-align:left;font-size:9px;text-transform:uppercase}
+  td{border:1px solid #ccc;padding:3px 5px}.n{text-align:right;white-space:nowrap}tfoot td{font-weight:bold;background:#f3f3f3;border-top:2px solid #111}
+  .pie{margin-top:12px;font-size:9px;color:#555}@page{size:letter;margin:12mm}</style></head><body>
+  <div class="cab"><div><h1>Kardex de inventario</h1><b>${E(emp.nombre||'')}</b> · RTN ${E(emp.rtn||'—')}</div><div style="text-align:right">Producto: <b>${E(D.p.nombre)}</b><br>Código: ${E(D.p.codigo||'—')} · Unidad: ${E(D.p.unidad||'')}<br>Período: ${periodo}</div></div>
+  <div class="res"><div>Saldo inicial<br><b>${nf(D.inicial)}</b></div><div>Entradas<br><b>+${nf(D.ent)}</b></div><div>Salidas<br><b>−${nf(D.sal)}</b></div><div>Saldo final<br><b>${nf(D.final)}</b></div><div>Stock en sistema<br><b>${nf(D.p.stock)}</b></div></div>
+  <table><thead><tr><th>Fecha</th><th>Documento</th><th>Detalle</th><th class="n">Entrada</th><th class="n">Salida</th><th class="n">Saldo</th><th>Usuario</th></tr></thead><tbody>
+  <tr><td>${D.desde?fechaCorta(D.desde):''}</td><td>Saldo inicial</td><td></td><td></td><td></td><td class="n">${nf(D.inicial)}</td><td></td></tr>
+  ${D.filas.map(x=>`<tr><td>${fechaCorta(x.fecha)}</td><td>${E(x.doc)}</td><td>${E(x.detalle)}</td><td class="n">${x.ent?nf(x.ent):''}</td><td class="n">${x.sal?nf(x.sal):''}</td><td class="n">${nf(x.saldo)}</td><td>${E(x.usuario)}</td></tr>`).join('')}
+  </tbody><tfoot><tr><td colspan="3">TOTALES DEL PERÍODO</td><td class="n">${nf(D.ent)}</td><td class="n">${nf(D.sal)}</td><td class="n">${nf(D.final)}</td><td></td></tr></tfoot></table>
+  <div class="pie">Generado el ${new Date().toLocaleString('es-HN')} con SarFact-VM · Molina Soluciones Digitales</div></body></html>`;
+  imprimirDocumento(html,'carta');
 }
 
 function renderCompras(){
@@ -6231,6 +6460,7 @@ async function borrarTodoConPin(){
     },
     historialArqueos:[],
     cotizaciones:[],
+    ajustesInventario:[],
     seguridad:{ pin: getPIN(), adminPass: getAdminPass() }
   };
 

@@ -1,4 +1,4 @@
 {
-  "version": "7.12.0",
-  "novedades": "Nuevo: envía facturas y cotizaciones por correo desde tu Gmail u Outlook."
+  "version": "7.13.0",
+  "novedades": "Nuevo: kardex de inventario y ajustes con motivo (conteo físico, merma, daño)."
 }

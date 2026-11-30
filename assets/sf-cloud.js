@@ -17,7 +17,7 @@
 
   var CFG = window.SF_CONFIG || {};
   var SF = window.SF = {
-    version: '7.12.0',
+    version: '7.13.0',
     token: null,
     sesion: null,
     permisos: [],
@@ -1105,7 +1105,9 @@
     imprimirReporteTurnos: 'reporte.exportar',
     abrirCotizacion:       'factura.crear',
     convertirCotizacion:   'factura.crear',
-    anularCotizacion:      'factura.crear'
+    anularCotizacion:      'factura.crear',
+    abrirAjusteInventario: 'producto.editar',
+    guardarAjusteInventario: 'producto.editar'
   };
 
   /** Sección del menú → permiso de lectura */
@@ -1511,7 +1513,8 @@
                        'totalIngresos','totalEgresos','totalEfectivo','totalNoEfectivo','totalFisico',
                        'esperado','diferencia','estado','detalle'],
     cotizaciones:     ['id','numero','seq','fecha','validaHasta','clienteId','clienteNombre','clienteRtn','items','terceraEdad','exonerada',
-                       'obs','estado','facturaId','facturaNumero','total','usuario','anuladaPor','anuladaEl']
+                       'obs','estado','facturaId','facturaNumero','total','usuario','anuladaPor','anuladaEl'],
+    ajustesInventario: ['id','fecha','ts','prodId','prodCodigo','prodNombre','tipo','qty','motivo','stockAntes','stockDespues','obs','usuario']
   };
 
   function proyectar(col, doc) {
