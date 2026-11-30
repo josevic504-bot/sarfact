@@ -783,6 +783,20 @@
     margin-bottom:3px;
   }
   .sar-alert .alert-msg { font-size:12px; color:var(--text2); line-height:1.5; }
+  .rg-card{background:var(--surface);border:1px solid var(--border);border-radius:12px;padding:14px 20px;margin-bottom:18px;box-shadow:var(--shadow-sm);}
+  .rg-cab{display:flex;align-items:center;justify-content:space-between;margin-bottom:6px;}
+  .rg-tit{font-size:11.5px;font-weight:700;letter-spacing:.6px;text-transform:uppercase;color:var(--text2);}
+  .rg-est{font-size:11px;font-weight:700;padding:3px 10px;border-radius:20px;border:1px solid;}
+  .rg-num{font-size:14px;color:var(--text2);}
+  .rg-num b{font-size:22px;font-weight:800;color:var(--text);margin-right:4px;}
+  .rg-num span{color:var(--text3);}
+  .rg-barra{height:8px;border-radius:6px;background:var(--surface2);overflow:hidden;margin:10px 0 8px;}
+  .rg-barra div{height:100%;border-radius:6px;}
+  .rg-pie{display:flex;flex-wrap:wrap;justify-content:space-between;gap:6px 16px;font-size:12px;color:var(--text3);}
+  .rg-pie b{color:var(--text2);font-weight:600;}
+  .f-rango{font-size:11.5px;color:var(--text3);margin-top:5px;min-height:14px;}
+  .f-rango.bajo{color:var(--yellow);font-weight:600;}
+  .f-rango.agotado{color:var(--red);font-weight:700;}
 
   /* ── OVERRIDES MODO CLARO ───────────────────────────────── */
   [data-theme="light"] body { background:var(--bg); }
@@ -943,6 +957,7 @@ html[data-theme=light] .marca-molina .logo-m.claro{display:block}
     </div>
 
     <div id="sar-alerts-container"></div>
+    <div id="dash-rango" class="rg-card" style="display:none"></div>
     <div class="cards-row" id="dash-cards"></div>
     <div style="display:grid;grid-template-columns:1fr 1fr;gap:18px;">
       <div class="table-wrap">
@@ -1634,6 +1649,7 @@ html[data-theme=light] .marca-molina .logo-m.claro{display:block}
       <div class="form-group">
         <label id="f-numero-label">N° Factura (SAR)</label>
         <input type="text" id="f-numero" readonly>
+        <div id="f-rango-info" class="f-rango"></div>
       </div>
       <div class="form-group">
         <label>Fecha Emisión</label>
@@ -2267,6 +2283,45 @@ function initDashFilters(){
   }
 }
 
+// Estado del rango autorizado: usa el correlativo que lleva el servidor
+function estadoRango(){
+  const emp=data.empresa||{};
+  if(modoInterno()) return null;
+  const re=/^(\d{3}-\d{3}-\d{2}-)(\d{8})$/;
+  const a=re.exec(String(emp.rangoDesde||'').trim()), b=re.exec(String(emp.rangoHasta||'').trim());
+  if(!a||!b||a[1]!==b[1]) return null;
+  const desde=Number(a[2]), hasta=Number(b[2]); if(hasta<desde) return null;
+  const F=(window.SF&&SF.fiscal)||{};
+  let sig=(F.prefijo===a[1]&&Number(F.siguiente))?Number(F.siguiente):desde;
+  sig=Math.max(sig,desde);
+  const total=hasta-desde+1, usados=Math.min(total,sig-desde), restantes=Math.max(0,hasta-sig+1);
+  const umbral=Math.max(20,Math.ceil(total*0.10));
+  const nivel=restantes<=0?'agotado':(restantes<=umbral?'bajo':'ok');
+  return {prefijo:a[1],desde,hasta,siguiente:sig,total,usados,restantes,umbral,nivel,pct:usados/total*100,
+          desdeTxt:emp.rangoDesde,hastaTxt:emp.rangoHasta,siguienteTxt:a[1]+String(Math.min(sig,hasta)).padStart(8,'0')};
+}
+function renderRangoDash(){
+  const el=document.getElementById('dash-rango'); if(!el) return;
+  const rg=estadoRango();
+  if(!rg){ el.style.display='none'; el.innerHTML=''; return; }
+  const n=x=>x.toLocaleString('en-US');
+  const col=rg.nivel==='agotado'?'var(--red)':rg.nivel==='bajo'?'var(--yellow)':'var(--green)';
+  const txt=rg.nivel==='agotado'?'Agotado':rg.nivel==='bajo'?'Por agotarse':'Disponible';
+  el.style.display='';
+  el.innerHTML=`<div class="rg-cab"><span class="rg-tit">Rango autorizado</span><span class="rg-est" style="color:${col};border-color:${col}">${txt}</span></div>
+    <div class="rg-num"><b>${n(rg.restantes)}</b> facturas disponibles <span>de ${n(rg.total)}</span></div>
+    <div class="rg-barra"><div style="width:${Math.min(100,rg.pct).toFixed(1)}%;background:${col}"></div></div>
+    <div class="rg-pie"><span>Siguiente: <b>${rg.nivel==='agotado'?'—':rg.siguienteTxt}</b></span><span>Rango: ${rg.desdeTxt} al ${rg.hastaTxt}</span></div>`;
+}
+function renderRangoFactura(){
+  const el=document.getElementById('f-rango-info'); if(!el) return;
+  const rg=estadoRango();
+  if(!rg){ el.textContent=''; el.className='f-rango'; return; }
+  el.className='f-rango '+rg.nivel;
+  el.textContent = rg.nivel==='agotado' ? 'Rango autorizado agotado: registra un nuevo CAI para facturar.'
+    : `Quedan ${rg.restantes.toLocaleString('en-US')} de ${rg.total.toLocaleString('en-US')} del rango autorizado`;
+}
+
 function checkSarAlertas(){
   const alerts=[];
   const emp=data.empresa;
@@ -2281,18 +2336,12 @@ function checkSarAlertas(){
       alerts.push({icon:'🚨',title:'CAI VENCIDO — Emisión no autorizada',msg:`La fecha límite de emisión venció el ${emp.fechaLimite}. Debe tramitar un nuevo CAI en SAR de inmediato para seguir emitiendo facturas válidas.`});
     }
   }
-  // Alerta correlativo al 90%
-  if(emp.rangoDesde && emp.rangoHasta){
-    const parseNum=s=>{const p=s.split('-');return parseInt(p[p.length-1])||0;};
-    const desde=parseNum(emp.rangoDesde);
-    const hasta=parseNum(emp.rangoHasta);
-    const actual=data.nextFacturaNum-1;
-    if(hasta>desde){
-      const pct=(actual-desde)/(hasta-desde)*100;
-      if(pct>=90){
-        alerts.push({icon:'🔢',title:`Correlativo al ${pct.toFixed(0)}% — Solicite nuevo rango`,msg:`Ha utilizado ${actual-desde} de ${hasta-desde} correlativos. Al 90% de uso debe solicitar un nuevo rango autorizado al SAR para no interrumpir su facturación.`});
-      }
-    }
+  // Alerta de rango autorizado por agotarse (cifras del servidor)
+  const rg=estadoRango();
+  if(rg && rg.nivel==='agotado'){
+    alerts.push({icon:'🚫',title:'Rango autorizado agotado',msg:`Ya se usaron las ${rg.total.toLocaleString('en-US')} facturas del rango ${rg.desdeTxt} al ${rg.hastaTxt}. No puedes emitir más facturas hasta registrar un nuevo CAI y rango en Mi Empresa.`});
+  } else if(rg && rg.nivel==='bajo'){
+    alerts.push({icon:'🔢',title:`Quedan ${rg.restantes} factura${rg.restantes===1?'':'s'} del rango autorizado`,msg:`Has usado ${rg.usados.toLocaleString('en-US')} de ${rg.total.toLocaleString('en-US')} (${rg.pct.toFixed(0)}%). Solicita a tiempo un nuevo rango al SAR para no quedarte sin poder facturar.`});
   }
   const container=document.getElementById('sar-alerts-container');
   // Alertas CPC vencidas
@@ -2317,6 +2366,7 @@ function checkSarAlertas(){
 
 function renderDashboard(){
   checkSarAlertas();
+  renderRangoDash();
   // ── Banner empresa ────────────────────────────────────────
   const emp = data.empresa;
   // Logo
@@ -2450,6 +2500,7 @@ function initFacturaModal(){
   document.getElementById('f-titulo').textContent = interno ? 'Nuevo recibo — sin SAR' : 'Nueva factura';
   document.getElementById('f-numero-label').textContent = interno ? 'N° Recibo' : 'N° Factura (SAR)';
   document.querySelectorAll('#modal-factura .fila-fiscal').forEach(el=>{ el.style.display = interno ? 'none' : ''; });
+  renderRangoFactura();
   // Lector de códigos: Enter en el campo agrega el producto (pistola o escrito a mano)
   const scan=document.getElementById('f-scan');
   scan.value='';

@@ -17,7 +17,7 @@
 
   var CFG = window.SF_CONFIG || {};
   var SF = window.SF = {
-    version: '7.9.0',
+    version: '7.10.0',
     token: null,
     sesion: null,
     permisos: [],
@@ -1721,8 +1721,12 @@
       if (campo) campo.value = r.correlativo;
       var vista = document.getElementById('f-correlativo-preview');
       if (vista) vista.textContent = r.correlativo;
-      if (r.restantes !== null && r.restantes !== undefined && r.restantes < 30) {
-        aviso('⚠ Quedan ' + r.restantes + ' correlativos autorizados por el SAR.', 'error');
+      if (r.restantes !== null && r.restantes !== undefined) {
+        if (SF.fiscal) SF.fiscal.siguiente = Math.max(Number(SF.fiscal.siguiente) || 0, Number(r.numero) + 1);
+        var rg = (typeof window.estadoRango === 'function') ? window.estadoRango() : null;
+        var umbral = rg ? rg.umbral : 30;
+        if (r.restantes <= umbral) aviso('Quedan ' + r.restantes + ' facturas del rango autorizado. Solicita a tiempo un nuevo rango al SAR.', 'error');
+        if (typeof window.renderRangoFactura === 'function') window.renderRangoFactura();
       }
       return r;
     }).catch(function (e) {

@@ -1,4 +1,4 @@
 {
-  "version": "7.9.0",
-  "novedades": "Nuevo libro de ventas mensual en Reportes, con Excel y PDF."
+  "version": "7.10.0",
+  "novedades": "Aviso de rango autorizado: cuántas facturas te quedan y alerta cuando está por agotarse."
 }
