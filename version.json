@@ -1,4 +1,4 @@
 {
-  "version": "7.11.0",
-  "novedades": "Nuevo: Cotizaciones. Haz proformas sin valor fiscal y conviértelas en factura con un clic."
+  "version": "7.12.0",
+  "novedades": "Nuevo: envía facturas y cotizaciones por correo desde tu Gmail u Outlook."
 }

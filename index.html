@@ -1927,11 +1927,12 @@ html[data-theme=light] .marca-molina .logo-m.claro{display:block}
   </div>
 </div>
 <div class="modal-overlay" id="modal-ver-factura">
-  <div class="modal" style="width:680px;">
+  <div class="modal" style="width:760px;">
     <div id="ver-factura-content"></div>
-    <div class="modal-footer">
+    <div class="modal-footer" style="flex-wrap:wrap;">
       <button class="btn btn-ghost" onclick="closeModal('modal-ver-factura')">Cerrar</button>
       <button class="btn btn-ghost" onclick="descargarPDFFactura()">Descargar PDF</button>
+      <button class="btn btn-ghost" onclick="enviarFacturaCorreo()">Enviar por correo</button>
       <button class="btn btn-wa" onclick="enviarFacturaWhatsApp()">Enviar por WhatsApp</button>
       <button class="btn btn-primary" onclick="printFactura()">Imprimir</button>
     </div>
@@ -2679,7 +2680,8 @@ const ICO_COT={
   imp:'<svg viewBox="0 0 24 24"><path d="M6 9V2h12v7"/><path d="M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2"/><rect x="6" y="14" width="12" height="8"/></svg>',
   wa:'<svg viewBox="0 0 24 24"><path d="M3 21l1.7-5A8.5 8.5 0 1 1 8 19.3Z"/><path d="M9 10c.5 2 2 3.5 4 4l1.2-1.2 2 1-.5 1.7c-3 .3-7-3.7-6.7-6.7l1.7-.5 1 2Z"/></svg>',
   ed:'<svg viewBox="0 0 24 24"><path d="M12 20h9"/><path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4Z"/></svg>',
-  x:'<svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="m9 9 6 6M15 9l-6 6"/></svg>'
+  x:'<svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="m9 9 6 6M15 9l-6 6"/></svg>',
+  mail:'<svg viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="m3 7 9 6 9-6"/></svg>'
 };
 function renderCotizaciones(){
   const tb=document.getElementById('tabla-cot'); if(!tb) return;
@@ -2707,6 +2709,7 @@ function renderCotizaciones(){
         ${abierta?`<button class="btn btn-green btn-xs" onclick="convertirCotizacion(${c.id})">Facturar</button>`:''}
         <button class="btn btn-ghost btn-xs ic" title="Imprimir o guardar PDF" onclick="imprimirCotizacion(${c.id})">${ICO_COT.imp}</button>
         <button class="btn btn-ghost btn-xs ic" title="Enviar por WhatsApp" onclick="enviarCotizacionWhatsApp(${c.id})">${ICO_COT.wa}</button>
+        <button class="btn btn-ghost btn-xs ic" title="Enviar por correo" onclick="enviarCotizacionCorreo(${c.id})">${ICO_COT.mail}</button>
         ${abierta?`<button class="btn btn-ghost btn-xs ic" title="Editar" onclick="abrirCotizacion(${c.id})">${ICO_COT.ed}</button>
         <button class="btn btn-danger btn-xs ic" title="Anular" onclick="anularCotizacion(${c.id})">${ICO_COT.x}</button>`:''}
       </div></td></tr>`;
@@ -5317,6 +5320,55 @@ async function enviarFacturaWhatsApp(){
   let dig=String(tel).replace(/\D/g,''); if(dig.length===8) dig='504'+dig;
   window.open('https://wa.me/'+dig+'?text='+encodeURIComponent(texto),'_blank');
   SFD.aviso('El PDF «'+nombre+'» se descargó en tu computadora. En el chat de WhatsApp que se abrió, toca el clip 📎 y adjúntalo antes de enviar.',{titulo:'Adjunta el PDF',icono:'info'});
+}
+
+/* ---------- Envío por correo desde la cuenta del propio negocio ---------- */
+const correoValido=v=>/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(String(v||'').trim());
+async function correoDelCliente(clienteId){
+  const cli=clienteId?data.clientes.find(c=>c.id===clienteId):null;
+  if(cli && correoValido(cli.email)) return cli.email.trim();
+  const v=await SFD.pedir('Escribe el correo del cliente'+(cli?' (se guardará en su ficha para la próxima vez)':'')+', o déjalo vacío para escribirlo en tu programa de correo.',
+    {titulo:'Enviar por correo',tipo:'email',placeholder:'cliente@correo.com',requerido:false,si:'Continuar',icono:'info'});
+  if(v===null) return null;
+  const mail=String(v||'').trim();
+  if(mail && !correoValido(mail)){ toast('Ese correo no parece válido','error'); return null; }
+  if(mail && cli){ cli.email=mail; saveData(); }
+  return mail;
+}
+function abrirCorreo(url){ location.href=url; }
+async function enviarPorCorreo({blob,nombre,para,asunto,cuerpo}){
+  const archivo=new File([blob],nombre,{type:'application/pdf'});
+  // Celular: se comparte el PDF y el usuario elige su app de correo
+  if(navigator.canShare && navigator.canShare({files:[archivo]}) && /Android|iPhone|iPad|iPod/i.test(navigator.userAgent)){
+    if(para){ try{ await navigator.clipboard.writeText(para); }catch(e){} }
+    await SFD.aviso((para?'Copiamos el correo del cliente ('+para+'). ':'')+'Elige tu app de correo (Gmail, Outlook…)'+(para?' y pega el correo en «Para».':'.'),{titulo:'Enviar por correo',icono:'info'});
+    try{ await navigator.share({files:[archivo],title:asunto,text:cuerpo}); }catch(e){}
+    return;
+  }
+  // Computadora: se descarga el PDF y se abre el correo con todo escrito
+  bajarArchivo(blob,nombre);
+  abrirCorreo('mailto:'+encodeURIComponent(para||'')+'?subject='+encodeURIComponent(asunto)+'&body='+encodeURIComponent(cuerpo));
+  SFD.aviso('El PDF «'+nombre+'» se descargó en tu computadora. En el correo que se abrió, adjúntalo antes de enviar.',{titulo:'Adjunta el PDF',icono:'info'});
+}
+async function enviarFacturaCorreo(){
+  const f=data.facturas.find(x=>x.id===window.__facturaVista); if(!f) return;
+  const para=await correoDelCliente(f.clienteId); if(para===null) return;
+  const cli=cliDoc(f), emp=data.empresa||{}, esRec=f.tipoDoc==='recibo', negocio=emp.nombreComercial||emp.nombre||'';
+  const saludo=(!cli.nombre||cli.nombre==='Consumidor Final')?'Estimado cliente':'Estimado(a) '+cli.nombre;
+  const cuerpo=`${saludo}:\n\nAdjuntamos su ${esRec?'recibo':'factura'} N° ${f.numero} del ${fechaCorta(f.fecha)} por ${L(totalFactura(f))}.\n\nGracias por su compra.\n\nAtentamente,\n${negocio}${emp.tel?'\nTel. '+emp.tel:''}`;
+  toast('Preparando el PDF…','info');
+  let blob; try{ blob=await pdfFactura(f); }catch(e){ toast('No se pudo crear el PDF ('+e.message+')','error'); return; }
+  await enviarPorCorreo({blob,nombre:nombrePDF(f),para,asunto:`${esRec?'Recibo':'Factura'} ${f.numero} — ${negocio}`,cuerpo});
+}
+async function enviarCotizacionCorreo(id){
+  const c=(data.cotizaciones||[]).find(x=>x.id===id); if(!c) return;
+  const para=await correoDelCliente(c.clienteId); if(para===null) return;
+  const cli=cliDoc(c), emp=data.empresa||{}, negocio=emp.nombreComercial||emp.nombre||'';
+  const saludo=(!cli.nombre||cli.nombre==='Consumidor Final')?'Estimado cliente':'Estimado(a) '+cli.nombre;
+  const cuerpo=`${saludo}:\n\nAdjuntamos la cotización N° ${c.numero} por ${L(Number(c.total)||totalesCot(c).total)}, válida hasta el ${fechaCorta(c.validaHasta)}.\n\nQuedamos atentos a su confirmación para proceder.\n\nAtentamente,\n${negocio}${emp.tel?'\nTel. '+emp.tel:''}`;
+  toast('Preparando el PDF…','info');
+  let blob; try{ blob=await pdfDeDocumento(documentoCotizacion(c),'Cotización '+c.numero); }catch(e){ toast('No se pudo crear el PDF ('+e.message+')','error'); return; }
+  await enviarPorCorreo({blob,nombre:'Cotizacion-'+String(c.numero).replace(/[^\w-]/g,'')+'.pdf',para,asunto:`Cotización ${c.numero} — ${negocio}`,cuerpo});
 }
 
 async function printFactura(){
