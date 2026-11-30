@@ -811,6 +811,20 @@
   .kx-tabla .ent{color:var(--green);font-weight:600;} .kx-tabla .sal{color:var(--red);font-weight:600;}
   .kx-tabla tr.ini td{color:var(--text3);font-style:italic;}
   .kx-tabla tfoot td{font-weight:800;border-top:2px solid var(--border);background:var(--surface2);padding:12px 16px;}
+  .emp-sub{font-size:13px;font-weight:700;color:var(--text);border-top:1px solid var(--border);padding-top:12px;margin-top:4px;}
+  .emp-sub span{font-weight:400;color:var(--text3);font-size:12px;}
+  .nc-ref{background:var(--surface2);border:1px solid var(--border);border-radius:8px;padding:10px 14px;margin-bottom:14px;font-size:13px;color:var(--text2);display:flex;flex-wrap:wrap;gap:6px 24px;}
+  .nc-ref b{color:var(--text);}
+  .nc-tabla td.n,.nc-tabla th.n{text-align:right;white-space:nowrap;}
+  .nc-tabla input{width:90px;text-align:right;padding:6px 8px;}
+  .nc-tabla tr.agotado td{color:var(--text3);}
+  .nc-chk{display:flex;align-items:center;gap:8px;font-size:13px;color:var(--text2);margin:12px 0 6px;}
+  .nc-chk input{width:auto;}
+  .nc-tot{display:flex;justify-content:flex-end;gap:24px;flex-wrap:wrap;font-size:13px;color:var(--text2);padding:8px 0;}
+  .nc-tot b{color:var(--text);font-size:15px;}
+  .nc-link{color:var(--accent);text-decoration:none;font-weight:600;} .nc-link:hover{text-decoration:underline;}
+  .nc-vista{margin-top:14px;border:1px dashed var(--border);border-radius:8px;padding:10px 14px;font-size:12.5px;color:var(--text2);}
+  .nc-vista b{color:var(--text);}
   .aj-tipos{display:flex;gap:8px;margin:4px 0 14px;}
   .aj-tipos label{flex:1;cursor:pointer;}
   .aj-tipos input{display:none;}
@@ -926,6 +940,7 @@ html[data-theme=light] .marca-molina .logo-m.claro{display:block}
     <div class="nav-item active" onclick="showSection('dashboard',this)"><span class="nav-icon">📊</span> Inicio</div>
     <div class="nav-item" onclick="showSection('facturas',this)"><span class="nav-icon">🧾</span> Facturas</div>
     <div class="nav-item" onclick="showSection('cotizaciones',this)"><span class="nav-icon">📋</span> Cotizaciones</div>
+    <div class="nav-item" onclick="showSection('notascredito',this)"><span class="nav-icon">📄</span> Notas de crédito</div>
     <div class="nav-item" onclick="showSection('inventario',this)"><span class="nav-icon">📦</span> Inventario</div>
     <div class="nav-item" onclick="showSection('clientes',this)"><span class="nav-icon">👥</span> Clientes</div>
     <div class="nav-item" onclick="showSection('cpc',this)"><span class="nav-icon">💳</span> Cuentas por Cobrar</div>
@@ -1068,6 +1083,25 @@ html[data-theme=light] .marca-molina .logo-m.claro{display:block}
       <table>
         <thead><tr><th>N° cotización</th><th>Fecha</th><th>Cliente</th><th>Válida hasta</th><th style="text-align:right;">Total</th><th>Estado</th><th>Acciones</th></tr></thead>
         <tbody id="tabla-cot"></tbody>
+      </table>
+    </div>
+  </div>
+
+  <!-- ===== NOTAS DE CRÉDITO ===== -->
+  <div id="sec-notascredito" class="section">
+    <div class="topbar">
+      <div><div class="page-title">Notas de crédito</div><div class="page-sub">Devoluciones y rebajas sobre facturas ya emitidas · rango autorizado propio</div></div>
+    </div>
+    <div class="cards-row" id="nc-cards"></div>
+    <div class="info-box" id="nc-sin-rango" style="display:none;margin-bottom:14px;"></div>
+    <div class="search-bar">
+      <input class="search-input" id="search-nc" placeholder="Buscar por N° de nota, factura o cliente…" oninput="renderNotasCredito()">
+      <div style="font-size:12px;color:var(--text3);">Para emitir una, abre la factura y toca «Nota de crédito».</div>
+    </div>
+    <div class="table-wrap">
+      <table>
+        <thead><tr><th>N° nota de crédito</th><th>Fecha</th><th>Factura</th><th>Cliente</th><th>Motivo</th><th style="text-align:right;">Total</th><th>Estado</th><th>Acciones</th></tr></thead>
+        <tbody id="tabla-nc"></tbody>
       </table>
     </div>
   </div>
@@ -1439,6 +1473,11 @@ html[data-theme=light] .marca-molina .logo-m.claro{display:block}
             <div class="form-group"><label>Rango Autorizado Desde</label><input type="text" id="emp-rango-desde" placeholder="001-001-01-00000001"></div>
             <div class="form-group"><label>Rango Autorizado Hasta</label><input type="text" id="emp-rango-hasta" placeholder="001-001-01-00001000"></div>
             <div class="form-group"><label>Fecha Límite Emisión</label><input type="date" id="emp-fecha-limite"></div>
+            <div class="form-group full fila-fiscal-nc"><div class="emp-sub">Notas de crédito <span>· rango autorizado aparte (tipo de documento 03)</span></div></div>
+            <div class="form-group fila-fiscal-nc"><label>CAI de notas de crédito</label><input type="text" id="emp-nc-cai" placeholder="A1B2C3-D4E5F6-..."></div>
+            <div class="form-group fila-fiscal-nc"><label>Rango desde</label><input type="text" id="emp-nc-desde" placeholder="001-001-03-00000001"></div>
+            <div class="form-group fila-fiscal-nc"><label>Rango hasta</label><input type="text" id="emp-nc-hasta" placeholder="001-001-03-00000500"></div>
+            <div class="form-group fila-fiscal-nc"><label>Fecha límite (notas de crédito)</label><input type="date" id="emp-nc-fecha"></div>
             <div class="form-group full"><label>Dirección</label><input type="text" id="emp-direccion" placeholder="Colonia, Calle, Ciudad, Departamento"></div>
             <div class="form-group"><label>Teléfono</label><input type="text" id="emp-tel" placeholder="2222-0000"></div>
             <div class="form-group"><label>Email</label><input type="email" id="emp-email" placeholder="empresa@correo.com"></div>
@@ -1851,6 +1890,34 @@ html[data-theme=light] .marca-molina .logo-m.claro{display:block}
   </div>
 </div>
 
+<!-- ===== MODAL: NOTA DE CRÉDITO ===== -->
+<div class="modal-overlay" id="modal-nc">
+  <div class="modal" style="width:820px;">
+    <div class="modal-title">Nota de crédito</div>
+    <div class="nc-ref" id="nc-ref"></div>
+    <div class="form-grid">
+      <div class="form-group"><label>Motivo</label>
+        <select id="nc-motivo" onchange="cambiarMotivoNC()">
+          <option value="devolucion">Devolución de mercadería</option>
+          <option value="rebaja">Descuento o rebaja posterior</option>
+          <option value="error">Error en precio o cantidad</option>
+          <option value="otro">Otro</option>
+        </select></div>
+      <div class="form-group"><label>Reintegro al cliente</label><select id="nc-reintegro" onchange="calcNC()"></select></div>
+      <div class="form-group full"><label>Explicación <span class="lbl-ayuda">— aparece en la nota impresa</span></label><input type="text" id="nc-obs" placeholder="Ej.: cliente devolvió 2 bolsas dañadas"></div>
+    </div>
+    <div class="table-wrap nc-tabla"><table>
+      <thead><tr><th>Producto</th><th class="n">Facturado</th><th class="n">Ya acreditado</th><th class="n">Cantidad</th><th class="n">Precio a acreditar</th><th class="n">Importe</th></tr></thead>
+      <tbody id="nc-items"></tbody></table></div>
+    <label class="nc-chk"><input type="checkbox" id="nc-inv" checked> Regresar los productos al inventario</label>
+    <div class="nc-tot" id="nc-tot"></div>
+    <div class="modal-footer">
+      <button class="btn btn-ghost" onclick="closeModal('modal-nc')">Cancelar</button>
+      <button class="btn btn-primary" id="nc-guardar" onclick="guardarNotaCredito()">Emitir nota de crédito</button>
+    </div>
+  </div>
+</div>
+
 <!-- ===== MODAL: AJUSTE DE INVENTARIO ===== -->
 <div class="modal-overlay" id="modal-ajuste">
   <div class="modal" style="width:520px;">
@@ -1982,11 +2049,12 @@ html[data-theme=light] .marca-molina .logo-m.claro{display:block}
   </div>
 </div>
 <div class="modal-overlay" id="modal-ver-factura">
-  <div class="modal" style="width:760px;">
+  <div class="modal" style="width:900px;">
     <div id="ver-factura-content"></div>
     <div class="modal-footer" style="flex-wrap:wrap;">
       <button class="btn btn-ghost" onclick="closeModal('modal-ver-factura')">Cerrar</button>
       <button class="btn btn-ghost" onclick="descargarPDFFactura()">Descargar PDF</button>
+      <button class="btn btn-ghost" id="btn-nc" style="display:none;" onclick="abrirNotaCredito(window.__facturaVista)">Nota de crédito</button>
       <button class="btn btn-ghost" onclick="enviarFacturaCorreo()">Enviar por correo</button>
       <button class="btn btn-wa" onclick="enviarFacturaWhatsApp()">Enviar por WhatsApp</button>
       <button class="btn btn-primary" onclick="printFactura()">Imprimir</button>
@@ -2206,6 +2274,7 @@ const DEFAULT_DATA = {
   historialArqueos: [],
   cotizaciones: [],
   ajustesInventario: [],
+  notasCredito: [],
   seguridad: {
     pin: '1234',
     adminPass: 'admin1234'
@@ -2317,6 +2386,7 @@ function showSection(id, el){
   if(id==='dashboard')  renderDashboard();
   if(id==='facturas')   renderFacturas();
   if(id==='cotizaciones') renderCotizaciones();
+  if(id==='notascredito') renderNotasCredito();
   if(id==='inventario') renderInventario();
   if(id==='clientes')   renderClientes();
   if(id==='cpc')        renderCPC();
@@ -2613,6 +2683,212 @@ function initFacturaModal(){
   scan.onkeydown=e=>{ if(e.key==='Enter'){ e.preventDefault(); const v=scan.value.trim(); if(v && agregarPorCodigo(v)) scan.value=''; } };
   if(!('ontouchstart' in window)) setTimeout(()=>scan.focus(),150);
   renderInvoiceRows();
+}
+
+/* ======================= NOTAS DE CRÉDITO ======================= */
+const MOTIVO_NC={devolucion:'Devolución de mercadería',rebaja:'Descuento o rebaja posterior',error:'Error en precio o cantidad',otro:'Otro'};
+function ncDeFactura(fid){ return (data.notasCredito||[]).filter(n=>Number(n.facturaId)===Number(fid) && n.estado!=='anulada'); }
+function rangoNC(){
+  const e=data.empresa||{}, re=/^(\d{3}-\d{3}-\d{2}-)(\d{8})$/;
+  const a=re.exec(String(e.ncRangoDesde||'').trim()), b=re.exec(String(e.ncRangoHasta||'').trim());
+  if(!a||!b||a[1]!==b[1]) return null;
+  return {prefijo:a[1],desde:+a[2],hasta:+b[2],fechaLimite:e.ncFechaLimite||'',cai:e.ncCai||''};
+}
+// Por producto: cuánto se facturó y cuánto ya se acreditó
+function lineasNC(f){
+  const L0={};
+  (f.items||[]).forEach(it=>{ const k=String(it.prodId); const p=getProducto(parseInt(it.prodId))||{};
+    L0[k]=L0[k]||{prodId:parseInt(it.prodId),nombre:p.nombre||('Producto '+k),codigo:p.codigo||'',qty:0,monto:0,isv:parseInt(it.isv)||0,precio:Number(it.precio)||0,qAcr:0,mAcr:0};
+    L0[k].qty+=Number(it.qty)||0; L0[k].monto+=(Number(it.qty)||0)*(Number(it.precio)||0); });
+  ncDeFactura(f.id).forEach(n=>(n.items||[]).forEach(it=>{ const l=L0[String(it.prodId)]; if(l){ l.qAcr+=Number(it.qty)||0; l.mAcr+=(Number(it.qty)||0)*(Number(it.precio)||0); } }));
+  Object.values(L0).forEach(l=>{ l.precio=l.qty?l.monto/l.qty:0; });
+  return Object.values(L0);
+}
+function ajustarVistaNC(id){
+  const f=data.facturas.find(x=>x.id===id), btn=document.getElementById('btn-nc'); if(!f||!btn) return;
+  const puede=!(window.SF&&SF.puede)||SF.puede('factura.anular');
+  const pendiente=lineasNC(f).some(l=>l.monto-l.mAcr>0.004);
+  btn.style.display=(puede && f.tipoDoc!=='recibo' && f.estado!=='cancelada' && pendiente)?'':'none';
+  const ncs=ncDeFactura(f.id), cont=document.getElementById('ver-factura-content');
+  const viejo=document.getElementById('nc-vista'); if(viejo) viejo.remove();
+  if(ncs.length && cont){
+    const tot=ncs.reduce((s,n)=>s+(Number(n.total)||0),0);
+    cont.insertAdjacentHTML('beforeend',`<div class="nc-vista" id="nc-vista"><b>Notas de crédito aplicadas:</b> ${ncs.map(n=>`${n.numero} (${L(n.total)})`).join(' · ')}<br>Total acreditado: <b>${L(tot)}</b> · Saldo neto de la factura: <b>${L(totalFactura(f)-tot)}</b></div>`);
+  }
+}
+async function abrirNotaCredito(fid){
+  const f=data.facturas.find(x=>x.id===fid); if(!f) return;
+  if(f.estado==='cancelada'){ toast('La factura está anulada: no admite nota de crédito','error'); return; }
+  if(f.tipoDoc==='recibo'){ toast('Un recibo interno no admite nota de crédito fiscal','error'); return; }
+  const rg=rangoNC();
+  if(!rg){ await SFD.aviso('Antes de emitir notas de crédito registra su CAI y rango autorizado (tipo de documento 03) en Mi Empresa.',{titulo:'Falta el rango de notas de crédito',icono:'info'}); return; }
+  if(rg.fechaLimite && rg.fechaLimite<hoyISO()){ toast('La fecha límite del CAI de notas de crédito ya pasó','error'); return; }
+  window.__ncFactura=f.id;
+  window.__ncVolverVista=document.getElementById('modal-ver-factura').classList.contains('open');
+  document.getElementById('modal-ver-factura').classList.remove('open');
+  const cli=cliDoc(f), cpc=(data.cuentasPorCobrar||[]).find(c=>c.facturaId===f.id);
+  document.getElementById('nc-ref').innerHTML=`<span>Factura <b>${f.numero}</b></span><span>Fecha <b>${fechaCorta(f.fecha)}</b></span><span>Cliente <b>${escAttr(cli.nombre)}</b></span><span>Total <b>${L(totalFactura(f))}</b></span>${cpc&&cpc.saldo>0.004?`<span>Saldo al crédito <b>${L(cpc.saldo)}</b></span>`:''}`;
+  const ops=[];
+  if(cpc && cpc.saldo>0.004) ops.push(['cxc','Rebajar del saldo al crédito']);
+  ops.push(['efectivo','Devolver efectivo (sale de la caja)'],['ninguno','Sin devolución de dinero (saldo a favor)']);
+  document.getElementById('nc-reintegro').innerHTML=ops.map(o=>`<option value="${o[0]}">${o[1]}</option>`).join('');
+  document.getElementById('nc-motivo').value='devolucion'; document.getElementById('nc-obs').value='';
+  document.getElementById('nc-items').innerHTML=lineasNC(f).map((l,i)=>{ const rq=Math.max(0,l.qty-l.qAcr), agot=l.monto-l.mAcr<=0.004;
+    return `<tr class="${agot?'agotado':''}" data-k="${l.prodId}"><td>${escAttr(l.nombre)}<div style="font-size:11px;color:var(--text3)">${escAttr(l.codigo)}${l.isv?' · ISV '+l.isv+'%':' · exento'}</div></td>
+      <td class="n">${l.qty}</td><td class="n">${l.qAcr?l.qAcr+' · '+L(l.mAcr):'—'}</td>
+      <td class="n"><input type="number" class="nc-q" min="0" max="${rq}" step="any" value="0" ${agot?'disabled':''} oninput="calcNC()"></td>
+      <td class="n"><input type="number" class="nc-p" min="0" step="0.01" value="${l.precio.toFixed(2)}" ${agot?'disabled':''} oninput="calcNC()"></td>
+      <td class="n nc-imp">—</td></tr>`; }).join('');
+  cambiarMotivoNC();
+  document.getElementById('modal-nc').classList.add('open');
+}
+function cambiarMotivoNC(){
+  const m=document.getElementById('nc-motivo').value;
+  document.getElementById('nc-inv').checked = m==='devolucion';
+  calcNC();
+}
+function leerNC(){
+  const f=data.facturas.find(x=>x.id===window.__ncFactura); if(!f) return null;
+  const lin=lineasNC(f), items=[]; let error='', sub=0, i15=0, i18=0, ex=0;
+  document.querySelectorAll('#nc-items tr').forEach(tr=>{
+    const l=lin.find(x=>String(x.prodId)===tr.dataset.k); const q=parseFloat(tr.querySelector('.nc-q').value)||0, pu=parseFloat(tr.querySelector('.nc-p').value)||0;
+    const imp=q*pu; tr.querySelector('.nc-imp').textContent=q?L(imp):'—';
+    if(!q) return;
+    if(pu>l.precio+0.004) error=`El precio a acreditar de ${l.nombre} no puede ser mayor al facturado (${L(l.precio)})`;
+    if(imp>l.monto-l.mAcr+0.01) error=`${l.nombre}: supera lo que queda por acreditar (${L(l.monto-l.mAcr)})`;
+    if(document.getElementById('nc-inv').checked && q>l.qty-l.qAcr+1e-9) error=`${l.nombre}: no se puede devolver más de lo facturado`;
+    items.push({prodId:l.prodId,nombre:l.nombre,codigo:l.codigo,qty:q,precio:Math.round(pu*100)/100,isv:l.isv});
+    sub+=imp; if(l.isv===18) i18+=imp*0.18; else if(l.isv===15) i15+=imp*0.15; else ex+=imp;
+  });
+  return {f,items,error,sub,i15,i18,ex,total:sub+i15+i18};
+}
+function calcNC(){
+  const r=leerNC(); if(!r) return;
+  document.getElementById('nc-tot').innerHTML = r.items.length
+    ? `<span>Subtotal <b>${L(r.sub)}</b></span>${r.i15?`<span>ISV 15% <b>${L(r.i15)}</b></span>`:''}${r.i18?`<span>ISV 18% <b>${L(r.i18)}</b></span>`:''}<span>Total de la nota <b style="font-size:18px">${L(r.total)}</b></span>`+(r.error?`<div style="flex-basis:100%;text-align:right;color:var(--red);">${r.error}</div>`:'')
+    : '<span style="color:var(--text3)">Escribe la cantidad a acreditar en los productos.</span>';
+}
+async function guardarNotaCredito(){
+  const r=leerNC(); if(!r) return;
+  if(!r.items.length){ toast('Escribe la cantidad a acreditar en al menos un producto','error'); return; }
+  if(r.error){ toast(r.error,'error'); return; }
+  const motivo=document.getElementById('nc-motivo').value, obs=document.getElementById('nc-obs').value.trim(), reintegro=document.getElementById('nc-reintegro').value;
+  if(!obs){ toast('Escribe la explicación de la nota de crédito','error'); return; }
+  if(reintegro==='efectivo' && !turnoAbierto()){ toast('Para devolver efectivo debes tener un turno de caja abierto','error'); return; }
+  const cpc=(data.cuentasPorCobrar||[]).find(c=>c.facturaId===r.f.id);
+  if(!(await SFD.confirmar(`Se emitirá una nota de crédito por ${L(r.total)} a la factura ${r.f.numero}. El número lo asigna el servidor del rango autorizado y no se puede modificar después.`,{titulo:'Emitir nota de crédito',si:'Emitir'}))) return;
+  const btn=document.getElementById('nc-guardar'); btn.disabled=true; btn.textContent='Emitiendo…';
+  if(!data.notasCredito) data.notasCredito=[];
+  const id=(window.SF&&SF.nuevoId)?SF.nuevoId('notasCredito'):Date.now();
+  data.notasCredito.unshift({id,numero:'(pendiente)',fecha:hoyISO(),facturaId:r.f.id,facturaNumero:r.f.numero,facturaFecha:r.f.fecha,clienteId:r.f.clienteId||0,
+    clienteNombre:r.f.clienteNombre||'',clienteRtn:r.f.clienteRtn||'',motivo,obs,items:r.items,devuelveInventario:document.getElementById('nc-inv').checked,reintegro,
+    subtotal:r.sub,isv15:r.i15,isv18:r.i18,exento:r.ex,total:Math.round(r.total*100)/100,estado:'emitida'});
+  saveData();
+  // El servidor asigna el número; se espera su respuesta antes de mover inventario o caja
+  if(window.SF && SF.sync){
+    SF.ultimosRechazos=[];
+    for(let i=0;i<40;i++){
+      await SF.sync.enviarYa();
+      const x=data.notasCredito.find(n=>n.id===id);
+      if(!x||x.numero!=='(pendiente)') break;
+      if((SF.ultimosRechazos||[]).some(z=>z.op&&Number(z.op.id)===id)) break;   // el servidor la rechazó: no insistir
+      await new Promise(z=>setTimeout(z,300));
+    }
+  }
+  btn.disabled=false; btn.textContent='Emitir nota de crédito';
+  const nc=data.notasCredito.find(n=>n.id===id);
+  if(!nc || !/^\d{3}-\d{3}-\d{2}-\d{8}$/.test(nc.numero||'')){
+    data.notasCredito=data.notasCredito.filter(n=>n.id!==id);
+    toast('No se emitió la nota de crédito. Revisa el mensaje del servidor o tu conexión e inténtalo de nuevo.','error'); return;
+  }
+  // Efectos: inventario, crédito o caja
+  if(nc.devuelveInventario) nc.items.forEach(it=>{ const p=data.productos.find(x=>x.id===Number(it.prodId)); if(p) p.stock=(Number(p.stock)||0)+Number(it.qty); });
+  if(nc.reintegro==='cxc' && cpc){ const m=Math.min(cpc.saldo,nc.total); if(!cpc.abonos) cpc.abonos=[];
+    cpc.abonos.push({fecha:hoyISO(),monto:m,metodo:'nota de crédito',ref:nc.numero,hora:new Date().toLocaleTimeString('es-HN')}); cpc.saldo=Math.max(0,cpc.saldo-m); }
+  if(nc.reintegro==='efectivo' && turnoAbierto()) data.arqueoActual.movimientos.push({id:data.arqueoActual.nextMovId++,hora:new Date().toLocaleTimeString('es-HN'),tipo:'egreso',
+    concepto:`Nota de crédito ${nc.numero} (factura ${nc.facturaNumero})`,monto:nc.total,ref:nc.numero,metodoPago:'efectivo',usuario:data.arqueoActual.cajero||'Sistema'});
+  saveData();
+  closeModal('modal-nc');
+  if(window.__ncVolverVista) verFactura(nc.facturaId);
+  if(document.getElementById('sec-notascredito').classList.contains('active')) renderNotasCredito();
+  toast('Nota de crédito emitida: '+nc.numero);
+  if(await SFD.confirmar('¿Quieres imprimir la nota de crédito ahora?',{titulo:'Nota de crédito '+nc.numero,si:'Imprimir',no:'Después'})) imprimirNotaCredito(nc.id);
+}
+async function anularNotaCredito(id){
+  const n=(data.notasCredito||[]).find(x=>x.id===id); if(!n||n.estado==='anulada') return;
+  if(!(await SFD.confirmar(`¿Anular la nota de crédito ${n.numero}? Su número queda usado y la anulación queda en la bitácora. Si devolvió productos o dinero, esos movimientos debes revertirlos aparte.`,{titulo:'Anular nota de crédito',si:'Anular',peligro:true}))) return;
+  n.estado='anulada'; saveData(); renderNotasCredito(); toast('Nota de crédito '+n.numero+' anulada');
+}
+function renderNotasCredito(){
+  const tb=document.getElementById('tabla-nc'); if(!tb) return;
+  const lista=data.notasCredito||[], mes=hoyISO().slice(0,7), q=(document.getElementById('search-nc').value||'').toLowerCase();
+  const delMes=lista.filter(n=>n.estado!=='anulada' && String(n.fecha).startsWith(mes));
+  const rg=rangoNC();
+  const usados=rg?lista.filter(n=>String(n.numero).startsWith(rg.prefijo)).length:0;
+  document.getElementById('nc-cards').innerHTML=`
+    <div class="card c-red"><div class="card-label">Notas de crédito este mes</div><div class="card-value">${delMes.length}</div><div class="card-delta">${L(delMes.reduce((s,n)=>s+(Number(n.total)||0),0))} acreditado</div></div>
+    <div class="card c-gold"><div class="card-label">ISV acreditado este mes</div><div class="card-value">${L(delMes.reduce((s,n)=>s+(Number(n.isv15)||0)+(Number(n.isv18)||0),0))}</div><div class="card-delta">Se refleja en el libro de ventas</div></div>
+    <div class="card c-teal"><div class="card-label">Rango de notas de crédito</div><div class="card-value">${rg?Math.max(0,rg.hasta-rg.desde+1-usados):'—'}</div><div class="card-delta">${rg?'disponibles de '+(rg.hasta-rg.desde+1):'Sin configurar'}</div></div>`;
+  const aviso=document.getElementById('nc-sin-rango');
+  aviso.style.display=rg?'none':''; aviso.innerHTML='Para emitir notas de crédito, registra su <b>CAI y rango autorizado</b> (tipo de documento 03) en <b>Mi Empresa</b>.';
+  const E=x=>String(x==null?'':x).replace(/&/g,'&amp;').replace(/</g,'&lt;');
+  const puede=!(window.SF&&SF.puede)||SF.puede('factura.anular');
+  const filas=lista.filter(n=>(n.numero+' '+n.facturaNumero+' '+cliDoc(n).nombre).toLowerCase().includes(q));
+  tb.innerHTML=filas.length?filas.map(n=>`<tr>
+    <td><b style="font-size:12px;white-space:nowrap">${E(n.numero)}</b></td>
+    <td style="font-size:12px;color:var(--text3)">${fechaCorta(n.fecha)}</td>
+    <td style="font-size:12px;white-space:nowrap"><a href="#" class="nc-link" onclick="verFactura(${Number(n.facturaId)});return false;">${E(n.facturaNumero)}</a></td>
+    <td>${E(cliDoc(n).nombre)}</td>
+    <td style="font-size:12px">${E(MOTIVO_NC[n.motivo]||n.motivo)}</td>
+    <td style="text-align:right;font-weight:700;white-space:nowrap">${L(n.total)}</td>
+    <td>${n.estado==='anulada'?'<span class="badge badge-red">Anulada</span>':'<span class="badge badge-green">Emitida</span>'}</td>
+    <td><div class="action-row cot-acc">
+      <button class="btn btn-ghost btn-xs ic" title="Imprimir o guardar PDF" onclick="imprimirNotaCredito(${n.id})">${ICO_COT.imp}</button>
+      ${puede&&n.estado!=='anulada'?`<button class="btn btn-danger btn-xs ic" title="Anular" onclick="anularNotaCredito(${n.id})">${ICO_COT.x}</button>`:''}
+    </div></td></tr>`).join('')
+    :`<tr><td colspan="8"><div class="empty-state"><p>${lista.length?'Sin resultados':'Todavía no hay notas de crédito.'}</p></div></td></tr>`;
+}
+function documentoNotaCredito(n){
+  const emp=data.empresa||{}, cli=cliDoc(n), t=x=>String(x==null?'':x).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;');
+  const filas=(n.items||[]).map(it=>`<tr><td>${it.qty}</td><td>${t(it.codigo||'')}</td><td>${t(it.nombre||'')}</td><td class="n">${L(it.precio)}</td><td class="n">${it.isv?it.isv+'%':'Exento'}</td><td class="n">${L(it.qty*it.precio)}</td></tr>`).join('');
+  const gr15=(n.items||[]).filter(i=>i.isv===15).reduce((s,i)=>s+i.qty*i.precio,0), gr18=(n.items||[]).filter(i=>i.isv===18).reduce((s,i)=>s+i.qty*i.precio,0);
+  const linea=(k,v,fz)=>`<tr${fz?' class="fz"':''}><td>${k}</td><td>${v}</td></tr>`;
+  const tot=(gr15?linea('Importe gravado 15%',L(gr15)):'')+(gr18?linea('Importe gravado 18%',L(gr18)):'')+(n.exento?linea('Importe exento',L(n.exento)):'')+(n.isv15?linea('ISV 15%',L(n.isv15)):'')+(n.isv18?linea('ISV 18%',L(n.isv18)):'')+linea('TOTAL',L(n.total),1);
+  const cliNom=cli.libre&&(!cli.nombre||cli.nombre==='Consumidor Final')?'Consumidor final':t(cli.nombre), cliRtn=cli.rtn&&cli.rtn!=='—'?t(cli.rtn):'';
+  return `<!DOCTYPE html><html lang="es"><head><meta charset="utf-8"><title>Nota de crédito ${t(n.numero)}</title><style>
+  @page{size:letter;margin:12mm}html,body{margin:0;background:#fff}*{box-sizing:border-box;-webkit-print-color-adjust:exact;print-color-adjust:exact}
+  .q{font:11.5px/1.45 Arial,Helvetica,sans-serif;color:#111;max-width:190mm;margin:0 auto}
+  .top{display:flex;justify-content:space-between;gap:18px;align-items:flex-start;margin-bottom:12px}.cab{display:flex;gap:12px}.cab img{max-height:70px;max-width:110px;object-fit:contain}
+  h1{font-size:18px;margin:0 0 2px}.tit{border:1.5px solid #111;border-radius:6px;padding:8px 14px;text-align:center;min-width:230px}
+  .tit .t{display:block;font-weight:bold;font-size:16px;letter-spacing:1.5px}.tit .num{font:bold 13px "Courier New",monospace;margin:3px 0 5px}
+  .fis{font-size:10.5px;border:1px solid #999;border-radius:6px;padding:6px 10px;margin-bottom:10px;display:flex;flex-wrap:wrap;gap:4px 22px}
+  .box{display:flex;flex-wrap:wrap;gap:8px 28px;border:1px solid #999;border-radius:6px;padding:8px 10px;margin-bottom:10px}
+  .box span{display:block;color:#555;font-size:9.5px;text-transform:uppercase;letter-spacing:.4px}
+  table.it{width:100%;border-collapse:collapse}table.it th{background:#eee;text-align:left;padding:6px 8px;font-size:10px;text-transform:uppercase;border-bottom:1.5px solid #111}
+  table.it td{padding:6px 8px;border-bottom:1px solid #ddd}table.it .n{text-align:right;white-space:nowrap}
+  .bajo{display:flex;justify-content:space-between;gap:20px;margin-top:10px}table.tt{border-collapse:collapse;min-width:250px}
+  table.tt td{padding:2.5px 0}table.tt td:last-child{text-align:right;padding-left:24px;font-family:"Courier New",monospace}table.tt .fz td{font-weight:bold;font-size:14px;border-top:1.5px solid #111;padding-top:5px}
+  .firmas{display:flex;justify-content:space-around;margin-top:46px;font-size:10.5px}.firmas div{border-top:1px solid #111;padding-top:4px;width:200px;text-align:center}
+  .sello{display:inline-block;margin-top:5px;font-weight:bold;border:2px solid #b00;color:#b00;padding:2px 8px;letter-spacing:1px}
+  .pie{margin-top:16px;border-top:1px solid #999;padding-top:6px;font-size:10px;color:#444;display:flex;justify-content:space-between}
+  </style></head><body><div class="q">
+  <div class="top"><div class="cab">${emp.logo?`<img src="${emp.logo}" alt="">`:''}<div><h1>${t(emp.nombre||'')}</h1>${emp.nombreComercial&&emp.nombreComercial!==emp.nombre?`<b>${t(emp.nombreComercial)}</b><br>`:''}
+    RTN: <b>${t(emp.rtn||'—')}</b><br>${t(emp.direccion||'')}<br>${[emp.tel?'Tel. '+t(emp.tel):'',t(emp.email||'')].filter(Boolean).join(' · ')}</div></div>
+    <div class="tit"><span class="t">NOTA DE CRÉDITO</span><div class="num">N° ${t(n.numero)}</div>Fecha de emisión: <b>${fechaCorta(n.fecha)}</b>${n.estado==='anulada'?'<br><span class="sello">ANULADA</span>':''}</div></div>
+  <div class="fis"><span>CAI: <b>${t(n.cai||'—')}</b></span><span>Rango autorizado: <b>${t(n.rangoDesde||'')} al ${t(n.rangoHasta||'')}</b></span><span>Fecha límite de emisión: <b>${fechaCorta(n.fechaLimite)}</b></span></div>
+  <div class="box"><div><span>Cliente</span><b>${cliNom}</b></div>${cliRtn?`<div><span>RTN / Identidad</span><b>${cliRtn}</b></div>`:''}
+    <div><span>Factura que modifica</span><b>${t(n.facturaNumero)}</b></div><div><span>Fecha de la factura</span><b>${fechaCorta(n.facturaFecha)}</b></div>
+    <div><span>Motivo</span><b>${t(MOTIVO_NC[n.motivo]||n.motivo)}</b></div></div>
+  ${n.obs?`<div style="margin-bottom:10px"><b>Explicación:</b> ${t(n.obs)}</div>`:''}
+  <table class="it"><tr><th>Cant.</th><th>Código</th><th>Descripción</th><th class="n">Precio unit.</th><th class="n">ISV</th><th class="n">Importe</th></tr>${filas}</table>
+  <div class="bajo"><div>Son: <i>${numeroALetras(Number(n.total)||0)}</i></div><table class="tt">${tot}</table></div>
+  <div class="firmas"><div>Entregado por</div><div>Recibido por (cliente)</div></div>
+  <div class="pie"><span>Emitida por: ${t(n.usuario||'—')}</span><span>Original: cliente · Copia: emisor</span></div>
+  </div></body></html>`;
+}
+function imprimirNotaCredito(id){
+  const n=(data.notasCredito||[]).find(x=>x.id===id); if(!n) return;
+  imprimirDocumento(documentoNotaCredito(n),'carta');
 }
 
 /* ======================= COTIZACIONES ======================= */
@@ -3304,6 +3580,7 @@ async function eliminarFacturaPIN(id){
 }
 
 function verFactura(id){
+  window.__facturaVista=id; setTimeout(()=>ajustarVistaNC(id),0);
   const f=data.facturas.find(x=>x.id===id);
   const cli=cliDoc(f);
   const emp=data.empresa;
@@ -4481,7 +4758,15 @@ function datosLibroVentas(){
     const cli=cliDoc(f);
     return {f, d, anul, cliente:anul?'ANULADA':(cli.libre&&(!cli.nombre||cli.nombre==='Consumidor Final')?'Consumidor final':cli.nombre), rtn:anul?'':(cli.rtn&&cli.rtn!=='—'?cli.rtn:'')};
   });
-  return {mes, anio, titulo:LV_MESES[mes-1]+' '+anio, filas, tot, validas, anuladas};
+  const ncs=(data.notasCredito||[]).filter(n=>String(n.fecha||'').slice(0,7)===pref && /^\d{3}-/.test(String(n.numero||''))).sort((a,b)=>String(a.numero).localeCompare(String(b.numero)));
+  const nct={grav15:0,grav18:0,exento:0,isv15:0,isv18:0,total:0};
+  const ncFilas=ncs.map(n=>{ const an=n.estado==='anulada';
+    const d={grav15:0,grav18:0,exento:0,isv15:an?0:Number(n.isv15)||0,isv18:an?0:Number(n.isv18)||0,total:an?0:Number(n.total)||0};
+    if(!an)(n.items||[]).forEach(it=>{ const v=(Number(it.qty)||0)*(Number(it.precio)||0); if(it.isv===18) d.grav18+=v; else if(it.isv===15) d.grav15+=v; else d.exento+=v; });
+    if(!an) Object.keys(nct).forEach(k=>nct[k]+=d[k]);
+    return {n,d,anul:an,cliente:cliDoc(n).nombre};
+  });
+  return {mes, anio, titulo:LV_MESES[mes-1]+' '+anio, filas, tot, validas, anuladas, ncFilas, nct};
 }
 function renderLibroVentas(){
   const el=document.getElementById('libro-ventas-content'); if(!el) return;
@@ -4506,6 +4791,8 @@ function renderLibroVentas(){
         <div class="fila"><span>Ventas exentas</span><b>${L(t.exento)}</b></div>
         <div class="fila"><span>Ventas exoneradas</span><b>${L(t.exonerado)}</b></div>
         <div class="fila tot"><span>Total ISV del mes</span><b>${L(isvTot)}</b></div>
+        ${D.ncFilas.length?`<div class="fila"><span>(−) ISV de notas de crédito</span><b>${L(D.nct.isv15+D.nct.isv18)}</b></div>
+        <div class="fila tot"><span>ISV neto después de notas de crédito</span><b>${L(isvTot-D.nct.isv15-D.nct.isv18)}</b></div>`:''}
       </div>
       <div class="lv-caja"><h3>Cómo se arma este libro</h3>
         <div class="nota">Incluye todas las facturas emitidas en el mes, pagadas y al crédito, ordenadas por número. Las anuladas aparecen con valor cero para que el correlativo quede completo.<br><br>Los montos ya descuentan los descuentos y rebajas, por ejemplo el de tercera edad.<br><br>Entrégalo a tu contador para tu declaración mensual. Él confirma los valores antes de presentarla al SAR.</div>
@@ -4518,7 +4805,13 @@ function renderLibroVentas(){
         :`<tr><td colspan="11" style="text-align:center;padding:22px;color:var(--text3);">No hay facturas emitidas en ${D.titulo}</td></tr>`}</tbody>
       ${D.filas.length?`<tfoot><tr><td colspan="4">Totales del mes</td><td class="n">${L(t.exonerado)}</td><td class="n">${L(t.exento)}</td><td class="n">${L(t.grav15)}</td><td class="n">${L(t.grav18)}</td><td class="n">${L(t.isv15)}</td><td class="n">${L(t.isv18)}</td><td class="n">${L(t.total)}</td></tr></tfoot>`:''}
       </table>
-    </div>`;
+    </div>
+    ${D.ncFilas.length?`<div class="table-wrap lv-tabla" style="margin-top:18px">
+      <div class="table-header"><span class="table-title">Notas de crédito · ${D.titulo}</span><span style="font-size:12px;color:var(--text3);">Restan de las ventas del mes</span></div>
+      <table><thead><tr><th>Fecha</th><th>N° nota de crédito</th><th>Factura</th><th>Cliente</th><th class="n">Exento</th><th class="n">Gravado 15%</th><th class="n">Gravado 18%</th><th class="n">ISV 15%</th><th class="n">ISV 18%</th><th class="n">Total</th></tr></thead>
+      <tbody>${D.ncFilas.map(r=>`<tr${r.anul?' class="anul"':''}><td>${fFecha(r.n.fecha)}</td><td style="white-space:nowrap">${E(r.n.numero)}</td><td style="white-space:nowrap">${E(r.n.facturaNumero)}</td><td>${r.anul?'ANULADA':E(r.cliente)}</td><td class="n">${L(r.d.exento)}</td><td class="n">${L(r.d.grav15)}</td><td class="n">${L(r.d.grav18)}</td><td class="n">${L(r.d.isv15)}</td><td class="n">${L(r.d.isv18)}</td><td class="n"><b>${L(r.d.total)}</b></td></tr>`).join('')}</tbody>
+      <tfoot><tr><td colspan="4">Total notas de crédito</td><td class="n">${L(D.nct.exento)}</td><td class="n">${L(D.nct.grav15)}</td><td class="n">${L(D.nct.grav18)}</td><td class="n">${L(D.nct.isv15)}</td><td class="n">${L(D.nct.isv18)}</td><td class="n">${L(D.nct.total)}</td></tr></tfoot>
+      </table></div>`:''}`;
 }
 function exportarLibroVentasExcel(){
   const D=datosLibroVentas(), t=D.tot, emp=data.empresa||{};
@@ -4531,11 +4824,18 @@ function exportarLibroVentasExcel(){
     ['Concepto','Monto (L)'],['Ventas gravadas 15%',r2(t.grav15)],['ISV 15%',r2(t.isv15)],['Ventas gravadas 18%',r2(t.grav18)],['ISV 18%',r2(t.isv18)],
     ['Ventas exentas',r2(t.exento)],['Ventas exoneradas',r2(t.exonerado)],['Total ISV del mes',r2(t.isv15+t.isv18)],['Total facturado',r2(t.total)],[],
     ['Facturas válidas',D.validas],['Facturas anuladas',D.anuladas]];
+  if(D.ncFilas.length) res.push([],['(−) Notas de crédito: total',r2(D.nct.total)],['(−) Notas de crédito: ISV',r2(D.nct.isv15+D.nct.isv18)],['ISV neto después de notas de crédito',r2(t.isv15+t.isv18-D.nct.isv15-D.nct.isv18)]);
   const wb=XLSX.utils.book_new();
   const ws1=XLSX.utils.json_to_sheet(det); ws1['!cols']=[{wch:11},{wch:21},{wch:30},{wch:16},{wch:9},{wch:12},{wch:12},{wch:13},{wch:13},{wch:11},{wch:11},{wch:13}];
   const ws2=XLSX.utils.aoa_to_sheet(res); ws2['!cols']=[{wch:24},{wch:16}];
   XLSX.utils.book_append_sheet(wb,ws2,'Resumen ISV');
   XLSX.utils.book_append_sheet(wb,ws1,'Libro de ventas');
+  if(D.ncFilas.length){
+    const nc=D.ncFilas.map(x=>({'Fecha':x.n.fecha,'N° nota de crédito':x.n.numero,'Factura':x.n.facturaNumero,'Cliente':x.anul?'ANULADA':x.cliente,'Estado':x.anul?'Anulada':'Emitida',
+      'Exento':r2(x.d.exento),'Gravado 15%':r2(x.d.grav15),'Gravado 18%':r2(x.d.grav18),'ISV 15%':r2(x.d.isv15),'ISV 18%':r2(x.d.isv18),'Total':r2(x.d.total)}));
+    const ws3=XLSX.utils.json_to_sheet(nc); ws3['!cols']=[{wch:11},{wch:21},{wch:21},{wch:28},{wch:9},{wch:11},{wch:12},{wch:12},{wch:10},{wch:10},{wch:12}];
+    XLSX.utils.book_append_sheet(wb,ws3,'Notas de crédito');
+  }
   XLSX.writeFile(wb,`Libro-de-ventas_${D.anio}-${String(D.mes).padStart(2,'0')}.xlsx`);
   toast('Libro de ventas descargado — '+D.titulo);
 }
@@ -4565,7 +4865,9 @@ function imprimirLibroVentas(){
   <tr><td>Ventas gravadas 15%</td><td>${n(t.grav15)}</td></tr><tr><td>ISV 15%</td><td>${n(t.isv15)}</td></tr>
   <tr><td>Ventas gravadas 18%</td><td>${n(t.grav18)}</td></tr><tr><td>ISV 18%</td><td>${n(t.isv18)}</td></tr>
   <tr><td>Ventas exentas</td><td>${n(t.exento)}</td></tr><tr><td>Ventas exoneradas</td><td>${n(t.exonerado)}</td></tr>
-  <tr><td><b>Total ISV del mes</b></td><td><b>${n(t.isv15+t.isv18)}</b></td></tr></tbody></table></div>
+  <tr><td><b>Total ISV del mes</b></td><td><b>${n(t.isv15+t.isv18)}</b></td></tr>
+  ${D.ncFilas.length?`<tr><td>(−) ISV de notas de crédito</td><td>${n(D.nct.isv15+D.nct.isv18)}</td></tr><tr><td><b>ISV neto</b></td><td><b>${n(t.isv15+t.isv18-D.nct.isv15-D.nct.isv18)}</b></td></tr>`:''}</tbody></table>
+  ${D.ncFilas.length?`<table><thead><tr><th colspan="2">Notas de crédito del mes</th><th>Factura</th><th>Total</th></tr></thead><tbody>${D.ncFilas.map(x=>`<tr><td>${fFecha(x.n.fecha)}</td><td>${E(x.n.numero)}${x.anul?' (anulada)':''}</td><td>${E(x.n.facturaNumero)}</td><td>${n(x.d.total)}</td></tr>`).join('')}</tbody></table>`:''}</div>
   <div class="pie">Generado el ${new Date().toLocaleString('es-HN')} con SarFact-VM · Molina Soluciones Digitales. Revise los valores con su contador antes de presentar la declaración.</div>
   </body></html>`;
   imprimirDocumento(html,'carta');
@@ -4898,6 +5200,7 @@ function cargarCamposEmpresa(){
   document.getElementById('emp-actividad').value=e.actividad;
   document.getElementById('emp-giro').value=e.giro;
   { const nc=document.getElementById('emp-nombre-comercial'); if(nc) nc.value=e.nombreComercial||''; }
+  [['emp-nc-cai','ncCai'],['emp-nc-desde','ncRangoDesde'],['emp-nc-hasta','ncRangoHasta'],['emp-nc-fecha','ncFechaLimite']].forEach(([i,k])=>{ const el=document.getElementById(i); if(el) el.value=e[k]||''; });
   const modo=(e.modoFacturacion==='interno')?'interno':'sar';
   document.querySelectorAll('input[name="emp-modo"]').forEach(r=>{ r.checked = r.value===modo; });
   updatePreviewEncabezado();
@@ -5059,7 +5362,13 @@ function renderLogoPreview(src){
 }
 
 function guardarEmpresa(){
-  data.empresa={
+  const ncD=(document.getElementById('emp-nc-desde')||{}).value||'', ncH=(document.getElementById('emp-nc-hasta')||{}).value||'';
+  const reNC=/^\d{3}-\d{3}-\d{2}-\d{8}$/;
+  if((ncD||ncH) && (!reNC.test(ncD.trim())||!reNC.test(ncH.trim())||ncD.trim().slice(0,11)!==ncH.trim().slice(0,11))){ toast('El rango de notas de crédito debe tener el formato 000-000-03-00000000 y el mismo prefijo en ambos','error'); return; }
+  data.empresa=Object.assign({}, data.empresa, {
+    ncCai:((document.getElementById('emp-nc-cai')||{}).value||'').trim(), ncRangoDesde:ncD.trim(), ncRangoHasta:ncH.trim(),
+    ncFechaLimite:(document.getElementById('emp-nc-fecha')||{}).value||'' });
+  data.empresa=Object.assign(data.empresa, {
     nombre:document.getElementById('emp-nombre').value,
     rtn:document.getElementById('emp-rtn').value,
     cai:document.getElementById('emp-cai').value,
@@ -5075,7 +5384,7 @@ function guardarEmpresa(){
     nombreComercial:(document.getElementById('emp-nombre-comercial')||{}).value||'',
     modoFacturacion:(document.querySelector('input[name="emp-modo"]:checked')||{}).value==='interno'?'interno':'sar',
     logo:data.empresa.logo||''   // preservar logo al guardar
-  };
+  });
   saveData();
   renderDashboard();
   toast('✅ Datos de empresa guardados');
@@ -5553,6 +5862,9 @@ function movimientosProducto(prodId){
       m.push({fecha:fa,orden:'3'+(f.anuladaEl||''),doc:'Anulación '+f.numero,detalle:'Devuelve el producto al inventario',ent:q,sal:0,usuario:f.anuladaPor||''});
     }
   });
+  (data.notasCredito||[]).forEach(n=>{ if(n.estado==='anulada'||!n.devuelveInventario) return;
+    const q=(n.items||[]).filter(it=>Number(it.prodId)===id).reduce((s,it)=>s+(Number(it.qty)||0),0);
+    if(q) m.push({fecha:n.fecha,orden:'35'+String(n.id).padStart(12,'0'),doc:'Nota de crédito '+n.numero,detalle:'Devolución · factura '+n.facturaNumero,ent:q,sal:0,usuario:n.usuario||''}); });
   (data.ajustesInventario||[]).forEach(a=>{ if(Number(a.prodId)===id) m.push({fecha:a.fecha,orden:'4'+(a.ts||''),doc:'Ajuste',detalle:(NOMBRE_MOTIVO[a.motivo]||a.motivo)+(a.obs?' · '+a.obs:''),ent:a.tipo==='entrada'?Number(a.qty)||0:0,sal:a.tipo==='salida'?Number(a.qty)||0:0,usuario:a.usuario||''}); });
   m.sort((a,b)=>String(a.fecha).localeCompare(String(b.fecha))||a.orden.localeCompare(b.orden));
   return m;
@@ -6461,6 +6773,7 @@ async function borrarTodoConPin(){
     historialArqueos:[],
     cotizaciones:[],
     ajustesInventario:[],
+    notasCredito:[],
     seguridad:{ pin: getPIN(), adminPass: getAdminPass() }
   };
 

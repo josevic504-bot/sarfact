@@ -1,4 +1,4 @@
 {
-  "version": "7.14.0",
-  "novedades": "Bitácora más clara: resumen de anulaciones, ajustes y cambios de precio, con acciones en español."
+  "version": "7.15.0",
+  "novedades": "Nuevo: notas de crédito con su propio CAI y rango, ligadas a la factura que modifican."
 }

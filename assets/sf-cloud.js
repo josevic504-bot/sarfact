@@ -17,7 +17,7 @@
 
   var CFG = window.SF_CONFIG || {};
   var SF = window.SF = {
-    version: '7.14.0',
+    version: '7.15.0',
     token: null,
     sesion: null,
     permisos: [],
@@ -166,6 +166,7 @@
     bitacora:   '<path d="M12 8v4l3 2"/><path d="M3.05 11a9 9 0 1 1 .5 4"/><path d="M3 4v5h5"/>',
     ayuda:      '<circle cx="12" cy="12" r="10"/><path d="M9.1 9a3 3 0 0 1 5.8 1c0 2-3 3-3 3"/><path d="M12 17h.01"/>',
     acerca:     '<circle cx="12" cy="12" r="10"/><path d="M12 16v-4"/><path d="M12 8h.01"/>',
+    notascredito: '<path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><path d="M14 2v6h6"/><path d="M9 15h6"/>',
     cotizaciones: '<rect x="8" y="2" width="8" height="4" rx="1"/><path d="M16 4h2a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2h2"/><path d="M9 12h6"/><path d="M9 16h4"/>',
     compras:    '<circle cx="8" cy="21" r="1"/><circle cx="19" cy="21" r="1"/><path d="M2 2h3l2.7 12.4a2 2 0 0 0 2 1.6h9.7a2 2 0 0 0 2-1.6L23 6H6"/>'
   };
@@ -1123,7 +1124,10 @@
     convertirCotizacion:   'factura.crear',
     anularCotizacion:      'factura.crear',
     abrirAjusteInventario: 'producto.editar',
-    guardarAjusteInventario: 'producto.editar'
+    guardarAjusteInventario: 'producto.editar',
+    abrirNotaCredito:      'factura.anular',
+    guardarNotaCredito:    'factura.anular',
+    anularNotaCredito:     'factura.anular'
   };
 
   /** Sección del menú → permiso de lectura */
@@ -1131,6 +1135,7 @@
     dashboard: 'ver.dashboard',
     facturas:  'ver.facturas',
     cotizaciones: 'ver.facturas',
+    notascredito: 'ver.facturas',
     inventario:'ver.inventario',
     clientes:  'ver.clientes',
     cpc:       'ver.cpc',
@@ -1530,7 +1535,10 @@
                        'esperado','diferencia','estado','detalle'],
     cotizaciones:     ['id','numero','seq','fecha','validaHasta','clienteId','clienteNombre','clienteRtn','items','terceraEdad','exonerada',
                        'obs','estado','facturaId','facturaNumero','total','usuario','anuladaPor','anuladaEl'],
-    ajustesInventario: ['id','fecha','ts','prodId','prodCodigo','prodNombre','tipo','qty','motivo','stockAntes','stockDespues','obs','usuario']
+    ajustesInventario: ['id','fecha','ts','prodId','prodCodigo','prodNombre','tipo','qty','motivo','stockAntes','stockDespues','obs','usuario'],
+    notasCredito:     ['id','numero','fecha','facturaId','facturaNumero','facturaFecha','clienteId','clienteNombre','clienteRtn','motivo','obs',
+                       'items','devuelveInventario','reintegro','subtotal','isv15','isv18','exento','total','estado','cai','rangoDesde','rangoHasta',
+                       'fechaLimite','usuario','anuladaPor','anuladaEl']
   };
 
   function proyectar(col, doc) {
@@ -1630,6 +1638,7 @@
           if (a.op === 'delete') delete linea[a.col][a.id];
           else if (doc) linea[a.col][a.id] = firma(a.col, doc);
         });
+        SF.ultimosRechazos = r.rechazadas || [];
         (r.rechazadas || []).forEach(function (x) {
           aviso('⚠ El servidor rechazó un cambio: ' + x.motivo, 'error');
         });
@@ -1707,7 +1716,7 @@
     var mapa = {
       dashboard: 'renderDashboard', facturas: 'renderFacturas', inventario: 'renderInventario',
       clientes: 'renderClientes', reportes: 'renderReportes', cajeros: 'renderCajeros',
-      cpc: 'renderCPC', cotizaciones: 'renderCotizaciones'
+      cpc: 'renderCPC', cotizaciones: 'renderCotizaciones', notascredito: 'renderNotasCredito'
     };
     var fn = mapa[id];
     if (fn && typeof window[fn] === 'function') {
@@ -2082,6 +2091,7 @@
     STOCK_PRODUCTO: ['Stock actualizado por una venta', 'inventario', 0, 1], AJUSTE_INVENTARIO: ['Ajustó el inventario', 'inventario', 1],
     CREA_COMPRAS: ['Registró una compra', 'inventario'], ELIMINA_COMPRAS: ['Eliminó una compra', 'inventario', 1],
     CREA_AJUSTESINVENTARIO: ['Ajustó el inventario', 'inventario', 1],
+    EMITE_NOTA_CREDITO: ['Emitió una nota de crédito', 'ventas', 1], ANULA_NOTA_CREDITO: ['Anuló una nota de crédito', 'ventas', 1],
     CREA_CLIENTES: ['Registró un cliente', 'config'], EDITA_CLIENTES: ['Modificó un cliente', 'config'], ELIMINA_CLIENTES: ['Eliminó un cliente', 'config', 1],
     EDITA_EMPRESA: ['Modificó los datos de la empresa', 'config'], EDITA_PARAMETROS_FISCALES: ['Cambió CAI, rango o correlativo', 'config', 1],
     USUARIO_CREADO: ['Creó un usuario', 'config'], USUARIO_EDITADO: ['Modificó un usuario', 'config'], USUARIO_DESACTIVADO: ['Desactivó un usuario', 'config', 1],
