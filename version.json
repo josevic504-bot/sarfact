@@ -1,4 +1,4 @@
 {
-  "version": "7.10.0",
-  "novedades": "Aviso de rango autorizado: cuántas facturas te quedan y alerta cuando está por agotarse."
+  "version": "7.11.0",
+  "novedades": "Nuevo: Cotizaciones. Haz proformas sin valor fiscal y conviértelas en factura con un clic."
 }

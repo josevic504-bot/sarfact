@@ -17,7 +17,7 @@
 
   var CFG = window.SF_CONFIG || {};
   var SF = window.SF = {
-    version: '7.10.0',
+    version: '7.11.0',
     token: null,
     sesion: null,
     permisos: [],
@@ -166,6 +166,7 @@
     bitacora:   '<path d="M12 8v4l3 2"/><path d="M3.05 11a9 9 0 1 1 .5 4"/><path d="M3 4v5h5"/>',
     ayuda:      '<circle cx="12" cy="12" r="10"/><path d="M9.1 9a3 3 0 0 1 5.8 1c0 2-3 3-3 3"/><path d="M12 17h.01"/>',
     acerca:     '<circle cx="12" cy="12" r="10"/><path d="M12 16v-4"/><path d="M12 8h.01"/>',
+    cotizaciones: '<rect x="8" y="2" width="8" height="4" rx="1"/><path d="M16 4h2a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2h2"/><path d="M9 12h6"/><path d="M9 16h4"/>',
     compras:    '<circle cx="8" cy="21" r="1"/><circle cx="19" cy="21" r="1"/><path d="M2 2h3l2.7 12.4a2 2 0 0 0 2 1.6h9.7a2 2 0 0 0 2-1.6L23 6H6"/>'
   };
   function svgMenu(id) { return '<svg class="sf-ico" viewBox="0 0 24 24" aria-hidden="true">' + (ICONOS_MENU[id] || ICONOS_MENU.dashboard) + '</svg>'; }
@@ -1101,13 +1102,17 @@
     exportarExcelHistorialArqueo: 'reporte.exportar',
     imprimirReportes:      'reporte.financiero',
     imprimirReporteDia:    'reporte.dia',
-    imprimirReporteTurnos: 'reporte.exportar'
+    imprimirReporteTurnos: 'reporte.exportar',
+    abrirCotizacion:       'factura.crear',
+    convertirCotizacion:   'factura.crear',
+    anularCotizacion:      'factura.crear'
   };
 
   /** Sección del menú → permiso de lectura */
   var SECCIONES = {
     dashboard: 'ver.dashboard',
     facturas:  'ver.facturas',
+    cotizaciones: 'ver.facturas',
     inventario:'ver.inventario',
     clientes:  'ver.clientes',
     cpc:       'ver.cpc',
@@ -1160,7 +1165,7 @@
     if (typeof abrirFactura === 'function') {
       window.initFacturaModal = function () {
         var r = abrirFactura.apply(this, arguments);
-        SF.reservarCorrelativo();
+        if (!window.modoCot) SF.reservarCorrelativo();     // la cotización no usa correlativo fiscal
         return r;
       };
     }
@@ -1504,7 +1509,9 @@
                        'totalOriginal','saldo','abonos'],
     historialArqueos: ['id','turno','fecha','apertura','cierre','cajero','usuario','terminal','fondoInicial',
                        'totalIngresos','totalEgresos','totalEfectivo','totalNoEfectivo','totalFisico',
-                       'esperado','diferencia','estado','detalle']
+                       'esperado','diferencia','estado','detalle'],
+    cotizaciones:     ['id','numero','seq','fecha','validaHasta','clienteId','clienteNombre','clienteRtn','items','terceraEdad','exonerada',
+                       'obs','estado','facturaId','facturaNumero','total','usuario','anuladaPor','anuladaEl']
   };
 
   function proyectar(col, doc) {
@@ -1681,7 +1688,7 @@
     var mapa = {
       dashboard: 'renderDashboard', facturas: 'renderFacturas', inventario: 'renderInventario',
       clientes: 'renderClientes', reportes: 'renderReportes', cajeros: 'renderCajeros',
-      cpc: 'renderCPC'
+      cpc: 'renderCPC', cotizaciones: 'renderCotizaciones'
     };
     var fn = mapa[id];
     if (fn && typeof window[fn] === 'function') {

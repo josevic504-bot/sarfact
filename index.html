@@ -794,6 +794,16 @@
   .rg-barra div{height:100%;border-radius:6px;}
   .rg-pie{display:flex;flex-wrap:wrap;justify-content:space-between;gap:6px 16px;font-size:12px;color:var(--text3);}
   .rg-pie b{color:var(--text2);font-weight:600;}
+  #modal-factura:not(.modo-cot) #f-valida-wrap{visibility:hidden;}
+  @media (max-width:760px){#modal-factura:not(.modo-cot) #f-valida-wrap{display:none;}}
+  #modal-factura.modo-cot .solo-factura,#modal-factura.modo-cot #panel-metodo-pago,#modal-factura.modo-cot #f-exo-campos,#modal-factura.modo-cot #f-rango-info{display:none!important;}
+  .cot-aviso{display:none;font-size:12px;color:var(--text2);background:var(--surface2);border:1px dashed var(--border);border-radius:8px;padding:8px 12px;margin-bottom:12px;}
+  #modal-factura.modo-cot .cot-aviso{display:block;}
+  .cot-filtro{background:var(--surface);border:1px solid var(--border);border-radius:8px;padding:9px 12px;color:var(--text);font-family:Inter;font-size:13px;outline:none;width:auto;}
+  .cot-fac{font-size:10.5px;color:var(--text3);margin-top:3px;white-space:nowrap;}
+  .cot-acc{flex-wrap:nowrap;align-items:center;}
+  .cot-acc .ic{width:30px;height:28px;padding:0;display:inline-grid;place-items:center;}
+  .cot-acc .ic svg{width:15px;height:15px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round;}
   .f-rango{font-size:11.5px;color:var(--text3);margin-top:5px;min-height:14px;}
   .f-rango.bajo{color:var(--yellow);font-weight:600;}
   .f-rango.agotado{color:var(--red);font-weight:700;}
@@ -899,6 +909,7 @@ html[data-theme=light] .marca-molina .logo-m.claro{display:block}
     <div class="nav-section">Principal</div>
     <div class="nav-item active" onclick="showSection('dashboard',this)"><span class="nav-icon">📊</span> Inicio</div>
     <div class="nav-item" onclick="showSection('facturas',this)"><span class="nav-icon">🧾</span> Facturas</div>
+    <div class="nav-item" onclick="showSection('cotizaciones',this)"><span class="nav-icon">📋</span> Cotizaciones</div>
     <div class="nav-item" onclick="showSection('inventario',this)"><span class="nav-icon">📦</span> Inventario</div>
     <div class="nav-item" onclick="showSection('clientes',this)"><span class="nav-icon">👥</span> Clientes</div>
     <div class="nav-item" onclick="showSection('cpc',this)"><span class="nav-icon">💳</span> Cuentas por Cobrar</div>
@@ -1015,6 +1026,33 @@ html[data-theme=light] .marca-molina .logo-m.claro{display:block}
         <div id="fact-cli-resumen" style="font-size:12px;color:var(--text3);"></div>
       </div>
       <div id="fact-cli-content" style="margin-top:4px;"></div>
+    </div>
+  </div>
+
+  <!-- ===== COTIZACIONES ===== -->
+  <div id="sec-cotizaciones" class="section">
+    <div class="topbar">
+      <div><div class="page-title">Cotizaciones</div><div class="page-sub">Proformas sin valor fiscal · se convierten en factura con un clic</div></div>
+      <div class="btn-group">
+        <button class="btn btn-primary" onclick="abrirCotizacion()">+ Nueva cotización</button>
+      </div>
+    </div>
+    <div class="cards-row" id="cot-cards"></div>
+    <div class="search-bar">
+      <input class="search-input" id="search-cot" placeholder="Buscar por N° o cliente…" oninput="renderCotizaciones()">
+      <select id="filter-cot" onchange="renderCotizaciones()" class="cot-filtro">
+        <option value="">Todas</option>
+        <option value="vigente">Vigentes</option>
+        <option value="vencida">Vencidas</option>
+        <option value="facturada">Facturadas</option>
+        <option value="anulada">Anuladas</option>
+      </select>
+    </div>
+    <div class="table-wrap">
+      <table>
+        <thead><tr><th>N° cotización</th><th>Fecha</th><th>Cliente</th><th>Válida hasta</th><th style="text-align:right;">Total</th><th>Estado</th><th>Acciones</th></tr></thead>
+        <tbody id="tabla-cot"></tbody>
+      </table>
     </div>
   </div>
 
@@ -1655,9 +1693,9 @@ html[data-theme=light] .marca-molina .logo-m.claro{display:block}
         <label>Fecha Emisión</label>
         <input type="date" id="f-fecha">
       </div>
-      <div class="form-group" style="visibility:hidden;">
-        <!-- espacio reservado -->
-        <label>&nbsp;</label><input type="text" style="opacity:0;pointer-events:none;">
+      <div class="form-group" id="f-valida-wrap">
+        <label>Válida hasta</label>
+        <input type="date" id="f-valida">
       </div>
       <div class="form-group" style="grid-column:1/-1;">
         <label>Cliente <span class="lbl-ayuda">— escribe el nombre o elige uno registrado</span></label>
@@ -1669,6 +1707,7 @@ html[data-theme=light] .marca-molina .logo-m.claro{display:block}
         <input type="hidden" id="f-cliente" value="">
       </div>
     </div>
+    <div class="cot-aviso">La cotización no usa correlativo del SAR ni descuenta inventario. Cuando el cliente acepte, conviértela en factura desde Cotizaciones.</div>
     <div style="background:var(--surface2);border:1px solid var(--border);border-radius:8px;padding:10px 14px;margin-bottom:12px;font-size:11px;color:var(--text3);font-family:Inter;" id="f-datos-cliente">Sin cliente: se emite a Consumidor Final.</div>
     <div class="exo-box fila-fiscal" id="f-exo">
       <label class="exo-chk"><input type="checkbox" id="f-exonerada" onchange="toggleExonerada(this.checked)"> Venta exonerada de ISV <span>(el comprador presenta orden de compra exenta)</span></label>
@@ -1707,8 +1746,8 @@ html[data-theme=light] .marca-molina .logo-m.claro{display:block}
     </div>
 
     <!-- ESTADO Y MÉTODO DE PAGO — al final, después de totales -->
-    <div class="divider" style="margin-top:16px;"></div>
-    <div style="display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-bottom:12px;">
+    <div class="divider solo-factura" style="margin-top:16px;"></div>
+    <div class="solo-factura" style="display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-bottom:12px;">
       <div class="form-group">
         <label>Estado de la Factura</label>
         <select id="f-estado" onchange="toggleMetodoPago(this.value)">
@@ -1746,7 +1785,7 @@ html[data-theme=light] .marca-molina .logo-m.claro{display:block}
     </div>
     <div class="modal-footer">
       <button class="btn btn-ghost" onclick="closeModal('modal-factura')">Cancelar</button>
-      <button class="btn btn-primary" onclick="guardarFactura()">Guardar Factura</button>
+      <button class="btn btn-primary" id="f-guardar" onclick="guardarDocModal()">Guardar factura</button>
     </div>
   </div>
 </div>
@@ -2109,6 +2148,7 @@ const DEFAULT_DATA = {
     nextMovId: 1
   },
   historialArqueos: [],
+  cotizaciones: [],
   seguridad: {
     pin: '1234',
     adminPass: 'admin1234'
@@ -2219,6 +2259,7 @@ function showSection(id, el){
   if(el) el.classList.add('active');
   if(id==='dashboard')  renderDashboard();
   if(id==='facturas')   renderFacturas();
+  if(id==='cotizaciones') renderCotizaciones();
   if(id==='inventario') renderInventario();
   if(id==='clientes')   renderClientes();
   if(id==='cpc')        renderCPC();
@@ -2234,7 +2275,12 @@ function showSection(id, el){
 // ============================================================
 function openModal(id){
   document.getElementById(id).classList.add('open');
-  if(id==='modal-factura')   initFacturaModal();
+  if(id==='modal-factura'){
+    window.modoCot=!!window._abrirComoCot; window._abrirComoCot=false;
+    window._cotOrigen=window._convertirDesde||null; window._convertirDesde=null;
+    initFacturaModal();
+    ajustarModoCot();
+  }
   if(id==='modal-producto' && !editingProd) initModalProducto();
   if(id==='modal-movimiento') initModalMovimiento();
 }
@@ -2507,6 +2553,232 @@ function initFacturaModal(){
   scan.onkeydown=e=>{ if(e.key==='Enter'){ e.preventDefault(); const v=scan.value.trim(); if(v && agregarPorCodigo(v)) scan.value=''; } };
   if(!('ontouchstart' in window)) setTimeout(()=>scan.focus(),150);
   renderInvoiceRows();
+}
+
+/* ======================= COTIZACIONES ======================= */
+const DIAS_VALIDEZ_COT=15;
+function hoyISO(){ const d=new Date(); return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0'); }
+function sumarDias(iso,n){ const d=new Date(iso+'T12:00:00'); d.setDate(d.getDate()+n); return d.toISOString().slice(0,10); }
+function fechaCorta(iso){ const p=String(iso||'').split('-'); return p.length===3?p[2]+'/'+p[1]+'/'+p[0]:(iso||'—'); }
+function siguienteNumeroCot(){ const m=(data.cotizaciones||[]).reduce((x,c)=>Math.max(x,parseInt(c.seq)||0),0); return 'COT-'+String(m+1).padStart(6,'0'); }
+function totalesCot(c){
+  const r={bruto:0,desc:0,sub:0,isv15:0,isv18:0,exento:0,total:0}, f3=c.terceraEdad?0.75:1;
+  (c.items||[]).forEach(it=>{
+    const q=Number(it.qty)||0, base=Number(it.precio)||0, pn=base*(1-(Number(it.desc)||0)/100)*f3, neto=q*pn;
+    const tasa=c.exonerada?0:(parseInt(it.isv)||0);
+    r.bruto+=q*base; r.desc+=q*(base-pn); r.sub+=neto;
+    if(tasa===18) r.isv18+=neto*0.18; else if(tasa===15) r.isv15+=neto*0.15; else r.exento+=neto;
+  });
+  r.total=r.sub+r.isv15+r.isv18; return r;
+}
+function estadoCot(c){
+  if(c.estado==='facturada'||c.estado==='anulada') return c.estado;
+  return (c.validaHasta && c.validaHasta<hoyISO()) ? 'vencida' : 'vigente';
+}
+function badgeCot(e){
+  const m={vigente:['badge-blue','Vigente'],vencida:['badge-yellow','Vencida'],facturada:['badge-green','Facturada'],anulada:['badge-red','Anulada']}[e]||['badge-blue',e];
+  return `<span class="badge ${m[0]}">${m[1]}</span>`;
+}
+function ajustarModoCot(){
+  const modal=document.getElementById('modal-factura'), cot=!!window.modoCot;
+  modal.classList.toggle('modo-cot',cot);
+  const btn=document.getElementById('f-guardar');
+  if(!cot){ if(btn) btn.textContent='Guardar factura'; return; }
+  const ed=window._cotEditar?(data.cotizaciones||[]).find(c=>c.id===window._cotEditar):null;
+  document.getElementById('f-titulo').textContent=ed?'Editar cotización '+ed.numero:'Nueva cotización';
+  document.getElementById('f-numero-label').textContent='N° Cotización';
+  document.getElementById('f-numero').value=ed?ed.numero:siguienteNumeroCot();
+  document.getElementById('f-fecha').value=ed?ed.fecha:hoyISO();
+  document.getElementById('f-valida').value=ed?ed.validaHasta:sumarDias(hoyISO(),DIAS_VALIDEZ_COT);
+  if(btn) btn.textContent=ed?'Guardar cambios':'Guardar cotización';
+  if(ed) cargarDocEnModal(ed);
+}
+// Pasa cliente, productos y descuentos de una cotización al formulario
+function cargarDocEnModal(c){
+  const hid=document.getElementById('f-cliente'), txt=document.getElementById('f-cliente-txt'), rtnIn=document.getElementById('f-cliente-rtn');
+  const reg=c.clienteId?data.clientes.find(x=>x.id===c.clienteId):null;
+  if(reg){ txt.value=reg.nombre; }
+  else { hid.value=''; txt.value=(c.clienteNombre&&c.clienteNombre!=='Consumidor Final')?c.clienteNombre:''; rtnIn.value=c.clienteRtn||''; }
+  elegirClienteFactura();
+  if(c.exonerada && !clienteExento && !modoInterno()) toggleExonerada(true);
+  invoiceItems=(c.items||[]).map(it=>({prodId:String(it.prodId),qty:Number(it.qty)||1,precio:Number(it.precio)||0,desc:Number(it.desc)||0,isv:modoInterno()?0:(parseInt(it.isv)||0)}));
+  if(!invoiceItems.length) invoiceItems=[{prodId:'',qty:1,precio:0,isv:modoInterno()?0:15}];
+  if(!!c.terceraEdad!==!!terceraEdadActivo) toggleTerceraEdad();
+  document.getElementById('f-obs').value=c.obs||'';
+  renderInvoiceRows();
+}
+function guardarDocModal(){
+  if(window.modoCot) return guardarCotizacion();
+  const origen=window._cotOrigen, antes=data.facturas.length;
+  const r=guardarFactura();
+  if(origen && data.facturas.length>antes){
+    const c=(data.cotizaciones||[]).find(x=>x.id===origen), f=data.facturas[0];
+    if(c && f){ c.estado='facturada'; c.facturaId=f.id; c.facturaNumero=f.numero; saveData(); }
+    window._cotOrigen=null;
+    if(document.getElementById('sec-cotizaciones').classList.contains('active')) renderCotizaciones();
+  }
+  return r;
+}
+function abrirCotizacion(id){
+  const c=id?(data.cotizaciones||[]).find(x=>x.id===id):null;
+  if(c && estadoCot(c)!=='vigente' && estadoCot(c)!=='vencida'){ toast('Esta cotización ya no se puede editar','error'); return; }
+  window._cotEditar=c?c.id:null; window._abrirComoCot=true;
+  openModal('modal-factura');
+}
+function guardarCotizacion(){
+  if(!data.cotizaciones) data.cotizaciones=[];
+  const cliId=parseInt(document.getElementById('f-cliente').value)||0;
+  const cliNombre=cliId?'':(document.getElementById('f-cliente-txt').value.trim()||'Consumidor Final');
+  const cliRtn=cliId?'':document.getElementById('f-cliente-rtn').value.trim();
+  if(cliRtn && !/^\d{13,14}$/.test(cliRtn)){ toast('El RTN debe tener 13 dígitos (persona) o 14 (empresa)','error'); return; }
+  const items=invoiceItems.filter(it=>it.prodId);
+  if(!items.length){ toast('Agrega al menos un producto a la cotización','error'); return; }
+  const fecha=document.getElementById('f-fecha').value||hoyISO();
+  const valida=document.getElementById('f-valida').value;
+  if(!valida){ toast('Escribe hasta qué fecha es válida la cotización','error'); return; }
+  if(valida<fecha){ toast('La fecha de validez no puede ser anterior a la fecha de la cotización','error'); return; }
+  const doc={
+    fecha, validaHasta:valida, clienteId:cliId, clienteNombre:cliNombre, clienteRtn:cliRtn,
+    terceraEdad:!!terceraEdadActivo, exonerada:!!clienteExento && !modoInterno(),
+    items:items.map(it=>{ const p=getProducto(parseInt(it.prodId)); return {prodId:parseInt(it.prodId),nombre:p.nombre,codigo:p.codigo||'',qty:Number(it.qty)||0,precio:Number(it.precio)||0,desc:Number(it.desc)||0,isv:modoInterno()?0:(parseInt(it.isv)||0)}; }),
+    obs:document.getElementById('f-obs').value.trim()
+  };
+  doc.total=Math.round(totalesCot(doc).total*100)/100;
+  let c=window._cotEditar?data.cotizaciones.find(x=>x.id===window._cotEditar):null;
+  if(c){ Object.assign(c,doc); }
+  else {
+    const num=siguienteNumeroCot();
+    c=Object.assign({id:(window.SF&&SF.nuevoId)?SF.nuevoId('cotizaciones'):Date.now(), numero:num, seq:parseInt(num.slice(4)), estado:'pendiente', facturaId:'', facturaNumero:''},doc);
+    data.cotizaciones.unshift(c);
+  }
+  window._cotEditar=null;
+  saveData();
+  closeModal('modal-factura');
+  renderCotizaciones();
+  toast('Cotización guardada: '+c.numero);
+}
+async function convertirCotizacion(id){
+  const c=(data.cotizaciones||[]).find(x=>x.id===id); if(!c) return;
+  const e=estadoCot(c);
+  if(e==='facturada'){ toast('Esta cotización ya se facturó ('+c.facturaNumero+')','error'); return; }
+  if(e==='anulada'){ toast('La cotización está anulada','error'); return; }
+  if(e==='vencida' && !(await SFD.confirmar(`La cotización ${c.numero} venció el ${fechaCorta(c.validaHasta)}. Se facturará con los precios cotizados; puedes cambiarlos antes de guardar.`,{titulo:'Cotización vencida',si:'Continuar'}))) return;
+  if(!turnoAbierto()){ toast('Debes abrir un turno de caja antes de facturar','error'); abrirAperturaTurno(); return; }
+  window._convertirDesde=c.id;
+  openModal('modal-factura');
+  cargarDocEnModal(c);
+  document.getElementById('f-obs').value=(c.obs?c.obs+' · ':'')+'Según cotización '+c.numero;
+  toast('Revisa la forma de pago y guarda la factura');
+}
+async function anularCotizacion(id){
+  const c=(data.cotizaciones||[]).find(x=>x.id===id); if(!c) return;
+  if(!(await SFD.confirmar(`¿Anular la cotización ${c.numero}? Ya no se podrá convertir en factura.`,{titulo:'Anular cotización',si:'Anular',peligro:true}))) return;
+  c.estado='anulada'; saveData(); renderCotizaciones(); toast('Cotización '+c.numero+' anulada');
+}
+const ICO_COT={
+  imp:'<svg viewBox="0 0 24 24"><path d="M6 9V2h12v7"/><path d="M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2"/><rect x="6" y="14" width="12" height="8"/></svg>',
+  wa:'<svg viewBox="0 0 24 24"><path d="M3 21l1.7-5A8.5 8.5 0 1 1 8 19.3Z"/><path d="M9 10c.5 2 2 3.5 4 4l1.2-1.2 2 1-.5 1.7c-3 .3-7-3.7-6.7-6.7l1.7-.5 1 2Z"/></svg>',
+  ed:'<svg viewBox="0 0 24 24"><path d="M12 20h9"/><path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4Z"/></svg>',
+  x:'<svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="m9 9 6 6M15 9l-6 6"/></svg>'
+};
+function renderCotizaciones(){
+  const tb=document.getElementById('tabla-cot'); if(!tb) return;
+  const lista=data.cotizaciones||[];
+  const q=(document.getElementById('search-cot').value||'').toLowerCase(), fe=document.getElementById('filter-cot').value;
+  const vig=lista.filter(c=>estadoCot(c)==='vigente'), fac=lista.filter(c=>c.estado==='facturada'), ven=lista.filter(c=>estadoCot(c)==='vencida');
+  const base=lista.filter(c=>c.estado!=='anulada').length;
+  document.getElementById('cot-cards').innerHTML=`
+    <div class="card c-teal"><div class="card-label">Vigentes</div><div class="card-value">${vig.length}</div><div class="card-delta">${L(vig.reduce((s,c)=>s+(Number(c.total)||0),0))} por cerrar</div></div>
+    <div class="card c-green"><div class="card-label">Convertidas en factura</div><div class="card-value">${fac.length}</div><div class="card-delta">${base?Math.round(fac.length/base*100):0}% de las cotizaciones</div></div>
+    <div class="card c-gold"><div class="card-label">Vencidas sin facturar</div><div class="card-value">${ven.length}</div><div class="card-delta">Dales seguimiento</div></div>`;
+  const filas=lista.filter(c=>{ const cli=cliDoc(c).nombre.toLowerCase(); return (String(c.numero).toLowerCase().includes(q)||cli.includes(q)) && (!fe||estadoCot(c)===fe); })
+    .sort((a,b)=>(parseInt(b.seq)||0)-(parseInt(a.seq)||0)||b.id-a.id);
+  const E=x=>String(x==null?'':x).replace(/&/g,'&amp;').replace(/</g,'&lt;');
+  tb.innerHTML=filas.length?filas.map(c=>{
+    const e=estadoCot(c), abierta=e==='vigente'||e==='vencida', cli=cliDoc(c);
+    return `<tr>
+      <td><b style="font-size:12px;">${E(c.numero)}</b></td>
+      <td style="font-size:12px;color:var(--text3);">${fechaCorta(c.fecha)}</td>
+      <td>${E(cli.nombre)}</td>
+      <td style="font-size:12px;${e==='vencida'?'color:var(--yellow);font-weight:600;':'color:var(--text3);'}">${fechaCorta(c.validaHasta)}</td>
+      <td style="text-align:right;font-weight:700;white-space:nowrap;">${L(Number(c.total)||totalesCot(c).total)}</td>
+      <td>${badgeCot(e)}${e==='facturada'&&c.facturaNumero?`<div class="cot-fac">${E(c.facturaNumero)}</div>`:''}</td>
+      <td><div class="action-row cot-acc">
+        ${abierta?`<button class="btn btn-green btn-xs" onclick="convertirCotizacion(${c.id})">Facturar</button>`:''}
+        <button class="btn btn-ghost btn-xs ic" title="Imprimir o guardar PDF" onclick="imprimirCotizacion(${c.id})">${ICO_COT.imp}</button>
+        <button class="btn btn-ghost btn-xs ic" title="Enviar por WhatsApp" onclick="enviarCotizacionWhatsApp(${c.id})">${ICO_COT.wa}</button>
+        ${abierta?`<button class="btn btn-ghost btn-xs ic" title="Editar" onclick="abrirCotizacion(${c.id})">${ICO_COT.ed}</button>
+        <button class="btn btn-danger btn-xs ic" title="Anular" onclick="anularCotizacion(${c.id})">${ICO_COT.x}</button>`:''}
+      </div></td></tr>`;
+  }).join(''):`<tr><td colspan="7"><div class="empty-state"><p>${lista.length?'No hay cotizaciones con ese filtro':'Todavía no hay cotizaciones. Crea la primera con «+ Nueva cotización».'}</p></div></td></tr>`;
+}
+function documentoCotizacion(c){
+  const emp=data.empresa||{}, cli=cliDoc(c), tt=totalesCot(c);
+  const t=x=>String(x==null?'':x).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;');
+  const f3=c.terceraEdad?0.75:1;
+  const filas=(c.items||[]).map(it=>{ const p=data.productos.find(x=>x.id===it.prodId)||{}; const q=Number(it.qty)||0, base=Number(it.precio)||0, pn=base*(1-(Number(it.desc)||0)/100)*f3;
+    return `<tr><td>${q}</td><td>${t(it.codigo||p.codigo||'')}</td><td>${t(it.nombre||p.nombre||'')}</td><td class="n">${L(base)}</td><td class="n">${base>pn?L(q*(base-pn)):'—'}</td><td class="n">${L(q*pn)}</td></tr>`; }).join('');
+  const cliNom=cli.libre&&(!cli.nombre||cli.nombre==='Consumidor Final')?'Consumidor final':t(cli.nombre);
+  const cliRtn=cli.rtn&&cli.rtn!=='—'?t(cli.rtn):'';
+  const linea=(k,v,fz)=>`<tr${fz?' class="fz"':''}><td>${k}</td><td>${v}</td></tr>`;
+  const tot=linea('Subtotal',L(tt.bruto))+(tt.desc>0.004?linea('Descuentos','- '+L(tt.desc)):'')+(tt.isv15?linea('ISV 15%',L(tt.isv15)):'')+(tt.isv18?linea('ISV 18%',L(tt.isv18)):'')+linea('TOTAL',L(tt.total),1);
+  const est=estadoCot(c), sello=est==='anulada'?'<div class="sello">ANULADA</div>':est==='facturada'?'<div class="sello ok">FACTURADA '+t(c.facturaNumero||'')+'</div>':'';
+  return `<!DOCTYPE html><html lang="es"><head><meta charset="utf-8"><title>Cotización ${t(c.numero)}</title><style>
+  @page{size:letter;margin:12mm}html,body{margin:0;background:#fff}*{box-sizing:border-box;-webkit-print-color-adjust:exact;print-color-adjust:exact}
+  .q{font:11.5px/1.45 Arial,Helvetica,sans-serif;color:#111;max-width:190mm;margin:0 auto}
+  .top{display:flex;justify-content:space-between;gap:18px;align-items:flex-start;margin-bottom:14px}
+  .cab{display:flex;gap:12px;align-items:flex-start}.cab img{max-height:70px;max-width:110px;object-fit:contain}
+  h1{font-size:18px;margin:0 0 2px}.nc{font-weight:bold;font-size:12.5px}
+  .tit{border:1.5px solid #111;border-radius:6px;padding:8px 14px;text-align:center;min-width:210px}
+  .tit .t{display:block;font-weight:bold;font-size:17px;letter-spacing:2px}.tit .num{font:bold 13px "Courier New",monospace;margin:3px 0 5px}
+  .cli{display:flex;flex-wrap:wrap;gap:8px 28px;border:1px solid #999;border-radius:6px;padding:8px 10px;margin-bottom:10px}
+  .cli span{display:block;color:#555;font-size:9.5px;text-transform:uppercase;letter-spacing:.4px}
+  table.it{width:100%;border-collapse:collapse}table.it th{background:#eee;text-align:left;padding:6px 8px;font-size:10px;text-transform:uppercase;letter-spacing:.4px;border-bottom:1.5px solid #111}
+  table.it td{padding:6px 8px;border-bottom:1px solid #ddd;vertical-align:top}table.it .n{text-align:right;white-space:nowrap}
+  .bajo{display:flex;justify-content:space-between;gap:20px;margin-top:10px}
+  table.tt{border-collapse:collapse;min-width:250px}table.tt td{padding:2.5px 0}table.tt td:last-child{text-align:right;padding-left:24px;font-family:"Courier New",monospace}
+  table.tt .fz td{font-weight:bold;font-size:14px;border-top:1.5px solid #111;padding-top:5px}
+  .notas{font-size:10.5px;color:#333;max-width:95mm}.notas b{color:#111}
+  .aviso{margin-top:16px;border:1px dashed #888;border-radius:6px;padding:7px 10px;font-size:10px;color:#444}
+  .pie{margin-top:14px;border-top:1px solid #999;padding-top:6px;display:flex;justify-content:space-between;font-size:10px;color:#444}
+  .sello{display:inline-block;margin-top:5px;font-weight:bold;font-size:12px;border:2px solid #b00;color:#b00;padding:2px 8px;letter-spacing:1px}.sello.ok{border-color:#060;color:#060}
+  </style></head><body><div class="q">
+  <div class="top"><div class="cab">${emp.logo?`<img src="${emp.logo}" alt="">`:''}<div><h1>${t(emp.nombre||'')}</h1>
+    ${emp.nombreComercial&&emp.nombreComercial!==emp.nombre?`<div class="nc">${t(emp.nombreComercial)}</div>`:''}
+    <div>RTN: <b>${t(emp.rtn||'—')}</b></div><div>${t(emp.direccion||'')}</div><div>${[emp.tel?'Tel. '+t(emp.tel):'',t(emp.email||'')].filter(Boolean).join(' · ')}</div></div></div>
+    <div class="tit"><span class="t">COTIZACIÓN</span><div class="num">N° ${t(c.numero)}</div>Fecha: <b>${fechaCorta(c.fecha)}</b><br>Válida hasta: <b>${fechaCorta(c.validaHasta)}</b>${sello?'<br>'+sello:''}</div></div>
+  <div class="cli"><div><span>Cliente</span><b>${cliNom}</b></div>${cliRtn?`<div><span>RTN / Identidad</span><b>${cliRtn}</b></div>`:''}${c.exonerada?'<div><span>Condición</span><b>Exonerado de ISV</b></div>':''}${c.terceraEdad?'<div><span>Descuento</span><b>Tercera edad 25%</b></div>':''}</div>
+  <table class="it"><tr><th>Cant.</th><th>Código</th><th>Descripción</th><th class="n">Precio unit.</th><th class="n">Descuento</th><th class="n">Total</th></tr>${filas}</table>
+  <div class="bajo"><div class="notas">Son: <i>${numeroALetras(tt.total)}</i>${c.obs?'<br><br><b>Notas:</b> '+t(c.obs):''}</div><table class="tt">${tot}</table></div>
+  <div class="aviso">Este documento es una cotización y no tiene valor fiscal. Precios válidos hasta la fecha indicada y sujetos a disponibilidad de inventario.</div>
+  <div class="pie"><span>Elaborada por: ${t(c.usuario||((window.SF&&SF.sesion)||{}).usuario||'—')}</span><span>Generada con SarFact-VM</span></div>
+  </div></body></html>`;
+}
+function imprimirCotizacion(id){
+  const c=(data.cotizaciones||[]).find(x=>x.id===id); if(!c) return;
+  imprimirDocumento(documentoCotizacion(c),'carta');
+}
+async function enviarCotizacionWhatsApp(id){
+  const c=(data.cotizaciones||[]).find(x=>x.id===id); if(!c) return;
+  const cli=cliDoc(c), emp=data.empresa||{};
+  const saludo=(!cli.nombre||cli.nombre==='Consumidor Final')?'Hola':'Hola '+(cli.tipo==='natural'?String(cli.nombre).split(/\s+/)[0]:cli.nombre);
+  const texto=`${saludo}, le compartimos la cotización N° ${c.numero} por ${L(Number(c.total)||totalesCot(c).total)}, válida hasta el ${fechaCorta(c.validaHasta)}. Quedamos atentos a su confirmación.\n— ${emp.nombreComercial||emp.nombre||''}`;
+  toast('Preparando el PDF…','info');
+  let blob; try{ blob=await pdfDeDocumento(documentoCotizacion(c),'Cotización '+c.numero); }catch(e){ toast('No se pudo crear el PDF ('+e.message+')','error'); return; }
+  const nombre='Cotizacion-'+String(c.numero).replace(/[^\w-]/g,'')+'.pdf', archivo=new File([blob],nombre,{type:'application/pdf'});
+  if(navigator.canShare && navigator.canShare({files:[archivo]})){
+    try{ await navigator.share({files:[archivo],text:texto,title:nombre}); return; }
+    catch(e){ if(e && e.name==='AbortError') return; }
+  }
+  bajarArchivo(blob,nombre);
+  let tel=(data.clientes.find(x=>x.id===c.clienteId)||{}).tel||'';
+  if(!tel){
+    tel=await SFD.pedir('Escribe el WhatsApp del cliente, o déjalo vacío para elegir el contacto dentro de WhatsApp.',{titulo:'Enviar cotización',placeholder:'Ej.: 9999-9999',requerido:false,si:'Abrir WhatsApp',icono:'info'});
+    if(tel===null) return;
+  }
+  let dig=String(tel).replace(/\D/g,''); if(dig.length===8) dig='504'+dig;
+  window.open('https://wa.me/'+dig+'?text='+encodeURIComponent(texto),'_blank');
+  SFD.aviso('El PDF «'+nombre+'» se descargó en tu computadora. En el chat de WhatsApp que se abrió, toca el clip y adjúntalo antes de enviar.',{titulo:'Adjunta el PDF',icono:'info'});
 }
 
 function escAttr(v){ return String(v==null?'':v).replace(/&/g,'&amp;').replace(/"/g,'&quot;').replace(/</g,'&lt;'); }
@@ -2919,7 +3191,7 @@ function guardarFactura(){
   closeModal('modal-factura');
   renderFacturas();
   renderDashboard();
-  toast('✅ '+(f.tipoDoc==='recibo'?'Recibo':'Factura')+' guardado: '+f.numero+(f.estado==='credito'?' — Registrado en Cuentas por Cobrar':''));
+  toast('✅ '+(f.tipoDoc==='recibo'?'Recibo guardado: ':'Factura guardada: ')+f.numero+(f.estado==='credito'?' — Registrado en Cuentas por Cobrar':''));
 }
 
 async function anularFactura(id){
@@ -4983,12 +5255,15 @@ function cargarLibsPDF(){
   return _libsPDF;
 }
 async function pdfFactura(f){
+  return pdfDeDocumento(documentoFactura(f,'carta'), (f.tipoDoc==='recibo'?'Recibo ':'Factura ')+f.numero);
+}
+async function pdfDeDocumento(html, titulo){
   await cargarLibsPDF();
   const ifr=document.createElement('iframe');
   ifr.style.cssText='position:fixed;left:-10000px;top:0;width:816px;height:1056px;border:0;background:#fff';
   document.body.appendChild(ifr);
   try{
-    const d=ifr.contentDocument; d.open(); d.write(documentoFactura(f,'carta')); d.close();
+    const d=ifr.contentDocument; d.open(); d.write(html); d.close();
     d.body.style.padding='44px';
     await Promise.all([...d.images].map(i=>i.complete?null:new Promise(r=>{ i.onload=i.onerror=r; })));
     await new Promise(r=>setTimeout(r,120));
@@ -4998,7 +5273,7 @@ async function pdfFactura(f){
     const alto=lienzo.height*W/lienzo.width, img=lienzo.toDataURL('image/jpeg',0.92);
     let y=0; pdf.addImage(img,'JPEG',0,y,W,alto);
     for(let resto=alto-H; resto>1; resto-=H){ y-=H; pdf.addPage(); pdf.addImage(img,'JPEG',0,y,W,alto); }
-    pdf.setProperties({title:(f.tipoDoc==='recibo'?'Recibo ':'Factura ')+f.numero, creator:'SarFact-VM'});
+    pdf.setProperties({title:titulo, creator:'SarFact-VM'});
     return pdf.output('blob');
   } finally { ifr.remove(); }
 }
@@ -5903,6 +6178,7 @@ async function borrarTodoConPin(){
       movimientos:[], nextMovId:1
     },
     historialArqueos:[],
+    cotizaciones:[],
     seguridad:{ pin: getPIN(), adminPass: getAdminPass() }
   };
 
