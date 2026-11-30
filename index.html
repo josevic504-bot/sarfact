@@ -371,6 +371,25 @@
     background:var(--surface2);
   }
   .table-title { font-size:14px; font-weight:700; font-family:'Inter'; }
+  .lv-barra{display:flex;flex-wrap:wrap;align-items:center;gap:10px;padding:12px 0 16px;}
+  .lv-barra select{width:auto;min-width:150px;padding:8px 12px;border-radius:8px;border:1px solid var(--border);background:var(--surface);color:var(--text);font-family:Inter;font-size:13px;}
+  .lv-esp{flex:1;}
+  .lv-res{display:grid;grid-template-columns:1fr 1fr;gap:18px;margin-bottom:18px;}
+  .lv-caja{background:var(--surface);border:1px solid var(--border);border-radius:var(--radius);padding:16px 20px;}
+  .lv-caja h3{font-size:14px;font-weight:700;margin:0 0 10px;}
+  .lv-caja .fila{display:flex;justify-content:space-between;padding:7px 0;border-bottom:1px solid var(--border);font-size:13px;color:var(--text2);}
+  .lv-caja .fila b{color:var(--text);font-weight:600;}
+  .lv-caja .fila.tot{border-bottom:0;padding-top:10px;font-size:14px;}
+  .lv-caja .fila.tot b,.lv-caja .fila.tot span{color:var(--text);font-weight:800;}
+  .lv-caja .nota{font-size:12.5px;color:var(--text2);margin-top:8px;line-height:1.5;}
+  .lv-tabla{overflow-x:auto;}
+  .lv-tabla table{min-width:1060px;}
+  .lv-tabla th,.lv-tabla td{padding:9px 10px;font-size:12.5px;}
+  .lv-tabla td:first-child{font-weight:500;}
+  .lv-tabla td.n,.lv-tabla th.n{text-align:right;white-space:nowrap;}
+  .lv-tabla tr.anul td{color:var(--text3);}
+  .lv-tabla tfoot td{padding:12px 10px;font-weight:800;border-top:2px solid var(--border);background:var(--surface2);}
+  @media (max-width:760px){.lv-res{grid-template-columns:1fr;}}
   table { width:100%; border-collapse:collapse; }
   thead th {
     padding:10px 16px;
@@ -1213,8 +1232,9 @@ html[data-theme=light] .marca-molina .logo-m.claro{display:block}
     </div>
 
     <div class="tab-row">
-      <div class="tab active" onclick="switchReportTab('general',this)">📈 Resumen General</div>
-      <div class="tab" onclick="switchReportTab('dia',this)">📅 Reporte del Día</div>
+      <div class="tab active" onclick="switchReportTab('general',this)">Resumen general</div>
+      <div class="tab" onclick="switchReportTab('dia',this)">Reporte del día</div>
+      <div class="tab" onclick="switchReportTab('libro',this)">Libro de ventas</div>
     </div>
 
     <!-- TAB: GENERAL -->
@@ -1237,6 +1257,18 @@ html[data-theme=light] .marca-molina .logo-m.claro{display:block}
         <button class="btn btn-ghost btn-sm" onclick="imprimirReporteDia()">Imprimir</button>
       </div>
       <div id="reporte-dia-content"></div>
+    </div>
+
+    <!-- TAB: LIBRO DE VENTAS -->
+    <div id="rep-tab-libro" class="tab-panel">
+      <div class="lv-barra">
+        <select id="lv-mes" onchange="renderLibroVentas()"></select>
+        <select id="lv-anio" onchange="renderLibroVentas()"></select>
+        <span class="lv-esp"></span>
+        <button class="btn btn-gold btn-sm" onclick="exportarLibroVentasExcel()">Descargar Excel</button>
+        <button class="btn btn-ghost btn-sm" onclick="imprimirLibroVentas()">Imprimir / PDF</button>
+      </div>
+      <div id="libro-ventas-content"></div>
     </div>
   </div>
 
@@ -4003,12 +4035,147 @@ function switchReportTab(tab, el){
   if(el) el.classList.add('active');
   document.getElementById('rep-tab-general').classList.toggle('active', tab==='general');
   document.getElementById('rep-tab-dia').classList.toggle('active',     tab==='dia');
+  document.getElementById('rep-tab-libro').classList.toggle('active',   tab==='libro');
   if(tab==='general') renderReportes();
+  if(tab==='libro') renderLibroVentas();
   if(tab==='dia'){
     const fi=document.getElementById('rep-dia-fecha');
     if(!fi.value) fi.value=today();
     renderReporteDia();
   }
+}
+
+/* ---------- Libro de ventas mensual ---------- */
+// Desglose fiscal de una factura (mismo cálculo que la factura impresa)
+function desgloseFactura(f){
+  const exentoCli=!!f.clienteExentoSnap;
+  const r={bruto:0,desc:0,grav15:0,grav18:0,exento:0,exonerado:0,isv15:0,isv18:0,total:0};
+  (f.items||[]).forEach(it=>{
+    const base=Number(it.precioOriginal||it.precio||0), pu=Number(it.precio||0), q=Number(it.qty||0), neto=q*pu;
+    r.bruto+=q*base; r.desc+=q*(base-pu);
+    const tasa=parseInt(it.isv)||0;
+    const tasaBase=parseInt(it.isvOriginal!==undefined?it.isvOriginal:(exentoCli?15:it.isv))||0;
+    if(exentoCli){ if(tasaBase>0) r.exonerado+=neto; else r.exento+=neto; }
+    else if(tasa===0) r.exento+=neto; else if(tasa===18){ r.grav18+=neto; r.isv18+=neto*0.18; } else { r.grav15+=neto; r.isv15+=neto*0.15; }
+  });
+  if(exentoCli){ r.isv15=0; r.isv18=0; }
+  r.total=r.grav15+r.grav18+r.exento+r.exonerado+r.isv15+r.isv18;
+  return r;
+}
+const LV_MESES=['Enero','Febrero','Marzo','Abril','Mayo','Junio','Julio','Agosto','Septiembre','Octubre','Noviembre','Diciembre'];
+function datosLibroVentas(){
+  const ms=document.getElementById('lv-mes'), as=document.getElementById('lv-anio');
+  const hoy=new Date();
+  if(ms && !ms.options.length){
+    ms.innerHTML=LV_MESES.map((m,i)=>`<option value="${i+1}">${m}</option>`).join('');
+    ms.value=String(hoy.getMonth()+1);
+    const anios=new Set([hoy.getFullYear()]);
+    data.facturas.forEach(f=>{ const a=parseInt(String(f.fecha||'').slice(0,4)); if(a>2000) anios.add(a); });
+    as.innerHTML=[...anios].sort((a,b)=>b-a).map(a=>`<option value="${a}">${a}</option>`).join('');
+    as.value=String(hoy.getFullYear());
+  }
+  const mes=parseInt(ms?ms.value:hoy.getMonth()+1), anio=parseInt(as?as.value:hoy.getFullYear());
+  const pref=anio+'-'+String(mes).padStart(2,'0');
+  const esFiscal=f=>f.tipoDoc!=='recibo' && !String(f.numero||'').startsWith('REC-');
+  const lista=data.facturas.filter(f=>esFiscal(f) && String(f.fecha||'').slice(0,7)===pref)
+    .sort((a,b)=>String(a.numero).localeCompare(String(b.numero)));
+  const cero={bruto:0,desc:0,grav15:0,grav18:0,exento:0,exonerado:0,isv15:0,isv18:0,total:0};
+  const tot={...cero}; let validas=0, anuladas=0;
+  const filas=lista.map(f=>{
+    const anul=f.estado==='cancelada';
+    const d=anul?{...cero}:desgloseFactura(f);
+    if(anul) anuladas++; else { validas++; Object.keys(tot).forEach(k=>tot[k]+=d[k]); }
+    const cli=cliDoc(f);
+    return {f, d, anul, cliente:anul?'ANULADA':(cli.libre&&(!cli.nombre||cli.nombre==='Consumidor Final')?'Consumidor final':cli.nombre), rtn:anul?'':(cli.rtn&&cli.rtn!=='—'?cli.rtn:'')};
+  });
+  return {mes, anio, titulo:LV_MESES[mes-1]+' '+anio, filas, tot, validas, anuladas};
+}
+function renderLibroVentas(){
+  const el=document.getElementById('libro-ventas-content'); if(!el) return;
+  const D=datosLibroVentas(), t=D.tot;
+  const fFecha=x=>{ const p=String(x||'').split('-'); return p.length===3?p[2]+'/'+p[1]+'/'+p[0]:x; };
+  const E=x=>String(x==null?'':x).replace(/&/g,'&amp;').replace(/</g,'&lt;');
+  const aviso = modoInterno() ? `<div class="info-box" style="margin-bottom:16px;">La empresa está en modo <b>sin SAR</b>. El libro de ventas solo incluye facturas fiscales; los recibos internos no aparecen aquí.</div>` : '';
+  const isvTot=t.isv15+t.isv18;
+  el.innerHTML = aviso + `
+    <div class="cards-row">
+      <div class="card c-teal"><div class="card-label">Ventas del mes</div><div class="card-value">${L(t.total)}</div><div class="card-delta">Total facturado con ISV</div></div>
+      <div class="card c-gold"><div class="card-label">ISV a declarar</div><div class="card-value">${L(isvTot)}</div><div class="card-delta">15% + 18%</div></div>
+      <div class="card c-green"><div class="card-label">Exento y exonerado</div><div class="card-value">${L(t.exento+t.exonerado)}</div><div class="card-delta">Ventas sin ISV</div></div>
+      <div class="card c-red"><div class="card-label">Facturas emitidas</div><div class="card-value">${D.validas+D.anuladas}</div><div class="card-delta">${D.validas} válidas · ${D.anuladas} anuladas</div></div>
+    </div>
+    <div class="lv-res">
+      <div class="lv-caja"><h3>Resumen para declarar el ISV · ${D.titulo}</h3>
+        <div class="fila"><span>Ventas gravadas 15%</span><b>${L(t.grav15)}</b></div>
+        <div class="fila"><span>ISV 15%</span><b>${L(t.isv15)}</b></div>
+        <div class="fila"><span>Ventas gravadas 18%</span><b>${L(t.grav18)}</b></div>
+        <div class="fila"><span>ISV 18%</span><b>${L(t.isv18)}</b></div>
+        <div class="fila"><span>Ventas exentas</span><b>${L(t.exento)}</b></div>
+        <div class="fila"><span>Ventas exoneradas</span><b>${L(t.exonerado)}</b></div>
+        <div class="fila tot"><span>Total ISV del mes</span><b>${L(isvTot)}</b></div>
+      </div>
+      <div class="lv-caja"><h3>Cómo se arma este libro</h3>
+        <div class="nota">Incluye todas las facturas emitidas en el mes, pagadas y al crédito, ordenadas por número. Las anuladas aparecen con valor cero para que el correlativo quede completo.<br><br>Los montos ya descuentan los descuentos y rebajas, por ejemplo el de tercera edad.<br><br>Entrégalo a tu contador para tu declaración mensual. Él confirma los valores antes de presentarla al SAR.</div>
+      </div>
+    </div>
+    <div class="table-wrap lv-tabla">
+      <div class="table-header"><span class="table-title">Detalle de facturas · ${D.titulo}</span><span style="font-size:12px;color:var(--text3);">${D.filas.length} documento${D.filas.length===1?'':'s'}</span></div>
+      <table><thead><tr><th>Fecha</th><th>N° factura</th><th>Cliente</th><th>RTN</th><th class="n">Exonerado</th><th class="n">Exento</th><th class="n">Gravado 15%</th><th class="n">Gravado 18%</th><th class="n">ISV 15%</th><th class="n">ISV 18%</th><th class="n">Total</th></tr></thead>
+      <tbody>${D.filas.length?D.filas.map(r=>`<tr${r.anul?' class="anul"':''}><td>${fFecha(r.f.fecha)}</td><td style="white-space:nowrap">${E(r.f.numero)}</td><td>${E(r.cliente)}</td><td>${E(r.rtn)}</td><td class="n">${L(r.d.exonerado)}</td><td class="n">${L(r.d.exento)}</td><td class="n">${L(r.d.grav15)}</td><td class="n">${L(r.d.grav18)}</td><td class="n">${L(r.d.isv15)}</td><td class="n">${L(r.d.isv18)}</td><td class="n"><b>${L(r.d.total)}</b></td></tr>`).join('')
+        :`<tr><td colspan="11" style="text-align:center;padding:22px;color:var(--text3);">No hay facturas emitidas en ${D.titulo}</td></tr>`}</tbody>
+      ${D.filas.length?`<tfoot><tr><td colspan="4">Totales del mes</td><td class="n">${L(t.exonerado)}</td><td class="n">${L(t.exento)}</td><td class="n">${L(t.grav15)}</td><td class="n">${L(t.grav18)}</td><td class="n">${L(t.isv15)}</td><td class="n">${L(t.isv18)}</td><td class="n">${L(t.total)}</td></tr></tfoot>`:''}
+      </table>
+    </div>`;
+}
+function exportarLibroVentasExcel(){
+  const D=datosLibroVentas(), t=D.tot, emp=data.empresa||{};
+  if(!D.filas.length){ toast('No hay facturas emitidas en '+D.titulo,'error'); return; }
+  const r2=n=>Math.round(n*100)/100;
+  const det=D.filas.map(r=>({'Fecha':r.f.fecha,'N° factura':r.f.numero,'Cliente':r.cliente,'RTN':r.rtn,'Estado':r.anul?'Anulada':(r.f.estado==='credito'?'Crédito':'Pagada'),
+    'Exonerado':r2(r.d.exonerado),'Exento':r2(r.d.exento),'Gravado 15%':r2(r.d.grav15),'Gravado 18%':r2(r.d.grav18),'ISV 15%':r2(r.d.isv15),'ISV 18%':r2(r.d.isv18),'Total':r2(r.d.total)}));
+  det.push({'Fecha':'','N° factura':'','Cliente':'TOTALES DEL MES','RTN':'','Estado':'','Exonerado':r2(t.exonerado),'Exento':r2(t.exento),'Gravado 15%':r2(t.grav15),'Gravado 18%':r2(t.grav18),'ISV 15%':r2(t.isv15),'ISV 18%':r2(t.isv18),'Total':r2(t.total)});
+  const res=[['Libro de ventas',D.titulo],['Empresa',emp.nombre||''],['RTN',emp.rtn||''],[],
+    ['Concepto','Monto (L)'],['Ventas gravadas 15%',r2(t.grav15)],['ISV 15%',r2(t.isv15)],['Ventas gravadas 18%',r2(t.grav18)],['ISV 18%',r2(t.isv18)],
+    ['Ventas exentas',r2(t.exento)],['Ventas exoneradas',r2(t.exonerado)],['Total ISV del mes',r2(t.isv15+t.isv18)],['Total facturado',r2(t.total)],[],
+    ['Facturas válidas',D.validas],['Facturas anuladas',D.anuladas]];
+  const wb=XLSX.utils.book_new();
+  const ws1=XLSX.utils.json_to_sheet(det); ws1['!cols']=[{wch:11},{wch:21},{wch:30},{wch:16},{wch:9},{wch:12},{wch:12},{wch:13},{wch:13},{wch:11},{wch:11},{wch:13}];
+  const ws2=XLSX.utils.aoa_to_sheet(res); ws2['!cols']=[{wch:24},{wch:16}];
+  XLSX.utils.book_append_sheet(wb,ws2,'Resumen ISV');
+  XLSX.utils.book_append_sheet(wb,ws1,'Libro de ventas');
+  XLSX.writeFile(wb,`Libro-de-ventas_${D.anio}-${String(D.mes).padStart(2,'0')}.xlsx`);
+  toast('Libro de ventas descargado — '+D.titulo);
+}
+function imprimirLibroVentas(){
+  const D=datosLibroVentas(), t=D.tot, emp=data.empresa||{};
+  const E=x=>String(x==null?'':x).replace(/&/g,'&amp;').replace(/</g,'&lt;');
+  const fFecha=x=>{ const p=String(x||'').split('-'); return p.length===3?p[2]+'/'+p[1]+'/'+p[0]:x; };
+  const n=v=>Number(v).toLocaleString('en-US',{minimumFractionDigits:2,maximumFractionDigits:2});
+  const filas=D.filas.map(r=>`<tr${r.anul?' class="an"':''}><td>${fFecha(r.f.fecha)}</td><td>${E(r.f.numero)}</td><td>${E(r.cliente)}</td><td>${E(r.rtn)}</td><td>${n(r.d.exonerado)}</td><td>${n(r.d.exento)}</td><td>${n(r.d.grav15)}</td><td>${n(r.d.grav18)}</td><td>${n(r.d.isv15)}</td><td>${n(r.d.isv18)}</td><td>${n(r.d.total)}</td></tr>`).join('')
+    || '<tr><td colspan="11" style="text-align:center;padding:14px">Sin facturas emitidas en el mes</td></tr>';
+  const html=`<!DOCTYPE html><html lang="es"><head><meta charset="utf-8"><title>Libro de ventas ${E(D.titulo)}</title>
+  <style>*{box-sizing:border-box}body{font-family:Arial,Helvetica,sans-serif;color:#111;font-size:9.5px;margin:0}
+  .cab{display:flex;justify-content:space-between;align-items:flex-end;border-bottom:2px solid #111;padding-bottom:6px;margin-bottom:10px}
+  .cab h1{font-size:15px;margin:0 0 3px}.cab div{line-height:1.45}.der{text-align:right}
+  table{width:100%;border-collapse:collapse}th{background:#eee;border:1px solid #999;padding:4px 5px;font-size:8.5px;text-transform:uppercase;text-align:left}
+  td{border:1px solid #ccc;padding:3px 5px;white-space:nowrap}td:nth-child(n+5),th:nth-child(n+5){text-align:right}td:nth-child(3){white-space:normal}
+  tr.an td{color:#777}tfoot td{font-weight:bold;background:#f3f3f3;border-top:2px solid #111;text-align:right}tfoot td:first-child{text-align:left}
+  .res{display:flex;gap:16px;margin-top:12px}.res table{width:auto;min-width:300px}.res td{text-align:right}.res td:first-child{text-align:left}
+  .pie{margin-top:14px;font-size:8.5px;color:#555}
+  @page{size:letter landscape;margin:10mm}</style></head><body>
+  <div class="cab"><div><h1>Libro de ventas — ${E(D.titulo)}</h1><b>${E(emp.nombre||'')}</b><br>RTN: ${E(emp.rtn||'—')}${emp.direccion?'<br>'+E(emp.direccion):''}</div>
+  <div class="der">Facturas emitidas: <b>${D.validas+D.anuladas}</b><br>Válidas: ${D.validas} · Anuladas: ${D.anuladas}<br>Valores en Lempiras</div></div>
+  <table><thead><tr><th>Fecha</th><th>N° factura</th><th>Cliente</th><th>RTN</th><th>Exonerado</th><th>Exento</th><th>Gravado 15%</th><th>Gravado 18%</th><th>ISV 15%</th><th>ISV 18%</th><th>Total</th></tr></thead>
+  <tbody>${filas}</tbody>
+  <tfoot><tr><td colspan="4">TOTALES DEL MES</td><td>${n(t.exonerado)}</td><td>${n(t.exento)}</td><td>${n(t.grav15)}</td><td>${n(t.grav18)}</td><td>${n(t.isv15)}</td><td>${n(t.isv18)}</td><td>${n(t.total)}</td></tr></tfoot></table>
+  <div class="res"><table><thead><tr><th colspan="2">Resumen para declarar el ISV</th></tr></thead><tbody>
+  <tr><td>Ventas gravadas 15%</td><td>${n(t.grav15)}</td></tr><tr><td>ISV 15%</td><td>${n(t.isv15)}</td></tr>
+  <tr><td>Ventas gravadas 18%</td><td>${n(t.grav18)}</td></tr><tr><td>ISV 18%</td><td>${n(t.isv18)}</td></tr>
+  <tr><td>Ventas exentas</td><td>${n(t.exento)}</td></tr><tr><td>Ventas exoneradas</td><td>${n(t.exonerado)}</td></tr>
+  <tr><td><b>Total ISV del mes</b></td><td><b>${n(t.isv15+t.isv18)}</b></td></tr></tbody></table></div>
+  <div class="pie">Generado el ${new Date().toLocaleString('es-HN')} con SarFact-VM · Molina Soluciones Digitales. Revise los valores con su contador antes de presentar la declaración.</div>
+  </body></html>`;
+  imprimirDocumento(html,'carta');
 }
 
 function renderReporteDia(){
