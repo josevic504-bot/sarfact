@@ -1,4 +1,4 @@
 {
-  "version": "7.13.0",
-  "novedades": "Nuevo: kardex de inventario y ajustes con motivo (conteo físico, merma, daño)."
+  "version": "7.14.0",
+  "novedades": "Bitácora más clara: resumen de anulaciones, ajustes y cambios de precio, con acciones en español."
 }

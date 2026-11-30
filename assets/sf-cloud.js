@@ -17,7 +17,7 @@
 
   var CFG = window.SF_CONFIG || {};
   var SF = window.SF = {
-    version: '7.13.0',
+    version: '7.14.0',
     token: null,
     sesion: null,
     permisos: [],
@@ -391,7 +391,23 @@
     '@media(prefers-reduced-motion:reduce){.sf-conexion.sync .sf-punto{animation:none;}}',
     '.sf-solo-lectura{background:rgba(139,92,246,.1);border:1px solid rgba(139,92,246,.3);color:#a78bfa;',
     '  border-radius:7px;padding:6px 9px;font-size:10.5px;font-weight:700;text-align:center;margin-bottom:9px;}',
-    '.sf-oculto{display:none !important;}'
+    '.sf-oculto{display:none !important;}',
+    '.bit-res{display:grid;grid-template-columns:repeat(5,1fr);gap:12px;margin:4px 0 16px;}',
+    '.bit-card{all:unset;box-sizing:border-box;cursor:pointer;background:var(--surface);border:1px solid var(--border);border-radius:12px;padding:12px 16px;display:flex;flex-direction:column;gap:4px;border-top:3px solid var(--border);}',
+    '.bit-card.hay{border-top-color:var(--c);}',
+    '.bit-card span{font-size:11.5px;font-weight:600;letter-spacing:.3px;color:var(--text2);}',
+    '.bit-card b{font-size:24px;font-weight:800;color:var(--text3);}',
+    '.bit-card.hay b{color:var(--c);}',
+    '.bit-card:hover{background:var(--surface2);}',
+    '.bit-filtros{flex-wrap:wrap;gap:8px;align-items:center;}',
+    '.bit-filtros .search-input{flex:1;min-width:220px;}',
+    '.bit-filtros label{display:flex;align-items:center;gap:6px;font-size:12px;color:var(--text3);}',
+    '.bit-filtros input[type=date],.bit-filtros select{width:auto;padding:8px 10px;border-radius:8px;border:1px solid var(--border);background:var(--surface);color:var(--text);font-family:Inter;font-size:13px;}',
+    '.bit-chk input{width:auto;}',
+    '.bit-acc{display:inline-block;font-size:12px;font-weight:600;padding:3px 10px;border-radius:20px;background:var(--surface2);color:var(--text);white-space:nowrap;}',
+    '.bit-acc.alto{background:rgba(239,68,68,.14);color:var(--red);}',
+    'tr.bit-alto td:first-child{box-shadow:inset 3px 0 0 var(--red);}',
+    '@media (max-width:900px){.bit-res{grid-template-columns:repeat(2,1fr);}}',
   ].join('\n');
 
   function inyectarEstilos() {
@@ -1799,20 +1815,25 @@
     sec2.innerHTML =
       '<div class="topbar"><div>' +
         '<div class="page-title">Bitácora de auditoría</div>' +
-        '<div class="page-sub">Registro inalterable de cada operación del sistema</div></div>' +
+        '<div class="page-sub">Quién hizo qué y cuándo · registro que nadie puede modificar</div></div>' +
         '<div class="btn-group">' +
-          '<button class="btn btn-ghost" id="sf-bit-refrescar">↻ Actualizar</button>' +
-          '<button class="btn btn-green" id="sf-bit-excel">⬇ Excel</button>' +
+          '<button class="btn btn-ghost" id="sf-bit-refrescar">Actualizar</button>' +
+          '<button class="btn btn-ghost" id="sf-bit-imprimir">Imprimir</button>' +
+          '<button class="btn btn-gold" id="sf-bit-excel">Excel</button>' +
         '</div></div>' +
-      '<div class="search-bar" style="gap:8px;flex-wrap:wrap;">' +
-        '<input class="search-input" id="sf-bit-texto" placeholder="🔍 Buscar en la bitácora…" style="max-width:260px;">' +
-        '<input type="date" class="search-input" id="sf-bit-desde" style="max-width:160px;">' +
-        '<input type="date" class="search-input" id="sf-bit-hasta" style="max-width:160px;">' +
-        '<input class="search-input" id="sf-bit-usuario" placeholder="Usuario" style="max-width:150px;">' +
+      '<div class="bit-res" id="sf-bit-res"></div>' +
+      '<div class="search-bar bit-filtros">' +
+        '<input class="search-input" id="sf-bit-texto" placeholder="Buscar: número de factura, producto, cliente…">' +
+        '<label>Desde <input type="date" id="sf-bit-desde"></label>' +
+        '<label>Hasta <input type="date" id="sf-bit-hasta"></label>' +
+        '<select id="sf-bit-usuario"><option value="">Todos los usuarios</option></select>' +
+        '<select id="sf-bit-cat"><option value="">Todas las acciones</option><option value="alto">Solo importantes</option>' +
+          '<option value="ventas">Ventas y cobros</option><option value="inventario">Inventario y precios</option>' +
+          '<option value="accesos">Accesos y contraseñas</option><option value="config">Empresa y usuarios</option></select>' +
+        '<label class="bit-chk"><input type="checkbox" id="sf-bit-tec"> Ver actividad automática</label>' +
       '</div>' +
       '<div class="table-wrap"><table><thead><tr>' +
-        '<th>Fecha y hora</th><th>Usuario</th><th>Rol</th><th>Acción</th>' +
-        '<th>Documento</th><th>Detalle</th>' +
+        '<th>Fecha y hora</th><th>Usuario</th><th>Acción</th><th>Detalle</th>' +
       '</tr></thead><tbody id="sf-tabla-bitacora"></tbody></table></div>' +
       '<div style="margin-top:10px;font-size:11.5px;color:var(--text3,#5a6f96);" id="sf-bit-info"></div>';
     main.appendChild(sec2);
@@ -1857,12 +1878,17 @@
     $('#sf-mu-guardar').addEventListener('click', guardarUsuarioCloud);
     $('#sf-bit-refrescar').addEventListener('click', cargarBitacora);
     $('#sf-bit-excel').addEventListener('click', exportarBitacora);
-    ['sf-bit-texto', 'sf-bit-usuario'].forEach(function (id) {
-      $('#' + id).addEventListener('keydown', function (e) { if (e.key === 'Enter') cargarBitacora(); });
-    });
-    ['sf-bit-desde', 'sf-bit-hasta'].forEach(function (id) {
+    $('#sf-bit-imprimir').addEventListener('click', imprimirBitacora);
+    $('#sf-bit-texto').addEventListener('keydown', function (e) { if (e.key === 'Enter') cargarBitacora(); });
+    ['sf-bit-desde', 'sf-bit-hasta', 'sf-bit-usuario', 'sf-bit-tec'].forEach(function (id) {
       $('#' + id).addEventListener('change', cargarBitacora);
     });
+    $('#sf-bit-cat').addEventListener('change', pintarBitacora);
+    (function () {   // por defecto: últimos 7 días
+      var d = new Date(), h = new Date(); d.setDate(d.getDate() - 7);
+      var iso = function (x) { return x.getFullYear() + '-' + String(x.getMonth() + 1).padStart(2, '0') + '-' + String(x.getDate()).padStart(2, '0'); };
+      $('#sf-bit-desde').value = iso(d); $('#sf-bit-hasta').value = iso(h);
+    })();
 
     // showSection debe saber renderizar las nuevas secciones
     var showOrig = window.showSection;
@@ -2032,61 +2058,171 @@
 
   /* --------------------------------------------------------- bitácora */
 
-  var bitacoraCache = [];
+  var bitacoraCache = [], bitacoraResumen = null;
+
+  // Cada código de la bitácora en palabras: [texto, categoría, importancia]
+  var ACCIONES_BIT = {
+    LOGIN: ['Inició sesión', 'accesos'], LOGOUT: ['Cerró sesión', 'accesos'],
+    LOGIN_FALLIDO: ['Intento de acceso fallido', 'accesos', 1], PASSWORD_CAMBIADA: ['Cambió su contraseña', 'accesos'],
+    SOLICITUD_CLAVE: ['Pidió restablecer su contraseña', 'accesos'], CLAVE_TEMPORAL: ['Generó una clave temporal', 'accesos', 1],
+    SOLICITUD_CLAVE_DESCARTADA: ['Descartó una solicitud de contraseña', 'accesos'],
+    PERMISO_DENEGADO: ['Intentó algo sin permiso', 'accesos', 1], RECHAZO_PERMISO: ['Intentó algo sin permiso', 'accesos', 1],
+    CREA_FACTURAS: ['Emitió una factura', 'ventas'], EDITA_FACTURAS: ['Modificó una factura', 'ventas', 1],
+    ANULA_FACTURA: ['Anuló una factura', 'ventas', 1], COBRA_FACTURA: ['Cobró una factura al crédito', 'ventas'],
+    ELIMINA_FACTURAS: ['Eliminó una factura', 'ventas', 1], ABONO_CXC: ['Registró un abono', 'ventas'],
+    CREA_CUENTASPORCOBRAR: ['Abrió una cuenta por cobrar', 'ventas'], EDITA_CUENTASPORCOBRAR: ['Registró un abono', 'ventas'],
+    ELIMINA_CUENTASPORCOBRAR: ['Eliminó una cuenta por cobrar', 'ventas', 1],
+    CREA_COTIZACIONES: ['Hizo una cotización', 'ventas'], EDITA_COTIZACIONES: ['Modificó una cotización', 'ventas'],
+    ANULA_COTIZACION: ['Anuló una cotización', 'ventas', 1], FACTURA_COTIZACION: ['Convirtió una cotización en factura', 'ventas'],
+    ELIMINA_COTIZACIONES: ['Eliminó una cotización', 'ventas', 1],
+    CREA_HISTORIALARQUEOS: ['Cerró un turno de caja', 'ventas'], EDITA_HISTORIALARQUEOS: ['Modificó un cierre de caja', 'ventas', 1],
+    ELIMINA_HISTORIALARQUEOS: ['Eliminó un cierre de caja', 'ventas', 1],
+    CREA_PRODUCTOS: ['Creó un producto', 'inventario'], EDITA_PRODUCTOS: ['Modificó un producto', 'inventario'],
+    CAMBIA_PRECIO: ['Cambió precio o costo', 'inventario', 1], ELIMINA_PRODUCTOS: ['Eliminó un producto', 'inventario', 1],
+    STOCK_PRODUCTO: ['Stock actualizado por una venta', 'inventario', 0, 1], AJUSTE_INVENTARIO: ['Ajustó el inventario', 'inventario', 1],
+    CREA_COMPRAS: ['Registró una compra', 'inventario'], ELIMINA_COMPRAS: ['Eliminó una compra', 'inventario', 1],
+    CREA_AJUSTESINVENTARIO: ['Ajustó el inventario', 'inventario', 1],
+    CREA_CLIENTES: ['Registró un cliente', 'config'], EDITA_CLIENTES: ['Modificó un cliente', 'config'], ELIMINA_CLIENTES: ['Eliminó un cliente', 'config', 1],
+    EDITA_EMPRESA: ['Modificó los datos de la empresa', 'config'], EDITA_PARAMETROS_FISCALES: ['Cambió CAI, rango o correlativo', 'config', 1],
+    USUARIO_CREADO: ['Creó un usuario', 'config'], USUARIO_EDITADO: ['Modificó un usuario', 'config'], USUARIO_DESACTIVADO: ['Desactivó un usuario', 'config', 1],
+    RESPALDO_DESCARGADO: ['Descargó un respaldo de datos', 'config'], PURGA_TOTAL: ['Borró todos los datos', 'config', 1],
+    OBSERVACION_AUDITORIA: ['Dejó una observación de auditoría', 'config'],
+    CARGA_DATOS: ['Abrió el programa', 'sistema', 0, 1], CONSULTA_BITACORA: ['Consultó la bitácora', 'sistema', 0, 1], ERROR: ['Error del sistema', 'sistema', 1]
+  };
+  function infoAccion(a) {
+    var x = ACCIONES_BIT[a];
+    if (x) return { t: x[0], cat: x[1], alto: !!x[2], tec: !!x[3] };
+    var alto = /ELIMINA|ANULA|PURGA|FALLIDO|DENEGADO|RECHAZO/.test(a);
+    return { t: a.replace(/_/g, ' ').toLowerCase().replace(/^./, function (c) { return c.toUpperCase(); }), cat: 'sistema', alto: alto, tec: false };
+  }
+
+  var ROL_TXT = { administrador: 'Administrador', auditor: 'Auditor', facturador2: 'Facturador 2', facturador: 'Facturador' };
+  var PERM_TXT = { 'factura.anular': 'anular facturas', 'factura.eliminar': 'eliminar facturas', 'factura.cobrar': 'cobrar facturas',
+    'factura.editar': 'modificar facturas', 'factura.crear': 'facturar', 'producto.editar': 'modificar productos o ajustar inventario',
+    'producto.eliminar': 'eliminar productos', 'producto.crear': 'crear productos', 'cliente.eliminar': 'eliminar clientes',
+    'cliente.editar': 'modificar clientes', 'compra.crear': 'registrar compras', 'datos.borrar': 'borrar datos',
+    'empresa.editar': 'modificar la empresa', 'usuario.editar': 'administrar usuarios', 'cpc.abonar': 'registrar abonos', 'arqueo.cerrar': 'cerrar caja' };
+  var MOTIVO_TXT = { conteo: 'conteo físico', inicial: 'inventario inicial', merma: 'merma', danado: 'producto dañado', vencido: 'producto vencido',
+    consumo: 'consumo interno', devolucion: 'devolución de cliente', sobrante: 'sobrante', otro: 'otro' };
+  function detalleBit(b) {
+    var d = String(b.detalle || '');
+    var m = /^(?:Requiere|Permiso requerido:)\s*([a-z._]+)/.exec(d);
+    if (m) return 'Necesitaba permiso para ' + (PERM_TXT[m[1]] || m[1]);
+    if (b.accion === 'EDITA_PARAMETROS_FISCALES') {
+      try { var j = JSON.parse(d); return 'Prefijo ' + (j.prefijo || '—') + ' · siguiente ' + (j.siguiente || '—') + ' · hasta ' + (j.hasta || '—'); } catch (e) {}
+    }
+    if (b.accion === 'AJUSTE_INVENTARIO' || b.accion === 'CREA_AJUSTESINVENTARIO') {
+      d = d.replace(/ · ([a-z]+) · stock /, function (x, k) { return ' · ' + (MOTIVO_TXT[k] || k) + ' · stock '; });
+    }
+    return d.replace(' · cancelada · ', ' · ').replace(/ · (pagada|credito|pendiente) · /, function (x, e) { return ' · ' + ({ pagada: 'contado', credito: 'crédito', pendiente: 'pendiente' }[e]) + ' · '; });
+  }
 
   function cargarBitacora() {
     if (!SF.puede('bitacora.ver')) return;
     var tb = $('#sf-tabla-bitacora');
-    tb.innerHTML = '<tr><td colspan="6" style="text-align:center;padding:22px;">Cargando…</td></tr>';
-
+    tb.innerHTML = '<tr><td colspan="4" style="text-align:center;padding:22px;">Cargando…</td></tr>';
+    var verTec = $('#sf-bit-tec').checked;
     SF.api('bitacora', {
       texto: $('#sf-bit-texto').value.trim(),
-      usuario: $('#sf-bit-usuario').value.trim(),
+      usuario: $('#sf-bit-usuario').value,
       desde: $('#sf-bit-desde').value,
       hasta: $('#sf-bit-hasta').value,
-      limite: 600
+      ocultarTecnico: !verTec,
+      limite: 1000
     }).then(function (r) {
-      if (!r.ok) { tb.innerHTML = '<tr><td colspan="6">' + esc(r.error) + '</td></tr>'; return; }
+      if (!r.ok) { tb.innerHTML = '<tr><td colspan="4">' + esc(r.error) + '</td></tr>'; return; }
       bitacoraCache = r.registros || [];
-      tb.innerHTML = bitacoraCache.length ? bitacoraCache.map(function (b) {
-        return '<tr>' +
-          '<td style="font-family:Inter;font-size:11.5px;white-space:nowrap;">' + esc(fechaCorta(b.fecha)) + '</td>' +
-          '<td>' + esc(b.usuario) + '</td>' +
-          '<td style="font-size:12px;color:var(--text3,#5a6f96)">' + esc(b.rol) + '</td>' +
-          '<td>' + badgeAccion(b.accion) + '</td>' +
-          '<td style="font-size:12px;">' + esc(b.entidad) + (b.entidadId ? ' #' + esc(b.entidadId) : '') + '</td>' +
-          '<td style="font-size:12px;color:var(--text2,#8ea6cc)">' + esc(b.detalle) + '</td>' +
-        '</tr>';
-      }).join('') : '<tr><td colspan="6" style="text-align:center;padding:22px;">Sin registros con esos filtros.</td></tr>';
-      $('#sf-bit-info').textContent = 'Mostrando ' + bitacoraCache.length + ' de ' + r.total +
-                                     ' registros históricos.';
+      bitacoraResumen = r.resumen || null;
+      var sel = $('#sf-bit-usuario'), actual = sel.value;
+      if (r.usuarios && sel.options.length <= 1) {
+        sel.innerHTML = '<option value="">Todos los usuarios</option>' + r.usuarios.map(function (u) { return '<option>' + esc(u) + '</option>'; }).join('');
+        sel.value = actual;
+      }
+      pintarBitacora(r.total);
     });
   }
 
-  function badgeAccion(a) {
-    var clase = 'badge-blue';
-    if (/ELIMINA|ANULA|PURGA|RECHAZO|FALLIDO|DENEGADO/.test(a)) clase = 'badge-red';
-    else if (/CREA|LOGIN/.test(a)) clase = 'badge-green';
-    else if (/EDITA|PASSWORD|USUARIO/.test(a)) clase = 'badge-yellow';
-    return '<span class="badge ' + clase + '" style="font-size:10px;">' + esc(a) + '</span>';
+  function filasBitacora() {
+    var cat = $('#sf-bit-cat').value, verTec = $('#sf-bit-tec').checked;
+    return bitacoraCache.filter(function (b) {
+      var i = infoAccion(b.accion);
+      if (i.tec && !verTec) return false;
+      if (cat === 'alto') return i.alto;
+      if (cat) return i.cat === cat;
+      return true;
+    });
+  }
+
+  function pintarBitacora(total) {
+    var tb = $('#sf-tabla-bitacora'); if (!tb) return;
+    var r = bitacoraResumen || {};
+    var tarjeta = function (clave, titulo, cat, color, txt) {
+      var nv = Number(r[clave] || 0);
+      return '<button type="button" class="bit-card' + (nv ? ' hay' : '') + '" style="--c:' + color + '" data-cat="' + cat + '" data-txt="' + (txt || '') + '">' +
+        '<span>' + titulo + '</span><b>' + nv + '</b></button>';
+    };
+    $('#sf-bit-res').innerHTML =
+      tarjeta('anulaciones', 'Anulaciones', 'alto', 'var(--red)', 'anul') +
+      tarjeta('eliminaciones', 'Eliminaciones', 'alto', 'var(--red)', 'elimin') +
+      tarjeta('ajustes', 'Ajustes de inventario', 'inventario', 'var(--yellow)', 'ajust') +
+      tarjeta('precios', 'Cambios de precio', 'inventario', 'var(--yellow)', 'precio') +
+      tarjeta('accesos', 'Accesos fallidos o sin permiso', 'accesos', 'var(--purple,#8b5cf6)', '');
+    Array.prototype.forEach.call(document.querySelectorAll('#sf-bit-res .bit-card'), function (b) {
+      b.onclick = function () { $('#sf-bit-cat').value = b.dataset.cat; pintarBitacora(); };
+    });
+    var filas = filasBitacora();
+    tb.innerHTML = filas.length ? filas.map(function (b) {
+      var i = infoAccion(b.accion);
+      return '<tr' + (i.alto ? ' class="bit-alto"' : '') + '>' +
+        '<td style="font-size:12px;white-space:nowrap;color:var(--text2)">' + esc(fechaCorta(b.fecha)) + '</td>' +
+        '<td><b style="font-weight:600">' + esc(b.usuario) + '</b><div style="font-size:11px;color:var(--text3)">' + esc(ROL_TXT[b.rol] || b.rol) + (b.terminal ? ' · caja ' + esc(b.terminal) : '') + '</div></td>' +
+        '<td><span class="bit-acc' + (i.alto ? ' alto' : '') + '">' + esc(i.t) + '</span></td>' +
+        '<td style="font-size:12.5px;color:var(--text2)">' + esc(detalleBit(b)) + '</td>' +
+      '</tr>';
+    }).join('') : '<tr><td colspan="4" style="text-align:center;padding:22px;color:var(--text3)">Sin registros con esos filtros.</td></tr>';
+    $('#sf-bit-info').textContent = 'Mostrando ' + filas.length + ' movimientos' + (total ? ' · ' + total + ' registros en total desde que empezó la empresa.' : '.');
   }
 
   function exportarBitacora() {
     if (!window.XLSX) { aviso('La librería de Excel no está disponible.', 'error'); return; }
-    if (!bitacoraCache.length) { aviso('No hay registros para exportar.', 'error'); return; }
-    var filas = bitacoraCache.map(function (b) {
-      return {
-        'Fecha y hora': fechaCorta(b.fecha), 'Usuario': b.usuario, 'Rol': b.rol,
-        'Caja': b.terminal, 'Acción': b.accion, 'Documento': b.entidad,
-        'ID': b.entidadId, 'Detalle': b.detalle
-      };
+    var lista = filasBitacora();
+    if (!lista.length) { aviso('No hay registros para exportar.', 'error'); return; }
+    var filas = lista.map(function (b) {
+      var i = infoAccion(b.accion);
+      return { 'Fecha y hora': fechaCorta(b.fecha), 'Usuario': b.usuario, 'Rol': ROL_TXT[b.rol] || b.rol, 'Caja': b.terminal,
+               'Acción': i.t, 'Importante': i.alto ? 'Sí' : '', 'Detalle': detalleBit(b), 'Código': b.accion };
     });
     var wb = XLSX.utils.book_new();
     var ws = XLSX.utils.json_to_sheet(filas);
-    ws['!cols'] = [{ wch: 18 }, { wch: 14 }, { wch: 14 }, { wch: 7 }, { wch: 24 }, { wch: 16 }, { wch: 10 }, { wch: 60 }];
+    ws['!cols'] = [{ wch: 16 }, { wch: 14 }, { wch: 14 }, { wch: 6 }, { wch: 34 }, { wch: 10 }, { wch: 70 }, { wch: 22 }];
     XLSX.utils.book_append_sheet(wb, ws, 'Bitácora');
-    XLSX.writeFile(wb, 'SarFactVM_Bitacora_' + new Date().toISOString().slice(0, 10) + '.xlsx');
+    var hoy = new Date(); XLSX.writeFile(wb, 'SarFactVM_Bitacora_' + hoy.getFullYear() + '-' + String(hoy.getMonth() + 1).padStart(2, '0') + '-' + String(hoy.getDate()).padStart(2, '0') + '.xlsx');
     aviso('Bitácora exportada.');
+  }
+
+  function imprimirBitacora() {
+    var lista = filasBitacora();
+    if (!lista.length) { aviso('No hay registros para imprimir.', 'error'); return; }
+    var emp = (window.data && data.empresa) || {}, r = bitacoraResumen || {};
+    var d = $('#sf-bit-desde').value, h = $('#sf-bit-hasta').value;
+    var f = function (x) { var p = String(x || '').split('-'); return p.length === 3 ? p[2] + '/' + p[1] + '/' + p[0] : '—'; };
+    var html = '<!DOCTYPE html><html lang="es"><head><meta charset="utf-8"><title>Bitácora</title><style>' +
+      'body{font-family:Arial,Helvetica,sans-serif;font-size:9.5px;color:#111;margin:0}h1{font-size:15px;margin:0 0 3px}' +
+      '.cab{display:flex;justify-content:space-between;border-bottom:2px solid #111;padding-bottom:6px;margin-bottom:8px}' +
+      '.res{display:flex;gap:18px;margin:4px 0 10px}.res b{font-size:12px;display:block}' +
+      'table{width:100%;border-collapse:collapse}th{background:#eee;border:1px solid #999;padding:4px;text-align:left;font-size:8.5px;text-transform:uppercase}' +
+      'td{border:1px solid #ccc;padding:3px 4px;vertical-align:top}tr.a td{background:#fdeaea}.pie{margin-top:10px;font-size:8.5px;color:#555}' +
+      '@page{size:letter;margin:11mm}</style></head><body>' +
+      '<div class="cab"><div><h1>Bitácora de auditoría</h1><b>' + esc(emp.nombre || '') + '</b> · RTN ' + esc(emp.rtn || '—') + '</div>' +
+      '<div style="text-align:right">Período: ' + f(d) + ' al ' + f(h) + '<br>Movimientos: ' + lista.length + '</div></div>' +
+      '<div class="res"><div>Anulaciones<b>' + (r.anulaciones || 0) + '</b></div><div>Eliminaciones<b>' + (r.eliminaciones || 0) + '</b></div>' +
+      '<div>Ajustes de inventario<b>' + (r.ajustes || 0) + '</b></div><div>Cambios de precio<b>' + (r.precios || 0) + '</b></div>' +
+      '<div>Accesos fallidos o sin permiso<b>' + (r.accesos || 0) + '</b></div></div>' +
+      '<table><thead><tr><th>Fecha y hora</th><th>Usuario</th><th>Acción</th><th>Detalle</th></tr></thead><tbody>' +
+      lista.map(function (b) { var i = infoAccion(b.accion);
+        return '<tr' + (i.alto ? ' class="a"' : '') + '><td>' + esc(fechaCorta(b.fecha)) + '</td><td>' + esc(b.usuario) + '<br>' + esc(ROL_TXT[b.rol] || b.rol) + '</td><td>' + esc(i.t) + '</td><td>' + esc(detalleBit(b)) + '</td></tr>'; }).join('') +
+      '</tbody></table><div class="pie">Generada el ' + new Date().toLocaleString('es-HN') + ' por ' + esc((SF.sesion || {}).usuario || '') + ' con SarFact-VM · Las filas sombreadas son acciones importantes para el control interno.</div></body></html>';
+    if (typeof window.imprimirDocumento === 'function') window.imprimirDocumento(html, 'carta');
   }
 
   /* ======================================================================
