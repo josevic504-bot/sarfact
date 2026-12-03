@@ -17,7 +17,7 @@
 
   var CFG = window.SF_CONFIG || {};
   var SF = window.SF = {
-    version: '7.16.0',
+    version: '7.17.0',
     token: null,
     sesion: null,
     permisos: [],
@@ -1129,6 +1129,8 @@
     abrirNotaCredito:      'factura.anular',
     abrirVentaPlazos:      'cpc.abonar',
     guardarContrato:       'cpc.abonar',
+    abrirCobroCuota:       'cpc.abonar',
+    guardarCobroCuota:     'cpc.abonar',
     anularContrato:        'factura.anular',
     guardarNotaCredito:    'factura.anular',
     anularNotaCredito:     'factura.anular'
@@ -2102,7 +2104,8 @@
     CREA_AJUSTESINVENTARIO: ['Ajustó el inventario', 'inventario', 1],
     EMITE_NOTA_CREDITO: ['Emitió una nota de crédito', 'ventas', 1],
     CONTRATO_PLAZOS: ['Hizo un contrato de venta a plazos', 'ventas'], ANULA_CONTRATO: ['Anuló un contrato a plazos', 'ventas', 1],
-    EDITA_CONTRATOS: ['Modificó un contrato a plazos', 'ventas'], ELIMINA_CONTRATOS: ['Eliminó un contrato a plazos', 'ventas', 1], ANULA_NOTA_CREDITO: ['Anuló una nota de crédito', 'ventas', 1],
+    EDITA_CONTRATOS: ['Modificó un contrato a plazos', 'ventas'], COBRO_CUOTA: ['Cobró una cuota de venta a plazos', 'ventas'],
+    COBRO_CUOTA_SIN_MORA: ['Cobró una cuota perdonando la mora', 'ventas', 1], ELIMINA_CONTRATOS: ['Eliminó un contrato a plazos', 'ventas', 1], ANULA_NOTA_CREDITO: ['Anuló una nota de crédito', 'ventas', 1],
     CREA_CLIENTES: ['Registró un cliente', 'config'], EDITA_CLIENTES: ['Modificó un cliente', 'config'], ELIMINA_CLIENTES: ['Eliminó un cliente', 'config', 1],
     EDITA_EMPRESA: ['Modificó los datos de la empresa', 'config'], EDITA_PARAMETROS_FISCALES: ['Cambió CAI, rango o correlativo', 'config', 1],
     USUARIO_CREADO: ['Creó un usuario', 'config'], USUARIO_EDITADO: ['Modificó un usuario', 'config'], USUARIO_DESACTIVADO: ['Desactivó un usuario', 'config', 1],

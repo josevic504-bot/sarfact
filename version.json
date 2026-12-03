@@ -1,4 +1,4 @@
 {
-  "version": "7.16.0",
-  "novedades": "Nuevo: ventas a plazos con contrato, plan de cuotas (capital e interés) y mora."
+  "version": "7.17.0",
+  "novedades": "Nuevo: cobro de cuotas de ventas a plazos con recibo que separa mora, interés y capital."
 }

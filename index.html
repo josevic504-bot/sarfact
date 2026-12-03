@@ -846,6 +846,10 @@
   .vc-datos{display:grid;grid-template-columns:repeat(3,1fr);gap:8px 18px;background:var(--surface2);border:1px solid var(--border);border-radius:8px;padding:10px 14px;margin-bottom:12px;}
   .vc-datos span{display:block;font-size:10.5px;color:var(--text3);text-transform:uppercase;letter-spacing:.5px;font-weight:700;} .vc-datos b{font-size:13px;color:var(--text);}
   .vc-res b{font-size:15px;}
+  .cb-rapidos{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:12px;}
+  .cb-rap{flex:1;min-width:150px;text-align:left;background:var(--surface2);border:1px solid var(--border);border-radius:8px;padding:8px 12px;cursor:pointer;color:var(--text2);font-family:inherit;}
+  .cb-rap:hover{border-color:var(--accent);} .cb-rap span{display:block;font-size:11px;color:var(--text3);} .cb-rap b{font-size:15px;color:var(--text);}
+  .vc-sub{font-size:12px;font-weight:700;color:var(--text2);text-transform:uppercase;letter-spacing:.8px;margin:14px 0 6px;}
   .cpc-pz{display:inline-block;margin-top:3px;font-size:10px;font-weight:700;color:var(--accent);background:rgba(0,212,180,.1);border:1px solid rgba(0,212,180,.25);border-radius:4px;padding:1px 6px;cursor:pointer;}
   @media(max-width:760px){ .pz-grid{grid-template-columns:1fr 1fr;} .pz-grid .pz-ancho,.pz-grid .pz-ancho2{grid-column:1/-1;} .pz-res{grid-template-columns:1fr 1fr;} .vc-datos{grid-template-columns:1fr 1fr;} }
   .aj-tipos{display:flex;gap:8px;margin:4px 0 14px;}
@@ -1996,6 +2000,29 @@ html[data-theme=light] .marca-molina .logo-m.claro{display:block}
   </div>
 </div>
 
+<!-- ===== MODAL: COBRO DE CUOTA ===== -->
+<div class="modal-overlay" id="modal-cobro-pz">
+  <div class="modal" style="width:760px;">
+    <div class="modal-title">Cobrar cuota</div>
+    <div class="nc-ref" id="cb-ref"></div>
+    <div class="cb-rapidos" id="cb-rapidos"></div>
+    <div class="pz-grid">
+      <div class="form-group"><label>Monto que paga</label><input type="number" id="cb-monto" min="0" step="0.01" oninput="calcCobro()"></div>
+      <div class="form-group"><label>Forma de pago</label><select id="cb-metodo"><option value="efectivo">Efectivo</option><option value="tarjeta">Tarjeta</option><option value="transferencia">Transferencia</option><option value="cheque">Cheque</option></select></div>
+      <div class="form-group"><label>Referencia <span class="lbl-ayuda">— opcional</span></label><input type="text" id="cb-ref-pago" placeholder="N° de transferencia o cheque"></div>
+    </div>
+    <label class="nc-chk" id="cb-perdonar-box"><input type="checkbox" id="cb-perdonar" onchange="calcCobro()"> Perdonar la mora en este pago <span class="lbl-ayuda">— queda en la bitácora</span></label>
+    <div class="pz-res" id="cb-res"></div>
+    <div class="table-wrap pz-plan"><table>
+      <thead><tr><th>Cuota</th><th>Vence</th><th class="n">Mora</th><th class="n">Interés</th><th class="n">Capital</th><th class="n">Total</th></tr></thead>
+      <tbody id="cb-tabla"></tbody></table></div>
+    <div class="modal-footer">
+      <button class="btn btn-ghost" onclick="closeModal('modal-cobro-pz'); if(window.__cobroVolver) verContrato(window.__cobroContrato);">Cancelar</button>
+      <button class="btn btn-primary" id="cb-guardar" onclick="guardarCobroCuota()">Registrar pago</button>
+    </div>
+  </div>
+</div>
+
 <!-- ===== MODAL: VER CONTRATO ===== -->
 <div class="modal-overlay" id="modal-ver-contrato">
   <div class="modal" style="width:880px;">
@@ -2003,7 +2030,8 @@ html[data-theme=light] .marca-molina .logo-m.claro{display:block}
     <div class="modal-footer" style="flex-wrap:wrap;">
       <button class="btn btn-ghost" onclick="closeModal('modal-ver-contrato')">Cerrar</button>
       <button class="btn btn-ghost" id="vc-anular" onclick="anularContrato(window.__contratoVista)">Anular contrato</button>
-      <button class="btn btn-primary" onclick="imprimirContrato(window.__contratoVista)">Imprimir contrato</button>
+      <button class="btn btn-ghost" onclick="imprimirContrato(window.__contratoVista)">Imprimir contrato</button>
+      <button class="btn btn-primary" id="vc-cobrar" onclick="abrirCobroCuota(window.__contratoVista)">Cobrar cuota</button>
     </div>
   </div>
 </div>
@@ -3027,10 +3055,10 @@ function contratoDeFactura(fid){ return (data.contratos||[]).find(c=>Number(c.fa
 /** Estado de cada cuota según los pagos registrados (los pagos llegan en el paso de cobro). */
 function cuotasConEstado(c){
   const hoy=hoyISO(), pag={};
-  (c.pagos||[]).forEach(p=>(p.detalle||[]).forEach(d=>{ const x=pag[d.n]||(pag[d.n]={capital:0,interes:0,mora:0}); x.capital+=Number(d.capital)||0; x.interes+=Number(d.interes)||0; x.mora+=Number(d.mora)||0; }));
-  return (c.cuotas||[]).map(q=>{ const x=pag[q.n]||{capital:0,interes:0,mora:0}, pagado=r2c(x.capital+x.interes), pend=r2c(q.cuota-pagado);
+  (c.pagos||[]).forEach(p=>(p.detalle||[]).forEach(d=>{ const x=pag[d.n]||(pag[d.n]={capital:0,interes:0,mora:0,mp:0}); x.capital+=Number(d.capital)||0; x.interes+=Number(d.interes)||0; x.mora+=Number(d.mora)||0; x.mp+=Number(d.moraPerdonada)||0; }));
+  return (c.cuotas||[]).map(q=>{ const x=pag[q.n]||{capital:0,interes:0,mora:0,mp:0}, pagado=r2c(x.capital+x.interes), pend=r2c(q.cuota-pagado);
     const est=pend<=0.004?'pagada':q.fecha<hoy?'vencida':pagado>0?'parcial':'pendiente';
-    return Object.assign({},q,{pagadoCapital:r2c(x.capital),pagadoInteres:r2c(x.interes),pagadoMora:r2c(x.mora),pendiente:Math.max(0,pend),estado:est}); });
+    return Object.assign({},q,{pagadoCapital:r2c(x.capital),pagadoInteres:r2c(x.interes),pagadoMora:r2c(x.mora),moraPerdonada:r2c(x.mp),pendiente:Math.max(0,pend),estado:est}); });
 }
 function resumenContrato(c){
   const q=cuotasConEstado(c), pend=q.filter(x=>x.estado!=='pagada');
@@ -3209,8 +3237,8 @@ function renderPlazos(){
     <td style="min-width:96px"><div class="pz-bar"><i style="width:${pct}%"></i></div><div style="font-size:11px;color:var(--text3)">${rs.pagadas} de ${rs.total} cuotas</div></td>
     <td style="white-space:nowrap">${badgeContrato(c,rs)}</td>
     <td><div class="action-row cot-acc">
+      ${c.estado==='vigente'&&(!(window.SF&&SF.puede)||SF.puede('cpc.abonar'))?`<button class="btn btn-primary btn-xs" title="Cobrar cuota" onclick="abrirCobroCuota(${c.id})">Cobrar</button>`:''}
       <button class="btn btn-ghost btn-xs ic" title="Ver plan de pagos" onclick="verContrato(${c.id})">${ICO_COT.kx}</button>
-      <button class="btn btn-ghost btn-xs ic" title="Imprimir contrato" onclick="imprimirContrato(${c.id})">${ICO_COT.imp}</button>
     </div></td></tr>`; }).join(''):`<tr><td colspan="8" style="text-align:center;padding:32px;color:var(--text3);">${lista.length?'Ningún contrato coincide con el filtro':'Aún no hay contratos. Emite una factura al crédito y toca «Venta a plazos».'}</td></tr>`;
 }
 function verContrato(id){
@@ -3226,10 +3254,161 @@ function verContrato(id){
     <div class="pz-res vc-res">${dato('Cuotas pagadas',rs.pagadas+' de '+rs.total)}${dato('Capital pendiente',L(rs.capitalPend))}${dato('Intereses pendientes',L(rs.interesPend))}${dato('Atrasado',L(rs.vencidas.reduce((s,x)=>s+x.pendiente,0)))}</div>
     <div class="table-wrap pz-plan"><table><thead><tr><th>N°</th><th>Fecha</th><th class="n">Capital</th><th class="n">Interés</th><th class="n">Cuota</th><th class="n">Pagado</th><th class="n">Pendiente</th><th>Estado</th></tr></thead><tbody>
     ${rs.cuotas.map(q=>`<tr><td>${q.n}</td><td>${fechaCorta(q.fecha)}</td><td class="n">${L(q.capital)}</td><td class="n">${L(q.interes)}</td><td class="n"><b>${L(q.cuota)}</b></td><td class="n">${L(q.pagadoCapital+q.pagadoInteres)}</td><td class="n">${L(q.pendiente)}</td><td><span class="badge ${ESTADO_CUOTA[q.estado][1]}">${ESTADO_CUOTA[q.estado][0]}</span></td></tr>`).join('')}
-    </tbody></table></div>`;
+    </tbody></table></div>
+    ${(c.pagos||[]).filter(p=>p.recibo).length?`<div class="vc-sub">Pagos recibidos</div><div class="table-wrap pz-plan" style="max-height:200px"><table><thead><tr><th>Recibo</th><th>Fecha</th><th>Forma</th><th class="n">Mora</th><th class="n">Interés</th><th class="n">Capital</th><th class="n">Total</th><th></th></tr></thead><tbody>
+    ${(c.pagos||[]).filter(p=>p.recibo).slice().reverse().map(p=>`<tr><td><b>${E(p.recibo)}</b></td><td>${fechaCorta(p.fecha)}</td><td>${E(({efectivo:'Efectivo',tarjeta:'Tarjeta',transferencia:'Transferencia',cheque:'Cheque'})[p.metodo]||p.metodo)}</td><td class="n">${L(p.mora)}${p.moraPerdonada?'<div style="font-size:10px;color:var(--text3)">perdonada '+L(p.moraPerdonada)+'</div>':''}</td><td class="n">${L(p.interes)}</td><td class="n">${L(p.capital)}</td><td class="n"><b>${L(p.monto)}</b></td><td><div class="action-row cot-acc"><button class="btn btn-ghost btn-xs ic" title="Reimprimir recibo" onclick="imprimirReciboCuota(${c.id},'${E(p.recibo)}')">${ICO_COT.imp}</button></div></td></tr>`).join('')}
+    </tbody></table></div>`:''}`;
+  document.getElementById('vc-cobrar').style.display=((!(window.SF&&SF.puede)||SF.puede('cpc.abonar')) && c.estado==='vigente')?'':'none';
   const puedeAnular=(!(window.SF&&SF.puede)||SF.puede('factura.anular')) && c.estado==='vigente' && !(c.pagos||[]).length;
   document.getElementById('vc-anular').style.display=puedeAnular?'':'none';
   document.getElementById('modal-ver-contrato').classList.add('open');
+}
+/* ---- Cobro de cuotas ---- */
+function sumarDiasUTC(iso,dias){ const [y,m,d]=String(iso).split('-').map(Number), dt=new Date(Date.UTC(y,m-1,d)); dt.setUTCDate(dt.getUTCDate()+dias); return dt.toISOString().slice(0,10); }
+/** Reparte un pago entre las cuotas pendientes: mora, luego interés, luego capital, de la más antigua a la más nueva.
+ *  El servidor usa exactamente el mismo cálculo y es quien guarda el reparto definitivo. */
+function aplicarPagoContrato(c,monto,fecha,perdonar){
+  const pag={};
+  (c.pagos||[]).forEach(p=>(p.detalle||[]).forEach(d=>{ const x=pag[d.n]||(pag[d.n]={capital:0,interes:0,mora:0,moraPerdonada:0});
+    x.capital+=Number(d.capital)||0; x.interes+=Number(d.interes)||0; x.mora+=Number(d.mora)||0; x.moraPerdonada+=Number(d.moraPerdonada)||0; }));
+  let resto=r2c(monto); const detalle=[], moraPct=Number(c.moraPct)||0, gracia=Math.round(Number(c.diasGracia)||0);
+  for(const q of (c.cuotas||[])){
+    if(resto<=0.004 && !perdonar) break;
+    const x=pag[q.n]||{capital:0,interes:0,mora:0,moraPerdonada:0}, capP=r2c(q.capital-x.capital), intP=r2c(q.interes-x.interes);
+    if(capP+intP<=0.004) continue;
+    if(resto<=0.004) break;
+    const moraP=(moraPct>0 && sumarDiasUTC(q.fecha,gracia)<fecha)?Math.max(0,r2c(r2c(q.cuota*moraPct/100)-x.mora-x.moraPerdonada)):0;
+    const d={n:q.n,capital:0,interes:0,mora:0,moraPerdonada:0};
+    if(moraP>0){ if(perdonar) d.moraPerdonada=moraP; else { d.mora=r2c(Math.min(resto,moraP)); resto=r2c(resto-d.mora); } }
+    d.interes=r2c(Math.min(resto,intP)); resto=r2c(resto-d.interes);
+    d.capital=r2c(Math.min(resto,capP)); resto=r2c(resto-d.capital);
+    if(d.capital||d.interes||d.mora||d.moraPerdonada) detalle.push(d);
+  }
+  const t=k=>r2c(detalle.reduce((s,d)=>s+d[k],0));
+  return {detalle,capital:t('capital'),interes:t('interes'),mora:t('mora'),moraPerdonada:t('moraPerdonada'),sobrante:Math.max(0,resto)};
+}
+/** Lo que se debe a una fecha: lo vencido (con mora) y el total para cancelar. */
+function deudaContrato(c,fecha){
+  const q=cuotasConEstado(c), moraPct=Number(c.moraPct)||0, gracia=Math.round(Number(c.diasGracia)||0);
+  let atrasado=0, mora=0, total=0, prox=null;
+  q.forEach(x=>{ if(x.estado==='pagada') return;
+    const m=(moraPct>0 && sumarDiasUTC(x.fecha,gracia)<fecha)?Math.max(0,r2c(r2c(x.cuota*moraPct/100)-x.pagadoMora-(x.moraPerdonada||0))):0;
+    total+=x.pendiente+m; mora+=m; if(x.fecha<=fecha) atrasado+=x.pendiente+m; else if(!prox) prox={n:x.n,fecha:x.fecha,monto:x.pendiente}; });
+  return {atrasado:r2c(atrasado),mora:r2c(mora),total:r2c(total),prox};
+}
+function abrirCobroCuota(id){
+  const c=(data.contratos||[]).find(x=>x.id===id); if(!c) return;
+  if(c.estado!=='vigente'){ toast('El contrato no está vigente','error'); return; }
+  window.__cobroContrato=id;
+  window.__cobroVolver=document.getElementById('modal-ver-contrato').classList.contains('open');
+  document.getElementById('modal-ver-contrato').classList.remove('open');
+  const d=deudaContrato(c,hoyISO()), E=x=>String(x==null?'':x).replace(/&/g,'&amp;').replace(/</g,'&lt;');
+  document.getElementById('cb-ref').innerHTML=`<span>Contrato <b>${E(c.numero)}</b></span><span>Cliente <b>${E(cliDoc(c).nombre)}</b></span><span>Cuota <b>${L(c.cuota)}</b></span><span>Mora <b>${c.moraPct?E(c.moraPct)+'% después de '+E(c.diasGracia)+' días':'No aplica'}</b></span>`;
+  const bot=[];
+  if(d.atrasado>0) bot.push(['Ponerse al día',d.atrasado]);
+  if(d.prox) bot.push([`Cuota ${d.prox.n} (${fechaCorta(d.prox.fecha)})`,r2c(d.atrasado+d.prox.monto)]);
+  bot.push(['Cancelar todo',d.total]);
+  document.getElementById('cb-rapidos').innerHTML=bot.map(b=>`<button type="button" class="cb-rap" onclick="document.getElementById('cb-monto').value='${b[1].toFixed(2)}';calcCobro()"><span>${b[0]}</span><b>${L(b[1])}</b></button>`).join('');
+  document.getElementById('cb-monto').value=(bot[0][1]).toFixed(2);
+  document.getElementById('cb-metodo').value='efectivo'; document.getElementById('cb-ref-pago').value='';
+  const perd=document.getElementById('cb-perdonar'); perd.checked=false;
+  document.getElementById('cb-perdonar-box').style.display=(d.mora>0 && (!(window.SF&&SF.puede)||SF.puede('factura.anular')))?'':'none';
+  calcCobro();
+  document.getElementById('modal-cobro-pz').classList.add('open');
+}
+function calcCobro(){
+  const c=(data.contratos||[]).find(x=>x.id===window.__cobroContrato); if(!c) return null;
+  const monto=r2c(parseFloat(document.getElementById('cb-monto').value)||0), perd=document.getElementById('cb-perdonar').checked;
+  const r=aplicarPagoContrato(c,monto,hoyISO(),perd), res=document.getElementById('cb-res'), tb=document.getElementById('cb-tabla');
+  let error='';
+  if(monto<=0) error='Escribe el monto que paga el cliente';
+  else if(r.sobrante>0.004) error=`El pago supera lo pendiente del contrato por ${L(r.sobrante)}`;
+  res.innerHTML=error?`<div class="pz-err">${error}</div>`:`<div><span>Mora</span><b>${L(r.mora)}</b>${r.moraPerdonada?`<i>perdonada ${L(r.moraPerdonada)}</i>`:''}</div>
+    <div><span>Interés</span><b>${L(r.interes)}</b></div><div><span>Capital</span><b>${L(r.capital)}</b></div><div class="pz-dest"><span>Total del recibo</span><b>${L(monto)}</b></div>`;
+  tb.innerHTML=error?'':r.detalle.map(d=>{ const q=c.cuotas.find(x=>x.n===d.n); return `<tr><td>${d.n}</td><td>${fechaCorta(q.fecha)}</td><td class="n">${d.mora?L(d.mora):d.moraPerdonada?'<span style="color:var(--text3)">perdonada</span>':'—'}</td><td class="n">${L(d.interes)}</td><td class="n">${L(d.capital)}</td><td class="n"><b>${L(d.mora+d.interes+d.capital)}</b></td></tr>`; }).join('');
+  return {c,monto,perd,r,error};
+}
+async function guardarCobroCuota(){
+  const x=calcCobro(); if(!x) return;
+  if(x.error){ toast(x.error,'error'); return; }
+  const {c,monto,perd}=x, metodo=document.getElementById('cb-metodo').value, ref=document.getElementById('cb-ref-pago').value.trim();
+  if(!turnoAbierto() && !(await SFD.confirmar('No tienes un turno de caja abierto: el pago se registrará pero no entrará al arqueo. ¿Continuar?',{titulo:'Sin turno de caja',si:'Continuar'}))) return;
+  if(!(await SFD.confirmar(`Se registrará un pago de ${L(monto)} al contrato ${c.numero}${perd?' perdonando la mora':''}. El reparto lo confirma el servidor y no se puede modificar después.`,{titulo:'Registrar pago',si:'Registrar pago'}))) return;
+  const btn=document.getElementById('cb-guardar'); btn.disabled=true; btn.textContent='Registrando…';
+  const uid=Date.now().toString(36)+Math.random().toString(36).slice(2,8);
+  c.pagos=(c.pagos||[]).concat([{uid,monto,metodo,ref,perdonarMora:perd,fecha:hoyISO(),hora:new Date().toLocaleTimeString('es-HN')}]);
+  saveData();
+  if(window.SF && SF.sync){
+    SF.ultimosRechazos=[];
+    for(let i=0;i<40;i++){
+      await SF.sync.enviarYa();
+      const k=(data.contratos||[]).find(z=>z.id===c.id), p=k&&(k.pagos||[]).find(z=>z.uid===uid);
+      if(!p||p.recibo) break;
+      if((SF.ultimosRechazos||[]).some(z=>z.op&&Number(z.op.id)===c.id)) break;
+      await new Promise(z=>setTimeout(z,300));
+    }
+  }
+  btn.disabled=false; btn.textContent='Registrar pago';
+  const k=(data.contratos||[]).find(z=>z.id===c.id), p=k&&(k.pagos||[]).find(z=>z.uid===uid);
+  if(!p || !p.recibo){
+    if(k) k.pagos=(k.pagos||[]).filter(z=>z.uid!==uid);
+    toast('No se registró el pago. Revisa el mensaje del servidor o tu conexión e inténtalo de nuevo.','error'); return;
+  }
+  // Efectos: el capital abona la factura; el total entra a la caja
+  const cpc=(data.cuentasPorCobrar||[]).find(z=>z.contratoId===k.id)||(data.cuentasPorCobrar||[]).find(z=>z.facturaId===k.facturaId);
+  if(cpc && p.capital>0){ if(!cpc.abonos) cpc.abonos=[];
+    cpc.abonos.push({fecha:p.fecha,monto:p.capital,metodo:p.metodo,ref:p.recibo+' · '+k.numero,hora:p.hora||new Date().toLocaleTimeString('es-HN')});
+    cpc.saldo=Math.max(0,r2c(cpc.saldo-p.capital));
+    if(cpc.saldo<=0.01){ const f=data.facturas.find(z=>z.id===k.facturaId); if(f){ f.estado='pagada'; f.metodoPago=p.metodo; } }
+  }
+  if(turnoAbierto()) data.arqueoActual.movimientos.push({id:data.arqueoActual.nextMovId++,hora:new Date().toLocaleTimeString('es-HN'),tipo:'ingreso',
+    concepto:`Pago ${p.recibo} contrato ${k.numero} (capital ${L(p.capital)} · interés ${L(p.interes)}${p.mora?' · mora '+L(p.mora):''})`,monto:p.monto,ref:p.recibo,metodoPago:p.metodo,usuario:data.arqueoActual.cajero||'Sistema'});
+  saveData();
+  closeModal('modal-cobro-pz');
+  if(document.getElementById('sec-plazos').classList.contains('active')) renderPlazos();
+  if(document.getElementById('sec-cpc')&&document.getElementById('sec-cpc').classList.contains('active')) renderCPC();
+  toast(k.estado==='cancelado'?'Pago registrado: contrato cancelado por completo':'Pago registrado: '+p.recibo);
+  verContrato(k.id);
+  if(await SFD.confirmar('¿Quieres imprimir el recibo para el cliente?',{titulo:'Recibo '+p.recibo,si:'Imprimir',no:'Después'})) imprimirReciboCuota(k.id,p.recibo);
+}
+function documentoReciboCuota(c,p){
+  const emp=data.empresa||{}, t=x=>String(x==null?'':x).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;');
+  const hasta=Object.assign({},c,{pagos:(c.pagos||[]).filter(z=>(z.reciboSeq||0)<=(p.reciboSeq||0))}), rs=resumenContrato(hasta);
+  const filas=(p.detalle||[]).map(d=>{ const q=(c.cuotas||[]).find(x=>x.n===d.n)||{}; return `<tr><td>Cuota ${d.n} de ${c.nCuotas}</td><td>${fechaCorta(q.fecha)}</td><td class="n">${d.mora?L(d.mora):d.moraPerdonada?'perdonada':'—'}</td><td class="n">${L(d.interes)}</td><td class="n">${L(d.capital)}</td><td class="n"><b>${L(d.mora+d.interes+d.capital)}</b></td></tr>`; }).join('');
+  const MET={efectivo:'Efectivo',tarjeta:'Tarjeta',transferencia:'Transferencia',cheque:'Cheque'};
+  return `<!DOCTYPE html><html lang="es"><head><meta charset="utf-8"><title>Recibo ${t(p.recibo)}</title><style>
+  @page{size:letter;margin:12mm}html,body{margin:0;background:#fff}*{box-sizing:border-box;-webkit-print-color-adjust:exact;print-color-adjust:exact}
+  .q{font:11.5px/1.45 Arial,Helvetica,sans-serif;color:#111;max-width:190mm;margin:0 auto}
+  .top{display:flex;justify-content:space-between;gap:18px;align-items:flex-start;margin-bottom:12px}.cab{display:flex;gap:12px}.cab img{max-height:64px;max-width:110px;object-fit:contain}
+  h1{font-size:17px;margin:0 0 2px}.tit{border:1.5px solid #111;border-radius:6px;padding:8px 14px;text-align:center;min-width:220px}
+  .tit .t{display:block;font-weight:bold;font-size:15px;letter-spacing:1.5px}.tit .num{font:bold 13px "Courier New",monospace;margin:3px 0}
+  .box{display:flex;flex-wrap:wrap;gap:8px 28px;border:1px solid #999;border-radius:6px;padding:8px 10px;margin-bottom:10px}
+  .box span{display:block;color:#555;font-size:9.5px;text-transform:uppercase;letter-spacing:.4px}
+  .monto{font-size:13px;margin:4px 0 10px}.monto b{font-size:17px}
+  table{width:100%;border-collapse:collapse}th{background:#eee;text-align:left;padding:6px 8px;font-size:10px;text-transform:uppercase;border-bottom:1.5px solid #111}
+  td{padding:6px 8px;border-bottom:1px solid #ddd}.n{text-align:right;white-space:nowrap}tr.tot td{font-weight:bold;border-top:1.5px solid #111;border-bottom:0}
+  .saldo{display:flex;flex-wrap:wrap;gap:6px 26px;background:#f4f4f4;border-radius:6px;padding:8px 10px;margin-top:10px}.saldo span{color:#555}
+  .firmas{display:flex;justify-content:space-around;margin-top:44px;font-size:10.5px}.firmas div{border-top:1px solid #111;padding-top:4px;width:200px;text-align:center}
+  .pie{margin-top:14px;border-top:1px solid #999;padding-top:6px;font-size:9.5px;color:#444;display:flex;justify-content:space-between}
+  </style></head><body><div class="q">
+  <div class="top"><div class="cab">${emp.logo?`<img src="${emp.logo}" alt="">`:''}<div><h1>${t(emp.nombre||'')}</h1>RTN: <b>${t(emp.rtn||'—')}</b><br>${t(emp.direccion||'')}<br>${[emp.tel?'Tel. '+t(emp.tel):'',t(emp.email||'')].filter(Boolean).join(' · ')}</div></div>
+    <div class="tit"><span class="t">RECIBO DE PAGO</span><div class="num">N° ${t(p.recibo)}</div>Fecha: <b>${fechaCorta(p.fecha)}</b> ${t(p.hora||'')}</div></div>
+  <div class="box"><div><span>Recibimos de</span><b>${t(c.clienteNombre||cliDoc(c).nombre)}</b></div>${c.clienteRtn?`<div><span>RTN / Identidad</span><b>${t(c.clienteRtn)}</b></div>`:''}
+    <div><span>Contrato</span><b>${t(c.numero)}</b></div><div><span>Factura</span><b>${t(c.facturaNumero)}</b></div><div><span>Forma de pago</span><b>${t(MET[p.metodo]||p.metodo)}${p.ref?' · '+t(p.ref):''}</b></div></div>
+  <div class="monto">La cantidad de <b>${L(p.monto)}</b> <i>(${numeroALetras(Number(p.monto)||0)})</i>, aplicada así:</div>
+  <table><tr><th>Concepto</th><th>Vence</th><th class="n">Mora</th><th class="n">Interés</th><th class="n">Capital</th><th class="n">Total</th></tr>${filas}
+    <tr class="tot"><td colspan="2">Total</td><td class="n">${L(p.mora)}</td><td class="n">${L(p.interes)}</td><td class="n">${L(p.capital)}</td><td class="n">${L(p.monto)}</td></tr></table>
+  ${p.moraPerdonada?`<div style="margin-top:6px">Mora perdonada en este pago: <b>${L(p.moraPerdonada)}</b></div>`:''}
+  <div class="saldo"><div><span>Cuotas pagadas:</span> <b>${rs.pagadas} de ${rs.total}</b></div><div><span>Capital pendiente:</span> <b>${L(rs.capitalPend)}</b></div>
+    ${rs.proxima?`<div><span>Próxima cuota:</span> <b>${fechaCorta(rs.proxima.fecha)} · ${L(rs.proxima.pendiente)}</b></div>`:'<div><b>Contrato cancelado en su totalidad</b></div>'}</div>
+  <div class="firmas"><div>Recibido por<br>${t(emp.nombre||'')}</div><div>Cliente</div></div>
+  <div class="pie"><span>Cobrado por: ${t(p.usuario||'—')}</span><span>Comprobante interno de pago · no sustituye a la factura</span></div>
+  </div></body></html>`;
+}
+function imprimirReciboCuota(id,recibo){
+  const c=(data.contratos||[]).find(x=>x.id===id); if(!c) return;
+  const p=(c.pagos||[]).find(z=>z.recibo===recibo); if(!p) return;
+  imprimirDocumento(documentoReciboCuota(c,p),'carta');
 }
 function clausulasContrato(c){
   const txt=String((data.empresa||{}).contratoClausulas||'').trim()||CLAUSULAS_PLAZO_DEF;
@@ -6777,7 +6956,7 @@ function renderCPC(){
       <td>
         <div class="btn-group">
           <button class="btn btn-ghost btn-xs" onclick="verDetalleCPC(${c.id})">👁</button>
-          ${c.saldo>0.01?(c.contratoId&&(data.contratos||[]).some(k=>k.id===c.contratoId&&k.estado!=='anulado')?`<button class="btn btn-ghost btn-xs" onclick="verContrato(${c.contratoId})">Ver plan</button>`:`<button class="btn btn-primary btn-xs" onclick="abrirAbono(${c.id})">Abonar</button>`):''}
+          ${c.saldo>0.01?(c.contratoId&&(data.contratos||[]).some(k=>k.id===c.contratoId&&k.estado!=='anulado')?`<button class="btn btn-primary btn-xs" onclick="abrirCobroCuota(${c.contratoId})">Cobrar cuota</button>`:`<button class="btn btn-primary btn-xs" onclick="abrirAbono(${c.id})">Abonar</button>`):''}
         </div>
       </td>
     </tr>`;
