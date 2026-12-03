@@ -17,7 +17,7 @@
 
   var CFG = window.SF_CONFIG || {};
   var SF = window.SF = {
-    version: '7.17.0',
+    version: '7.18.0',
     token: null,
     sesion: null,
     permisos: [],
@@ -1131,6 +1131,7 @@
     guardarContrato:       'cpc.abonar',
     abrirCobroCuota:       'cpc.abonar',
     guardarCobroCuota:     'cpc.abonar',
+    abrirEstadoCuenta:     'ver.cpc',
     anularContrato:        'factura.anular',
     guardarNotaCredito:    'factura.anular',
     anularNotaCredito:     'factura.anular'

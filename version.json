@@ -1,4 +1,4 @@
 {
-  "version": "7.17.0",
-  "novedades": "Nuevo: cobro de cuotas de ventas a plazos con recibo que separa mora, interés y capital."
+  "version": "7.18.0",
+  "novedades": "Nuevo: estado de cuenta de las ventas a plazos, con lo pagado y las cuotas pendientes, para imprimir o enviar por WhatsApp y correo."
 }

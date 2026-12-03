@@ -850,6 +850,7 @@
   .cb-rap{flex:1;min-width:150px;text-align:left;background:var(--surface2);border:1px solid var(--border);border-radius:8px;padding:8px 12px;cursor:pointer;color:var(--text2);font-family:inherit;}
   .cb-rap:hover{border-color:var(--accent);} .cb-rap span{display:block;font-size:11px;color:var(--text3);} .cb-rap b{font-size:15px;color:var(--text);}
   .vc-sub{font-size:12px;font-weight:700;color:var(--text2);text-transform:uppercase;letter-spacing:.8px;margin:14px 0 6px;}
+  .ec-vista{width:100%;height:62vh;border:1px solid var(--border);border-radius:8px;background:#fff;}
   .cpc-pz{display:inline-block;margin-top:3px;font-size:10px;font-weight:700;color:var(--accent);background:rgba(0,212,180,.1);border:1px solid rgba(0,212,180,.25);border-radius:4px;padding:1px 6px;cursor:pointer;}
   @media(max-width:760px){ .pz-grid{grid-template-columns:1fr 1fr;} .pz-grid .pz-ancho,.pz-grid .pz-ancho2{grid-column:1/-1;} .pz-res{grid-template-columns:1fr 1fr;} .vc-datos{grid-template-columns:1fr 1fr;} }
   .aj-tipos{display:flex;gap:8px;margin:4px 0 14px;}
@@ -2023,6 +2024,21 @@ html[data-theme=light] .marca-molina .logo-m.claro{display:block}
   </div>
 </div>
 
+<!-- ===== MODAL: ESTADO DE CUENTA ===== -->
+<div class="modal-overlay" id="modal-ec">
+  <div class="modal" style="width:900px;">
+    <div class="modal-title" id="ec-titulo">Estado de cuenta</div>
+    <iframe id="ec-vista" class="ec-vista" title="Vista del estado de cuenta"></iframe>
+    <div class="modal-footer" style="flex-wrap:wrap;">
+      <button class="btn btn-ghost" onclick="cerrarEstadoCuenta()">Cerrar</button>
+      <button class="btn btn-ghost" onclick="pdfEstadoCuenta()">Descargar PDF</button>
+      <button class="btn btn-ghost" onclick="enviarEstadoCuentaCorreo()">Enviar por correo</button>
+      <button class="btn btn-wa" onclick="enviarEstadoCuentaWhatsApp()">Enviar por WhatsApp</button>
+      <button class="btn btn-primary" onclick="imprimirEstadoCuenta()">Imprimir</button>
+    </div>
+  </div>
+</div>
+
 <!-- ===== MODAL: VER CONTRATO ===== -->
 <div class="modal-overlay" id="modal-ver-contrato">
   <div class="modal" style="width:880px;">
@@ -2031,6 +2047,7 @@ html[data-theme=light] .marca-molina .logo-m.claro{display:block}
       <button class="btn btn-ghost" onclick="closeModal('modal-ver-contrato')">Cerrar</button>
       <button class="btn btn-ghost" id="vc-anular" onclick="anularContrato(window.__contratoVista)">Anular contrato</button>
       <button class="btn btn-ghost" onclick="imprimirContrato(window.__contratoVista)">Imprimir contrato</button>
+      <button class="btn btn-ghost" onclick="abrirEstadoCuenta(window.__contratoVista)">Estado de cuenta</button>
       <button class="btn btn-primary" id="vc-cobrar" onclick="abrirCobroCuota(window.__contratoVista)">Cobrar cuota</button>
     </div>
   </div>
@@ -3239,6 +3256,7 @@ function renderPlazos(){
     <td><div class="action-row cot-acc">
       ${c.estado==='vigente'&&(!(window.SF&&SF.puede)||SF.puede('cpc.abonar'))?`<button class="btn btn-primary btn-xs" title="Cobrar cuota" onclick="abrirCobroCuota(${c.id})">Cobrar</button>`:''}
       <button class="btn btn-ghost btn-xs ic" title="Ver plan de pagos" onclick="verContrato(${c.id})">${ICO_COT.kx}</button>
+      <button class="btn btn-ghost btn-xs ic" title="Estado de cuenta" onclick="abrirEstadoCuenta(${c.id})">${ICO_COT.imp}</button>
     </div></td></tr>`; }).join(''):`<tr><td colspan="8" style="text-align:center;padding:32px;color:var(--text3);">${lista.length?'Ningún contrato coincide con el filtro':'Aún no hay contratos. Emite una factura al crédito y toca «Venta a plazos».'}</td></tr>`;
 }
 function verContrato(id){
@@ -3409,6 +3427,115 @@ function imprimirReciboCuota(id,recibo){
   const c=(data.contratos||[]).find(x=>x.id===id); if(!c) return;
   const p=(c.pagos||[]).find(z=>z.recibo===recibo); if(!p) return;
   imprimirDocumento(documentoReciboCuota(c,p),'carta');
+}
+/* ---- Estado de cuenta ---- */
+function diasEntre(a,b){ return Math.round((Date.parse(b+'T00:00:00Z')-Date.parse(a+'T00:00:00Z'))/86400000); }
+function documentoEstadoCuenta(c,corte){
+  corte=corte||hoyISO();
+  const emp=data.empresa||{}, cli=cliDoc(c), t=x=>String(x==null?'':x).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;');
+  const q=cuotasConEstado(c), d=deudaContrato(c,corte), rs=resumenContrato(c), pagos=(c.pagos||[]).filter(p=>p.recibo);
+  const moraPct=Number(c.moraPct)||0, gracia=Math.round(Number(c.diasGracia)||0);
+  const sum=k=>r2c(pagos.reduce((s,p)=>s+(Number(p[k])||0),0)), pc=sum('capital'), pi=sum('interes'), pm=sum('mora'), pt=r2c(pc+pi+pm);
+  const MET={efectivo:'Efectivo',tarjeta:'Tarjeta',transferencia:'Transferencia',cheque:'Cheque'};
+  const filas=q.map(x=>{
+    const m=(x.estado!=='pagada' && moraPct>0 && sumarDiasUTC(x.fecha,gracia)<corte)?Math.max(0,r2c(r2c(x.cuota*moraPct/100)-x.pagadoMora-(x.moraPerdonada||0))):0;
+    const est=x.estado==='pagada'?'<span class="ok">Pagada</span>':x.fecha===corte?'<span class="med">Vence hoy</span>':x.fecha<corte?`<span class="mal">Vencida · ${diasEntre(x.fecha,corte)} días</span>`:x.estado==='parcial'?'<span class="med">Abonada</span>':'Pendiente';
+    return `<tr class="${x.estado==='pagada'?'pag':''}"><td>${x.n}</td><td>${fechaCorta(x.fecha)}</td><td class="n">${L(x.capital)}</td><td class="n">${L(x.interes)}</td><td class="n">${L(x.cuota)}</td><td class="n">${L(x.pagadoCapital+x.pagadoInteres)}</td><td class="n">${x.pendiente?L(x.pendiente):'—'}</td><td class="n">${m?L(m):'—'}</td><td>${est}</td></tr>`; }).join('');
+  const hist=pagos.length?pagos.map(p=>`<tr><td>${t(p.recibo)}</td><td>${fechaCorta(p.fecha)}</td><td>${t(MET[p.metodo]||p.metodo)}</td><td class="n">${p.mora?L(p.mora):'—'}</td><td class="n">${L(p.interes)}</td><td class="n">${L(p.capital)}</td><td class="n"><b>${L(p.monto)}</b></td></tr>`).join('')
+    :'<tr><td colspan="7" style="text-align:center;color:#777">Sin pagos registrados</td></tr>';
+  const caja=(k,v,cl)=>`<div class="${cl||''}"><span>${k}</span><b>${v}</b></div>`;
+  const estado=c.estado==='anulado'?'ANULADO':c.estado==='cancelado'||rs.pagadas===rs.total?'CANCELADO':rs.vencidas.length?'CON ATRASO':'AL DÍA';
+  return `<!DOCTYPE html><html lang="es"><head><meta charset="utf-8"><title>Estado de cuenta ${t(c.numero)}</title><style>
+  @page{size:letter;margin:12mm}html,body{margin:0;background:#fff}*{box-sizing:border-box;-webkit-print-color-adjust:exact;print-color-adjust:exact}
+  .q{font:11px/1.45 Arial,Helvetica,sans-serif;color:#111;max-width:190mm;margin:0 auto}
+  .top{display:flex;justify-content:space-between;gap:18px;align-items:flex-start;margin-bottom:12px}.cab{display:flex;gap:12px}.cab img{max-height:64px;max-width:110px;object-fit:contain}
+  h1{font-size:17px;margin:0 0 2px}.tit{border:1.5px solid #111;border-radius:6px;padding:8px 14px;text-align:center;min-width:220px}
+  .tit .t{display:block;font-weight:bold;font-size:15px;letter-spacing:1.5px}.tit .num{font:bold 12px "Courier New",monospace;margin:3px 0}
+  .est{display:inline-block;margin-top:4px;font-weight:bold;font-size:10px;letter-spacing:1px;padding:2px 8px;border-radius:4px;border:1.5px solid ${estado==='CON ATRASO'?'#b00;color:#b00':estado==='AL DÍA'||estado==='CANCELADO'?'#0a7a3f;color:#0a7a3f':'#555;color:#555'}}
+  .box{display:flex;flex-wrap:wrap;gap:6px 26px;border:1px solid #999;border-radius:6px;padding:8px 10px;margin-bottom:10px}
+  .box span,.res span{display:block;color:#555;font-size:9px;text-transform:uppercase;letter-spacing:.4px}
+  .res{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;margin-bottom:6px}.res div{border:1px solid #ccc;border-radius:6px;padding:6px 9px}.res b{font-size:14px}
+  .res .alerta{border-color:#b00}.res .alerta b{color:#b00}.res .clave{background:#f3f3f3}
+  .des{font-size:10.5px;color:#333;margin:0 0 10px}
+  h2{font-size:10.5px;text-transform:uppercase;letter-spacing:.8px;border-bottom:1.5px solid #111;padding-bottom:3px;margin:12px 0 5px}
+  table{width:100%;border-collapse:collapse}th{background:#eee;text-align:left;padding:4px 6px;font-size:9px;text-transform:uppercase;border-bottom:1.5px solid #111}
+  td{padding:3.5px 6px;border-bottom:1px solid #ddd;font-size:10.5px}.n{text-align:right;white-space:nowrap}tr.pag td{color:#666}
+  .ok{color:#0a7a3f;font-weight:bold}.mal{color:#b00;font-weight:bold}.med{color:#a66b00;font-weight:bold}
+  .nota{font-size:9.5px;color:#444;margin-top:8px}
+  .pie{margin-top:14px;border-top:1px solid #999;padding-top:6px;font-size:9.5px;color:#444;display:flex;justify-content:space-between}
+  </style></head><body><div class="q">
+  <div class="top"><div class="cab">${emp.logo?`<img src="${emp.logo}" alt="">`:''}<div><h1>${t(emp.nombre||'')}</h1>RTN: <b>${t(emp.rtn||'—')}</b><br>${t(emp.direccion||'')}<br>${[emp.tel?'Tel. '+t(emp.tel):'',t(emp.email||'')].filter(Boolean).join(' · ')}</div></div>
+    <div class="tit"><span class="t">ESTADO DE CUENTA</span><div class="num">Contrato ${t(c.numero)}</div>Fecha de corte: <b>${fechaCorta(corte)}</b><br><span class="est">${estado}</span></div></div>
+  <div class="box"><div><span>Cliente</span><b>${t(c.clienteNombre||cli.nombre)}</b></div>${c.clienteRtn?`<div><span>RTN / Identidad</span><b>${t(c.clienteRtn)}</b></div>`:''}${c.clienteTel||cli.tel?`<div><span>Teléfono</span><b>${t(c.clienteTel||cli.tel)}</b></div>`:''}
+    <div><span>Factura</span><b>${t(c.facturaNumero)}</b></div><div><span>Fecha del contrato</span><b>${fechaCorta(c.fecha)}</b></div>
+    <div><span>Condiciones</span><b>${c.nCuotas} cuotas ${t((FREC_PLAZO[c.frecuencia]||{}).cuota||'')}es de ${L(c.cuota)} · ${t(c.tasaMensual)}% mensual</b></div></div>
+  <div class="res">${caja('Monto financiado',L(c.financiado))}${caja('Total pagado a la fecha',L(pt))}${caja('Cuotas pagadas',rs.pagadas+' de '+rs.total)}
+    ${caja('Saldo de capital',L(rs.capitalPend),'clave')}${caja('Para ponerse al día hoy (con mora)',L(d.atrasado),d.atrasado>0?'alerta':'')}${caja(rs.proxima&&!(d.atrasado>0)?'Próxima cuota · '+fechaCorta(rs.proxima.fecha):'Saldo total del plan',rs.proxima&&!(d.atrasado>0)?L(rs.proxima.pendiente):L(d.total),'clave')}</div>
+  <div class="des">Lo pagado se aplicó así: capital <b>${L(pc)}</b> · intereses <b>${L(pi)}</b> · mora <b>${L(pm)}</b>. Prima pagada al firmar: <b>${L(c.prima||0)}</b>. Saldo total del plan (capital, intereses y mora pendientes): <b>${L(d.total)}</b>.</div>
+  <h2>Plan de pagos y estado de cada cuota</h2>
+  <table><tr><th>N°</th><th>Vence</th><th class="n">Capital</th><th class="n">Interés</th><th class="n">Cuota</th><th class="n">Pagado</th><th class="n">Pendiente</th><th class="n">Mora</th><th>Estado</th></tr>${filas}</table>
+  <h2>Pagos recibidos</h2>
+  <table><tr><th>Recibo</th><th>Fecha</th><th>Forma</th><th class="n">Mora</th><th class="n">Interés</th><th class="n">Capital</th><th class="n">Total</th></tr>${hist}</table>
+  <div class="nota">${moraPct?`Cada cuota pagada después de ${gracia} días de su vencimiento lleva un recargo de ${t(c.moraPct)}% sobre su valor. `:''}Los montos se calculan a la fecha de corte; si encuentra alguna diferencia, comuníquese con nosotros${emp.tel?' al '+t(emp.tel):''}.</div>
+  <div class="pie"><span>Generado el ${fechaCorta(hoyISO())} ${new Date().toLocaleTimeString('es-HN')}</span><span>Documento informativo · no es factura</span></div>
+  </div></body></html>`;
+}
+function abrirEstadoCuenta(id){
+  const c=(data.contratos||[]).find(x=>x.id===id); if(!c) return;
+  window.__ecContrato=id;
+  window.__ecVolver=document.getElementById('modal-ver-contrato').classList.contains('open');
+  document.getElementById('modal-ver-contrato').classList.remove('open');
+  document.getElementById('ec-titulo').textContent='Estado de cuenta · '+c.numero+' · '+cliDoc(c).nombre;
+  const ifr=document.getElementById('ec-vista'); ifr.onload=()=>{ try{ ifr.contentDocument.body.style.padding='22px 26px'; }catch(e){} }; ifr.srcdoc=documentoEstadoCuenta(c);
+  document.getElementById('modal-ec').classList.add('open');
+}
+function cerrarEstadoCuenta(){ closeModal('modal-ec'); if(window.__ecVolver) verContrato(window.__ecContrato); }
+function contratoEC(){ return (data.contratos||[]).find(x=>x.id===window.__ecContrato); }
+function nombrePDFEstadoCuenta(c){ return 'Estado-de-cuenta-'+String(c.numero).replace(/[^\w-]/g,'')+'-'+hoyISO()+'.pdf'; }
+function imprimirEstadoCuenta(){ const c=contratoEC(); if(c) imprimirDocumento(documentoEstadoCuenta(c),'carta'); }
+async function pdfEstadoCuenta(){
+  const c=contratoEC(); if(!c) return;
+  toast('Preparando el PDF…','info');
+  try{ bajarArchivo(await pdfDeDocumento(documentoEstadoCuenta(c),'Estado de cuenta '+c.numero),nombrePDFEstadoCuenta(c)); toast('PDF descargado'); }
+  catch(e){ toast('No se pudo crear el PDF ('+e.message+')','error'); }
+}
+function textoEstadoCuenta(c){
+  const cli=cliDoc(c), emp=data.empresa||{}, d=deudaContrato(c,hoyISO()), rs=resumenContrato(c);
+  const nom=(!cli.nombre||cli.nombre==='Consumidor Final')?'':' '+(cli.tipo==='natural'?String(cli.nombre).split(/\s+/)[0]:cli.nombre);
+  const linea=c.estado==='cancelado'||rs.pagadas===rs.total?'Su contrato está cancelado en su totalidad. ¡Gracias por su pago!'
+    :d.atrasado>0?`Para ponerse al día debe ${L(d.atrasado)}${d.mora>0?' (incluye mora)':''}. Le agradecemos su pago.`
+    :rs.proxima?`Su próxima cuota es de ${L(rs.proxima.pendiente)} el ${fechaCorta(rs.proxima.fecha)}.`:'';
+  return {saludo:'Hola'+nom, linea, negocio:emp.nombreComercial||emp.nombre||'', emp};
+}
+async function enviarEstadoCuentaWhatsApp(){
+  const c=contratoEC(); if(!c) return;
+  const x=textoEstadoCuenta(c), texto=`${x.saludo}, le compartimos el estado de cuenta de su contrato ${c.numero} al ${fechaCorta(hoyISO())}. ${x.linea}\n— ${x.negocio}`;
+  toast('Preparando el PDF…','info');
+  let blob; try{ blob=await pdfDeDocumento(documentoEstadoCuenta(c),'Estado de cuenta '+c.numero); }catch(e){ toast('No se pudo crear el PDF ('+e.message+')','error'); return; }
+  const nombre=nombrePDFEstadoCuenta(c), archivo=new File([blob],nombre,{type:'application/pdf'});
+  if(navigator.canShare && navigator.canShare({files:[archivo]})){
+    try{ await navigator.share({files:[archivo],text:texto,title:nombre}); return; }
+    catch(e){ if(e && e.name==='AbortError') return; }
+  }
+  bajarArchivo(blob,nombre);
+  let tel=c.clienteTel||(data.clientes.find(z=>z.id===c.clienteId)||{}).tel||'';
+  if(!tel){
+    tel=await SFD.pedir('Escribe el WhatsApp del cliente, o déjalo vacío para elegir el contacto dentro de WhatsApp.',{titulo:'Enviar estado de cuenta',placeholder:'Ej.: 9999-9999',requerido:false,si:'Abrir WhatsApp',icono:'info'});
+    if(tel===null) return;
+  }
+  let dig=String(tel).replace(/\D/g,''); if(dig.length===8) dig='504'+dig;
+  window.open('https://wa.me/'+dig+'?text='+encodeURIComponent(texto),'_blank');
+  SFD.aviso('El PDF «'+nombre+'» se descargó en tu computadora. En el chat de WhatsApp que se abrió, toca el clip y adjúntalo antes de enviar.',{titulo:'Adjunta el PDF',icono:'info'});
+}
+async function enviarEstadoCuentaCorreo(){
+  const c=contratoEC(); if(!c) return;
+  const para=await correoDelCliente(c.clienteId); if(para===null) return;
+  const x=textoEstadoCuenta(c), cli=cliDoc(c);
+  const saludo=(!cli.nombre||cli.nombre==='Consumidor Final')?'Estimado cliente':'Estimado(a) '+cli.nombre;
+  const cuerpo=`${saludo}:\n\nAdjuntamos el estado de cuenta de su contrato ${c.numero} con fecha de corte ${fechaCorta(hoyISO())}.\n${x.linea}\n\nAtentamente,\n${x.negocio}${x.emp.tel?'\nTel. '+x.emp.tel:''}`;
+  toast('Preparando el PDF…','info');
+  let blob; try{ blob=await pdfDeDocumento(documentoEstadoCuenta(c),'Estado de cuenta '+c.numero); }catch(e){ toast('No se pudo crear el PDF ('+e.message+')','error'); return; }
+  await enviarPorCorreo({blob,nombre:nombrePDFEstadoCuenta(c),para,asunto:`Estado de cuenta ${c.numero} — ${x.negocio}`,cuerpo});
 }
 function clausulasContrato(c){
   const txt=String((data.empresa||{}).contratoClausulas||'').trim()||CLAUSULAS_PLAZO_DEF;
