@@ -851,6 +851,34 @@
   .cb-rap:hover{border-color:var(--accent);} .cb-rap span{display:block;font-size:11px;color:var(--text3);} .cb-rap b{font-size:15px;color:var(--text);}
   .vc-sub{font-size:12px;font-weight:700;color:var(--text2);text-transform:uppercase;letter-spacing:.8px;margin:14px 0 6px;}
   .ec-vista{width:100%;height:62vh;border:1px solid var(--border);border-radius:8px;background:#fff;}
+  .oc-grid{display:grid;grid-template-columns:2fr 1fr 1fr;gap:4px 14px;}
+  .oc-provsel{display:flex;gap:8px;} .oc-provsel select{flex:1;min-width:0;}
+  .oc-lineas{max-height:300px;overflow:auto;margin-bottom:12px;} .oc-lineas td,.oc-lineas th{padding:7px 10px;font-size:12.5px;}
+  .oc-lineas td.n,.oc-lineas th.n{text-align:right;white-space:nowrap;} .oc-lineas thead th{position:sticky;top:0;z-index:1;}
+  .oc-lineas input,.oc-lineas select{width:92px;padding:6px 8px;text-align:right;} .oc-lineas select{width:74px;}
+  .oc-lineas .oc-vacio{text-align:center;color:var(--text3);padding:22px;}
+  .oc-pie{display:flex;gap:18px;align-items:flex-end;}
+  .oc-tot{min-width:250px;background:var(--surface2);border:1px solid var(--border);border-radius:8px;padding:10px 14px;font-size:13px;}
+  .oc-tot div{display:flex;justify-content:space-between;gap:12px;padding:2px 0;color:var(--text2);} .oc-tot b{color:var(--text);}
+  .oc-tot .t{border-top:1px solid var(--border);margin-top:4px;padding-top:6px;font-size:16px;} .oc-tot .t b{color:var(--accent);}
+  @media(max-width:760px){ .oc-lineas th{letter-spacing:0;font-size:10px;} .oc-lineas td:first-child{white-space:normal;max-width:118px;} .oc-lineas td:first-child *{white-space:normal;} .oc-ex,.oc-st{display:none;} .oc-lineas table{min-width:0!important;} .oc-lineas td:first-child strong{font-size:12px;} .oc-lineas td,.oc-lineas th{padding:6px 5px;} .oc-lineas input{width:58px;padding:5px;} .oc-lineas select{width:62px;padding:5px 2px;} .oc-grid{grid-template-columns:1fr 1fr;} .oc-grid .oc-prov{grid-column:1/-1;} .oc-pie{flex-direction:column;align-items:stretch;} }
+  .rec-ret,.rec-pago label,#modal-rec .nc-chk{text-transform:none!important;letter-spacing:0!important;font-weight:500!important;color:var(--text2)!important;justify-content:flex-start;}
+  .rec-ret input,.rec-pago input{width:auto!important;margin:2px 0 0!important;flex:none;}
+  .ret-aviso{font-size:12px;color:var(--gold,#f59e0b);background:rgba(245,158,11,.08);border:1px solid rgba(245,158,11,.3);border-radius:8px;padding:8px 10px;margin-bottom:8px;}
+  .ret-manual{margin:4px 0 10px;font-size:13px;} .ret-manual summary{cursor:pointer;color:var(--accent);font-weight:600;margin-bottom:8px;}
+  .ret-mgrid{display:grid;grid-template-columns:1.3fr 1.5fr 1fr 1fr auto;gap:8px;align-items:end;} .ret-mgrid .btn{margin-bottom:14px;}
+  @media(max-width:760px){ .ret-mgrid{grid-template-columns:1fr 1fr;} }
+  .rec-cols{display:flex;gap:18px;align-items:flex-start;margin-top:6px;} .rec-cols>div:first-child{flex:1;}
+  .rec-sub{font-size:11px;font-weight:700;color:var(--text3);text-transform:uppercase;letter-spacing:.7px;margin-bottom:6px;}
+  .rec-ret{display:flex;align-items:center;gap:10px;padding:7px 10px;border:1px solid var(--border);border-radius:8px;margin-bottom:6px;background:var(--surface2);font-size:13px;cursor:pointer;}
+  .rec-ret b{margin-left:auto;white-space:nowrap;} .rec-ret small{color:var(--text3);}
+  .rec-pago{display:flex;gap:8px;flex-wrap:wrap;} .rec-pago label{flex:1;min-width:140px;display:flex;gap:7px;align-items:flex-start;padding:8px 10px;border:1px solid var(--border);border-radius:8px;background:var(--surface2);font-size:13px;cursor:pointer;}
+  .rec-pago small{display:block;color:var(--text3);font-size:11px;}
+  .rec-pago label:has(input:checked),.rec-ret:has(input:checked){border-color:var(--accent);background:rgba(0,212,180,.07);}
+  .oc-tot .r b{color:var(--red);} .oc-tot .neto{font-size:16px;} .oc-tot .neto b{color:var(--accent);}
+  .ret-tipo{display:grid;grid-template-columns:2fr 90px 3fr 36px;gap:8px;margin-bottom:6px;align-items:start;}
+  .ret-tipo textarea{min-height:38px;resize:vertical;font-size:12px;}
+  @media(max-width:760px){ .rec-cols{flex-direction:column;align-items:stretch;} .ret-tipo{grid-template-columns:1fr 80px 36px;} .ret-tipo textarea{grid-column:1/-1;grid-row:2;} }
   .cpc-pz{display:inline-block;margin-top:3px;font-size:10px;font-weight:700;color:var(--accent);background:rgba(0,212,180,.1);border:1px solid rgba(0,212,180,.25);border-radius:4px;padding:1px 6px;cursor:pointer;}
   @media(max-width:760px){ .pz-grid{grid-template-columns:1fr 1fr;} .pz-grid .pz-ancho,.pz-grid .pz-ancho2{grid-column:1/-1;} .pz-res{grid-template-columns:1fr 1fr;} .vc-datos{grid-template-columns:1fr 1fr;} }
   .aj-tipos{display:flex;gap:8px;margin:4px 0 14px;}
@@ -974,6 +1002,9 @@ html[data-theme=light] .marca-molina .logo-m.claro{display:block}
     <div class="nav-item" onclick="showSection('cpc',this)"><span class="nav-icon">💳</span> Cuentas por Cobrar</div>
     <div class="nav-item" onclick="showSection('plazos',this)"><span class="nav-icon">📑</span> Ventas a plazos</div>
     <div class="nav-section">Operaciones</div>
+    <div class="nav-item" onclick="showSection('ordenes',this)"><span class="nav-icon">🛒</span> Órdenes de compra</div>
+    <div class="nav-item" onclick="showSection('proveedores',this)"><span class="nav-icon">🚚</span> Proveedores</div>
+    <div class="nav-item" onclick="showSection('retenciones',this)"><span class="nav-icon">🧮</span> Retenciones</div>
     <div class="nav-item" onclick="showSection('arqueo',this)"><span class="nav-icon">💰</span> Arqueo de Caja</div>
     <div class="nav-item" onclick="showSection('reportes',this)"><span class="nav-icon">📈</span> Reportes</div>
     <div class="nav-section">Configuración</div>
@@ -1131,6 +1162,56 @@ html[data-theme=light] .marca-molina .logo-m.claro{display:block}
       <table>
         <thead><tr><th>N° nota de crédito</th><th>Fecha</th><th>Factura</th><th>Cliente</th><th>Motivo</th><th style="text-align:right;">Total</th><th>Estado</th><th>Acciones</th></tr></thead>
         <tbody id="tabla-nc"></tbody>
+      </table>
+    </div>
+  </div>
+
+  <!-- ===== ÓRDENES DE COMPRA ===== -->
+  <div id="sec-ordenes" class="section">
+    <div class="topbar">
+      <div><div class="page-title">Órdenes de compra</div><div class="page-sub">Pedidos a proveedores · se reciben al llegar la mercadería</div></div>
+      <button class="btn btn-primary" onclick="abrirOrdenCompra()">+ Nueva orden</button>
+    </div>
+    <div class="cards-row" id="oc-cards"></div>
+    <div class="search-bar">
+      <input class="search-input" id="search-oc" placeholder="Buscar por N° de orden o proveedor…" oninput="renderOrdenes()">
+      <select class="pz-filtro" id="oc-filtro" onchange="renderOrdenes()"><option value="abiertas">Por recibir</option><option value="recibida">Recibidas</option><option value="cerrada">Cerradas</option><option value="anulada">Anuladas</option><option value="todas">Todas</option></select>
+    </div>
+    <div class="table-wrap">
+      <table>
+        <thead><tr><th>Orden</th><th>Proveedor</th><th>Entrega</th><th style="text-align:right;">Total</th><th>Recibido</th><th>Estado</th><th>Acciones</th></tr></thead>
+        <tbody id="tabla-oc"></tbody>
+      </table>
+    </div>
+  </div>
+
+  <!-- ===== RETENCIONES ===== -->
+  <div id="sec-retenciones" class="section">
+    <div class="topbar">
+      <div><div class="page-title">Comprobantes de retención</div><div class="page-sub">Una o varias facturas del mismo proveedor por comprobante · cada tipo se aplica una sola vez por factura</div></div>
+      <button class="btn btn-primary" onclick="abrirRetencion()">+ Nueva retención</button>
+    </div>
+    <div class="cards-row" id="ret-cards"></div>
+    <div class="search-bar"><input class="search-input" id="search-ret" placeholder="Buscar por N° de comprobante, proveedor o factura…" oninput="renderRetenciones()"></div>
+    <div class="table-wrap">
+      <table>
+        <thead><tr><th>Comprobante</th><th>Proveedor</th><th>Facturas</th><th>Tipo</th><th style="text-align:right;">Retenido</th><th>Estado</th><th>Acciones</th></tr></thead>
+        <tbody id="tabla-ret"></tbody>
+      </table>
+    </div>
+  </div>
+
+  <!-- ===== PROVEEDORES ===== -->
+  <div id="sec-proveedores" class="section">
+    <div class="topbar">
+      <div><div class="page-title">Proveedores</div><div class="page-sub">Datos de contacto, crédito y retención de cada proveedor</div></div>
+      <button class="btn btn-primary" onclick="abrirProveedor()">+ Nuevo proveedor</button>
+    </div>
+    <div class="search-bar"><input class="search-input" id="search-prov" placeholder="Buscar por nombre, RTN o contacto…" oninput="renderProveedores()"></div>
+    <div class="table-wrap">
+      <table>
+        <thead><tr><th>Proveedor</th><th>RTN</th><th>Contacto</th><th>Crédito</th><th style="text-align:right;">Órdenes</th><th>Acciones</th></tr></thead>
+        <tbody id="tabla-prov"></tbody>
       </table>
     </div>
   </div>
@@ -1526,6 +1607,14 @@ html[data-theme=light] .marca-molina .logo-m.claro{display:block}
             <div class="form-group fila-fiscal-nc"><label>Rango desde</label><input type="text" id="emp-nc-desde" placeholder="001-001-03-00000001"></div>
             <div class="form-group fila-fiscal-nc"><label>Rango hasta</label><input type="text" id="emp-nc-hasta" placeholder="001-001-03-00000500"></div>
             <div class="form-group fila-fiscal-nc"><label>Fecha límite (notas de crédito)</label><input type="date" id="emp-nc-fecha"></div>
+            <div class="form-group full fila-fiscal-nc"><div class="emp-sub">Comprobantes de retención <span>· su propio CAI y rango autorizado por el SAR</span></div></div>
+            <div class="form-group fila-fiscal-nc"><label>CAI de comprobantes de retención</label><input type="text" id="emp-ret-cai" placeholder="A1B2C3-D4E5F6-..."></div>
+            <div class="form-group fila-fiscal-nc"><label>Rango desde</label><input type="text" id="emp-ret-desde" placeholder="001-001-05-00000001"></div>
+            <div class="form-group fila-fiscal-nc"><label>Rango hasta</label><input type="text" id="emp-ret-hasta" placeholder="001-001-05-00000500"></div>
+            <div class="form-group fila-fiscal-nc"><label>Fecha límite (retenciones)</label><input type="date" id="emp-ret-fecha"></div>
+            <div class="form-group full fila-fiscal-nc"><label>Tipos de retención <span style="font-weight:400;color:var(--text3)">— el % se calcula sobre el valor antes de impuestos; la base legal sale en el comprobante. Confírmalos con tu contador.</span></label>
+              <div id="emp-ret-tipos"></div>
+              <div style="display:flex;gap:8px;margin-top:8px;flex-wrap:wrap"><button type="button" class="btn btn-ghost btn-sm" onclick="agregarTipoRet()">+ Agregar tipo</button><button type="button" class="btn btn-ghost btn-sm" onclick="tiposRetSugeridos()">Cargar tipos comunes</button></div></div>
             <div class="form-group full"><label>Dirección</label><input type="text" id="emp-direccion" placeholder="Colonia, Calle, Ciudad, Departamento"></div>
             <div class="form-group"><label>Teléfono</label><input type="text" id="emp-tel" placeholder="2222-0000"></div>
             <div class="form-group"><label>Email</label><input type="email" id="emp-email" placeholder="empresa@correo.com"></div>
@@ -1971,6 +2060,131 @@ html[data-theme=light] .marca-molina .logo-m.claro{display:block}
   </div>
 </div>
 
+<!-- ===== MODAL: PROVEEDOR ===== -->
+<div class="modal-overlay" id="modal-prov">
+  <div class="modal" style="width:640px;">
+    <div class="modal-title" id="prov-titulo">Nuevo proveedor</div>
+    <div class="form-grid">
+      <div class="form-group full"><label>Nombre o razón social *</label><input type="text" id="prov-nombre" placeholder="Ej.: Distribuidora Atlántida S. de R.L."></div>
+      <div class="form-group"><label>RTN</label><input type="text" id="prov-rtn" maxlength="14" placeholder="14 dígitos"></div>
+      <div class="form-group"><label>Persona de contacto</label><input type="text" id="prov-contacto" placeholder="Nombre del vendedor"></div>
+      <div class="form-group"><label>Teléfono / WhatsApp</label><input type="text" id="prov-tel" placeholder="9999-9999"></div>
+      <div class="form-group"><label>Correo</label><input type="email" id="prov-email" placeholder="ventas@proveedor.hn"></div>
+      <div class="form-group full"><label>Dirección</label><input type="text" id="prov-dir" placeholder="Ciudad, colonia, calle"></div>
+      <div class="form-group"><label>Días de crédito <span class="lbl-ayuda">— 0 si es de contado</span></label><input type="number" id="prov-dias" min="0" max="365" step="1" value="0"></div>
+      <div class="form-group"><label>Observaciones</label><input type="text" id="prov-obs" placeholder="Ej.: entrega martes y jueves"></div>
+      <div class="form-group full"><label>Retención que se le aplica <span class="lbl-ayuda">— se propone al recibir sus facturas</span></label><select id="prov-ret"></select></div>
+    </div>
+    <div class="modal-footer">
+      <button class="btn btn-ghost" onclick="closeModal('modal-prov')">Cancelar</button>
+      <button class="btn btn-primary" onclick="guardarProveedor()">Guardar proveedor</button>
+    </div>
+  </div>
+</div>
+
+<!-- ===== MODAL: ORDEN DE COMPRA ===== -->
+<div class="modal-overlay" id="modal-oc">
+  <div class="modal" style="width:940px;">
+    <div class="modal-title" id="oc-titulo">Nueva orden de compra</div>
+    <div class="oc-grid">
+      <div class="form-group oc-prov"><label>Proveedor *</label><div class="oc-provsel"><select id="oc-prov" onchange="cambiarProveedorOC()"></select><button type="button" class="btn btn-ghost btn-sm" onclick="nuevoProveedorDesdeOC()">+ Nuevo</button></div></div>
+      <div class="form-group"><label>Fecha de entrega</label><input type="date" id="oc-entrega"></div>
+      <div class="form-group"><label>Condición de pago</label><select id="oc-cond"><option value="contado">Contado</option><option value="credito">Crédito</option></select></div>
+    </div>
+    <div class="form-group"><label>Agregar producto</label><input type="text" id="oc-buscar" list="oc-lista-prod" placeholder="Escribe código o nombre y elige de la lista…" onchange="agregarLineaOC()" autocomplete="off"><datalist id="oc-lista-prod"></datalist></div>
+    <div class="table-wrap oc-lineas"><table>
+      <thead><tr><th>Producto</th><th class="n oc-ex">Existencia</th><th class="n">Cantidad</th><th class="n">Costo unitario</th><th class="n">ISV</th><th class="n oc-st">Subtotal</th><th></th></tr></thead>
+      <tbody id="oc-tabla"></tbody></table></div>
+    <div class="oc-pie">
+      <div class="form-group" style="flex:1;margin:0"><label>Observaciones <span class="lbl-ayuda">— aparecen en la orden</span></label><input type="text" id="oc-obs" placeholder="Ej.: entregar en bodega, horario 8 a 4"></div>
+      <div class="oc-tot" id="oc-totales"></div>
+    </div>
+    <div class="modal-footer">
+      <button class="btn btn-ghost" onclick="closeModal('modal-oc')">Cancelar</button>
+      <button class="btn btn-primary" id="oc-guardar" onclick="guardarOrdenCompra()">Guardar orden</button>
+    </div>
+  </div>
+</div>
+
+<!-- ===== MODAL: RECIBIR ORDEN DE COMPRA ===== -->
+<div class="modal-overlay" id="modal-rec">
+  <div class="modal" style="width:960px;">
+    <div class="modal-title" id="rec-titulo">Recibir mercadería</div>
+    <div class="nc-ref" id="rec-ref"></div>
+    <div class="pz-grid">
+      <div class="form-group"><label>N° de factura del proveedor *</label><input type="text" id="rec-factura" placeholder="000-001-01-00001234" maxlength="19"></div>
+      <div class="form-group"><label>CAI de esa factura *</label><input type="text" id="rec-cai" placeholder="A1B2C3-D4E5F6-..." maxlength="40"></div>
+      <div class="form-group"><label>Fecha de la factura</label><input type="date" id="rec-fecha-fact"></div>
+    </div>
+    <div class="table-wrap oc-lineas"><table>
+      <thead><tr><th>Producto</th><th class="n oc-ex">Pedido</th><th class="n oc-ex">Ya recibido</th><th class="n">Recibe ahora</th><th class="n">Costo unitario</th><th class="n oc-st">ISV</th><th class="n oc-st">Subtotal</th></tr></thead>
+      <tbody id="rec-tabla"></tbody></table></div>
+    <label class="nc-chk"><input type="checkbox" id="rec-costo" checked> Actualizar el costo de los productos con el de esta factura</label>
+    <div class="rec-cols">
+      <div>
+        <div class="rec-sub">Retención de impuestos</div>
+        <div id="rec-ret"></div>
+        <div class="rec-sub" style="margin-top:12px">Pago al proveedor</div>
+        <div class="rec-pago">
+          <label><input type="radio" name="rec-pago" value="credito"> <span>Al crédito <small>queda por pagar</small></span></label>
+          <label><input type="radio" name="rec-pago" value="caja"> <span>De caja <small>sale del arqueo</small></span></label>
+          <label><input type="radio" name="rec-pago" value="aparte"> <span>Pagado aparte <small>banco o cheque</small></span></label>
+        </div>
+      </div>
+      <div class="oc-tot" id="rec-totales"></div>
+    </div>
+    <div class="modal-footer">
+      <button class="btn btn-ghost" onclick="closeModal('modal-rec'); verOrdenCompra(window.__recOC);">Cancelar</button>
+      <button class="btn btn-primary" id="rec-guardar" onclick="guardarRecepcion()">Registrar recepción</button>
+    </div>
+  </div>
+</div>
+
+<!-- ===== MODAL: NUEVA RETENCIÓN ===== -->
+<div class="modal-overlay" id="modal-ret">
+  <div class="modal" style="width:920px;">
+    <div class="modal-title">Nuevo comprobante de retención</div>
+    <div class="form-group"><label>Proveedor *</label><select id="ret-prov" onchange="cambiarProvRet()"></select></div>
+    <div class="rec-sub">Facturas del proveedor <span style="text-transform:none;letter-spacing:0;font-weight:400">— marca las que lleva este comprobante</span></div>
+    <div class="table-wrap oc-lineas" style="max-height:240px"><table>
+      <thead><tr><th style="width:34px"></th><th>Factura</th><th>Fecha</th><th class="n">Valor sin ISV</th><th>Ya retenido</th><th></th></tr></thead>
+      <tbody id="ret-facturas"></tbody></table></div>
+    <details class="ret-manual"><summary>+ Agregar una factura que no llegó por orden de compra</summary>
+      <div class="ret-mgrid">
+        <div class="form-group"><label>N° de factura</label><input type="text" id="retm-fac" placeholder="000-001-01-00001234" maxlength="19"></div>
+        <div class="form-group"><label>CAI de la factura</label><input type="text" id="retm-cai" placeholder="A1B2C3-D4E5F6-..." maxlength="40"></div>
+        <div class="form-group"><label>Fecha</label><input type="date" id="retm-fecha"></div>
+        <div class="form-group"><label>Valor sin ISV</label><input type="number" id="retm-base" min="0" step="0.01"></div>
+        <button type="button" class="btn btn-ghost btn-sm" onclick="agregarFacturaManualRet()">Agregar</button>
+      </div></details>
+    <div class="rec-cols">
+      <div><div class="rec-sub">Tipo de retención</div><div id="ret-tipos"></div></div>
+      <div id="ret-res" style="min-width:280px"></div>
+    </div>
+    <div class="modal-footer">
+      <button class="btn btn-ghost" onclick="closeModal('modal-ret')">Cancelar</button>
+      <button class="btn btn-primary" id="ret-guardar" onclick="guardarRetencionDoc()">Emitir comprobante</button>
+    </div>
+  </div>
+</div>
+
+<!-- ===== MODAL: VER ORDEN DE COMPRA ===== -->
+<div class="modal-overlay" id="modal-ver-oc">
+  <div class="modal" style="width:880px;">
+    <div id="ver-oc-content"></div>
+    <div class="modal-footer" style="flex-wrap:wrap;">
+      <button class="btn btn-ghost" onclick="closeModal('modal-ver-oc')">Cerrar</button>
+      <button class="btn btn-ghost" id="voc-anular" onclick="anularOrdenCompra(window.__ocVista)">Anular</button>
+      <button class="btn btn-ghost" id="voc-editar" onclick="editarOrdenCompra(window.__ocVista)">Editar</button>
+      <button class="btn btn-ghost" id="voc-cerrar" onclick="cerrarOrdenCompra(window.__ocVista)">Cerrar orden</button>
+      <button class="btn btn-ghost" onclick="enviarOrdenCorreo(window.__ocVista)">Enviar por correo</button>
+      <button class="btn btn-wa" onclick="enviarOrdenWhatsApp(window.__ocVista)">Enviar por WhatsApp</button>
+      <button class="btn btn-ghost" onclick="imprimirOrdenCompra(window.__ocVista)">Imprimir</button>
+      <button class="btn btn-primary" id="voc-recibir" onclick="abrirRecepcion(window.__ocVista)">Recibir mercadería</button>
+    </div>
+  </div>
+</div>
+
 <!-- ===== MODAL: NUEVO CONTRATO A PLAZOS ===== -->
 <div class="modal-overlay" id="modal-plazo">
   <div class="modal" style="width:880px;">
@@ -2412,6 +2626,9 @@ const DEFAULT_DATA = {
   ajustesInventario: [],
   notasCredito: [],
   contratos: [],
+  proveedores: [],
+  ordenesCompra: [],
+  retenciones: [],
   seguridad: {
     pin: '1234',
     adminPass: 'admin1234'
@@ -2429,6 +2646,9 @@ function loadData(){
       if(!data.empresa.logo)     data.empresa.logo='';
       if(!data.cuentasPorCobrar) data.cuentasPorCobrar=[];
       if(!data.contratos)        data.contratos=[];
+      if(!data.proveedores)      data.proveedores=[];
+      if(!data.ordenesCompra)    data.ordenesCompra=[];
+      if(!data.retenciones)      data.retenciones=[];
       if(!data.historialArqueos) data.historialArqueos=[];
       if(!data.arqueoActual || data.arqueoActual.turnoCerrado===undefined){
         data.arqueoActual = data.arqueoActual || {};
@@ -2526,6 +2746,9 @@ function showSection(id, el){
   if(id==='cotizaciones') renderCotizaciones();
   if(id==='notascredito') renderNotasCredito();
   if(id==='plazos') renderPlazos();
+  if(id==='ordenes') renderOrdenes();
+  if(id==='proveedores') renderProveedores();
+  if(id==='retenciones') renderRetenciones();
   if(id==='inventario') renderInventario();
   if(id==='clientes')   renderClientes();
   if(id==='cpc')        renderCPC();
@@ -3591,6 +3814,580 @@ function documentoContrato(c){
 function imprimirContrato(id){
   const c=(data.contratos||[]).find(x=>x.id===id); if(!c) return;
   imprimirDocumento(documentoContrato(c),'carta');
+}
+
+/* ======================= PROVEEDORES Y ÓRDENES DE COMPRA ======================= */
+const EST_OC={pendiente:['Por recibir','badge-yellow'],parcial:['Recibida en parte','badge-teal'],recibida:['Recibida','badge-green'],cerrada:['Cerrada','badge-gray'],anulada:['Anulada','badge-red']};
+function escH(x){ return String(x==null?'':x).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;'); }
+function provDe(id){ return (data.proveedores||[]).find(p=>p.id===Number(id))||null; }
+function puedeCompras(){ return !(window.SF&&SF.puede)||SF.puede('compra.crear'); }
+/* ---- Proveedores ---- */
+function renderProveedores(){
+  const tb=document.getElementById('tabla-prov'); if(!tb) return;
+  const q=(document.getElementById('search-prov').value||'').toLowerCase();
+  const lista=(data.proveedores||[]).filter(p=>(p.nombre+' '+(p.rtn||'')+' '+(p.contacto||'')).toLowerCase().includes(q)).sort((a,b)=>a.nombre.localeCompare(b.nombre));
+  tb.innerHTML=lista.length?lista.map(p=>{ const n=(data.ordenesCompra||[]).filter(o=>o.proveedorId===p.id&&o.estado!=='anulada').length;
+    return `<tr><td><strong>${escH(p.nombre)}</strong>${p.obs?`<div style="font-size:11px;color:var(--text3)">${escH(p.obs)}</div>`:''}</td>
+    <td style="font-size:12px">${escH(p.rtn||'—')}</td>
+    <td style="font-size:12px">${escH(p.contacto||'')}${p.tel?`<div style="color:var(--text3)">${escH(p.tel)}</div>`:''}${p.email?`<div style="color:var(--text3)">${escH(p.email)}</div>`:''}</td>
+    <td>${Number(p.diasCredito)>0?`<span class="badge badge-teal">${Number(p.diasCredito)} días</span>`:'<span class="badge badge-gray">Contado</span>'}</td>
+    <td style="text-align:right">${n}</td>
+    <td><div class="action-row cot-acc">${puedeCompras()?`<button class="btn btn-primary btn-xs" onclick="abrirOrdenCompra(null,${p.id})">Nueva orden</button><button class="btn btn-ghost btn-xs ic" title="Editar proveedor" onclick="abrirProveedor(${p.id})">${ICO_COT.ed}</button>`:''}</div></td></tr>`; }).join('')
+    :`<tr><td colspan="6" style="text-align:center;padding:32px;color:var(--text3);">${(data.proveedores||[]).length?'Ningún proveedor coincide con la búsqueda':'Aún no hay proveedores. Toca «+ Nuevo proveedor».'}</td></tr>`;
+}
+function abrirProveedor(id,desdeOC){
+  const p=id?provDe(id):null; window.__provEdit=p?p.id:null; window.__provDesdeOC=!!desdeOC;
+  document.getElementById('prov-titulo').textContent=p?'Editar proveedor':'Nuevo proveedor';
+  [['prov-nombre','nombre'],['prov-rtn','rtn'],['prov-contacto','contacto'],['prov-tel','tel'],['prov-email','email'],['prov-dir','dir'],['prov-obs','obs']].forEach(([i,k])=>document.getElementById(i).value=p?(p[k]||''):'');
+  document.getElementById('prov-dias').value=p?(Number(p.diasCredito)||0):0;
+  document.getElementById('prov-ret').innerHTML='<option value="">Sin retención</option>'+tiposRetencion().map(t=>`<option value="${escAttr(t.id)}"${p&&p.retencionId===t.id?' selected':''}>${escH(t.nombre)} (${t.pct}%)</option>`).join('');
+  document.getElementById('modal-prov').classList.add('open');
+  setTimeout(()=>document.getElementById('prov-nombre').focus(),50);
+}
+function guardarProveedor(){
+  const v=i=>document.getElementById(i).value.trim();
+  const nombre=v('prov-nombre'), rtn=v('prov-rtn').replace(/\D/g,''), email=v('prov-email');
+  if(!nombre){ toast('Escribe el nombre del proveedor','error'); return; }
+  if(rtn && rtn.length!==14){ toast('El RTN debe tener 14 dígitos','error'); return; }
+  if(email && !correoValido(email)){ toast('El correo no es válido','error'); return; }
+  const dup=(data.proveedores||[]).find(p=>p.id!==window.__provEdit && ((rtn&&p.rtn===rtn)||p.nombre.toLowerCase()===nombre.toLowerCase()));
+  if(dup){ toast('Ya existe el proveedor «'+dup.nombre+'»','error'); return; }
+  const campos={nombre,rtn,contacto:v('prov-contacto'),tel:v('prov-tel'),email,dir:v('prov-dir'),obs:v('prov-obs'),diasCredito:Math.max(0,Math.min(365,parseInt(v('prov-dias'))||0)),retencionId:document.getElementById('prov-ret').value};
+  if(!data.proveedores) data.proveedores=[];
+  let p=window.__provEdit?provDe(window.__provEdit):null;
+  if(p) Object.assign(p,campos); else { p=Object.assign({id:(window.SF&&SF.nuevoId)?SF.nuevoId('proveedores'):Date.now(),activo:true},campos); data.proveedores.push(p); }
+  saveData(); closeModal('modal-prov'); renderProveedores(); toast('Proveedor guardado: '+p.nombre);
+  if(window.__provDesdeOC){ llenarProveedoresOC(p.id); cambiarProveedorOC(); }
+}
+/* ---- Órdenes de compra ---- */
+function totalesOC(items){
+  let sub=0,i15=0,i18=0; (items||[]).forEach(it=>{ const m=(Number(it.qty)||0)*(Number(it.costo)||0); sub+=m; if(Number(it.isv)===18) i18+=m*0.18; else if(Number(it.isv)===15) i15+=m*0.15; });
+  return {subtotal:r2c(sub),isv15:r2c(i15),isv18:r2c(i18),isv:r2c(i15+i18),total:r2c(sub+i15+i18)};
+}
+function recibidoOC(o,prodId){ return r2c((o.recepciones||[]).reduce((s,r)=>s+(r.items||[]).filter(x=>Number(x.prodId)===Number(prodId)).reduce((a,x)=>a+(Number(x.qty)||0),0),0)); }
+function avanceOC(o){ const pedido=(o.items||[]).reduce((s,i)=>s+(Number(i.qty)||0),0), rec=(o.items||[]).reduce((s,i)=>s+Math.min(Number(i.qty)||0,recibidoOC(o,i.prodId)),0); return pedido?Math.round(rec/pedido*100):0; }
+function llenarProveedoresOC(sel){
+  const lista=(data.proveedores||[]).slice().sort((a,b)=>a.nombre.localeCompare(b.nombre));
+  document.getElementById('oc-prov').innerHTML='<option value="">— Elige un proveedor —</option>'+lista.map(p=>`<option value="${p.id}"${Number(sel)===p.id?' selected':''}>${escH(p.nombre)}${p.rtn?' · '+p.rtn:''}</option>`).join('');
+}
+function cambiarProveedorOC(){ const p=provDe(document.getElementById('oc-prov').value); if(p) document.getElementById('oc-cond').value=Number(p.diasCredito)>0?'credito':'contado'; }
+function nuevoProveedorDesdeOC(){ abrirProveedor(null,true); }
+function abrirOrdenCompra(id,provId){
+  if(!(data.productos||[]).length){ SFD.aviso('Primero registra tus productos en Inventario.',{titulo:'Sin productos',icono:'info'}); return; }
+  const o=id?(data.ordenesCompra||[]).find(x=>x.id===id):null;
+  if(o && (o.estado!=='pendiente'||(o.recepciones||[]).length)){ toast('Solo se edita una orden que no ha recibido nada','error'); return; }
+  window.__ocEdit=o?o.id:null;
+  window.__ocLineas=o?o.items.map(x=>Object.assign({},x)):[];
+  document.getElementById('oc-titulo').textContent=o?'Editar orden '+o.numero:'Nueva orden de compra';
+  llenarProveedoresOC(o?o.proveedorId:provId);
+  document.getElementById('oc-entrega').value=o?(o.fechaEntrega||''):sumarDiasUTC(hoyISO(),3);
+  document.getElementById('oc-cond').value=o?(o.condicion||'contado'):'contado';
+  if(!o && provId) cambiarProveedorOC();
+  document.getElementById('oc-obs').value=o?(o.obs||''):'';
+  document.getElementById('oc-buscar').value='';
+  document.getElementById('oc-lista-prod').innerHTML=(data.productos||[]).map(p=>`<option value="${escAttr((p.codigo?p.codigo+' — ':'')+p.nombre)}"></option>`).join('');
+  pintarLineasOC();
+  closeModal('modal-ver-oc');
+  document.getElementById('modal-oc').classList.add('open');
+}
+function editarOrdenCompra(id){ abrirOrdenCompra(id); }
+function agregarLineaOC(){
+  const inp=document.getElementById('oc-buscar'), v=inp.value.trim(); if(!v) return;
+  const p=(data.productos||[]).find(x=>((x.codigo?x.codigo+' — ':'')+x.nombre)===v)||(data.productos||[]).find(x=>x.codigo&&x.codigo.toLowerCase()===v.toLowerCase())||(data.productos||[]).find(x=>x.barras&&x.barras===v);
+  if(!p){ toast('Elige el producto de la lista','error'); return; }
+  inp.value='';
+  const ya=window.__ocLineas.find(x=>Number(x.prodId)===p.id);
+  if(ya) ya.qty=(Number(ya.qty)||0)+1;
+  else window.__ocLineas.push({prodId:p.id,codigo:p.codigo||'',nombre:p.nombre,unidad:p.unidad||'',qty:Math.max(1,(Number(p.stockMin)||0)*2-(Number(p.stock)||0)),costo:Number(p.costo)||0,isv:Number(p.isv)||0});
+  pintarLineasOC();
+  setTimeout(()=>inp.focus(),30);
+}
+function cambiarLineaOC(i,k,el){ const x=window.__ocLineas[i]; if(!x) return; x[k]=k==='isv'?Number(el.value):Math.max(0,parseFloat(el.value)||0); pintarTotalesOC(); const td=document.getElementById('oc-sub-'+i); if(td) td.textContent=L((Number(x.qty)||0)*(Number(x.costo)||0)); }
+function quitarLineaOC(i){ window.__ocLineas.splice(i,1); pintarLineasOC(); }
+function pintarLineasOC(){
+  const tb=document.getElementById('oc-tabla'), L2=window.__ocLineas;
+  tb.innerHTML=L2.length?L2.map((x,i)=>{ const p=getProducto(parseInt(x.prodId))||{}; return `<tr>
+    <td><strong>${escH(x.nombre)}</strong><div style="font-size:11px;color:var(--text3)">${escH(x.codigo)}${x.unidad?' · '+escH(x.unidad):''}</div></td>
+    <td class="n oc-ex" style="color:${(Number(p.stock)||0)<=(Number(p.stockMin)||0)?'var(--red)':'var(--text2)'}">${Number(p.stock)||0}</td>
+    <td class="n"><input type="number" min="0" step="any" value="${x.qty}" oninput="cambiarLineaOC(${i},'qty',this)"></td>
+    <td class="n"><input type="number" min="0" step="0.01" value="${x.costo}" oninput="cambiarLineaOC(${i},'costo',this)"></td>
+    <td class="n"><select onchange="cambiarLineaOC(${i},'isv',this)">${[15,18,0].map(t=>`<option value="${t}"${Number(x.isv)===t?' selected':''}>${t?t+'%':'Exento'}</option>`).join('')}</select></td>
+    <td class="n oc-st" id="oc-sub-${i}">${L((Number(x.qty)||0)*(Number(x.costo)||0))}</td>
+    <td><div class="action-row cot-acc"><button class="btn btn-ghost btn-xs ic" title="Quitar" onclick="quitarLineaOC(${i})">${ICO_COT.x}</button></div></td></tr>`; }).join('')
+    :'<tr><td colspan="7" class="oc-vacio">Agrega productos con el buscador de arriba</td></tr>';
+  pintarTotalesOC();
+}
+function pintarTotalesOC(){
+  const t=totalesOC(window.__ocLineas);
+  document.getElementById('oc-totales').innerHTML=`<div>Subtotal <b>${L(t.subtotal)}</b></div>${t.isv15?`<div>ISV 15% <b>${L(t.isv15)}</b></div>`:''}${t.isv18?`<div>ISV 18% <b>${L(t.isv18)}</b></div>`:''}<div class="t">Total <b>${L(t.total)}</b></div>`;
+}
+async function guardarOrdenCompra(){
+  const prov=provDe(document.getElementById('oc-prov').value);
+  if(!prov){ toast('Elige el proveedor','error'); return; }
+  const items=window.__ocLineas.filter(x=>Number(x.qty)>0);
+  if(!items.length){ toast('Agrega al menos un producto con cantidad','error'); return; }
+  if(items.some(x=>!(Number(x.costo)>0))){ toast('Cada producto necesita su costo unitario','error'); return; }
+  const t=totalesOC(items), editando=window.__ocEdit;
+  const campos={proveedorId:prov.id,proveedorNombre:prov.nombre,proveedorRtn:prov.rtn||'',fechaEntrega:document.getElementById('oc-entrega').value,
+    condicion:document.getElementById('oc-cond').value,obs:document.getElementById('oc-obs').value.trim(),
+    items:items.map(x=>({prodId:Number(x.prodId),codigo:x.codigo,nombre:x.nombre,unidad:x.unidad||'',qty:r2c(x.qty),costo:r2c(x.costo),isv:Number(x.isv)||0})),
+    subtotal:t.subtotal,isv:t.isv,total:t.total};
+  if(!data.ordenesCompra) data.ordenesCompra=[];
+  const btn=document.getElementById('oc-guardar'); btn.disabled=true; btn.textContent='Guardando…';
+  let id=editando;
+  if(editando){ Object.assign(data.ordenesCompra.find(x=>x.id===editando),campos); }
+  else { id=(window.SF&&SF.nuevoId)?SF.nuevoId('ordenesCompra'):Date.now();
+    data.ordenesCompra.unshift(Object.assign({id,numero:'(pendiente)',fecha:hoyISO(),estado:'pendiente',recepciones:[]},campos)); }
+  saveData();
+  if(!editando && window.SF && SF.sync){   // el servidor da el número OC-000001
+    SF.ultimosRechazos=[];
+    for(let i=0;i<30;i++){ await SF.sync.enviarYa(); const x=data.ordenesCompra.find(z=>z.id===id);
+      if(!x||x.numero!=='(pendiente)') break; if((SF.ultimosRechazos||[]).some(z=>z.op&&Number(z.op.id)===id)) break; await new Promise(z=>setTimeout(z,300)); }
+  }
+  btn.disabled=false; btn.textContent='Guardar orden';
+  const o=data.ordenesCompra.find(x=>x.id===id);
+  if(!o || !/^OC-\d{6}$/.test(o.numero||'')){ if(!editando) data.ordenesCompra=data.ordenesCompra.filter(x=>x.id!==id);
+    toast('No se guardó la orden. Revisa el mensaje del servidor o tu conexión.','error'); return; }
+  closeModal('modal-oc'); renderOrdenes(); toast((editando?'Orden actualizada: ':'Orden creada: ')+o.numero);
+  verOrdenCompra(o.id);
+}
+async function anularOrdenCompra(id){
+  const o=(data.ordenesCompra||[]).find(x=>x.id===id); if(!o||o.estado==='anulada') return;
+  if((o.recepciones||[]).length){ toast('La orden ya tiene mercadería recibida: no se puede anular','error'); return; }
+  if(!(await SFD.confirmar(`¿Anular la orden ${o.numero} a ${o.proveedorNombre}? La anulación queda en la bitácora.`,{titulo:'Anular orden de compra',si:'Anular',peligro:true}))) return;
+  o.estado='anulada'; saveData(); closeModal('modal-ver-oc'); renderOrdenes(); toast('Orden '+o.numero+' anulada');
+}
+function renderOrdenes(){
+  const tb=document.getElementById('tabla-oc'); if(!tb) return;
+  const lista=data.ordenesCompra||[], q=(document.getElementById('search-oc').value||'').toLowerCase(), fil=document.getElementById('oc-filtro').value, hoy=hoyISO();
+  const abiertas=lista.filter(o=>o.estado==='pendiente'||o.estado==='parcial'), atras=abiertas.filter(o=>o.fechaEntrega&&o.fechaEntrega<hoy), mes=hoy.slice(0,7);
+  const porRecibir=abiertas.reduce((s,o)=>s+(o.items||[]).reduce((a,i)=>a+Math.max(0,(Number(i.qty)||0)-recibidoOC(o,i.prodId))*(Number(i.costo)||0)*(1+(Number(i.isv)||0)/100),0),0);
+  const delMes=lista.filter(o=>o.estado!=='anulada'&&String(o.fecha).startsWith(mes));
+  document.getElementById('oc-cards').innerHTML=`
+    <div class="card c-gold"><div class="card-label">Por recibir</div><div class="card-value">${abiertas.length}</div><div class="card-delta">${atras.length} con entrega atrasada</div></div>
+    <div class="card c-blue"><div class="card-label">Valor pendiente</div><div class="card-value">${L(porRecibir)}</div><div class="card-delta">Mercadería aún no recibida</div></div>
+    <div class="card c-teal"><div class="card-label">Órdenes del mes</div><div class="card-value">${delMes.length}</div><div class="card-delta">${L(delMes.reduce((s,o)=>s+(Number(o.total)||0),0))} pedidos</div></div>
+    <div class="card c-red"><div class="card-label">Proveedores</div><div class="card-value">${(data.proveedores||[]).length}</div><div class="card-delta">En el catálogo</div></div>`;
+  const filas=lista.filter(o=>{ if(!(o.numero+' '+o.proveedorNombre).toLowerCase().includes(q)) return false;
+    if(fil==='abiertas') return o.estado==='pendiente'||o.estado==='parcial'; if(fil==='todas') return true; return o.estado===fil; });
+  tb.innerHTML=filas.length?filas.map(o=>{ const pct=avanceOC(o), atr=(o.estado==='pendiente'||o.estado==='parcial')&&o.fechaEntrega&&o.fechaEntrega<hoy, e=EST_OC[o.estado]||[o.estado,'badge-gray'];
+    return `<tr>
+    <td style="white-space:nowrap"><b style="font-size:12px">${escH(o.numero)}</b><div style="font-size:11px;color:var(--text3)">${fechaCorta(o.fecha)} · ${o.condicion==='credito'?'Crédito':'Contado'}</div></td>
+    <td><strong>${escH(o.proveedorNombre)}</strong><div style="font-size:11px;color:var(--text3)">${(o.items||[]).length} producto${(o.items||[]).length===1?'':'s'}</div></td>
+    <td style="font-size:12px;white-space:nowrap;color:${atr?'var(--red)':'inherit'}">${o.fechaEntrega?fechaCorta(o.fechaEntrega):'—'}${atr?'<div style="font-size:11px">Atrasada</div>':''}</td>
+    <td style="text-align:right;font-weight:700;white-space:nowrap">${L(o.total)}</td>
+    <td style="min-width:96px"><div class="pz-bar"><i style="width:${pct}%"></i></div><div style="font-size:11px;color:var(--text3)">${pct}%</div></td>
+    <td style="white-space:nowrap"><span class="badge ${e[1]}">${e[0]}</span></td>
+    <td><div class="action-row cot-acc">
+      ${(o.estado==='pendiente'||o.estado==='parcial')&&puedeCompras()?`<button class="btn btn-primary btn-xs" onclick="abrirRecepcion(${o.id})">Recibir</button>`:''}
+      <button class="btn btn-ghost btn-xs ic" title="Ver orden" onclick="verOrdenCompra(${o.id})">${ICO_COT.kx}</button>
+      <button class="btn btn-ghost btn-xs ic" title="Imprimir" onclick="imprimirOrdenCompra(${o.id})">${ICO_COT.imp}</button>
+    </div></td></tr>`; }).join('')
+    :`<tr><td colspan="7" style="text-align:center;padding:32px;color:var(--text3);">${lista.length?'Ninguna orden coincide con el filtro':'Aún no hay órdenes de compra. Toca «+ Nueva orden».'}</td></tr>`;
+}
+function verOrdenCompra(id){
+  const o=(data.ordenesCompra||[]).find(x=>x.id===id); if(!o) return;
+  window.__ocVista=id;
+  const e=EST_OC[o.estado]||[o.estado,'badge-gray'], t=totalesOC(o.items), prov=provDe(o.proveedorId)||{};
+  const dato=(k,v)=>`<div><span>${k}</span><b>${v}</b></div>`;
+  document.getElementById('ver-oc-content').innerHTML=`
+    <div class="vc-cab"><div><div class="modal-title" style="margin:0">Orden ${escH(o.numero)}</div><div style="font-size:12px;color:var(--text3)">${fechaCorta(o.fecha)} · elaborada por ${escH(o.usuario||'—')}</div></div><span class="badge ${e[1]}">${e[0]}</span></div>
+    <div class="vc-datos">${dato('Proveedor',escH(o.proveedorNombre))}${dato('RTN',escH(o.proveedorRtn||'—'))}${dato('Contacto',escH([prov.contacto,prov.tel].filter(Boolean).join(' · ')||'—'))}
+      ${dato('Entrega',o.fechaEntrega?fechaCorta(o.fechaEntrega):'—')}${dato('Condición',o.condicion==='credito'?'Crédito'+(Number(prov.diasCredito)?' · '+prov.diasCredito+' días':''):'Contado')}${dato('Recibido',avanceOC(o)+'%')}</div>
+    <div class="table-wrap pz-plan"><table><thead><tr><th>Producto</th><th class="n">Pedido</th><th class="n">Recibido</th><th class="n">Pendiente</th><th class="n">Costo</th><th class="n">ISV</th><th class="n">Subtotal</th></tr></thead><tbody>
+    ${(o.items||[]).map(i=>{ const r=recibidoOC(o,i.prodId); return `<tr><td><strong>${escH(i.nombre)}</strong><div style="font-size:11px;color:var(--text3)">${escH(i.codigo)}</div></td><td class="n">${i.qty}</td><td class="n">${r}</td><td class="n">${Math.max(0,r2c(i.qty-r))}</td><td class="n">${L(i.costo)}</td><td class="n">${i.isv?i.isv+'%':'Exento'}</td><td class="n"><b>${L(i.qty*i.costo)}</b></td></tr>`; }).join('')}
+    </tbody></table></div>
+    <div style="display:flex;justify-content:space-between;gap:16px;margin-top:10px;align-items:flex-start;flex-wrap:wrap"><div style="font-size:12.5px;color:var(--text2);flex:1">${o.obs?'<b>Observaciones:</b> '+escH(o.obs):''}</div>
+    <div class="oc-tot"><div>Subtotal <b>${L(t.subtotal)}</b></div>${t.isv15?`<div>ISV 15% <b>${L(t.isv15)}</b></div>`:''}${t.isv18?`<div>ISV 18% <b>${L(t.isv18)}</b></div>`:''}<div class="t">Total <b>${L(t.total)}</b></div></div></div>
+    ${(o.recepciones||[]).filter(r=>r.seq).length?`<div class="vc-sub">Recepciones</div><div class="table-wrap pz-plan" style="max-height:220px"><table><thead><tr><th>Fecha</th><th>Factura del proveedor</th><th class="n">Total</th><th class="n">Retenido</th><th class="n">Neto</th><th>Pago</th><th>Retención</th></tr></thead><tbody>
+    ${(o.recepciones||[]).filter(r=>r.seq).map(r=>`<tr><td>${fechaCorta(r.fecha)}<div style="font-size:11px;color:var(--text3)">${escH(r.usuario||'')}</div></td><td><b>${escH(r.facturaProveedor)}</b><div style="font-size:11px;color:var(--text3)">CAI ${escH(r.caiProveedor||'')}</div></td>
+      <td class="n">${L(r.total)}</td><td class="n">${(()=>{const t=retencionesDeFactura(o.proveedorId,r.facturaProveedor).reduce((s,x)=>s+(x.lineas||[]).filter(l=>l.facturaProveedor===r.facturaProveedor).reduce((a,l)=>a+(Number(l.importe)||0),0),0);return t?L(t):'—';})()}</td><td class="n"><b>${L(r2c(r.total-retencionesDeFactura(o.proveedorId,r.facturaProveedor).reduce((s,x)=>s+(x.lineas||[]).filter(l=>l.facturaProveedor===r.facturaProveedor).reduce((a,l)=>a+(Number(l.importe)||0),0),0)))}</b></td><td>${({credito:'Crédito',caja:'Caja',aparte:'Aparte'})[r.pago]||r.pago}</td>
+      <td>${retencionesDeFactura(o.proveedorId,r.facturaProveedor).map(x=>`<div class="action-row cot-acc" style="flex-wrap:nowrap"><span style="font-size:10.5px;white-space:nowrap">${escH(x.numero)}</span><button class="btn btn-ghost btn-xs ic" title="Imprimir comprobante" onclick="imprimirRetencion(${x.id})">${ICO_COT.imp}</button></div>`).join('')||(puedeCompras()?`<button class="btn btn-ghost btn-xs" onclick="closeModal('modal-ver-oc');abrirRetencion(${o.proveedorId},['${escAttr(r.facturaProveedor)}'])">Retener</button>`:'—')}</td></tr>`).join('')}
+    </tbody></table></div>`:''}`;
+  document.getElementById('voc-recibir').style.display=(puedeCompras() && (o.estado==='pendiente'||o.estado==='parcial'))?'':'none';
+  document.getElementById('voc-cerrar').style.display=(puedeCompras() && o.estado==='parcial')?'':'none';
+  const editable=puedeCompras() && o.estado==='pendiente' && !(o.recepciones||[]).length;
+  document.getElementById('voc-editar').style.display=editable?'':'none';
+  document.getElementById('voc-anular').style.display=(editable && (!(window.SF&&SF.puede)||SF.puede('factura.anular')))?'':'none';
+  document.getElementById('modal-ver-oc').classList.add('open');
+}
+function documentoOrdenCompra(o){
+  const emp=data.empresa||{}, prov=provDe(o.proveedorId)||{}, t=totalesOC(o.items), e=escH;
+  const filas=(o.items||[]).map((i,k)=>`<tr><td>${k+1}</td><td>${e(i.codigo)}</td><td>${e(i.nombre)}</td><td class="n">${i.qty}${i.unidad?' '+e(i.unidad):''}</td><td class="n">${L(i.costo)}</td><td class="n">${i.isv?i.isv+'%':'Ex.'}</td><td class="n">${L(i.qty*i.costo)}</td></tr>`).join('');
+  return `<!DOCTYPE html><html lang="es"><head><meta charset="utf-8"><title>Orden de compra ${e(o.numero)}</title><style>
+  @page{size:letter;margin:14mm}html,body{margin:0;background:#fff}*{box-sizing:border-box;-webkit-print-color-adjust:exact;print-color-adjust:exact}
+  .q{font:11.5px/1.45 Arial,Helvetica,sans-serif;color:#111;max-width:188mm;margin:0 auto}
+  .top{display:flex;justify-content:space-between;gap:18px;align-items:flex-start;margin-bottom:12px}.cab{display:flex;gap:12px}.cab img{max-height:64px;max-width:110px;object-fit:contain}
+  h1{font-size:17px;margin:0 0 2px}.tit{border:1.5px solid #111;border-radius:6px;padding:8px 14px;text-align:center;min-width:220px}
+  .tit .t{display:block;font-weight:bold;font-size:15px;letter-spacing:1.5px}.tit .num{font:bold 13px "Courier New",monospace;margin:3px 0}
+  .sello{display:inline-block;margin-top:5px;font-weight:bold;border:2px solid #b00;color:#b00;padding:2px 8px;letter-spacing:1px}
+  .box{display:grid;grid-template-columns:1.4fr 1fr;gap:10px;margin-bottom:12px}.box div{border:1px solid #999;border-radius:6px;padding:8px 10px}
+  .box span{display:block;color:#555;font-size:9.5px;text-transform:uppercase;letter-spacing:.4px}
+  table{width:100%;border-collapse:collapse}th{background:#eee;text-align:left;padding:6px 8px;font-size:10px;text-transform:uppercase;border-bottom:1.5px solid #111}
+  td{padding:6px 8px;border-bottom:1px solid #ddd}.n{text-align:right;white-space:nowrap}
+  .tot{margin-left:auto;width:250px;margin-top:8px}.tot td{border:0;padding:3px 8px}.tot tr.g td{border-top:1.5px solid #111;font-weight:bold;font-size:13px}
+  .obs{margin-top:10px;border:1px dashed #999;border-radius:6px;padding:8px 10px}
+  .firmas{display:flex;justify-content:space-around;margin-top:56px;font-size:10.5px}.firmas div{border-top:1px solid #111;padding-top:4px;width:200px;text-align:center}
+  .pie{margin-top:14px;border-top:1px solid #999;padding-top:6px;font-size:9.5px;color:#444;display:flex;justify-content:space-between}
+  </style></head><body><div class="q">
+  <div class="top"><div class="cab">${emp.logo?`<img src="${emp.logo}" alt="">`:''}<div><h1>${e(emp.nombre||'')}</h1>RTN: <b>${e(emp.rtn||'—')}</b><br>${e(emp.direccion||'')}<br>${[emp.tel?'Tel. '+e(emp.tel):'',e(emp.email||'')].filter(Boolean).join(' · ')}</div></div>
+    <div class="tit"><span class="t">ORDEN DE COMPRA</span><div class="num">N° ${e(o.numero)}</div>Fecha: <b>${fechaCorta(o.fecha)}</b>${o.estado==='anulada'?'<br><span class="sello">ANULADA</span>':''}</div></div>
+  <div class="box"><div><span>Proveedor</span><b>${e(o.proveedorNombre)}</b>${o.proveedorRtn?'<br>RTN '+e(o.proveedorRtn):''}${prov.dir?'<br>'+e(prov.dir):''}${prov.contacto||prov.tel?'<br>'+e([prov.contacto,prov.tel].filter(Boolean).join(' · ')):''}</div>
+    <div><span>Entregar a más tardar</span><b>${o.fechaEntrega?fechaCorta(o.fechaEntrega):'A convenir'}</b><span style="margin-top:6px">Condición de pago</span><b>${o.condicion==='credito'?'Crédito'+(Number(prov.diasCredito)?' a '+prov.diasCredito+' días':''):'Contado'}</b></div></div>
+  <table><tr><th style="width:28px">#</th><th style="width:90px">Código</th><th>Descripción</th><th class="n">Cantidad</th><th class="n">Costo unit.</th><th class="n">ISV</th><th class="n">Subtotal</th></tr>${filas}</table>
+  <table class="tot"><tr><td>Subtotal</td><td class="n">${L(t.subtotal)}</td></tr>${t.isv15?`<tr><td>ISV 15%</td><td class="n">${L(t.isv15)}</td></tr>`:''}${t.isv18?`<tr><td>ISV 18%</td><td class="n">${L(t.isv18)}</td></tr>`:''}<tr class="g"><td>Total</td><td class="n">${L(t.total)}</td></tr></table>
+  ${o.obs?`<div class="obs"><b>Observaciones:</b> ${e(o.obs)}</div>`:''}
+  <div class="obs" style="border-style:solid;border-color:#ccc;font-size:10.5px">Favor de indicar el número de esta orden en su factura. Los productos se reciben contra esta orden y su factura.</div>
+  <div class="firmas"><div>Elaborado por<br>${e(o.usuario||'')}</div><div>Autorizado por</div></div>
+  <div class="pie"><span>${e(emp.nombre||'')}</span><span>Documento interno · no es factura</span></div>
+  </div></body></html>`;
+}
+function imprimirOrdenCompra(id){ const o=(data.ordenesCompra||[]).find(x=>x.id===id); if(o) imprimirDocumento(documentoOrdenCompra(o),'carta'); }
+async function enviarOrdenWhatsApp(id){
+  const o=(data.ordenesCompra||[]).find(x=>x.id===id); if(!o) return;
+  const prov=provDe(o.proveedorId)||{}, emp=data.empresa||{};
+  const texto=`Buen día${prov.contacto?' '+String(prov.contacto).split(/\s+/)[0]:''}, le enviamos la orden de compra N° ${o.numero} por ${L(o.total)}${o.fechaEntrega?', con entrega a más tardar el '+fechaCorta(o.fechaEntrega):''}. Favor confirmar recibido.\n— ${emp.nombreComercial||emp.nombre||''}`;
+  toast('Preparando el PDF…','info');
+  let blob; try{ blob=await pdfDeDocumento(documentoOrdenCompra(o),'Orden de compra '+o.numero); }catch(e){ toast('No se pudo crear el PDF ('+e.message+')','error'); return; }
+  const nombre='Orden-de-compra-'+String(o.numero).replace(/[^\w-]/g,'')+'.pdf', archivo=new File([blob],nombre,{type:'application/pdf'});
+  if(navigator.canShare && navigator.canShare({files:[archivo]})){ try{ await navigator.share({files:[archivo],text:texto,title:nombre}); return; }catch(e){ if(e && e.name==='AbortError') return; } }
+  bajarArchivo(blob,nombre);
+  let tel=prov.tel||'';
+  if(!tel){ tel=await SFD.pedir('Escribe el WhatsApp del proveedor, o déjalo vacío para elegir el contacto dentro de WhatsApp.',{titulo:'Enviar orden de compra',placeholder:'Ej.: 9999-9999',requerido:false,si:'Abrir WhatsApp',icono:'info'}); if(tel===null) return; }
+  let dig=String(tel).replace(/\D/g,''); if(dig.length===8) dig='504'+dig;
+  window.open('https://wa.me/'+dig+'?text='+encodeURIComponent(texto),'_blank');
+  SFD.aviso('El PDF «'+nombre+'» se descargó en tu computadora. En el chat de WhatsApp que se abrió, toca el clip y adjúntalo antes de enviar.',{titulo:'Adjunta el PDF',icono:'info'});
+}
+async function enviarOrdenCorreo(id){
+  const o=(data.ordenesCompra||[]).find(x=>x.id===id); if(!o) return;
+  const prov=provDe(o.proveedorId)||{}, emp=data.empresa||{};
+  let para=prov.email||'';
+  if(!para){ para=await SFD.pedir('Escribe el correo del proveedor.',{titulo:'Enviar orden de compra',placeholder:'ventas@proveedor.hn',si:'Continuar',icono:'info'}); if(para===null) return; para=String(para).trim();
+    if(!correoValido(para)){ toast('El correo no es válido','error'); return; } if(prov.id){ prov.email=para; saveData(); } }
+  const cuerpo=`Estimados${prov.contacto?' '+prov.contacto:''}:\n\nAdjuntamos la orden de compra N° ${o.numero} por ${L(o.total)}${o.fechaEntrega?', con entrega a más tardar el '+fechaCorta(o.fechaEntrega):''}.\nFavor de indicar el número de la orden en su factura y confirmarnos el recibido.\n\nAtentamente,\n${emp.nombreComercial||emp.nombre||''}${emp.tel?'\nTel. '+emp.tel:''}`;
+  toast('Preparando el PDF…','info');
+  let blob; try{ blob=await pdfDeDocumento(documentoOrdenCompra(o),'Orden de compra '+o.numero); }catch(e){ toast('No se pudo crear el PDF ('+e.message+')','error'); return; }
+  await enviarPorCorreo({blob,nombre:'Orden-de-compra-'+String(o.numero).replace(/[^\w-]/g,'')+'.pdf',para,asunto:`Orden de compra ${o.numero} — ${emp.nombreComercial||emp.nombre||''}`,cuerpo});
+}
+
+/* ---- Tipos de retención y recepción de órdenes ---- */
+const TIPOS_RET_SUGERIDOS=[
+  {id:'isr1',nombre:'Retención 1% Impuesto sobre la Renta',pct:1,leyenda:'Retención del 1% en concepto de impuesto sobre la renta a proveedores que no están sujetos al sistema de pagos a cuenta.'},
+  {id:'hon125',nombre:'Retención 12.5% honorarios y servicios técnicos',pct:12.5,leyenda:'Retención del 12.5% sobre pagos por honorarios profesionales, dietas, comisiones, gratificaciones, bonificaciones y remuneraciones por servicios técnicos.'},
+  {id:'isv15',nombre:'Retención del ISV 15% en servicios',pct:15,leyenda:'Retención del impuesto sobre ventas causado en servicios de transporte de carga, limpieza y fumigación, impresión o serigrafía, investigación y seguridad, y alquiler de locales, maquinaria o equipo.'}];
+function tiposRetencion(){ try{ const t=JSON.parse((data.empresa||{}).tiposRetencion||'[]'); return Array.isArray(t)?t.filter(x=>x&&x.id&&x.nombre):[]; }catch(e){ return []; } }
+function pintarTiposRet(lista){
+  const box=document.getElementById('emp-ret-tipos'); if(!box) return;
+  box.innerHTML=lista.length?lista.map((t,i)=>`<div class="ret-tipo" data-id="${escAttr(t.id)}">
+    <input type="text" class="rt-nom" value="${escAttr(t.nombre)}" placeholder="Nombre de la retención">
+    <input type="number" class="rt-pct" value="${t.pct}" min="0" max="100" step="0.01" placeholder="%">
+    <textarea class="rt-ley" placeholder="Base legal que sale en el comprobante">${escH(t.leyenda||'')}</textarea>
+    <div class="action-row cot-acc"><button type="button" class="btn btn-ghost btn-xs ic" title="Quitar" onclick="this.closest('.ret-tipo').remove()">${ICO_COT.x}</button></div></div>`).join('')
+    :'<div style="font-size:12.5px;color:var(--text3);padding:6px 0">No hay tipos de retención. Agrega los que usa tu empresa o carga los comunes y ajústalos.</div>';
+}
+function leerTiposRet(){
+  return [...document.querySelectorAll('#emp-ret-tipos .ret-tipo')].map(el=>({id:el.dataset.id,nombre:el.querySelector('.rt-nom').value.trim(),pct:r2c(parseFloat(el.querySelector('.rt-pct').value)||0),leyenda:el.querySelector('.rt-ley').value.trim()})).filter(t=>t.nombre&&t.pct>0);
+}
+function agregarTipoRet(){ const l=leerTiposRet(); l.push({id:'r'+Date.now().toString(36),nombre:'',pct:'',leyenda:''}); pintarTiposRet(l.map(t=>t)); const n=document.querySelectorAll('#emp-ret-tipos .ret-tipo'); if(n.length) n[n.length-1].querySelector('.rt-nom').focus(); }
+function tiposRetSugeridos(){ const l=leerTiposRet(), ids=new Set(l.map(t=>t.id)); TIPOS_RET_SUGERIDOS.forEach(t=>{ if(!ids.has(t.id)) l.push(Object.assign({},t)); }); pintarTiposRet(l); toast('Revisa los porcentajes y la base legal con tu contador antes de guardar','info'); }
+function rangoRetencion(){
+  const e=data.empresa||{}, re=/^(\d{3}-\d{3}-\d{2}-)(\d{8})$/, a=re.exec(String(e.retRangoDesde||'').trim()), b=re.exec(String(e.retRangoHasta||'').trim());
+  if(!a||!b||a[1]!==b[1]) return null;
+  return {prefijo:a[1],desde:+a[2],hasta:+b[2],fechaLimite:e.retFechaLimite||'',cai:e.retCai||''};
+}
+function abrirRecepcion(id){
+  const o=(data.ordenesCompra||[]).find(x=>x.id===id); if(!o) return;
+  if(o.estado!=='pendiente'&&o.estado!=='parcial'){ toast('Esta orden ya no admite recepciones','error'); return; }
+  window.__recOC=id;
+  closeModal('modal-ver-oc');
+  const prov=provDe(o.proveedorId)||{};
+  document.getElementById('rec-titulo').textContent='Recibir mercadería · '+o.numero;
+  document.getElementById('rec-ref').innerHTML=`<span>Orden <b>${escH(o.numero)}</b></span><span>Proveedor <b>${escH(o.proveedorNombre)}</b></span><span>RTN <b>${escH(o.proveedorRtn||'—')}</b></span><span>Pedido <b>${L(o.total)}</b></span><span>Recibido <b>${avanceOC(o)}%</b></span>`;
+  document.getElementById('rec-factura').value=''; document.getElementById('rec-cai').value=''; document.getElementById('rec-fecha-fact').value=hoyISO();
+  document.getElementById('rec-costo').checked=true;
+  window.__recLineas=(o.items||[]).map(i=>{ const r=recibidoOC(o,i.prodId); return {prodId:i.prodId,codigo:i.codigo,nombre:i.nombre,unidad:i.unidad||'',pedido:i.qty,recibido:r,qty:Math.max(0,r2c(i.qty-r)),costo:i.costo,isv:i.isv}; });
+  const tipos=tiposRetencion(), def=prov.retencionId||'';
+  document.getElementById('rec-ret').innerHTML=tipos.length?tipos.map(t=>`<label class="rec-ret"><input type="checkbox" value="${escAttr(t.id)}"${t.id===def?' checked':''} onchange="calcRecepcion()"> ${escH(t.nombre)} <small>${t.pct}%</small><b id="rec-ret-${escAttr(t.id)}">L 0.00</b></label>`).join('')
+    :`<div style="font-size:12.5px;color:var(--text3)">No hay tipos de retención configurados. ${(!(window.SF&&SF.puede)||SF.puede('empresa.editar'))?'Agrégalos en Mi Empresa.':'Pide al administrador que los agregue en Mi Empresa.'}</div>`;
+  document.querySelectorAll('input[name="rec-pago"]').forEach(r=>r.checked=(r.value===(o.condicion==='credito'?'credito':'caja')));
+  pintarLineasRec();
+  document.getElementById('modal-rec').classList.add('open');
+  setTimeout(()=>document.getElementById('rec-factura').focus(),60);
+}
+function pintarLineasRec(){
+  document.getElementById('rec-tabla').innerHTML=window.__recLineas.map((x,i)=>`<tr>
+    <td><strong>${escH(x.nombre)}</strong><div style="font-size:11px;color:var(--text3)">${escH(x.codigo)}${x.pedido>x.recibido?' · faltan '+r2c(x.pedido-x.recibido):' · completo'}</div></td>
+    <td class="n oc-ex">${x.pedido}</td><td class="n oc-ex">${x.recibido}</td>
+    <td class="n"><input type="number" min="0" step="any" value="${x.qty}" oninput="cambiarLineaRec(${i},'qty',this)"></td>
+    <td class="n"><input type="number" min="0" step="0.01" value="${x.costo}" oninput="cambiarLineaRec(${i},'costo',this)"></td>
+    <td class="n oc-st">${x.isv?x.isv+'%':'Exento'}</td><td class="n oc-st" id="rec-sub-${i}">${L(x.qty*x.costo)}</td></tr>`).join('');
+  calcRecepcion();
+}
+function cambiarLineaRec(i,k,el){ const x=window.__recLineas[i]; x[k]=Math.max(0,parseFloat(el.value)||0); const td=document.getElementById('rec-sub-'+i); if(td) td.textContent=L(x.qty*x.costo); calcRecepcion(); }
+/** Reparto de la recepción; el servidor hace exactamente el mismo cálculo y es el que vale. */
+function calcRetenciones(subtotal,ids){ const t=tiposRetencion(); return ids.map(id=>t.find(x=>x.id===id)).filter(Boolean).map(x=>({tipoId:x.id,nombre:x.nombre,pct:x.pct,leyenda:x.leyenda||'',base:r2c(subtotal),importe:r2c(subtotal*x.pct/100)})); }
+function calcRecepcion(){
+  const items=window.__recLineas.filter(x=>x.qty>0), t=totalesOC(items);
+  const ids=[...document.querySelectorAll('#rec-ret input:checked')].map(c=>c.value), rets=calcRetenciones(t.subtotal,ids);
+  tiposRetencion().forEach(x=>{ const el=document.getElementById('rec-ret-'+x.id); if(el){ const r=rets.find(z=>z.tipoId===x.id); el.textContent=r?'− '+L(r.importe):L(r2c(t.subtotal*x.pct/100)); } });
+  const ret=r2c(rets.reduce((s,r)=>s+r.importe,0));
+  document.getElementById('rec-totales').innerHTML=`<div>Subtotal <b>${L(t.subtotal)}</b></div>${t.isv15?`<div>ISV 15% <b>${L(t.isv15)}</b></div>`:''}${t.isv18?`<div>ISV 18% <b>${L(t.isv18)}</b></div>`:''}
+    <div class="t">Total factura <b>${L(t.total)}</b></div>${ret?`<div class="r">Retención <b>− ${L(ret)}</b></div>`:''}<div class="t neto">Neto a pagar <b>${L(r2c(t.total-ret))}</b></div>`;
+  return {items,t,ids,rets,ret};
+}
+async function guardarRecepcion(){
+  const o=(data.ordenesCompra||[]).find(x=>x.id===window.__recOC); if(!o) return;
+  const fac=document.getElementById('rec-factura').value.trim(), cai=document.getElementById('rec-cai').value.trim().toUpperCase(), fFac=document.getElementById('rec-fecha-fact').value;
+  const pago=(document.querySelector('input[name="rec-pago"]:checked')||{}).value||'credito', c=calcRecepcion();
+  if(!/^\d{3}-\d{3}-\d{2}-\d{8}$/.test(fac)){ toast('El número de factura debe tener el formato 000-000-00-00000000','error'); return; }
+  if(cai.length<10){ toast('Escribe el CAI que aparece en la factura del proveedor','error'); return; }
+  if(!fFac||fFac>hoyISO()){ toast('Revisa la fecha de la factura','error'); return; }
+  if(!c.items.length){ toast('Escribe la cantidad que llegó de al menos un producto','error'); return; }
+  const dup=(data.ordenesCompra||[]).some(x=>x.proveedorId===o.proveedorId && (x.recepciones||[]).some(r=>r.facturaProveedor===fac));
+  if(dup){ toast('La factura '+fac+' de este proveedor ya fue recibida','error'); return; }
+  const sobre=c.items.filter(x=>x.qty>r2c(x.pedido-x.recibido));
+  if(sobre.length && !(await SFD.confirmar('Estás recibiendo más de lo pedido en: '+sobre.map(x=>x.nombre).join(', ')+'. ¿Continuar de todos modos?',{titulo:'Más de lo pedido',si:'Continuar'}))) return;
+  if(c.rets.length && !rangoRetencion()){ SFD.aviso('Para aplicar retención primero registra el CAI y el rango de comprobantes de retención en Mi Empresa.',{titulo:'Falta el rango de retenciones',icono:'info'}); return; }
+  if(pago==='caja' && !turnoAbierto()){ toast('Para pagar de caja necesitas un turno abierto. Elige «Pagado aparte» o abre el turno.','error'); return; }
+  if(!(await SFD.confirmar(`Se recibirán ${c.items.length} producto${c.items.length===1?'':'s'} de la factura ${fac} por ${L(c.t.total)}${c.ret?`, con retención de ${L(c.ret)} (se emitirá el comprobante)`:''}. Neto a pagar: ${L(r2c(c.t.total-c.ret))} · ${pago==='credito'?'al crédito':pago==='caja'?'de caja':'pagado aparte'}. La recepción no se puede modificar después.`,{titulo:'Registrar recepción',si:'Registrar'}))) return;
+  const btn=document.getElementById('rec-guardar'); btn.disabled=true; btn.textContent='Registrando…';
+  const uid=Date.now().toString(36)+Math.random().toString(36).slice(2,8);
+  o.recepciones=(o.recepciones||[]).concat([{uid,facturaProveedor:fac,caiProveedor:cai,fechaFactura:fFac,pago,actualizarCosto:document.getElementById('rec-costo').checked,
+    items:c.items.map(x=>({prodId:x.prodId,qty:r2c(x.qty),costo:r2c(x.costo)}))}]);
+  saveData();
+  if(window.SF && SF.sync){
+    SF.ultimosRechazos=[];
+    for(let i=0;i<40;i++){ await SF.sync.enviarYa(); const k=(data.ordenesCompra||[]).find(z=>z.id===o.id), r=k&&(k.recepciones||[]).find(z=>z.uid===uid);
+      if(!r||r.seq) break; if((SF.ultimosRechazos||[]).some(z=>z.op&&Number(z.op.id)===o.id)) break; await new Promise(z=>setTimeout(z,300)); }
+  }
+  btn.disabled=false; btn.textContent='Registrar recepción';
+  const k=(data.ordenesCompra||[]).find(z=>z.id===o.id), r=k&&(k.recepciones||[]).find(z=>z.uid===uid);
+  if(!r||!r.seq){ if(k) k.recepciones=(k.recepciones||[]).filter(z=>z.uid!==uid); toast('No se registró la recepción. Revisa el mensaje del servidor o tu conexión.','error'); return; }
+  // Retención: comprobante aparte con esta factura (el servidor lo numera)
+  let ret=null;
+  if(c.rets.length){ ret=await crearRetencion(k.proveedorId,c.rets.map(x=>({tipoId:x.tipoId,facturaProveedor:r.facturaProveedor,caiProveedor:r.caiProveedor,fechaFactura:r.fechaFactura,base:r2c(r.subtotal),ocId:k.id,recUid:r.uid})));
+    if(!ret) SFD.aviso('La mercadería quedó recibida, pero el comprobante de retención no se emitió. Puedes emitirlo desde Retenciones.',{titulo:'Retención pendiente',icono:'info'}); }
+  const neto=r2c((Number(r.total)||0)-(ret?Number(ret.total)||0:0));
+  // Efectos: inventario, costo y caja
+  (r.items||[]).forEach(it=>{ const p=data.productos.find(z=>z.id===Number(it.prodId)); if(!p) return; p.stock=r2c((Number(p.stock)||0)+(Number(it.qty)||0)); if(r.actualizarCosto && it.costo>0) p.costo=r2c(it.costo); });
+  if(r.pago==='caja' && turnoAbierto()) data.arqueoActual.movimientos.push({id:data.arqueoActual.nextMovId++,hora:new Date().toLocaleTimeString('es-HN'),tipo:'egreso',
+    concepto:`Pago a ${k.proveedorNombre} · factura ${r.facturaProveedor} (${k.numero})${ret?' · retenido '+L(ret.total):''}`,monto:neto,ref:r.facturaProveedor,metodoPago:'efectivo',usuario:data.arqueoActual.cajero||'Sistema'});
+  saveData();
+  closeModal('modal-rec'); renderOrdenes(); if(typeof renderInventario==='function') renderInventario();
+  toast('Recepción registrada'+(ret?' · comprobante '+ret.numero:''));
+  verOrdenCompra(k.id);
+  if(ret && await SFD.confirmar('Se emitió el comprobante de retención '+ret.numero+'. ¿Quieres imprimirlo?',{titulo:'Comprobante de retención',si:'Imprimir',no:'Después'})) imprimirRetencion(ret.id);
+}
+async function cerrarOrdenCompra(id){
+  const o=(data.ordenesCompra||[]).find(x=>x.id===id); if(!o||o.estado!=='parcial') return;
+  if(!(await SFD.confirmar(`¿Cerrar la orden ${o.numero}? Lo que falta por recibir ya no se espera y la orden sale de «Por recibir».`,{titulo:'Cerrar orden',si:'Cerrar orden'}))) return;
+  o.estado='cerrada'; saveData(); verOrdenCompra(id); renderOrdenes(); toast('Orden '+o.numero+' cerrada');
+}
+/* ---- Comprobantes de retención (documento aparte, una o varias facturas) ---- */
+function retencionesDeFactura(provId,factura){ return (data.retenciones||[]).filter(x=>x.estado!=='anulada'&&Number(x.proveedorId)===Number(provId)&&(x.lineas||[]).some(l=>l.facturaProveedor===factura)); }
+function tiposYaRetenidos(provId,factura){ const s={}; retencionesDeFactura(provId,factura).forEach(x=>(x.lineas||[]).forEach(l=>{ if(l.facturaProveedor===factura) s[l.tipoId]=x.numero; })); return s; }
+function facturasDelProveedor(provId){
+  const out=[];
+  (data.ordenesCompra||[]).filter(o=>Number(o.proveedorId)===Number(provId)).forEach(o=>(o.recepciones||[]).filter(r=>r.seq).forEach(r=>out.push({
+    facturaProveedor:r.facturaProveedor,caiProveedor:r.caiProveedor,fechaFactura:r.fechaFactura,base:r2c(r.subtotal),ocId:o.id,ocNumero:o.numero,recUid:r.uid})));
+  return out.sort((a,b)=>String(b.fechaFactura).localeCompare(String(a.fechaFactura)));
+}
+function abrirRetencion(provId,pre){
+  if(!tiposRetencion().length){ SFD.aviso('Primero configura los tipos de retención en Mi Empresa.',{titulo:'Sin tipos de retención',icono:'info'}); return; }
+  if(!rangoRetencion()){ SFD.aviso('Primero registra el CAI y el rango de comprobantes de retención en Mi Empresa.',{titulo:'Falta el rango de retenciones',icono:'info'}); return; }
+  window.__retManual=[]; window.__retPre=pre||null;
+  const sel=document.getElementById('ret-prov');
+  sel.innerHTML='<option value="">— Elige un proveedor —</option>'+(data.proveedores||[]).slice().sort((a,b)=>a.nombre.localeCompare(b.nombre)).map(p=>`<option value="${p.id}"${Number(provId)===p.id?' selected':''}>${escH(p.nombre)}${p.rtn?' · '+p.rtn:''}</option>`).join('');
+  const prov=provDe(provId);
+  document.getElementById('ret-tipos').innerHTML=tiposRetencion().map(t=>`<label class="rec-ret"><input type="checkbox" value="${escAttr(t.id)}"${prov&&prov.retencionId===t.id?' checked':''} onchange="calcRetencionDoc()"> ${escH(t.nombre)} <small>${t.pct}%</small></label>`).join('');
+  pintarFacturasRet();
+  document.getElementById('modal-ret').classList.add('open');
+}
+function cambiarProvRet(){ const p=provDe(document.getElementById('ret-prov').value); window.__retManual=[];
+  document.querySelectorAll('#ret-tipos input').forEach(c=>c.checked=!!(p&&p.retencionId===c.value)); pintarFacturasRet(); }
+function pintarFacturasRet(){
+  const pid=Number(document.getElementById('ret-prov').value), tb=document.getElementById('ret-facturas'), pre=window.__retPre||[];
+  if(!pid){ tb.innerHTML='<tr><td colspan="6" class="oc-vacio">Elige el proveedor para ver sus facturas</td></tr>'; calcRetencionDoc(); return; }
+  const lista=facturasDelProveedor(pid).concat(window.__retManual.map((m,i)=>Object.assign({manual:i},m)));
+  tb.innerHTML=lista.length?lista.map(f=>{ const ya=tiposYaRetenidos(pid,f.facturaProveedor), nombres=tiposRetencion().filter(t=>ya[t.id]).map(t=>`<span class="badge badge-gray" title="${escAttr(ya[t.id])}">${escH(t.nombre.replace(/^Retención\s+(del\s+|de\s+)?/i,''))}</span>`).join(' ');
+    const marcado=pre.includes(f.facturaProveedor);
+    return `<tr><td><input type="checkbox" class="ret-fac" data-f="${escAttr(f.facturaProveedor)}"${marcado?' checked':''} onchange="calcRetencionDoc()"></td>
+    <td><b>${escH(f.facturaProveedor)}</b><div style="font-size:11px;color:var(--text3)">${f.ocNumero?escH(f.ocNumero):'Factura agregada a mano'} · CAI ${escH(f.caiProveedor)}</div></td>
+    <td>${fechaCorta(f.fechaFactura)}</td><td class="n">${L(f.base)}</td><td style="font-size:11px">${nombres||'<span style="color:var(--text3)">Sin retención</span>'}</td>
+    <td>${f.manual!==undefined?`<div class="action-row cot-acc"><button class="btn btn-ghost btn-xs ic" title="Quitar" onclick="window.__retManual.splice(${f.manual},1);pintarFacturasRet()">${ICO_COT.x}</button></div>`:''}</td></tr>`; }).join('')
+    :'<tr><td colspan="6" class="oc-vacio">Este proveedor no tiene facturas recibidas. Agrega la factura a mano abajo.</td></tr>';
+  calcRetencionDoc();
+}
+function agregarFacturaManualRet(){
+  const pid=Number(document.getElementById('ret-prov').value); if(!pid){ toast('Primero elige el proveedor','error'); return; }
+  const f=document.getElementById('retm-fac').value.trim(), cai=document.getElementById('retm-cai').value.trim().toUpperCase(), fe=document.getElementById('retm-fecha').value, base=r2c(parseFloat(document.getElementById('retm-base').value)||0);
+  if(!/^\d{3}-\d{3}-\d{2}-\d{8}$/.test(f)){ toast('El número de factura debe tener el formato 000-000-00-00000000','error'); return; }
+  if(cai.length<10){ toast('Escribe el CAI de la factura','error'); return; }
+  if(!fe||fe>hoyISO()){ toast('Revisa la fecha de la factura','error'); return; }
+  if(!(base>0)){ toast('Escribe el valor de la factura antes de impuestos','error'); return; }
+  if(facturasDelProveedor(pid).some(x=>x.facturaProveedor===f)||window.__retManual.some(x=>x.facturaProveedor===f)){ toast('Esa factura ya está en la lista','error'); return; }
+  window.__retManual.push({facturaProveedor:f,caiProveedor:cai,fechaFactura:fe,base});
+  window.__retPre=(window.__retPre||[]).concat([f]);
+  ['retm-fac','retm-cai','retm-base'].forEach(i=>document.getElementById(i).value=''); pintarFacturasRet();
+}
+function calcRetencionDoc(){
+  const pid=Number(document.getElementById('ret-prov').value), tipos=tiposRetencion();
+  const ids=[...document.querySelectorAll('#ret-tipos input:checked')].map(c=>c.value);
+  const marcadas=new Set([...document.querySelectorAll('.ret-fac:checked')].map(c=>c.dataset.f));
+  window.__retPre=[...marcadas];
+  const todas=pid?facturasDelProveedor(pid).concat(window.__retManual):[];
+  const lineas=[], omitidas=[];
+  todas.filter(f=>marcadas.has(f.facturaProveedor)).forEach(f=>{ const ya=tiposYaRetenidos(pid,f.facturaProveedor);
+    ids.forEach(id=>{ const t=tipos.find(x=>x.id===id); if(!t) return;
+      if(ya[id]){ omitidas.push(f.facturaProveedor+' ya tiene «'+t.nombre+'» en el comprobante '+ya[id]); return; }
+      lineas.push({facturaProveedor:f.facturaProveedor,caiProveedor:f.caiProveedor,fechaFactura:f.fechaFactura,ocId:f.ocId||0,ocNumero:f.ocNumero||'',recUid:f.recUid||'',
+        tipoId:t.id,nombre:t.nombre,pct:t.pct,base:f.base,importe:r2c(f.base*t.pct/100)}); }); });
+  const tot=r2c(lineas.reduce((s,l)=>s+l.importe,0));
+  document.getElementById('ret-res').innerHTML=(omitidas.length?`<div class="ret-aviso">No se repite la misma retención en una factura: ${omitidas.map(escH).join(' · ')}</div>`:'')+
+    (lineas.length?`<div class="oc-tot"><div>${lineas.length} línea${lineas.length===1?'':'s'} en ${new Set(lineas.map(l=>l.facturaProveedor)).size} factura${new Set(lineas.map(l=>l.facturaProveedor)).size===1?'':'s'}</div>${lineas.map(l=>`<div style="font-size:12px">${escH(l.facturaProveedor.slice(-8))} · ${escH(l.nombre.replace(/^Retención\s+(del\s+|de\s+)?/i,''))} <b>${L(l.importe)}</b></div>`).join('')}<div class="t">Total retenido <b>${L(tot)}</b></div></div>`
+      :'<div style="font-size:12.5px;color:var(--text3)">Marca al menos una factura y un tipo de retención.</div>');
+  return {pid,lineas,tot};
+}
+async function crearRetencion(pid,lineas){
+  const prov=provDe(pid); if(!prov||!lineas.length) return null;
+  const id=(window.SF&&SF.nuevoId)?SF.nuevoId('retenciones'):Date.now();
+  if(!data.retenciones) data.retenciones=[];
+  data.retenciones.unshift({id,numero:'(pendiente)',fecha:hoyISO(),proveedorId:prov.id,proveedorNombre:prov.nombre,proveedorRtn:prov.rtn||'',estado:'emitida',
+    lineas:lineas.map(l=>({tipoId:l.tipoId,facturaProveedor:l.facturaProveedor,caiProveedor:l.caiProveedor,fechaFactura:l.fechaFactura,base:l.base,ocId:l.ocId||0,recUid:l.recUid||''}))});
+  saveData();
+  if(window.SF && SF.sync){
+    SF.ultimosRechazos=[];
+    for(let i=0;i<40;i++){ await SF.sync.enviarYa(); const x=data.retenciones.find(z=>z.id===id);
+      if(!x||x.numero!=='(pendiente)') break; if((SF.ultimosRechazos||[]).some(z=>z.op&&Number(z.op.id)===id)) break; await new Promise(z=>setTimeout(z,300)); }
+  }
+  const r=data.retenciones.find(z=>z.id===id);
+  if(!r||!/^\d{3}-\d{3}-\d{2}-\d{8}$/.test(r.numero||'')){ data.retenciones=data.retenciones.filter(z=>z.id!==id);
+    const m=((SF.ultimosRechazos||[]).find(z=>z.op&&Number(z.op.id)===id)||{}).motivo; toast('No se emitió el comprobante de retención'+(m?': '+m:'. Revisa tu conexión.'),'error'); return null; }
+  return r;
+}
+async function guardarRetencionDoc(){
+  const c=calcRetencionDoc();
+  if(!c.pid){ toast('Elige el proveedor','error'); return; }
+  if(!c.lineas.length){ toast('Marca al menos una factura y un tipo de retención que no se haya aplicado ya','error'); return; }
+  if(!(await SFD.confirmar(`Se emitirá un comprobante de retención por ${L(c.tot)} a ${provDe(c.pid).nombre} (${c.lineas.length} línea${c.lineas.length===1?'':'s'}). El número lo da el servidor y el comprobante no se modifica; si hay un error se anula.`,{titulo:'Emitir comprobante de retención',si:'Emitir'}))) return;
+  const btn=document.getElementById('ret-guardar'); btn.disabled=true; btn.textContent='Emitiendo…';
+  const r=await crearRetencion(c.pid,c.lineas);
+  btn.disabled=false; btn.textContent='Emitir comprobante';
+  if(!r) return;
+  closeModal('modal-ret'); renderRetenciones(); toast('Comprobante emitido: '+r.numero);
+  if(await SFD.confirmar('¿Quieres imprimir el comprobante '+r.numero+'?',{titulo:'Comprobante de retención',si:'Imprimir',no:'Después'})) imprimirRetencion(r.id);
+}
+async function anularRetencion(id){
+  const r=(data.retenciones||[]).find(x=>x.id===id); if(!r||r.estado==='anulada') return;
+  if(!(await SFD.confirmar(`¿Anular el comprobante de retención ${r.numero}? Sus facturas quedan libres para emitir otra retención del mismo tipo. La anulación queda en la bitácora.`,{titulo:'Anular comprobante',si:'Anular',peligro:true}))) return;
+  r.estado='anulada'; saveData(); renderRetenciones(); toast('Comprobante '+r.numero+' anulado');
+}
+function renderRetenciones(){
+  const tb=document.getElementById('tabla-ret'); if(!tb) return;
+  const q=(document.getElementById('search-ret').value||'').toLowerCase(), mes=hoyISO().slice(0,7);
+  const lista=(data.retenciones||[]).filter(r=>(r.numero+' '+r.proveedorNombre+' '+(r.lineas||[]).map(l=>l.facturaProveedor).join(' ')).toLowerCase().includes(q));
+  const vig=(data.retenciones||[]).filter(r=>r.estado!=='anulada'), delMes=vig.filter(r=>String(r.fecha).startsWith(mes));
+  const porTipo={}; delMes.forEach(r=>(r.lineas||[]).forEach(l=>{ porTipo[l.nombre]=(porTipo[l.nombre]||0)+(Number(l.importe)||0); }));
+  const rg=rangoRetencion();
+  document.getElementById('ret-cards').innerHTML=`
+    <div class="card c-teal"><div class="card-label">Retenido este mes</div><div class="card-value">${L(delMes.reduce((s,r)=>s+(Number(r.total)||0),0))}</div><div class="card-delta">${delMes.length} comprobante${delMes.length===1?'':'s'}</div></div>
+    ${Object.entries(porTipo).slice(0,2).map(([k,v])=>`<div class="card c-blue"><div class="card-label">${escH(k.replace(/^Retención\s+(del\s+|de\s+)?/i,''))}</div><div class="card-value">${L(v)}</div><div class="card-delta">Este mes</div></div>`).join('')}
+    <div class="card c-gold"><div class="card-label">Rango de retenciones</div><div class="card-value" style="font-size:20px">${rg?(rg.hasta-Math.max(rg.desde-1,...(data.retenciones||[]).filter(r=>String(r.numero).startsWith(rg.prefijo)).map(r=>+String(r.numero).slice(-8)))):'—'}</div><div class="card-delta">${rg?'disponibles · vence '+(rg.fechaLimite?fechaCorta(rg.fechaLimite):'—'):'Configúralo en Mi Empresa'}</div></div>`;
+  tb.innerHTML=lista.length?lista.map(r=>{ const facs=[...new Set((r.lineas||[]).map(l=>l.facturaProveedor))];
+    return `<tr><td style="white-space:nowrap"><b style="font-size:12px">${escH(r.numero)}</b><div style="font-size:11px;color:var(--text3)">${fechaCorta(r.fecha)} · ${escH(r.usuario||'')}</div></td>
+    <td><strong>${escH(r.proveedorNombre)}</strong><div style="font-size:11px;color:var(--text3)">RTN ${escH(r.proveedorRtn||'—')}</div></td>
+    <td style="font-size:12px">${facs.slice(0,2).map(escH).join('<br>')}${facs.length>2?`<div style="color:var(--text3)">y ${facs.length-2} más</div>`:''}</td>
+    <td style="font-size:12px">${[...new Set((r.lineas||[]).map(l=>l.nombre))].map(n=>escH(n.replace(/^Retención\s+(del\s+|de\s+)?/i,''))).join('<br>')}</td>
+    <td style="text-align:right;font-weight:700;white-space:nowrap">${L(r.total)}</td>
+    <td>${r.estado==='anulada'?'<span class="badge badge-red">Anulado</span>':'<span class="badge badge-green">Emitido</span>'}</td>
+    <td><div class="action-row cot-acc"><button class="btn btn-ghost btn-xs ic" title="Imprimir" onclick="imprimirRetencion(${r.id})">${ICO_COT.imp}</button>
+      <button class="btn btn-ghost btn-xs ic" title="WhatsApp" onclick="enviarRetencionWhatsApp(${r.id})">${ICO_COT.wa}</button>
+      <button class="btn btn-ghost btn-xs ic" title="Correo" onclick="enviarRetencionCorreo(${r.id})">${ICO_COT.mail}</button>
+      ${r.estado!=='anulada'&&(!(window.SF&&SF.puede)||SF.puede('factura.anular'))?`<button class="btn btn-ghost btn-xs ic" title="Anular" onclick="anularRetencion(${r.id})">${ICO_COT.x}</button>`:''}</div></td></tr>`; }).join('')
+    :`<tr><td colspan="7" style="text-align:center;padding:32px;color:var(--text3);">${(data.retenciones||[]).length?'Ningún comprobante coincide con la búsqueda':'Aún no hay comprobantes de retención.'}</td></tr>`;
+}
+function documentoRetencion(r){
+  const emp=data.empresa||{}, prov=provDe(r.proveedorId)||{}, e=escH, ls=r.lineas||[], Lp=v=>'L '+L(v).replace(/^L\s*/,'');
+  const facs=[]; ls.forEach(l=>{ if(!facs.find(f=>f.facturaProveedor===l.facturaProveedor)) facs.push(l); });
+  const base=r2c(facs.reduce((s,f)=>s+(Number(f.base)||0),0)), tot=r2c(r.total);
+  // Todos los tipos de retención de la empresa, marcando los que aplica este comprobante
+  const conf=tiposRetencion(), usados={}; ls.forEach(l=>{ const u=usados[l.tipoId]||(usados[l.tipoId]={nombre:l.nombre,pct:l.pct,leyenda:l.leyenda,base:0,importe:0}); u.base+=Number(l.base)||0; u.importe+=Number(l.importe)||0; });
+  const todos=conf.map(t=>({id:t.id,nombre:t.nombre,pct:t.pct,leyenda:t.leyenda||''}));
+  Object.keys(usados).forEach(id=>{ if(!todos.find(t=>t.id===id)) todos.push({id,nombre:usados[id].nombre,pct:usados[id].pct,leyenda:usados[id].leyenda||''}); });
+  const conceptos=todos.map(t=>{ const u=usados[t.id]; return `<tr class="${u?'si':'no'}"><td class="ck">${u?'&#10004;':''}</td><td><b>${e(t.nombre)}</b>${t.leyenda?`<div class="ley">${e(t.leyenda)}</div>`:''}</td><td class="n">${t.pct}%</td><td class="n">${u?L(r2c(u.base)):'—'}</td><td class="n">${u?'<b>'+L(r2c(u.importe))+'</b>':'—'}</td></tr>`; }).join('');
+  const docs=ls.map(l=>`<tr><td><b>${e(l.facturaProveedor)}</b></td><td>${fechaCorta(l.fechaFactura)}</td><td class="mono">${e(l.caiProveedor)}</td><td>${e(String(l.nombre||'').replace(/^Retención\s+(del\s+|de\s+)?/i,''))}</td><td class="n">${L(l.base)}</td><td class="n">${l.pct}%</td><td class="n"><b>${L(l.importe)}</b></td></tr>`).join('');
+  return `<!DOCTYPE html><html lang="es"><head><meta charset="utf-8"><title>Comprobante de retención ${e(r.numero||'')}</title><style>
+  @page{size:letter;margin:12mm 14mm}html,body{margin:0;background:#fff}*{box-sizing:border-box;-webkit-print-color-adjust:exact;print-color-adjust:exact}
+  .q{font:10.5px/1.4 Arial,Helvetica,sans-serif;color:#1a1f2e;max-width:182mm;margin:0 auto}
+  .top{display:flex;justify-content:space-between;align-items:stretch;gap:14px;padding-bottom:10px;border-bottom:3px solid #1F3864}
+  .em{display:flex;gap:12px;align-items:center}.em img{max-height:58px;max-width:110px;object-fit:contain}
+  .em h1{font-size:16px;margin:0;color:#1F3864}.em div{font-size:10px;color:#444;line-height:1.45}
+  .box{min-width:225px;border:1.5px solid #1F3864;border-radius:8px;overflow:hidden;text-align:center}
+  .box .h{background:#1F3864;color:#fff;font-weight:bold;letter-spacing:1.5px;font-size:11.5px;padding:6px 8px}
+  .box .num{font:bold 13px "Courier New",monospace;color:#1F3864;padding:6px 8px 2px}.box .f{font-size:10px;color:#444;padding:0 8px 6px}
+  .box .cai{border-top:1px solid #c9d3e6;background:#f3f6fb;font-size:8.5px;color:#333;padding:4px 6px;word-break:break-all}
+  .partes{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:10px 0}
+  .card{border:1px solid #c9d3e6;border-radius:8px;padding:8px 10px;background:#fafbfd}
+  .card .t{font-size:8.5px;text-transform:uppercase;letter-spacing:1px;color:#1F3864;font-weight:bold;margin-bottom:4px}
+  .card b{font-size:12px}.card .d{font-size:10px;color:#444}
+  h2{font-size:9.5px;text-transform:uppercase;letter-spacing:1px;color:#1F3864;margin:10px 0 4px;display:flex;align-items:center;gap:8px}
+  h2:after{content:'';flex:1;height:1px;background:#c9d3e6}
+  table{width:100%;border-collapse:collapse}th{background:#eef2f8;color:#1F3864;text-align:left;font-size:8.5px;text-transform:uppercase;letter-spacing:.4px;padding:5px 6px;border-bottom:1.5px solid #1F3864}
+  td{padding:5px 6px;border-bottom:1px solid #e1e6ef;vertical-align:top}.n{text-align:right;white-space:nowrap}.mono{font:9px "Courier New",monospace;word-break:break-all}
+  .conc td{font-size:10px}.conc tr.no td{color:#8a93a6}.conc .ck{width:22px;text-align:center;color:#0a7a3f;font-size:13px;font-weight:bold}
+  .conc tr.no .ck:before{content:'';display:inline-block;width:10px;height:10px;border:1px solid #b8c0cf;border-radius:2px}
+  .conc .ley{font-size:9px;color:#555;margin-top:2px;text-align:justify}.conc tr.no .ley{color:#9aa2b3}
+  .tot{display:grid;grid-template-columns:1fr auto;gap:12px;align-items:center;margin-top:10px;border-radius:8px;overflow:hidden;border:1.5px solid #e0b73f}
+  .tot .l{background:#fff8e1;padding:8px 12px;font-size:10.5px}.tot .l .let{font-size:10px;color:#444;margin-top:3px}
+  .tot .v{background:#1F3864;color:#fff;padding:8px 16px;text-align:right}.tot .v span{display:block;font-size:8.5px;letter-spacing:1px;text-transform:uppercase;opacity:.85}.tot .v b{font-size:17px}
+  .res{display:flex;gap:18px;font-size:10px;color:#333;margin-top:6px}.res b{color:#1a1f2e}
+  .rg{display:flex;justify-content:space-between;gap:10px;margin-top:10px;font-size:9.5px;background:#f3f6fb;border:1px solid #c9d3e6;border-radius:6px;padding:6px 10px}
+  .fir{display:flex;justify-content:space-around;gap:30px;margin-top:34px;font-size:10px;text-align:center}.fir div{border-top:1px solid #1a1f2e;padding-top:4px;width:210px}
+  .pie{display:flex;justify-content:space-between;margin-top:12px;font-size:9px;color:#555;border-top:1px solid #c9d3e6;padding-top:5px}
+  .sello{display:inline-block;margin-top:4px;color:#b00;border:2px solid #b00;padding:1px 8px;font-weight:bold;letter-spacing:1px}
+  </style></head><body><div class="q">
+  <div class="top"><div class="em">${emp.logo?`<img src="${emp.logo}" alt="">`:''}<div><h1>${e(emp.nombre||'')}</h1><div>${emp.nombreComercial&&emp.nombreComercial!==emp.nombre?e(emp.nombreComercial)+'<br>':''}RTN <b>${e(emp.rtn||'—')}</b><br>${e(emp.direccion||'')}<br>${[emp.tel?'Tel. '+e(emp.tel):'',e(emp.email||'')].filter(Boolean).join(' · ')}</div></div></div>
+    <div class="box"><div class="h">COMPROBANTE DE RETENCIÓN</div><div class="num">N° ${e(r.numero||'')}</div><div class="f">Fecha de emisión: <b>${fechaCorta(r.fecha)}</b>${r.estado==='anulada'?'<br><span class="sello">ANULADO</span>':''}</div><div class="cai">CAI: ${e(r.cai||'')}</div></div></div>
+  <div class="partes">
+    <div class="card"><div class="t">Agente de retención</div><b>${e(emp.nombre||'')}</b><div class="d">RTN ${e(emp.rtn||'—')}</div></div>
+    <div class="card"><div class="t">Proveedor (sujeto retenido)</div><b>${e(r.proveedorNombre)}</b><div class="d">RTN ${e(r.proveedorRtn||prov.rtn||'—')}${prov.dir?' · '+e(prov.dir):''}</div></div>
+  </div>
+  <h2>Documentos afectados</h2>
+  <table><tr><th style="width:20%">Factura del proveedor</th><th style="width:11%">Emisión</th><th style="width:24%">C.A.I. de la factura</th><th>Concepto</th><th class="n" style="width:12%">Base</th><th class="n" style="width:6%">%</th><th class="n" style="width:12%">Retenido</th></tr>${docs}</table>
+  <h2>Conceptos de retención</h2>
+  <table class="conc"><tr><th></th><th>Concepto y base legal</th><th class="n" style="width:8%">Tasa</th><th class="n" style="width:14%">Base imponible</th><th class="n" style="width:13%">Retenido</th></tr>${conceptos}</table>
+  <div class="tot"><div class="l">Sírvase tomar nota que en la fecha indicada se ha retenido la cantidad de <b>${Lp(tot)}</b>.<div class="let">Monto en letras: ${numeroALetras(tot)}</div></div><div class="v"><span>Total retenido</span><b>${Lp(tot)}</b></div></div>
+  <div class="res"><span>Base imponible (antes de impuestos): <b>${Lp(base)}</b></span><span>Facturas: <b>${facs.length}</b></span></div>
+  <div class="rg"><span>Rango autorizado: <b>${e(r.rangoDesde||'')}</b> al <b>${e(r.rangoHasta||'')}</b></span><span>Fecha límite de emisión: <b>${r.fechaLimite?fechaCorta(r.fechaLimite):'—'}</b></span></div>
+  <div class="fir"><div>Firma y sello autorizados<br>${e(emp.nombre||'')}</div><div>Recibido por el proveedor</div></div>
+  <div class="pie"><span>ORIGINAL: Proveedor · COPIA: Obligado tributario emisor</span><span>Emitido por ${e(r.usuario||'')}</span></div>
+  </div></body></html>`;
+}
+function retDe(id){ return (data.retenciones||[]).find(x=>x.id===Number(id)); }
+function nombrePDFRet(r){ return (r.proveedorNombre+' '+String(r.numero).slice(-8)).replace(/[\\/:*?"<>|]/g,'')+'.pdf'; }
+function imprimirRetencion(id){ const r=retDe(id); if(r) imprimirDocumento(documentoRetencion(r),'carta'); }
+function textoRetencion(r){ const facs=[...new Set((r.lineas||[]).map(l=>l.facturaProveedor))]; return `el comprobante de retención N° ${r.numero} por ${L(r.total)}, aplicado a su${facs.length>1?'s facturas ':' factura '}${facs.join(', ')}`; }
+async function enviarRetencionWhatsApp(id){
+  const r=retDe(id); if(!r) return; const prov=provDe(r.proveedorId)||{}, emp=data.empresa||{};
+  const texto=`Buen día, le compartimos ${textoRetencion(r)}.\n— ${emp.nombreComercial||emp.nombre||''}`;
+  toast('Preparando el PDF…','info');
+  let blob; try{ blob=await pdfDeDocumento(documentoRetencion(r),'Retención '+r.numero); }catch(e){ toast('No se pudo crear el PDF ('+e.message+')','error'); return; }
+  const nombre=nombrePDFRet(r), archivo=new File([blob],nombre,{type:'application/pdf'});
+  if(navigator.canShare && navigator.canShare({files:[archivo]})){ try{ await navigator.share({files:[archivo],text:texto,title:nombre}); return; }catch(e){ if(e && e.name==='AbortError') return; } }
+  bajarArchivo(blob,nombre);
+  let dig=String(prov.tel||'').replace(/\D/g,''); if(dig.length===8) dig='504'+dig;
+  window.open('https://wa.me/'+dig+'?text='+encodeURIComponent(texto),'_blank');
+  SFD.aviso('El PDF «'+nombre+'» se descargó en tu computadora. En el chat de WhatsApp que se abrió, toca el clip y adjúntalo antes de enviar.',{titulo:'Adjunta el PDF',icono:'info'});
+}
+async function enviarRetencionCorreo(id){
+  const r=retDe(id); if(!r) return; const prov=provDe(r.proveedorId)||{}, emp=data.empresa||{};
+  let para=prov.email||'';
+  if(!para){ para=await SFD.pedir('Escribe el correo del proveedor.',{titulo:'Enviar comprobante de retención',placeholder:'ventas@proveedor.hn',si:'Continuar',icono:'info'}); if(para===null) return; para=String(para).trim();
+    if(!correoValido(para)){ toast('El correo no es válido','error'); return; } if(prov.id){ prov.email=para; saveData(); } }
+  toast('Preparando el PDF…','info');
+  let blob; try{ blob=await pdfDeDocumento(documentoRetencion(r),'Retención '+r.numero); }catch(e){ toast('No se pudo crear el PDF ('+e.message+')','error'); return; }
+  await enviarPorCorreo({blob,nombre:nombrePDFRet(r),para,asunto:`Comprobante de retención ${r.numero} — ${emp.nombreComercial||emp.nombre||''}`,
+    cuerpo:`Estimados:\n\nAdjuntamos ${textoRetencion(r)}.\n\nAtentamente,\n${emp.nombreComercial||emp.nombre||''}${emp.tel?'\nTel. '+emp.tel:''}`});
 }
 
 /* ======================= COTIZACIONES ======================= */
@@ -5904,7 +6701,8 @@ function cargarCamposEmpresa(){
   [['emp-pz-tasa','plazoTasa'],['emp-pz-mora','plazoMora'],['emp-pz-gracia','plazoGracia']].forEach(([i,k])=>{ const el=document.getElementById(i); if(el) el.value=e[k]??''; });
   { const el=document.getElementById('emp-pz-clausulas'); if(el) el.value=e.contratoClausulas||CLAUSULAS_PLAZO_DEF; }
   { const nc=document.getElementById('emp-nombre-comercial'); if(nc) nc.value=e.nombreComercial||''; }
-  [['emp-nc-cai','ncCai'],['emp-nc-desde','ncRangoDesde'],['emp-nc-hasta','ncRangoHasta'],['emp-nc-fecha','ncFechaLimite']].forEach(([i,k])=>{ const el=document.getElementById(i); if(el) el.value=e[k]||''; });
+  [['emp-nc-cai','ncCai'],['emp-nc-desde','ncRangoDesde'],['emp-nc-hasta','ncRangoHasta'],['emp-nc-fecha','ncFechaLimite'],['emp-ret-cai','retCai'],['emp-ret-desde','retRangoDesde'],['emp-ret-hasta','retRangoHasta'],['emp-ret-fecha','retFechaLimite']].forEach(([i,k])=>{ const el=document.getElementById(i); if(el) el.value=e[k]||''; });
+  pintarTiposRet(tiposRetencion());
   const modo=(e.modoFacturacion==='interno')?'interno':'sar';
   document.querySelectorAll('input[name="emp-modo"]').forEach(r=>{ r.checked = r.value===modo; });
   updatePreviewEncabezado();
@@ -6068,10 +6866,15 @@ function renderLogoPreview(src){
 function guardarEmpresa(){
   const ncD=(document.getElementById('emp-nc-desde')||{}).value||'', ncH=(document.getElementById('emp-nc-hasta')||{}).value||'';
   const reNC=/^\d{3}-\d{3}-\d{2}-\d{8}$/;
+  const rtD=((document.getElementById('emp-ret-desde')||{}).value||'').trim(), rtH=((document.getElementById('emp-ret-hasta')||{}).value||'').trim();
+  if((rtD||rtH) && (!reNC.test(rtD)||!reNC.test(rtH)||rtD.slice(0,11)!==rtH.slice(0,11))){ toast('El rango de retenciones debe tener el formato 000-000-00-00000000 y el mismo prefijo en ambos','error'); return; }
+  const tiposRet=document.getElementById('emp-ret-tipos')?leerTiposRet():tiposRetencion();
   if((ncD||ncH) && (!reNC.test(ncD.trim())||!reNC.test(ncH.trim())||ncD.trim().slice(0,11)!==ncH.trim().slice(0,11))){ toast('El rango de notas de crédito debe tener el formato 000-000-03-00000000 y el mismo prefijo en ambos','error'); return; }
   data.empresa=Object.assign({}, data.empresa, {
     ncCai:((document.getElementById('emp-nc-cai')||{}).value||'').trim(), ncRangoDesde:ncD.trim(), ncRangoHasta:ncH.trim(),
-    ncFechaLimite:(document.getElementById('emp-nc-fecha')||{}).value||'' });
+    ncFechaLimite:(document.getElementById('emp-nc-fecha')||{}).value||'',
+    retCai:((document.getElementById('emp-ret-cai')||{}).value||'').trim(), retRangoDesde:rtD, retRangoHasta:rtH, retFechaLimite:(document.getElementById('emp-ret-fecha')||{}).value||'',
+    tiposRetencion:JSON.stringify(tiposRet) });
   data.empresa=Object.assign(data.empresa, {
     nombre:document.getElementById('emp-nombre').value,
     rtn:document.getElementById('emp-rtn').value,
@@ -6557,6 +7360,8 @@ function guardarAjusteInventario(){
 // Todos los movimientos de un producto: compras, ventas, anulaciones y ajustes
 function movimientosProducto(prodId){
   const id=Number(prodId), m=[];
+  (data.ordenesCompra||[]).forEach(o=>(o.recepciones||[]).forEach(r=>{ if(!r.seq) return; const q=(r.items||[]).filter(it=>Number(it.prodId)===id).reduce((s,it)=>s+(Number(it.qty)||0),0);
+    if(q) m.push({fecha:r.fecha,orden:'1'+String(o.id).padStart(9,'0')+String(r.seq).padStart(3,'0'),doc:'Recepción '+o.numero,detalle:(o.proveedorNombre||'Proveedor')+' · fact. '+r.facturaProveedor,ent:q,sal:0,usuario:r.usuario||''}); }));
   (data.compras||[]).forEach(c=>{ if(Number(c.prodId)===id) m.push({fecha:c.fecha,orden:'1'+String(c.id).padStart(12,'0'),doc:'Compra'+(c.ref?' '+c.ref:''),detalle:c.proveedor||'Compra',ent:Number(c.qty)||0,sal:0,usuario:c.usuario||''}); });
   data.facturas.forEach(f=>{
     const q=(f.items||[]).filter(it=>Number(it.prodId)===id).reduce((s,it)=>s+(Number(it.qty)||0),0);
