@@ -1,4 +1,4 @@
 {
   "version": "7.19.0",
-  "novedades": "Nuevo: estado de cuenta de las ventas a plazos, con lo pagado y las cuotas pendientes, para imprimir o enviar por WhatsApp y correo."
+  "novedades": "Nuevo: órdenes de compra a proveedores, recepción de mercadería con la factura del proveedor y comprobantes de retención (varias facturas, sin repetir el mismo tipo)."
 }
