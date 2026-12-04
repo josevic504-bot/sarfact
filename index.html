@@ -864,6 +864,24 @@
   @media(max-width:760px){ .oc-lineas th{letter-spacing:0;font-size:10px;} .oc-lineas td:first-child{white-space:normal;max-width:118px;} .oc-lineas td:first-child *{white-space:normal;} .oc-ex,.oc-st{display:none;} .oc-lineas table{min-width:0!important;} .oc-lineas td:first-child strong{font-size:12px;} .oc-lineas td,.oc-lineas th{padding:6px 5px;} .oc-lineas input{width:58px;padding:5px;} .oc-lineas select{width:62px;padding:5px 2px;} .oc-grid{grid-template-columns:1fr 1fr;} .oc-grid .oc-prov{grid-column:1/-1;} .oc-pie{flex-direction:column;align-items:stretch;} }
   .rec-ret,.rec-pago label,#modal-rec .nc-chk{text-transform:none!important;letter-spacing:0!important;font-weight:500!important;color:var(--text2)!important;justify-content:flex-start;}
   .rec-ret input,.rec-pago input{width:auto!important;margin:2px 0 0!important;flex:none;}
+  #sec-cxp td.n,#sec-cxp th.n,#rep-tab-ret td.n,#rep-tab-ret th.n{text-align:right;white-space:nowrap;}
+  #pp-facturas b{white-space:nowrap;}
+  .cxp-m{display:none;} #sec-cxp .badge{white-space:nowrap;}
+  .rr-barra label{text-transform:none!important;letter-spacing:0!important;font-weight:500!important;}
+  @media(max-width:760px){ .cxp-m{display:block;margin-top:6px;font-size:12px;} .cxp-m .action-row{margin-top:6px;}
+    #sec-cxp .cxp-dk{display:none;}
+    #pp-facturas b{white-space:normal;word-break:break-all;font-size:11.5px;} #pp-facturas td:nth-child(2){max-width:120px;} #pp-facturas td:nth-child(2) div{white-space:normal;font-size:10.5px;} #pp-facturas input[type=number]{width:84px;} #modal-pp td,#modal-pp th{padding-left:5px;padding-right:5px;} #modal-pp th:first-child,#modal-pp td:first-child{width:22px;}
+    #modal-pp th:nth-child(3),#modal-pp td:nth-child(3),#modal-pp th:nth-child(4),#modal-pp td:nth-child(4),#modal-pp th:nth-child(5),#modal-pp td:nth-child(5),#modal-pp th:nth-child(6),#modal-pp td:nth-child(6){display:none;} }
+  .cxp-sel{width:auto!important;flex:0 0 auto;border:1px solid var(--border);border-radius:8px;padding:9px 12px;color:var(--text);font-family:Inter;font-size:13px;outline:none;}
+  .pp-rep{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin:10px 0 4px;font-size:12.5px;color:var(--text2);}
+  .pp-rep input{width:140px;padding:7px 10px;border-radius:8px;border:1px solid var(--border);background:var(--surface2);color:var(--text);font-family:Inter;}
+  #pp-facturas input[type=number]{width:110px;padding:5px 8px;text-align:right;border-radius:6px;border:1px solid var(--border);background:var(--surface2);color:var(--text);font-family:Inter;}
+  .cxp-bar{height:6px;border-radius:4px;background:var(--surface2);overflow:hidden;margin-top:5px;min-width:90px}.cxp-bar i{display:block;height:100%;background:var(--green);}
+  .rr-barra{flex-wrap:wrap;gap:10px;}.rr-barra label{font-size:12.5px;color:var(--text2);display:flex;align-items:center;gap:6px;}
+  .rr-barra input[type=date],.rr-barra select{padding:7px 10px;border-radius:8px;border:1px solid var(--border);background:var(--surface);color:var(--text);font-family:Inter;font-size:12.5px;}
+  .rr-chk input{width:auto!important;}
+  .rr-grid{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin:14px 0;}
+  @media(max-width:760px){ .rr-grid{grid-template-columns:1fr;} .pp-rep input{width:110px;} }
   .ret-aviso{font-size:12px;color:var(--gold,#f59e0b);background:rgba(245,158,11,.08);border:1px solid rgba(245,158,11,.3);border-radius:8px;padding:8px 10px;margin-bottom:8px;}
   .ret-manual{margin:4px 0 10px;font-size:13px;} .ret-manual summary{cursor:pointer;color:var(--accent);font-weight:600;margin-bottom:8px;}
   .ret-mgrid{display:grid;grid-template-columns:1.3fr 1.5fr 1fr 1fr auto;gap:8px;align-items:end;} .ret-mgrid .btn{margin-bottom:14px;}
@@ -1004,6 +1022,7 @@ html[data-theme=light] .marca-molina .logo-m.claro{display:block}
     <div class="nav-section">Operaciones</div>
     <div class="nav-item" onclick="showSection('ordenes',this)"><span class="nav-icon">🛒</span> Órdenes de compra</div>
     <div class="nav-item" onclick="showSection('proveedores',this)"><span class="nav-icon">🚚</span> Proveedores</div>
+    <div class="nav-item" onclick="showSection('cxp',this)"><span class="nav-icon">📒</span> Cuentas por pagar</div>
     <div class="nav-item" onclick="showSection('retenciones',this)"><span class="nav-icon">🧮</span> Retenciones</div>
     <div class="nav-item" onclick="showSection('arqueo',this)"><span class="nav-icon">💰</span> Arqueo de Caja</div>
     <div class="nav-item" onclick="showSection('reportes',this)"><span class="nav-icon">📈</span> Reportes</div>
@@ -1201,6 +1220,25 @@ html[data-theme=light] .marca-molina .logo-m.claro{display:block}
     </div>
   </div>
 
+  <!-- ===== CUENTAS POR PAGAR ===== -->
+  <div id="sec-cxp" class="section">
+    <div class="topbar">
+      <div><div class="page-title">Cuentas por pagar</div><div class="page-sub">Facturas de proveedores recibidas al crédito · saldo neto de retenciones y pagos</div></div>
+      <button class="btn btn-primary" onclick="abrirPagoProveedor()">+ Registrar pago</button>
+    </div>
+    <div class="cards-row" id="cxp-cards"></div>
+    <div class="tab-row" id="cxp-tabs">
+      <div class="tab active" data-t="prov" onclick="cxpTab('prov',this)">Por proveedor</div>
+      <div class="tab" data-t="fac" onclick="cxpTab('fac',this)">Facturas</div>
+      <div class="tab" data-t="pagos" onclick="cxpTab('pagos',this)">Pagos realizados</div>
+    </div>
+    <div class="search-bar" style="gap:10px;flex-wrap:wrap">
+      <input class="search-input" id="search-cxp" placeholder="Buscar proveedor, factura o pago…" oninput="renderCxP()" style="max-width:320px">
+      <select id="cxp-filtro" class="cxp-sel" onchange="renderCxP()"><option value="pend">Con saldo</option><option value="venc">Vencidas</option><option value="todas">Todas</option></select>
+    </div>
+    <div class="table-wrap"><table><thead id="cxp-head"></thead><tbody id="tabla-cxp"></tbody></table></div>
+  </div>
+
   <!-- ===== PROVEEDORES ===== -->
   <div id="sec-proveedores" class="section">
     <div class="topbar">
@@ -1210,7 +1248,7 @@ html[data-theme=light] .marca-molina .logo-m.claro{display:block}
     <div class="search-bar"><input class="search-input" id="search-prov" placeholder="Buscar por nombre, RTN o contacto…" oninput="renderProveedores()"></div>
     <div class="table-wrap">
       <table>
-        <thead><tr><th>Proveedor</th><th>RTN</th><th>Contacto</th><th>Crédito</th><th style="text-align:right;">Órdenes</th><th>Acciones</th></tr></thead>
+        <thead><tr><th>Proveedor</th><th>RTN</th><th>Contacto</th><th>Crédito</th><th style="text-align:right;">Órdenes</th><th style="text-align:right;">Saldo por pagar</th><th>Acciones</th></tr></thead>
         <tbody id="tabla-prov"></tbody>
       </table>
     </div>
@@ -1483,6 +1521,7 @@ html[data-theme=light] .marca-molina .logo-m.claro{display:block}
       <div class="tab active" onclick="switchReportTab('general',this)">Resumen general</div>
       <div class="tab" onclick="switchReportTab('dia',this)">Reporte del día</div>
       <div class="tab" onclick="switchReportTab('libro',this)">Libro de ventas</div>
+      <div class="tab" onclick="switchReportTab('ret',this)">Retenciones</div>
     </div>
 
     <!-- TAB: GENERAL -->
@@ -1517,6 +1556,21 @@ html[data-theme=light] .marca-molina .logo-m.claro{display:block}
         <button class="btn btn-ghost btn-sm" onclick="imprimirLibroVentas()">Imprimir / PDF</button>
       </div>
       <div id="libro-ventas-content"></div>
+    </div>
+
+    <!-- TAB: RETENCIONES -->
+    <div id="rep-tab-ret" class="tab-panel">
+      <div class="lv-barra rr-barra">
+        <label>Desde <input type="date" id="rr-desde" onchange="renderRepRetenciones()"></label>
+        <label>Hasta <input type="date" id="rr-hasta" onchange="renderRepRetenciones()"></label>
+        <select id="rr-prov" onchange="renderRepRetenciones()"></select>
+        <select id="rr-tipo" onchange="renderRepRetenciones()"></select>
+        <label class="rr-chk"><input type="checkbox" id="rr-anul" onchange="renderRepRetenciones()"> Incluir anulados</label>
+        <span class="lv-esp"></span>
+        <button class="btn btn-gold btn-sm" onclick="exportarRetencionesExcel()">Descargar Excel</button>
+        <button class="btn btn-ghost btn-sm" onclick="imprimirRepRetenciones()">Imprimir / PDF</button>
+      </div>
+      <div id="rep-ret-content"></div>
     </div>
   </div>
 
@@ -2168,6 +2222,53 @@ html[data-theme=light] .marca-molina .logo-m.claro{display:block}
   </div>
 </div>
 
+<!-- ===== MODAL: PAGO A PROVEEDOR ===== -->
+<div class="modal-overlay" id="modal-pp">
+  <div class="modal" style="width:880px;">
+    <div class="modal-title">Registrar pago a proveedor</div>
+    <div class="form-group"><label>Proveedor *</label><select id="pp-prov" onchange="cambiarProvPP()"></select></div>
+    <div class="rec-sub">Facturas pendientes <span style="text-transform:none;letter-spacing:0;font-weight:400">— marca las que pagas y ajusta el monto si es un abono</span></div>
+    <div class="table-wrap oc-lineas" style="max-height:260px"><table>
+      <thead><tr><th style="width:34px"></th><th>Factura</th><th>Vence</th><th class="n">Total</th><th class="n">Retenido</th><th class="n">Pagado</th><th class="n">Saldo</th><th class="n" style="width:120px">A pagar</th></tr></thead>
+      <tbody id="pp-facturas"></tbody></table></div>
+    <div class="pp-rep"><span>¿Pagas un monto global?</span><input type="number" id="pp-global" min="0" step="0.01" placeholder="0.00"><button type="button" class="btn btn-ghost btn-sm" onclick="repartirPP()">Repartir de la más antigua a la más nueva</button></div>
+    <div class="rec-cols">
+      <div style="flex:1">
+        <div class="rec-sub">¿De dónde sale el dinero?</div>
+        <div class="rec-pago">
+          <label><input type="radio" name="pp-origen" value="aparte" checked onchange="calcPP()"> Banco u otra cuenta</label>
+          <label><input type="radio" name="pp-origen" value="caja" onchange="calcPP()"> Caja del turno (efectivo)</label>
+        </div>
+        <div class="ret-mgrid" style="grid-template-columns:1fr 1fr">
+          <div class="form-group"><label>Forma de pago</label><select id="pp-metodo"><option value="transferencia">Transferencia</option><option value="cheque">Cheque</option><option value="efectivo">Efectivo</option><option value="tarjeta">Tarjeta</option></select></div>
+          <div class="form-group"><label>Referencia</label><input type="text" id="pp-ref" maxlength="80" placeholder="N° de transferencia o cheque"></div>
+        </div>
+        <div class="form-group"><label>Nota</label><input type="text" id="pp-obs" maxlength="200" placeholder="Opcional"></div>
+      </div>
+      <div id="pp-res" style="min-width:270px"></div>
+    </div>
+    <div class="modal-footer">
+      <button class="btn btn-ghost" onclick="closeModal('modal-pp')">Cancelar</button>
+      <button class="btn btn-primary" id="pp-guardar" onclick="guardarPagoProveedor()">Registrar pago</button>
+    </div>
+  </div>
+</div>
+
+<!-- ===== MODAL: ESTADO DE CUENTA DEL PROVEEDOR ===== -->
+<div class="modal-overlay" id="modal-ecp">
+  <div class="modal" style="width:900px;">
+    <div class="modal-title" id="ecp-titulo">Estado de cuenta del proveedor</div>
+    <iframe id="ecp-vista" class="ec-vista" title="Vista del estado de cuenta del proveedor"></iframe>
+    <div class="modal-footer" style="flex-wrap:wrap;">
+      <button class="btn btn-ghost" onclick="closeModal('modal-ecp')">Cerrar</button>
+      <button class="btn btn-ghost" onclick="pdfEstadoCuentaProv()">Descargar PDF</button>
+      <button class="btn btn-ghost" onclick="enviarEstadoCuentaProvCorreo()">Enviar por correo</button>
+      <button class="btn btn-wa" onclick="enviarEstadoCuentaProvWhatsApp()">Enviar por WhatsApp</button>
+      <button class="btn btn-primary" onclick="imprimirEstadoCuentaProv()">Imprimir</button>
+    </div>
+  </div>
+</div>
+
 <!-- ===== MODAL: VER ORDEN DE COMPRA ===== -->
 <div class="modal-overlay" id="modal-ver-oc">
   <div class="modal" style="width:880px;">
@@ -2629,6 +2730,7 @@ const DEFAULT_DATA = {
   proveedores: [],
   ordenesCompra: [],
   retenciones: [],
+  pagosProveedor: [],
   seguridad: {
     pin: '1234',
     adminPass: 'admin1234'
@@ -2649,6 +2751,7 @@ function loadData(){
       if(!data.proveedores)      data.proveedores=[];
       if(!data.ordenesCompra)    data.ordenesCompra=[];
       if(!data.retenciones)      data.retenciones=[];
+      if(!data.pagosProveedor)   data.pagosProveedor=[];
       if(!data.historialArqueos) data.historialArqueos=[];
       if(!data.arqueoActual || data.arqueoActual.turnoCerrado===undefined){
         data.arqueoActual = data.arqueoActual || {};
@@ -2749,6 +2852,7 @@ function showSection(id, el){
   if(id==='ordenes') renderOrdenes();
   if(id==='proveedores') renderProveedores();
   if(id==='retenciones') renderRetenciones();
+  if(id==='cxp') renderCxP();
   if(id==='inventario') renderInventario();
   if(id==='clientes')   renderClientes();
   if(id==='cpc')        renderCPC();
@@ -3832,8 +3936,9 @@ function renderProveedores(){
     <td style="font-size:12px">${escH(p.contacto||'')}${p.tel?`<div style="color:var(--text3)">${escH(p.tel)}</div>`:''}${p.email?`<div style="color:var(--text3)">${escH(p.email)}</div>`:''}</td>
     <td>${Number(p.diasCredito)>0?`<span class="badge badge-teal">${Number(p.diasCredito)} días</span>`:'<span class="badge badge-gray">Contado</span>'}</td>
     <td style="text-align:right">${n}</td>
-    <td><div class="action-row cot-acc">${puedeCompras()?`<button class="btn btn-primary btn-xs" onclick="abrirOrdenCompra(null,${p.id})">Nueva orden</button><button class="btn btn-ghost btn-xs ic" title="Editar proveedor" onclick="abrirProveedor(${p.id})">${ICO_COT.ed}</button>`:''}</div></td></tr>`; }).join('')
-    :`<tr><td colspan="6" style="text-align:center;padding:32px;color:var(--text3);">${(data.proveedores||[]).length?'Ningún proveedor coincide con la búsqueda':'Aún no hay proveedores. Toca «+ Nuevo proveedor».'}</td></tr>`;
+    <td style="text-align:right;white-space:nowrap">${(()=>{const sp=saldoProveedor(p.id);return sp>0.004?`<b style="color:var(--red)">${L(sp)}</b>`:'<span style="color:var(--text3)">—</span>';})()}</td>
+    <td><div class="action-row cot-acc">${puedeCompras()?`<button class="btn btn-primary btn-xs" onclick="abrirOrdenCompra(null,${p.id})">Nueva orden</button><button class="btn btn-ghost btn-xs ic" title="Editar proveedor" onclick="abrirProveedor(${p.id})">${ICO_COT.ed}</button>`:''}<button class="btn btn-ghost btn-xs" onclick="abrirEstadoCuentaProv(${p.id})">Estado de cuenta</button></div></td></tr>`; }).join('')
+    :`<tr><td colspan="7" style="text-align:center;padding:32px;color:var(--text3);">${(data.proveedores||[]).length?'Ningún proveedor coincide con la búsqueda':'Aún no hay proveedores. Toca «+ Nuevo proveedor».'}</td></tr>`;
 }
 function abrirProveedor(id,desdeOC){
   const p=id?provDe(id):null; window.__provEdit=p?p.id:null; window.__provDesdeOC=!!desdeOC;
@@ -4388,6 +4493,342 @@ async function enviarRetencionCorreo(id){
   let blob; try{ blob=await pdfDeDocumento(documentoRetencion(r),'Retención '+r.numero); }catch(e){ toast('No se pudo crear el PDF ('+e.message+')','error'); return; }
   await enviarPorCorreo({blob,nombre:nombrePDFRet(r),para,asunto:`Comprobante de retención ${r.numero} — ${emp.nombreComercial||emp.nombre||''}`,
     cuerpo:`Estimados:\n\nAdjuntamos ${textoRetencion(r)}.\n\nAtentamente,\n${emp.nombreComercial||emp.nombre||''}${emp.tel?'\nTel. '+emp.tel:''}`});
+}
+
+/* ======================= CUENTAS POR PAGAR ======================= */
+/* Facturas de proveedores recibidas al crédito. Saldo = total − retenciones vigentes − pagos vigentes. */
+function retenidoFactura(provId,factura){
+  return r2c(retencionesDeFactura(provId,factura).reduce((s,x)=>s+(x.lineas||[]).filter(l=>l.facturaProveedor===factura).reduce((a,l)=>a+(Number(l.importe)||0),0),0));
+}
+function pagosDeRecepcion(recUid){ return (data.pagosProveedor||[]).filter(p=>p.estado!=='anulado'&&(p.aplicaciones||[]).some(a=>a.recUid===recUid)); }
+function pagadoRecepcion(recUid){ return r2c(pagosDeRecepcion(recUid).reduce((s,p)=>s+(p.aplicaciones||[]).filter(a=>a.recUid===recUid).reduce((x,a)=>x+(Number(a.monto)||0),0),0)); }
+function cxpFacturas(provId){
+  const hoy=hoyISO(), out=[];
+  (data.ordenesCompra||[]).filter(o=>provId==null||Number(o.proveedorId)===Number(provId)).forEach(o=>{
+    const prov=provDe(o.proveedorId)||{}, dias=Number(prov.diasCredito)||0;
+    (o.recepciones||[]).filter(r=>r.seq&&r.pago==='credito').forEach(r=>{
+      const total=r2c(r.total), ret=retenidoFactura(o.proveedorId,r.facturaProveedor), pag=pagadoRecepcion(r.uid);
+      const saldo=Math.max(0,r2c(total-ret-pag)), vence=sumarDias(r.fechaFactura||r.fecha,dias);
+      const dv=diasEntre(vence,hoy);
+      out.push({proveedorId:Number(o.proveedorId),proveedorNombre:prov.nombre||o.proveedorNombre,ocId:o.id,ocNumero:o.numero,recUid:r.uid,
+        facturaProveedor:r.facturaProveedor,fechaFactura:r.fechaFactura,vence,total,retenido:ret,pagado:pag,saldo,
+        estado:saldo<=0.004?'pagada':dv>0?'vencida':diasEntre(hoy,vence)<=7?'por_vencer':'vigente',diasVencida:Math.max(0,dv)});
+    });
+  });
+  return out.sort((a,b)=>String(a.vence).localeCompare(String(b.vence))||String(a.facturaProveedor).localeCompare(String(b.facturaProveedor)));
+}
+function saldoProveedor(provId){ return r2c(cxpFacturas(provId).reduce((s,f)=>s+f.saldo,0)); }
+const CXP_BADGE={pagada:'<span class="badge badge-green">Pagada</span>',vencida:'<span class="badge badge-red">Vencida</span>',por_vencer:'<span class="badge badge-yellow">Por vencer</span>',vigente:'<span class="badge badge-blue">Vigente</span>'};
+function cxpTab(t,el){ window.__cxpTab=t; document.querySelectorAll('#cxp-tabs .tab').forEach(x=>x.classList.toggle('active',x.dataset.t===t)); renderCxP(); }
+function renderCxP(){
+  const tb=document.getElementById('tabla-cxp'); if(!tb) return;
+  const tab=window.__cxpTab||'prov', q=(document.getElementById('search-cxp').value||'').toLowerCase(), fil=document.getElementById('cxp-filtro').value, mes=hoyISO().slice(0,7);
+  const todas=cxpFacturas(null), pend=todas.filter(f=>f.saldo>0.004);
+  const tot=pend.reduce((s,f)=>s+f.saldo,0), venc=pend.filter(f=>f.estado==='vencida'), pv=pend.filter(f=>f.estado==='por_vencer');
+  const pagMes=(data.pagosProveedor||[]).filter(p=>p.estado!=='anulado'&&String(p.fecha).startsWith(mes));
+  document.getElementById('cxp-cards').innerHTML=`
+    <div class="card c-purple"><div class="card-label">Total por pagar</div><div class="card-value">${L(tot)}</div><div class="card-delta">${pend.length} factura${pend.length===1?'':'s'} · ${new Set(pend.map(f=>f.proveedorId)).size} proveedor${new Set(pend.map(f=>f.proveedorId)).size===1?'':'es'}</div></div>
+    <div class="card c-red"><div class="card-label">Vencido</div><div class="card-value" style="color:var(--red)">${L(venc.reduce((s,f)=>s+f.saldo,0))}</div><div class="card-delta">${venc.length} factura${venc.length===1?'':'s'}</div></div>
+    <div class="card c-gold"><div class="card-label">Vence en 7 días</div><div class="card-value" style="color:var(--gold)">${L(pv.reduce((s,f)=>s+f.saldo,0))}</div><div class="card-delta">${pv.length} factura${pv.length===1?'':'s'}</div></div>
+    <div class="card c-teal"><div class="card-label">Pagado este mes</div><div class="card-value">${L(pagMes.reduce((s,p)=>s+(Number(p.monto)||0),0))}</div><div class="card-delta">${pagMes.length} pago${pagMes.length===1?'':'s'}</div></div>`;
+  const filSel=document.getElementById('cxp-filtro'); filSel.style.display=tab==='pagos'?'none':'';
+  const head=document.getElementById('cxp-head'), acc=puedeCompras();
+  if(tab==='prov'){
+    head.innerHTML='<tr><th>Proveedor</th><th class="n cxp-dk">Facturas</th><th class="n cxp-dk">Total facturado</th><th class="n cxp-dk">Retenido</th><th class="n cxp-dk">Pagado</th><th class="n cxp-dk">Saldo</th><th class="n cxp-dk">Vencido</th><th class="cxp-dk">Acciones</th></tr>';
+    const g={}; todas.forEach(f=>{ const x=g[f.proveedorId]||(g[f.proveedorId]={id:f.proveedorId,nombre:f.proveedorNombre,n:0,total:0,ret:0,pag:0,saldo:0,venc:0}); x.total+=f.total; x.ret+=f.retenido; x.pag+=f.pagado; x.saldo+=f.saldo; if(f.saldo>0.004) x.n++; if(f.estado==='vencida') x.venc+=f.saldo; });
+    let lista=Object.values(g).filter(x=>String(x.nombre).toLowerCase().includes(q));
+    if(fil==='pend') lista=lista.filter(x=>x.saldo>0.004); if(fil==='venc') lista=lista.filter(x=>x.venc>0.004);
+    lista.sort((a,b)=>b.saldo-a.saldo);
+    tb.innerHTML=lista.length?lista.map(x=>{ const pct=x.total>0?Math.min(100,Math.round((x.ret+x.pag)/x.total*100)):100; const p=provDe(x.id)||{};
+      return `<tr><td><strong>${escH(x.nombre)}</strong><div style="font-size:11px;color:var(--text3)">${p.rtn?'RTN '+escH(p.rtn)+' · ':''}${Number(p.diasCredito)>0?Number(p.diasCredito)+' días de crédito':'Contado'}</div><div class="cxp-bar" title="${pct}% cubierto"><i style="width:${pct}%"></i></div>
+      <div class="cxp-m">Saldo <b style="color:${x.saldo>0.004?'var(--red)':'var(--text3)'}">${L(x.saldo)}</b>${x.venc>0.004?` · vencido <b style="color:var(--red)">${L(x.venc)}</b>`:''} · ${x.n} factura${x.n===1?'':'s'}
+        <div class="action-row cot-acc">${acc&&x.saldo>0.004?`<button class="btn btn-primary btn-xs" onclick="abrirPagoProveedor(${x.id})">Pagar</button>`:''}<button class="btn btn-ghost btn-xs" onclick="abrirEstadoCuentaProv(${x.id})">Estado de cuenta</button></div></div></td>
+      <td class="n cxp-dk">${x.n}</td><td class="n cxp-dk">${L(x.total)}</td><td class="n cxp-dk">${x.ret?L(x.ret):'—'}</td><td class="n cxp-dk" style="color:var(--green)">${x.pag?L(x.pag):'—'}</td>
+      <td class="n cxp-dk"><b style="color:${x.saldo>0.004?'var(--red)':'var(--text3)'}">${L(x.saldo)}</b></td><td class="n cxp-dk">${x.venc>0.004?`<span style="color:var(--red)">${L(x.venc)}</span>`:'—'}</td>
+      <td class="cxp-dk"><div class="action-row cot-acc">${acc&&x.saldo>0.004?`<button class="btn btn-primary btn-xs" onclick="abrirPagoProveedor(${x.id})">Pagar</button>`:''}<button class="btn btn-ghost btn-xs" onclick="abrirEstadoCuentaProv(${x.id})">Estado de cuenta</button></div></td></tr>`; }).join('')
+      :`<tr><td colspan="8" style="text-align:center;padding:32px;color:var(--text3);">${todas.length?'No hay proveedores con este filtro':'Aún no hay facturas recibidas al crédito. Se crean al recibir una orden de compra «al crédito».'}</td></tr>`;
+  } else if(tab==='fac'){
+    head.innerHTML='<tr><th>Factura</th><th class="cxp-dk">Proveedor</th><th class="cxp-dk">Vence</th><th class="n cxp-dk">Total</th><th class="n cxp-dk">Retenido</th><th class="n cxp-dk">Pagado</th><th class="n cxp-dk">Saldo</th><th class="cxp-dk">Estado</th><th class="cxp-dk"></th></tr>';
+    let lista=todas.filter(f=>(f.facturaProveedor+' '+f.proveedorNombre+' '+f.ocNumero).toLowerCase().includes(q));
+    if(fil==='pend') lista=lista.filter(f=>f.saldo>0.004); if(fil==='venc') lista=lista.filter(f=>f.estado==='vencida');
+    tb.innerHTML=lista.length?lista.map(f=>`<tr><td><b style="font-size:12px;white-space:nowrap">${escH(f.facturaProveedor)}</b><div style="font-size:11px;color:var(--text3);white-space:nowrap">${escH(f.ocNumero)} · emitida ${fechaCorta(f.fechaFactura)}</div>
+      <div class="cxp-m">${escH(f.proveedorNombre)}<br>Saldo <b style="color:${f.saldo>0.004?'var(--red)':'var(--text3)'}">${L(f.saldo)}</b> · vence ${fechaCorta(f.vence)} ${CXP_BADGE[f.estado]}
+        ${acc&&f.saldo>0.004?`<div class="action-row cot-acc"><button class="btn btn-primary btn-xs" onclick="abrirPagoProveedor(${f.proveedorId},['${escAttr(f.recUid)}'])">Pagar</button></div>`:''}</div></td>
+      <td class="cxp-dk">${escH(f.proveedorNombre)}</td>
+      <td class="cxp-dk" style="font-size:12px;white-space:nowrap">${fechaCorta(f.vence)}${f.saldo>0.004?(f.diasVencida?`<div style="font-size:10.5px;color:var(--red)">${f.diasVencida} día${f.diasVencida===1?'':'s'} vencida</div>`:`<div style="font-size:10.5px;color:var(--text3)">en ${diasEntre(hoyISO(),f.vence)} días</div>`):''}</td>
+      <td class="n cxp-dk">${L(f.total)}</td><td class="n cxp-dk">${f.retenido?L(f.retenido):'—'}</td><td class="n cxp-dk" style="color:var(--green)">${f.pagado?L(f.pagado):'—'}</td>
+      <td class="n cxp-dk"><b style="color:${f.saldo>0.004?'var(--red)':'var(--text3)'}">${L(f.saldo)}</b></td><td class="cxp-dk">${CXP_BADGE[f.estado]}</td>
+      <td class="cxp-dk">${acc&&f.saldo>0.004?`<button class="btn btn-primary btn-xs" onclick="abrirPagoProveedor(${f.proveedorId},['${escAttr(f.recUid)}'])">Pagar</button>`:''}</td></tr>`).join('')
+      :`<tr><td colspan="9" style="text-align:center;padding:32px;color:var(--text3);">${todas.length?'Ninguna factura coincide':'Aún no hay facturas recibidas al crédito.'}</td></tr>`;
+  } else {
+    head.innerHTML='<tr><th>Pago</th><th>Proveedor</th><th>Facturas</th><th>Forma</th><th class="n">Monto</th><th>Estado</th><th>Acciones</th></tr>';
+    const lista=(data.pagosProveedor||[]).filter(p=>(p.numero+' '+p.proveedorNombre+' '+(p.aplicaciones||[]).map(a=>a.facturaProveedor).join(' ')+' '+(p.ref||'')).toLowerCase().includes(q))
+      .sort((a,b)=>String(b.fecha).localeCompare(String(a.fecha))||(b.seq||0)-(a.seq||0));
+    tb.innerHTML=lista.length?lista.map(p=>`<tr><td style="white-space:nowrap"><b style="font-size:12px">${escH(p.numero)}</b><div style="font-size:11px;color:var(--text3)">${fechaCorta(p.fecha)} · ${escH(p.usuario||'')}</div></td>
+      <td><strong>${escH(p.proveedorNombre)}</strong></td>
+      <td style="font-size:12px">${(p.aplicaciones||[]).slice(0,2).map(a=>'<span style="white-space:nowrap">'+escH(a.facturaProveedor)+' · '+L(a.monto)+'</span>').join('<br>')}${(p.aplicaciones||[]).length>2?`<div style="color:var(--text3)">y ${(p.aplicaciones||[]).length-2} más</div>`:''}</td>
+      <td style="font-size:12px">${({transferencia:'Transferencia',cheque:'Cheque',efectivo:'Efectivo',tarjeta:'Tarjeta'})[p.metodo]||escH(p.metodo||'')}${p.origen==='caja'?' · caja':''}${p.ref?`<div style="color:var(--text3)">${escH(p.ref)}</div>`:''}</td>
+      <td class="n"><b>${L(p.monto)}</b></td><td>${p.estado==='anulado'?'<span class="badge badge-red">Anulado</span>':'<span class="badge badge-green">Aplicado</span>'}</td>
+      <td><div class="action-row cot-acc"><button class="btn btn-ghost btn-xs ic" title="Imprimir comprobante" onclick="imprimirPagoProveedor(${p.id})">${ICO_COT.imp}</button>
+        ${p.estado!=='anulado'&&(!(window.SF&&SF.puede)||SF.puede('factura.anular'))?`<button class="btn btn-ghost btn-xs ic" title="Anular pago" onclick="anularPagoProveedor(${p.id})">${ICO_COT.x}</button>`:''}</div></td></tr>`).join('')
+      :`<tr><td colspan="7" style="text-align:center;padding:32px;color:var(--text3);">${(data.pagosProveedor||[]).length?'Ningún pago coincide':'Aún no hay pagos a proveedores.'}</td></tr>`;
+  }
+}
+/* ---- Pago a proveedor ---- */
+function abrirPagoProveedor(provId,pre){
+  const conSaldo=new Set(cxpFacturas(null).filter(f=>f.saldo>0.004).map(f=>f.proveedorId));
+  if(!conSaldo.size){ SFD.aviso('No hay facturas de proveedores pendientes de pago. Se crean al recibir una orden de compra «al crédito».',{titulo:'Nada por pagar',icono:'info'}); return; }
+  window.__ppPre=pre||null;
+  const sel=document.getElementById('pp-prov');
+  sel.innerHTML='<option value="">— Elige un proveedor —</option>'+(data.proveedores||[]).filter(p=>conSaldo.has(p.id)).sort((a,b)=>a.nombre.localeCompare(b.nombre))
+    .map(p=>`<option value="${p.id}"${Number(provId)===p.id?' selected':''}>${escH(p.nombre)} · saldo ${L(saldoProveedor(p.id))}</option>`).join('');
+  document.getElementById('pp-global').value=''; document.getElementById('pp-ref').value=''; document.getElementById('pp-obs').value='';
+  document.querySelector('input[name="pp-origen"][value="aparte"]').checked=true; document.getElementById('pp-metodo').value='transferencia';
+  cambiarProvPP();
+  document.getElementById('modal-pp').classList.add('open');
+}
+function cambiarProvPP(){
+  const pid=Number(document.getElementById('pp-prov').value)||0, pre=window.__ppPre; window.__ppPre=null;
+  const fs=pid?cxpFacturas(pid).filter(f=>f.saldo>0.004):[];
+  document.getElementById('pp-facturas').innerHTML=fs.length?fs.map(f=>{ const m=!pre||pre.includes(f.recUid);
+    return `<tr><td><input type="checkbox" class="pp-chk" data-uid="${escAttr(f.recUid)}" ${m?'checked':''} onchange="marcarPP(this)"></td>
+    <td><b style="font-size:12px">${escH(f.facturaProveedor)}</b><div style="font-size:11px;color:var(--text3)">${escH(f.ocNumero)} · ${fechaCorta(f.fechaFactura)}</div><div class="cxp-m" style="margin-top:2px;font-size:11px;color:${f.estado==='vencida'?'var(--red)':'var(--text3)'}">vence ${fechaCorta(f.vence)}</div></td>
+    <td style="font-size:12px;white-space:nowrap">${fechaCorta(f.vence)}${f.estado==='vencida'?'<div style="font-size:10.5px;color:var(--red)">vencida</div>':''}</td>
+    <td class="n">${L(f.total)}</td><td class="n">${f.retenido?L(f.retenido):'—'}</td><td class="n">${f.pagado?L(f.pagado):'—'}</td><td class="n"><b>${L(f.saldo)}</b></td>
+    <td class="n"><input type="number" class="pp-monto" data-uid="${escAttr(f.recUid)}" data-saldo="${f.saldo}" min="0" step="0.01" value="${m?f.saldo.toFixed(2):''}" oninput="calcPP()"></td></tr>`; }).join('')
+    :`<tr><td colspan="8" style="text-align:center;padding:20px;color:var(--text3)">${pid?'Este proveedor no tiene facturas pendientes.':'Elige un proveedor.'}</td></tr>`;
+  calcPP();
+}
+function marcarPP(chk){ const inp=document.querySelector(`.pp-monto[data-uid="${chk.dataset.uid}"]`); if(inp) inp.value=chk.checked?Number(inp.dataset.saldo).toFixed(2):''; calcPP(); }
+function repartirPP(){
+  let resto=r2c(parseFloat(document.getElementById('pp-global').value)||0);
+  if(!(resto>0)){ toast('Escribe el monto global que vas a pagar','error'); return; }
+  document.querySelectorAll('.pp-monto').forEach(inp=>{ const s=Number(inp.dataset.saldo), m=r2c(Math.min(s,resto)); resto=r2c(resto-m);
+    inp.value=m>0?m.toFixed(2):''; const c=document.querySelector(`.pp-chk[data-uid="${inp.dataset.uid}"]`); if(c) c.checked=m>0; });
+  if(resto>0.004) toast('Sobran '+L(resto)+': el monto supera el saldo del proveedor','info');
+  calcPP();
+}
+function calcPP(){
+  const pid=Number(document.getElementById('pp-prov').value)||0, fs=pid?cxpFacturas(pid):[], apps=[], err=[];
+  document.querySelectorAll('.pp-monto').forEach(inp=>{ const m=r2c(parseFloat(inp.value)||0), f=fs.find(x=>x.recUid===inp.dataset.uid), c=document.querySelector(`.pp-chk[data-uid="${inp.dataset.uid}"]`);
+    if(c) c.checked=m>0; if(!f||!(m>0)) return; if(m>f.saldo+0.004) err.push(f.facturaProveedor);
+    apps.push({ocId:f.ocId,recUid:f.recUid,facturaProveedor:f.facturaProveedor,monto:m,saldo:f.saldo}); });
+  const tot=r2c(apps.reduce((s,a)=>s+a.monto,0)), origen=(document.querySelector('input[name="pp-origen"]:checked')||{}).value;
+  if(origen==='caja') document.getElementById('pp-metodo').value='efectivo';
+  document.getElementById('pp-res').innerHTML=(err.length?`<div class="ret-aviso">El monto supera el saldo en: ${err.map(escH).join(', ')}</div>`:'')+
+    (apps.length?`<div class="oc-tot"><div>${apps.length} factura${apps.length===1?'':'s'}</div>${apps.map(a=>`<div style="font-size:12px">${escH(a.facturaProveedor.slice(-8))}${a.monto<a.saldo-0.004?' · abono':''} <b>${L(a.monto)}</b></div>`).join('')}
+      <div class="t">Total del pago <b>${L(tot)}</b></div>${origen==='caja'?`<div style="font-size:11.5px;color:var(--text3);margin-top:4px">Se registrará como egreso en el arqueo del turno.</div>`:''}</div>`
+      :'<div style="font-size:12.5px;color:var(--text3)">Marca al menos una factura.</div>');
+  return {pid,apps,tot,err,origen};
+}
+async function guardarPagoProveedor(){
+  const c=calcPP();
+  if(!c.pid){ toast('Elige el proveedor','error'); return; }
+  if(!c.apps.length){ toast('Marca al menos una factura con monto mayor que cero','error'); return; }
+  if(c.err.length){ toast('El monto supera el saldo de '+c.err.join(', '),'error'); return; }
+  if(c.origen==='caja' && !turnoAbierto()){ toast('Para pagar de caja necesitas un turno abierto. Elige «Banco u otra cuenta» o abre el turno.','error'); return; }
+  const prov=provDe(c.pid), metodo=document.getElementById('pp-metodo').value, ref=document.getElementById('pp-ref').value.trim(), obs=document.getElementById('pp-obs').value.trim();
+  if((metodo==='transferencia'||metodo==='cheque') && !ref && !(await SFD.confirmar('No escribiste el número de '+metodo+'. ¿Registrar el pago sin referencia?',{titulo:'Sin referencia',si:'Registrar así'}))) return;
+  if(!(await SFD.confirmar(`Se registrará un pago de ${L(c.tot)} a ${prov.nombre}, aplicado a ${c.apps.length} factura${c.apps.length===1?'':'s'}${c.origen==='caja'?', saliendo de la caja del turno':''}. El número lo da el servidor y el pago no se modifica; si hay un error se anula.`,{titulo:'Registrar pago',si:'Registrar'}))) return;
+  const btn=document.getElementById('pp-guardar'); btn.disabled=true; btn.textContent='Registrando…';
+  const id=(window.SF&&SF.nuevoId)?SF.nuevoId('pagosProveedor'):Date.now();
+  if(!data.pagosProveedor) data.pagosProveedor=[];
+  data.pagosProveedor.unshift({id,numero:'(pendiente)',fecha:hoyISO(),proveedorId:prov.id,proveedorNombre:prov.nombre,proveedorRtn:prov.rtn||'',monto:c.tot,metodo,ref,obs,origen:c.origen,estado:'emitido',
+    aplicaciones:c.apps.map(a=>({ocId:a.ocId,recUid:a.recUid,facturaProveedor:a.facturaProveedor,monto:a.monto}))});
+  saveData();
+  if(window.SF && SF.sync){
+    SF.ultimosRechazos=[];
+    for(let i=0;i<40;i++){ await SF.sync.enviarYa(); const x=data.pagosProveedor.find(z=>z.id===id);
+      if(!x||x.numero!=='(pendiente)') break; if((SF.ultimosRechazos||[]).some(z=>z.op&&Number(z.op.id)===id)) break; await new Promise(z=>setTimeout(z,300)); }
+  }
+  btn.disabled=false; btn.textContent='Registrar pago';
+  const p=data.pagosProveedor.find(z=>z.id===id);
+  if(!p||!/^PP-\d{6}$/.test(p.numero||'')){ data.pagosProveedor=data.pagosProveedor.filter(z=>z.id!==id);
+    const m=(((window.SF&&SF.ultimosRechazos)||[]).find(z=>z.op&&Number(z.op.id)===id)||{}).motivo; toast('No se registró el pago'+(m?': '+m:'. Revisa tu conexión.'),'error'); return; }
+  if(p.origen==='caja' && turnoAbierto()) data.arqueoActual.movimientos.push({id:data.arqueoActual.nextMovId++,hora:new Date().toLocaleTimeString('es-HN'),tipo:'egreso',
+    concepto:`Pago a proveedor ${p.proveedorNombre} · ${p.numero}`,monto:Number(p.monto)||0,ref:p.numero,metodoPago:'efectivo',usuario:data.arqueoActual.cajero||'Sistema'});
+  saveData(); closeModal('modal-pp'); renderCxP(); if(document.getElementById('sec-proveedores').classList.contains('active')) renderProveedores();
+  toast('Pago '+p.numero+' registrado');
+  if(await SFD.confirmar('Se registró el pago '+p.numero+' por '+L(p.monto)+'. ¿Quieres imprimir el comprobante?',{titulo:'Pago registrado',si:'Imprimir',no:'Después'})) imprimirPagoProveedor(p.id);
+}
+async function anularPagoProveedor(id){
+  const p=(data.pagosProveedor||[]).find(x=>x.id===id); if(!p||p.estado==='anulado') return;
+  if(!(await SFD.confirmar(`¿Anular el pago ${p.numero} por ${L(p.monto)}? Las facturas vuelven a quedar con ese saldo pendiente.${p.origen==='caja'?' El egreso que se registró en la caja no se revierte solo: si el dinero regresó, regístralo como ingreso en el arqueo.':''} La anulación queda en la bitácora.`,{titulo:'Anular pago',si:'Anular',peligro:true}))) return;
+  p.estado='anulado'; saveData(); renderCxP(); toast('Pago '+p.numero+' anulado');
+}
+function pagoDe(id){ return (data.pagosProveedor||[]).find(x=>x.id===Number(id)); }
+function estiloDocCxP(){ return `@page{size:letter;margin:12mm 14mm}html,body{margin:0;background:#fff}*{box-sizing:border-box;-webkit-print-color-adjust:exact;print-color-adjust:exact}
+  .q{font:10.5px/1.4 Arial,Helvetica,sans-serif;color:#1a1f2e;max-width:182mm;margin:0 auto}
+  .top{display:flex;justify-content:space-between;align-items:stretch;gap:14px;padding-bottom:10px;border-bottom:3px solid #1F3864}
+  .em{display:flex;gap:12px;align-items:center}.em img{max-height:58px;max-width:110px;object-fit:contain}.em h1{font-size:16px;margin:0;color:#1F3864}.em div{font-size:10px;color:#444;line-height:1.45}
+  .box{min-width:215px;border:1.5px solid #1F3864;border-radius:8px;overflow:hidden;text-align:center}.box .h{background:#1F3864;color:#fff;font-weight:bold;letter-spacing:1.5px;font-size:11px;padding:6px 8px}
+  .box .num{font:bold 13px "Courier New",monospace;color:#1F3864;padding:6px 8px 2px}.box .f{font-size:10px;color:#444;padding:0 8px 7px}
+  .partes{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:10px 0}.card{border:1px solid #c9d3e6;border-radius:8px;padding:8px 10px;background:#fafbfd}
+  .card .t{font-size:8.5px;text-transform:uppercase;letter-spacing:1px;color:#1F3864;font-weight:bold;margin-bottom:4px}.card b{font-size:12px}.card .d{font-size:10px;color:#444}
+  h2{font-size:9.5px;text-transform:uppercase;letter-spacing:1px;color:#1F3864;margin:10px 0 4px;display:flex;align-items:center;gap:8px}h2:after{content:'';flex:1;height:1px;background:#c9d3e6}
+  table{width:100%;border-collapse:collapse}th{background:#eef2f8;color:#1F3864;text-align:left;font-size:8.5px;text-transform:uppercase;letter-spacing:.4px;padding:5px 6px;border-bottom:1.5px solid #1F3864}
+  td{padding:5px 6px;border-bottom:1px solid #e1e6ef;vertical-align:top}.n{text-align:right;white-space:nowrap}tr.tt td{font-weight:bold;background:#f3f6fb;border-top:1.5px solid #1F3864}
+  .kpis{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin:10px 0}.kpi{border:1px solid #c9d3e6;border-radius:8px;padding:7px 9px;background:#fafbfd}.kpi span{display:block;font-size:8.5px;text-transform:uppercase;letter-spacing:.8px;color:#555}.kpi b{font-size:13px}
+  .kpi.s{background:#1F3864;border-color:#1F3864;color:#fff}.kpi.s span{color:#cfd8ea}.kpi.v b{color:#b00}
+  .tot{display:grid;grid-template-columns:1fr auto;align-items:center;margin-top:10px;border-radius:8px;overflow:hidden;border:1.5px solid #e0b73f}
+  .tot .l{background:#fff8e1;padding:8px 12px;font-size:10.5px}.tot .v{background:#1F3864;color:#fff;padding:8px 16px;text-align:right}.tot .v span{display:block;font-size:8.5px;letter-spacing:1px;text-transform:uppercase;opacity:.85}.tot .v b{font-size:17px}
+  .fir{display:flex;justify-content:space-around;gap:30px;margin-top:34px;font-size:10px;text-align:center}.fir div{border-top:1px solid #1a1f2e;padding-top:4px;width:210px}
+  .pie{display:flex;justify-content:space-between;margin-top:12px;font-size:9px;color:#555;border-top:1px solid #c9d3e6;padding-top:5px}
+  .sello{display:inline-block;margin-top:4px;color:#b00;border:2px solid #b00;padding:1px 8px;font-weight:bold;letter-spacing:1px}.venc{color:#b00;font-weight:bold}.nota{font-size:9.5px;color:#444;margin-top:8px}`; }
+function encabezadoDocCxP(titulo,num,fechaTxt,extra){
+  const emp=data.empresa||{}, e=escH;
+  return `<div class="top"><div class="em">${emp.logo?`<img src="${emp.logo}" alt="">`:''}<div><h1>${e(emp.nombre||'')}</h1><div>${emp.nombreComercial&&emp.nombreComercial!==emp.nombre?e(emp.nombreComercial)+'<br>':''}RTN <b>${e(emp.rtn||'—')}</b><br>${e(emp.direccion||'')}<br>${[emp.tel?'Tel. '+e(emp.tel):'',e(emp.email||'')].filter(Boolean).join(' · ')}</div></div></div>
+    <div class="box"><div class="h">${titulo}</div>${num?`<div class="num">${e(num)}</div>`:''}<div class="f">${fechaTxt}${extra||''}</div></div></div>`;
+}
+function documentoPagoProveedor(p){
+  const e=escH, prov=provDe(p.proveedorId)||{}, Lp=v=>'L '+L(v).replace(/^L\s*/,'');
+  const filas=(p.aplicaciones||[]).map(a=>{ const o=(data.ordenesCompra||[]).find(x=>x.id===Number(a.ocId)), r=o&&(o.recepciones||[]).find(x=>x.uid===a.recUid);
+    return `<tr><td><b>${e(a.facturaProveedor)}</b></td><td>${e(a.ocNumero||(o&&o.numero)||'')}</td><td>${r?fechaCorta(r.fechaFactura):'—'}</td><td class="n">${r?L(r.total):'—'}</td><td class="n"><b>${L(a.monto)}</b></td></tr>`; }).join('');
+  return `<!DOCTYPE html><html lang="es"><head><meta charset="utf-8"><title>Comprobante de pago ${e(p.numero)}</title><style>${estiloDocCxP()}</style></head><body><div class="q">
+  ${encabezadoDocCxP('COMPROBANTE DE PAGO',p.numero,'Fecha: <b>'+fechaCorta(p.fecha)+'</b>',p.estado==='anulado'?'<br><span class="sello">ANULADO</span>':'')}
+  <div class="partes"><div class="card"><div class="t">Pagado a</div><b>${e(p.proveedorNombre)}</b><div class="d">RTN ${e(p.proveedorRtn||prov.rtn||'—')}${prov.dir?' · '+e(prov.dir):''}</div></div>
+    <div class="card"><div class="t">Forma de pago</div><b>${({transferencia:'Transferencia',cheque:'Cheque',efectivo:'Efectivo',tarjeta:'Tarjeta'})[p.metodo]||e(p.metodo||'')}</b><div class="d">${p.ref?'Referencia: '+e(p.ref):'Sin referencia'}${p.origen==='caja'?' · desde caja':''}</div></div></div>
+  <h2>Facturas pagadas</h2>
+  <table><tr><th>Factura del proveedor</th><th>Orden</th><th>Fecha factura</th><th class="n">Total factura</th><th class="n">Monto pagado</th></tr>${filas}<tr class="tt"><td colspan="4">Total pagado</td><td class="n">${L(p.monto)}</td></tr></table>
+  <div class="tot"><div class="l">Recibimos de <b>${e((data.empresa||{}).nombre||'')}</b> la cantidad de <b>${Lp(p.monto)}</b> (${numeroALetras(p.monto)}) en concepto de pago de las facturas detalladas.${p.obs?'<br>Nota: '+e(p.obs):''}</div><div class="v"><span>Total</span><b>${Lp(p.monto)}</b></div></div>
+  <div class="fir"><div>Entregado por<br>${e((data.empresa||{}).nombre||'')}</div><div>Recibido por el proveedor<br>Nombre, firma y fecha</div></div>
+  <div class="pie"><span>Registrado por ${e(p.usuario||'')}</span><span>Documento interno · no es factura</span></div>
+  </div></body></html>`;
+}
+function imprimirPagoProveedor(id){ const p=pagoDe(id); if(p) imprimirDocumento(documentoPagoProveedor(p),'carta'); }
+/* ---- Estado de cuenta del proveedor ---- */
+function movimientosProveedor(pid){
+  const fs=cxpFacturas(pid), uids=new Set(fs.map(f=>f.recUid)), facs=new Set(fs.map(f=>f.facturaProveedor)), mv=[];
+  fs.forEach(f=>mv.push({fecha:f.fechaFactura,doc:'Factura '+f.facturaProveedor,det:f.ocNumero+' · vence '+fechaCorta(f.vence),cargo:f.total,abono:0,o:0}));
+  (data.retenciones||[]).filter(r=>r.estado!=='anulada'&&Number(r.proveedorId)===Number(pid)).forEach(r=>(r.lineas||[]).filter(l=>facs.has(l.facturaProveedor)).forEach(l=>
+    mv.push({fecha:r.fecha,doc:'Retención '+r.numero,det:String(l.nombre||'').replace(/^Retención\s+(del\s+|de\s+)?/i,'')+' · fact. '+l.facturaProveedor,cargo:0,abono:Number(l.importe)||0,o:1})));
+  (data.pagosProveedor||[]).filter(p=>p.estado!=='anulado'&&Number(p.proveedorId)===Number(pid)).forEach(p=>{ const ap=(p.aplicaciones||[]).filter(a=>uids.has(a.recUid)); if(!ap.length) return;
+    mv.push({fecha:p.fecha,doc:'Pago '+p.numero,det:ap.map(a=>a.facturaProveedor.slice(-8)).join(', ')+(p.ref?' · ref. '+p.ref:''),cargo:0,abono:r2c(ap.reduce((s,a)=>s+(Number(a.monto)||0),0)),o:2}); });
+  mv.sort((a,b)=>String(a.fecha).localeCompare(String(b.fecha))||a.o-b.o);
+  let s=0; mv.forEach(m=>{ s=r2c(s+m.cargo-m.abono); m.saldo=s; });
+  return mv;
+}
+function documentoEstadoCuentaProv(pid){
+  const e=escH, prov=provDe(pid)||{}, fs=cxpFacturas(pid), mv=movimientosProveedor(pid), hoy=hoyISO();
+  const t=k=>r2c(fs.reduce((s,f)=>s+f[k],0)), venc=r2c(fs.filter(f=>f.estado==='vencida').reduce((s,f)=>s+f.saldo,0));
+  const pend=fs.filter(f=>f.saldo>0.004);
+  const filasP=pend.length?pend.map(f=>`<tr><td><b>${e(f.facturaProveedor)}</b><div style="font-size:9px;color:#555">${e(f.ocNumero)}</div></td><td>${fechaCorta(f.fechaFactura)}</td><td${f.estado==='vencida'?' class="venc"':''}>${fechaCorta(f.vence)}${f.diasVencida?'<div style="font-size:9px">'+f.diasVencida+' días vencida</div>':''}</td><td class="n">${L(f.total)}</td><td class="n">${f.retenido?L(f.retenido):'—'}</td><td class="n">${f.pagado?L(f.pagado):'—'}</td><td class="n"><b>${L(f.saldo)}</b></td></tr>`).join('')
+    +`<tr class="tt"><td colspan="3">Total pendiente</td><td class="n">${L(pend.reduce((s,f)=>s+f.total,0))}</td><td class="n">${L(pend.reduce((s,f)=>s+f.retenido,0))}</td><td class="n">${L(pend.reduce((s,f)=>s+f.pagado,0))}</td><td class="n">${L(t('saldo'))}</td></tr>`
+    :'<tr><td colspan="7" style="text-align:center;color:#555;padding:12px">No hay facturas pendientes de pago.</td></tr>';
+  const filasM=mv.map(m=>`<tr><td>${fechaCorta(m.fecha)}</td><td><b>${e(m.doc)}</b></td><td style="font-size:9.5px">${e(m.det)}</td><td class="n">${m.cargo?L(m.cargo):''}</td><td class="n">${m.abono?L(m.abono):''}</td><td class="n"><b>${L(m.saldo)}</b></td></tr>`).join('')||'<tr><td colspan="6" style="text-align:center;color:#555;padding:12px">Sin movimientos.</td></tr>';
+  return `<!DOCTYPE html><html lang="es"><head><meta charset="utf-8"><title>Estado de cuenta ${e(prov.nombre||'')}</title><style>${estiloDocCxP()}</style></head><body><div class="q">
+  ${encabezadoDocCxP('ESTADO DE CUENTA','','Proveedor · corte al <b>'+fechaCorta(hoy)+'</b>')}
+  <div class="partes"><div class="card"><div class="t">Proveedor</div><b>${e(prov.nombre||'')}</b><div class="d">RTN ${e(prov.rtn||'—')}${prov.dir?' · '+e(prov.dir):''}</div></div>
+    <div class="card"><div class="t">Condiciones</div><b>${Number(prov.diasCredito)>0?Number(prov.diasCredito)+' días de crédito':'Contado'}</b><div class="d">${[prov.contacto,prov.tel,prov.email].filter(Boolean).map(e).join(' · ')||'—'}</div></div></div>
+  <div class="kpis"><div class="kpi"><span>Facturado al crédito</span><b>${L(t('total'))}</b></div><div class="kpi"><span>Retenido</span><b>${L(t('retenido'))}</b></div><div class="kpi"><span>Pagado</span><b>${L(t('pagado'))}</b></div><div class="kpi s"><span>Saldo por pagar</span><b>${L(t('saldo'))}</b></div></div>
+  ${venc>0.004?`<div class="nota venc">Saldo vencido: ${L(venc)}</div>`:''}
+  <h2>Facturas pendientes</h2>
+  <table><tr><th>Factura</th><th>Emisión</th><th>Vence</th><th class="n">Total</th><th class="n">Retenido</th><th class="n">Pagado</th><th class="n">Saldo</th></tr>${filasP}</table>
+  <h2>Movimientos</h2>
+  <table><tr><th style="width:11%">Fecha</th><th style="width:26%">Documento</th><th>Detalle</th><th class="n" style="width:12%">Cargo</th><th class="n" style="width:12%">Abono</th><th class="n" style="width:13%">Saldo</th></tr>${filasM}</table>
+  <div class="nota">Las retenciones se descuentan del saldo de la factura a la que se aplicaron. Si encuentra alguna diferencia, comuníquese con nosotros${(data.empresa||{}).tel?' al '+e(data.empresa.tel):''}.</div>
+  <div class="pie"><span>Generado el ${fechaCorta(hoy)} ${new Date().toLocaleTimeString('es-HN')}</span><span>Documento informativo</span></div>
+  </div></body></html>`;
+}
+function abrirEstadoCuentaProv(pid){
+  const prov=provDe(pid); if(!prov) return; window.__ecpProv=prov.id;
+  document.getElementById('ecp-titulo').textContent='Estado de cuenta · '+prov.nombre;
+  const ifr=document.getElementById('ecp-vista'); ifr.onload=()=>{ try{ ifr.contentDocument.body.style.padding='22px 26px'; }catch(e){} }; ifr.srcdoc=documentoEstadoCuentaProv(prov.id);
+  document.getElementById('modal-ecp').classList.add('open');
+}
+function nombrePDFECP(prov){ return ('Estado de cuenta '+prov.nombre+' '+hoyISO()).replace(/[\\/:*?"<>|]/g,'')+'.pdf'; }
+function imprimirEstadoCuentaProv(){ const p=provDe(window.__ecpProv); if(p) imprimirDocumento(documentoEstadoCuentaProv(p.id),'carta'); }
+async function pdfEstadoCuentaProv(){
+  const p=provDe(window.__ecpProv); if(!p) return; toast('Preparando el PDF…','info');
+  try{ bajarArchivo(await pdfDeDocumento(documentoEstadoCuentaProv(p.id),'Estado de cuenta '+p.nombre),nombrePDFECP(p)); toast('PDF descargado'); }catch(e){ toast('No se pudo crear el PDF ('+e.message+')','error'); }
+}
+function textoECP(p){ const emp=data.empresa||{}, s=saldoProveedor(p.id); return {neg:emp.nombreComercial||emp.nombre||'', emp, linea:s>0.004?`Según nuestros registros, el saldo pendiente con ustedes es de ${L(s)}.`:'Según nuestros registros, no tenemos saldo pendiente con ustedes.'}; }
+async function enviarEstadoCuentaProvWhatsApp(){
+  const p=provDe(window.__ecpProv); if(!p) return; const x=textoECP(p);
+  const texto=`Buen día, le compartimos nuestro estado de cuenta con ${p.nombre} al ${fechaCorta(hoyISO())}. ${x.linea}\n— ${x.neg}`;
+  toast('Preparando el PDF…','info');
+  let blob; try{ blob=await pdfDeDocumento(documentoEstadoCuentaProv(p.id),'Estado de cuenta '+p.nombre); }catch(e){ toast('No se pudo crear el PDF ('+e.message+')','error'); return; }
+  const nombre=nombrePDFECP(p), archivo=new File([blob],nombre,{type:'application/pdf'});
+  if(navigator.canShare && navigator.canShare({files:[archivo]})){ try{ await navigator.share({files:[archivo],text:texto,title:nombre}); return; }catch(e){ if(e && e.name==='AbortError') return; } }
+  bajarArchivo(blob,nombre);
+  let dig=String(p.tel||'').replace(/\D/g,''); if(dig.length===8) dig='504'+dig;
+  window.open('https://wa.me/'+dig+'?text='+encodeURIComponent(texto),'_blank');
+  SFD.aviso('El PDF «'+nombre+'» se descargó en tu computadora. En el chat de WhatsApp que se abrió, toca el clip y adjúntalo antes de enviar.',{titulo:'Adjunta el PDF',icono:'info'});
+}
+async function enviarEstadoCuentaProvCorreo(){
+  const p=provDe(window.__ecpProv); if(!p) return; const x=textoECP(p);
+  let para=p.email||'';
+  if(!para){ para=await SFD.pedir('Escribe el correo del proveedor.',{titulo:'Enviar estado de cuenta',placeholder:'ventas@proveedor.hn',si:'Continuar',icono:'info'}); if(para===null) return; para=String(para).trim();
+    if(!correoValido(para)){ toast('El correo no es válido','error'); return; } p.email=para; saveData(); }
+  toast('Preparando el PDF…','info');
+  let blob; try{ blob=await pdfDeDocumento(documentoEstadoCuentaProv(p.id),'Estado de cuenta '+p.nombre); }catch(e){ toast('No se pudo crear el PDF ('+e.message+')','error'); return; }
+  await enviarPorCorreo({blob,nombre:nombrePDFECP(p),para,asunto:`Estado de cuenta al ${fechaCorta(hoyISO())} — ${x.neg}`,
+    cuerpo:`Estimados:\n\nAdjuntamos nuestro estado de cuenta con ${p.nombre} con fecha de corte ${fechaCorta(hoyISO())}.\n${x.linea}\nLes agradecemos revisarlo e indicarnos cualquier diferencia.\n\nAtentamente,\n${x.neg}${x.emp.tel?'\nTel. '+x.emp.tel:''}`});
+}
+/* ---- Reporte de retenciones ---- */
+function lineasRepRet(){
+  const d=document.getElementById('rr-desde').value, h=document.getElementById('rr-hasta').value, pv=document.getElementById('rr-prov').value, tp=document.getElementById('rr-tipo').value, an=document.getElementById('rr-anul').checked;
+  const out=[];
+  (data.retenciones||[]).filter(r=>(an||r.estado!=='anulada')&&(!d||r.fecha>=d)&&(!h||r.fecha<=h)&&(!pv||String(r.proveedorId)===pv)).forEach(r=>(r.lineas||[]).filter(l=>!tp||l.tipoId===tp).forEach(l=>out.push({
+    fecha:r.fecha,numero:r.numero,proveedorId:r.proveedorId,proveedor:r.proveedorNombre,rtn:r.proveedorRtn||'',factura:l.facturaProveedor,fechaFactura:l.fechaFactura,
+    tipoId:l.tipoId,tipo:String(l.nombre||''),pct:Number(l.pct)||0,base:Number(l.base)||0,importe:Number(l.importe)||0,anulada:r.estado==='anulada'})));
+  return out.sort((a,b)=>String(a.fecha).localeCompare(String(b.fecha))||String(a.numero).localeCompare(String(b.numero)));
+}
+function prepararRepRetenciones(){
+  const dI=document.getElementById('rr-desde'), hI=document.getElementById('rr-hasta');
+  if(!dI.value&&!hI.value){ const h=hoyISO(); dI.value=h.slice(0,8)+'01'; hI.value=h; }
+  const pv=document.getElementById('rr-prov'), tp=document.getElementById('rr-tipo'), vp=pv.value, vt=tp.value;
+  const provs=[...new Map((data.retenciones||[]).map(r=>[String(r.proveedorId),r.proveedorNombre])).entries()].sort((a,b)=>a[1].localeCompare(b[1]));
+  pv.innerHTML='<option value="">Todos los proveedores</option>'+provs.map(([id,n])=>`<option value="${id}"${id===vp?' selected':''}>${escH(n)}</option>`).join('');
+  const tipos=new Map(); tiposRetencion().forEach(t=>tipos.set(t.id,t.nombre)); (data.retenciones||[]).forEach(r=>(r.lineas||[]).forEach(l=>{ if(!tipos.has(l.tipoId)) tipos.set(l.tipoId,l.nombre); }));
+  tp.innerHTML='<option value="">Todos los tipos</option>'+[...tipos.entries()].map(([id,n])=>`<option value="${escAttr(id)}"${id===vt?' selected':''}>${escH(String(n).replace(/^Retención\s+(del\s+|de\s+)?/i,''))}</option>`).join('');
+}
+function resumenRepRet(ls){
+  const vig=ls.filter(l=>!l.anulada), porTipo={}, porProv={};
+  vig.forEach(l=>{ const t=porTipo[l.tipoId]||(porTipo[l.tipoId]={tipo:l.tipo,pct:l.pct,base:0,importe:0,n:0}); t.base+=l.base; t.importe+=l.importe; t.n++;
+    const p=porProv[l.proveedorId]||(porProv[l.proveedorId]={proveedor:l.proveedor,rtn:l.rtn,base:0,importe:0,comp:new Set()}); p.base+=l.base; p.importe+=l.importe; p.comp.add(l.numero); });
+  return {vig,porTipo:Object.values(porTipo),porProv:Object.values(porProv).sort((a,b)=>b.importe-a.importe),total:r2c(vig.reduce((s,l)=>s+l.importe,0)),base:r2c(vig.reduce((s,l)=>s+l.base,0)),comp:new Set(vig.map(l=>l.numero)).size};
+}
+function renderRepRetenciones(){
+  prepararRepRetenciones();
+  const ls=lineasRepRet(), R=resumenRepRet(ls), cont=document.getElementById('rep-ret-content'), nt=s=>escH(String(s).replace(/^Retención\s+(del\s+|de\s+)?/i,''));
+  cont.innerHTML=`<div class="cards-row">
+      <div class="card c-teal"><div class="card-label">Total retenido</div><div class="card-value">${L(R.total)}</div><div class="card-delta">${R.comp} comprobante${R.comp===1?'':'s'}</div></div>
+      <div class="card c-purple"><div class="card-label">Base retenida</div><div class="card-value">${L(R.base)}</div><div class="card-delta">${R.vig.length} línea${R.vig.length===1?'':'s'}</div></div>
+      <div class="card c-gold"><div class="card-label">Proveedores</div><div class="card-value">${R.porProv.length}</div><div class="card-delta">con retención en el período</div></div></div>
+    <div class="rr-grid">
+      <div class="report-card"><h3>Por tipo de retención</h3><div class="table-wrap"><table><thead><tr><th>Tipo</th><th class="n">Tasa</th><th class="n">Base</th><th class="n">Retenido</th></tr></thead><tbody>
+        ${R.porTipo.map(t=>`<tr><td>${nt(t.tipo)}</td><td class="n">${t.pct}%</td><td class="n">${L(t.base)}</td><td class="n"><b>${L(t.importe)}</b></td></tr>`).join('')||'<tr><td colspan="4" style="text-align:center;color:var(--text3);padding:16px">Sin retenciones en el período</td></tr>'}</tbody></table></div></div>
+      <div class="report-card"><h3>Por proveedor</h3><div class="table-wrap"><table><thead><tr><th>Proveedor</th><th class="n">Comp.</th><th class="n">Base</th><th class="n">Retenido</th></tr></thead><tbody>
+        ${R.porProv.map(p=>`<tr><td>${escH(p.proveedor)}<div style="font-size:11px;color:var(--text3)">RTN ${escH(p.rtn||'—')}</div></td><td class="n">${p.comp.size}</td><td class="n">${L(p.base)}</td><td class="n"><b>${L(p.importe)}</b></td></tr>`).join('')||'<tr><td colspan="4" style="text-align:center;color:var(--text3);padding:16px">—</td></tr>'}</tbody></table></div></div>
+    </div>
+    <div class="report-card"><h3>Detalle</h3><div class="table-wrap"><table><thead><tr><th>Fecha</th><th>Comprobante</th><th>Proveedor</th><th>Factura</th><th>Tipo</th><th class="n">Base</th><th class="n">%</th><th class="n">Retenido</th></tr></thead><tbody>
+      ${ls.map(l=>`<tr${l.anulada?' style="opacity:.55;text-decoration:line-through"':''}><td style="font-size:12px;white-space:nowrap">${fechaCorta(l.fecha)}</td><td style="font-size:12px;white-space:nowrap">${escH(l.numero)}</td><td>${escH(l.proveedor)}</td><td style="font-size:12px;white-space:nowrap">${escH(l.factura)}</td><td style="font-size:12px">${nt(l.tipo)}</td><td class="n">${L(l.base)}</td><td class="n">${l.pct}%</td><td class="n"><b>${L(l.importe)}</b></td></tr>`).join('')||'<tr><td colspan="8" style="text-align:center;color:var(--text3);padding:20px">No hay retenciones con estos filtros.</td></tr>'}
+    </tbody></table></div></div>`;
+}
+function exportarRetencionesExcel(){
+  if(typeof XLSX==='undefined'){ toast('La librería de Excel no está disponible','error'); return; }
+  const ls=lineasRepRet(), R=resumenRepRet(ls), d=document.getElementById('rr-desde').value, h=document.getElementById('rr-hasta').value;
+  const det=ls.map(l=>({'Fecha':fechaCorta(l.fecha),'Comprobante':l.numero,'Estado':l.anulada?'Anulado':'Emitido','Proveedor':l.proveedor,'RTN proveedor':l.rtn,'Factura':l.factura,'Fecha factura':fechaCorta(l.fechaFactura),'Tipo de retención':l.tipo,'Tasa %':l.pct,'Base':r2c(l.base),'Retenido':r2c(l.importe)}));
+  const tip=[['Tipo de retención','Tasa %','Base','Retenido']].concat(R.porTipo.map(t=>[t.tipo,t.pct,r2c(t.base),r2c(t.importe)])).concat([['Total','',R.base,R.total]]);
+  const prv=[['Proveedor','RTN','Comprobantes','Base','Retenido']].concat(R.porProv.map(p=>[p.proveedor,p.rtn,p.comp.size,r2c(p.base),r2c(p.importe)]));
+  const wb=XLSX.utils.book_new();
+  const w1=XLSX.utils.aoa_to_sheet(tip); w1['!cols']=[{wch:44},{wch:8},{wch:14},{wch:14}]; XLSX.utils.book_append_sheet(wb,w1,'Por tipo');
+  const w2=XLSX.utils.aoa_to_sheet(prv); w2['!cols']=[{wch:36},{wch:16},{wch:13},{wch:14},{wch:14}]; XLSX.utils.book_append_sheet(wb,w2,'Por proveedor');
+  const w3=XLSX.utils.json_to_sheet(det); w3['!cols']=[{wch:11},{wch:21},{wch:9},{wch:32},{wch:16},{wch:21},{wch:12},{wch:40},{wch:7},{wch:13},{wch:13}]; XLSX.utils.book_append_sheet(wb,w3,'Detalle');
+  XLSX.writeFile(wb,'Retenciones_'+(d||'inicio')+'_a_'+(h||hoyISO())+'.xlsx'); toast('Excel descargado');
+}
+function imprimirRepRetenciones(){
+  const ls=lineasRepRet(), R=resumenRepRet(ls), e=escH, d=document.getElementById('rr-desde').value, h=document.getElementById('rr-hasta').value, nt=s=>e(String(s).replace(/^Retención\s+(del\s+|de\s+)?/i,''));
+  const html=`<!DOCTYPE html><html lang="es"><head><meta charset="utf-8"><title>Reporte de retenciones</title><style>${estiloDocCxP()}</style></head><body><div class="q">
+  ${encabezadoDocCxP('REPORTE DE RETENCIONES','','Del <b>'+(d?fechaCorta(d):'inicio')+'</b> al <b>'+fechaCorta(h||hoyISO())+'</b>')}
+  <div class="kpis" style="grid-template-columns:repeat(3,1fr)"><div class="kpi s"><span>Total retenido</span><b>${L(R.total)}</b></div><div class="kpi"><span>Base retenida</span><b>${L(R.base)}</b></div><div class="kpi"><span>Comprobantes</span><b>${R.comp}</b></div></div>
+  <h2>Por tipo de retención</h2><table><tr><th>Tipo</th><th class="n">Tasa</th><th class="n">Base</th><th class="n">Retenido</th></tr>${R.porTipo.map(t=>`<tr><td>${nt(t.tipo)}</td><td class="n">${t.pct}%</td><td class="n">${L(t.base)}</td><td class="n"><b>${L(t.importe)}</b></td></tr>`).join('')}<tr class="tt"><td colspan="2">Total</td><td class="n">${L(R.base)}</td><td class="n">${L(R.total)}</td></tr></table>
+  <h2>Por proveedor</h2><table><tr><th>Proveedor</th><th>RTN</th><th class="n">Comprobantes</th><th class="n">Base</th><th class="n">Retenido</th></tr>${R.porProv.map(p=>`<tr><td>${e(p.proveedor)}</td><td>${e(p.rtn||'—')}</td><td class="n">${p.comp.size}</td><td class="n">${L(p.base)}</td><td class="n"><b>${L(p.importe)}</b></td></tr>`).join('')}</table>
+  <h2>Detalle</h2><table><tr><th>Fecha</th><th>Comprobante</th><th>Proveedor</th><th>Factura</th><th>Tipo</th><th class="n">Base</th><th class="n">%</th><th class="n">Retenido</th></tr>${ls.map(l=>`<tr${l.anulada?' style="color:#999;text-decoration:line-through"':''}><td>${fechaCorta(l.fecha)}</td><td>${e(l.numero)}</td><td>${e(l.proveedor)}</td><td>${e(l.factura)}</td><td>${nt(l.tipo)}</td><td class="n">${L(l.base)}</td><td class="n">${l.pct}%</td><td class="n">${L(l.importe)}</td></tr>`).join('')}</table>
+  <div class="pie"><span>Generado el ${fechaCorta(hoyISO())} ${new Date().toLocaleTimeString('es-HN')}</span><span>${R.vig.length} línea${R.vig.length===1?'':'s'}</span></div>
+  </div></body></html>`;
+  imprimirDocumento(html,'carta');
 }
 
 /* ======================= COTIZACIONES ======================= */
@@ -6205,6 +6646,8 @@ function switchReportTab(tab, el){
   document.getElementById('rep-tab-general').classList.toggle('active', tab==='general');
   document.getElementById('rep-tab-dia').classList.toggle('active',     tab==='dia');
   document.getElementById('rep-tab-libro').classList.toggle('active',   tab==='libro');
+  document.getElementById('rep-tab-ret').classList.toggle('active',     tab==='ret');
+  if(tab==='ret') renderRepRetenciones();
   if(tab==='general') renderReportes();
   if(tab==='libro') renderLibroVentas();
   if(tab==='dia'){

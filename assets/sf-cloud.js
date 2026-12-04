@@ -17,7 +17,7 @@
 
   var CFG = window.SF_CONFIG || {};
   var SF = window.SF = {
-    version: '7.19.0',
+    version: '7.20.0',
     token: null,
     sesion: null,
     permisos: [],
@@ -169,6 +169,7 @@
     notascredito: '<path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><path d="M14 2v6h6"/><path d="M9 15h6"/>',
     ordenes: '<circle cx="9" cy="20" r="1.5"/><circle cx="18" cy="20" r="1.5"/><path d="M2 3h3l2.7 12.4a2 2 0 0 0 2 1.6h7.7a2 2 0 0 0 2-1.6L21 7H6"/>',
     retenciones: '<rect x="4" y="2" width="16" height="20" rx="2"/><path d="M8 6h8M8 10h2M12 10h2M16 10h0M8 14h2M12 14h2M8 18h2M12 18h4"/>',
+    cxp: '<path d="M4 4h12a2 2 0 0 1 2 2v14H6a2 2 0 0 1-2-2Z"/><path d="M18 8h2v12h-2"/><path d="M8 9h6M8 13h6M8 17h3"/>',
     proveedores: '<path d="M1 4h13v12H1z"/><path d="M14 8h4l3 3v5h-7z"/><circle cx="5.5" cy="18.5" r="2"/><circle cx="17.5" cy="18.5" r="2"/>',
     plazos: '<rect x="3" y="4" width="18" height="17" rx="2"/><path d="M3 9h18"/><path d="M8 2v4M16 2v4"/><path d="M7 13h2M11 13h2M15 13h2M7 17h2M11 17h2"/>',
     cotizaciones: '<rect x="8" y="2" width="8" height="4" rx="1"/><path d="M16 4h2a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2h2"/><path d="M9 12h6"/><path d="M9 16h4"/>',
@@ -1146,6 +1147,9 @@
     abrirRetencion:        'compra.crear',
     guardarRetencionDoc:   'compra.crear',
     anularRetencion:       'factura.anular',
+    abrirPagoProveedor:    'compra.crear',
+    guardarPagoProveedor:  'compra.crear',
+    anularPagoProveedor:   'factura.anular',
     anularContrato:        'factura.anular',
     guardarNotaCredito:    'factura.anular',
     anularNotaCredito:     'factura.anular'
@@ -1161,6 +1165,7 @@
     ordenes: 'ver.compras',
     proveedores: 'ver.compras',
     retenciones: 'ver.compras',
+    cxp: 'ver.compras',
     inventario:'ver.inventario',
     clientes:  'ver.clientes',
     cpc:       'ver.cpc',
@@ -1572,7 +1577,9 @@
     ordenesCompra:    ['id','numero','seq','fecha','proveedorId','proveedorNombre','proveedorRtn','fechaEntrega','condicion','obs','items',
                        'subtotal','isv','total','estado','recepciones','usuario','anuladaPor','anuladaEl','cerradaPor','cerradaEl'],
     retenciones:      ['id','numero','fecha','proveedorId','proveedorNombre','proveedorRtn','lineas','total','cai','rangoDesde','rangoHasta','fechaLimite',
-                       'estado','usuario','anuladaPor','anuladaEl']
+                       'estado','usuario','anuladaPor','anuladaEl'],
+    pagosProveedor:   ['id','numero','seq','fecha','hora','proveedorId','proveedorNombre','proveedorRtn','monto','metodo','ref','obs','origen','aplicaciones',
+                       'estado','usuario','anuladoPor','anuladoEl']
   };
 
   function proyectar(col, doc) {
@@ -1750,7 +1757,7 @@
     var mapa = {
       dashboard: 'renderDashboard', facturas: 'renderFacturas', inventario: 'renderInventario',
       clientes: 'renderClientes', reportes: 'renderReportes', cajeros: 'renderCajeros',
-      cpc: 'renderCPC', cotizaciones: 'renderCotizaciones', notascredito: 'renderNotasCredito', plazos: 'renderPlazos', ordenes: 'renderOrdenes', proveedores: 'renderProveedores', retenciones: 'renderRetenciones'
+      cpc: 'renderCPC', cotizaciones: 'renderCotizaciones', notascredito: 'renderNotasCredito', plazos: 'renderPlazos', ordenes: 'renderOrdenes', proveedores: 'renderProveedores', retenciones: 'renderRetenciones', cxp: 'renderCxP'
     };
     var fn = mapa[id];
     if (fn && typeof window[fn] === 'function') {
@@ -2130,7 +2137,7 @@
     EDITA_CONTRATOS: ['Modificó un contrato a plazos', 'ventas'], COBRO_CUOTA: ['Cobró una cuota de venta a plazos', 'ventas'],
     CREA_ORDENESCOMPRA: ['Hizo una orden de compra', 'inventario'], EDITA_ORDENESCOMPRA: ['Modificó una orden de compra', 'inventario'],
     ANULA_ORDEN_COMPRA: ['Anuló una orden de compra', 'inventario', 1], RECIBE_ORDEN_COMPRA: ['Recibió mercadería de una orden', 'inventario'],
-    CIERRA_ORDEN_COMPRA: ['Cerró una orden de compra sin recibir todo', 'inventario'], EMITE_RETENCION: ['Emitió un comprobante de retención', 'inventario', 1], ANULA_RETENCION: ['Anuló un comprobante de retención', 'inventario', 1], CREA_PROVEEDORES: ['Agregó un proveedor', 'inventario'], EDITA_PROVEEDORES: ['Modificó un proveedor', 'inventario'],
+    CIERRA_ORDEN_COMPRA: ['Cerró una orden de compra sin recibir todo', 'inventario'], EMITE_RETENCION: ['Emitió un comprobante de retención', 'inventario', 1], ANULA_RETENCION: ['Anuló un comprobante de retención', 'inventario', 1], PAGO_PROVEEDOR: ['Registró un pago a proveedor', 'inventario'], ANULA_PAGO_PROVEEDOR: ['Anuló un pago a proveedor', 'inventario', 1], CREA_PROVEEDORES: ['Agregó un proveedor', 'inventario'], EDITA_PROVEEDORES: ['Modificó un proveedor', 'inventario'],
     COBRO_CUOTA_SIN_MORA: ['Cobró una cuota perdonando la mora', 'ventas', 1], ELIMINA_CONTRATOS: ['Eliminó un contrato a plazos', 'ventas', 1], ANULA_NOTA_CREDITO: ['Anuló una nota de crédito', 'ventas', 1],
     CREA_CLIENTES: ['Registró un cliente', 'config'], EDITA_CLIENTES: ['Modificó un cliente', 'config'], ELIMINA_CLIENTES: ['Eliminó un cliente', 'config', 1],
     EDITA_EMPRESA: ['Modificó los datos de la empresa', 'config'], EDITA_PARAMETROS_FISCALES: ['Cambió CAI, rango o correlativo', 'config', 1],
