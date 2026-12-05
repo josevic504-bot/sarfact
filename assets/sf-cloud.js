@@ -17,7 +17,7 @@
 
   var CFG = window.SF_CONFIG || {};
   var SF = window.SF = {
-    version: '7.22.0',
+    version: '7.23.0',
     token: null,
     sesion: null,
     permisos: [],
@@ -74,7 +74,7 @@
             (o.mensaje ? '<p class="sfd-msg">' + txt(o.mensaje) + '</p>' : '') +
             campos.map(function (c, i) {
               return '<label class="sfd-campo"><span>' + txt(c.label || '') + '</span>' +
-                '<input data-i="' + i + '" type="' + (c.tipo || 'text') + '" placeholder="' + esc(c.placeholder || '') + '"' +
+                '<input data-i="' + i + '" type="' + (c.tipo || 'text') + '" placeholder="' + esc(c.placeholder || '') + '"' + (c.valor != null ? ' value="' + esc(String(c.valor)) + '"' : '') +
                 (c.tipo === 'password' ? ' autocomplete="new-password"' : ' autocomplete="off"') + '></label>';
             }).join('') +
             (o.opciones ? '<div class="sfd-ops">' + o.opciones.map(function (op, i) {
@@ -135,7 +135,7 @@
       pedir: function (msg, o) {
         o = o || {};
         return abrir({ titulo: o.titulo || 'Escribe el dato', mensaje: msg, si: o.si || 'Aceptar', icono: o.icono || (o.tipo === 'password' ? 'clave' : 'info'),
-                       campos: [{ id: 'v', label: o.label || '', tipo: o.tipo || 'text', placeholder: o.placeholder || '', requerido: o.requerido }] })
+                       campos: [{ id: 'v', label: o.label || '', tipo: o.tipo || 'text', placeholder: o.placeholder || '', requerido: o.requerido, valor: o.valor }] })
           .then(function (r) { return r ? r.v : null; });
       },
       aviso: function (msg, o) {
@@ -169,6 +169,7 @@
     notascredito: '<path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><path d="M14 2v6h6"/><path d="M9 15h6"/>',
     ordenes: '<circle cx="9" cy="20" r="1.5"/><circle cx="18" cy="20" r="1.5"/><path d="M2 3h3l2.7 12.4a2 2 0 0 0 2 1.6h7.7a2 2 0 0 0 2-1.6L21 7H6"/>',
     retenciones: '<rect x="4" y="2" width="16" height="20" rx="2"/><path d="M8 6h8M8 10h2M12 10h2M16 10h0M8 14h2M12 14h2M8 18h2M12 18h4"/>',
+    apartados: '<path d="M6 2 3 6v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V6l-3-4Z"/><path d="M3 6h18"/><path d="M16 10a4 4 0 0 1-8 0"/>',
     cxp: '<path d="M4 4h12a2 2 0 0 1 2 2v14H6a2 2 0 0 1-2-2Z"/><path d="M18 8h2v12h-2"/><path d="M8 9h6M8 13h6M8 17h3"/>',
     proveedores: '<path d="M1 4h13v12H1z"/><path d="M14 8h4l3 3v5h-7z"/><circle cx="5.5" cy="18.5" r="2"/><circle cx="17.5" cy="18.5" r="2"/>',
     plazos: '<rect x="3" y="4" width="18" height="17" rx="2"/><path d="M3 9h18"/><path d="M8 2v4M16 2v4"/><path d="M7 13h2M11 13h2M15 13h2M7 17h2M11 17h2"/>',
@@ -1149,6 +1150,13 @@
     anularRetencion:       'factura.anular',
     abrirPagoProveedor:    'compra.crear',
     abrirEtiquetas:        'ver.inventario',
+    abrirApartado:         'factura.crear',
+    guardarApartado:       'factura.crear',
+    abrirAbonoApartado:    'factura.crear',
+    guardarAbonoApartado:  'factura.crear',
+    facturarApartado:      'factura.crear',
+    cancelarApartado:      'factura.anular',
+    ampliarApartado:       'factura.anular',
     guardarPagoProveedor:  'compra.crear',
     anularPagoProveedor:   'factura.anular',
     anularContrato:        'factura.anular',
@@ -1167,6 +1175,7 @@
     proveedores: 'ver.compras',
     retenciones: 'ver.compras',
     cxp: 'ver.compras',
+    apartados: 'ver.facturas',
     inventario:'ver.inventario',
     clientes:  'ver.clientes',
     cpc:       'ver.cpc',
@@ -1580,7 +1589,9 @@
     retenciones:      ['id','numero','fecha','proveedorId','proveedorNombre','proveedorRtn','lineas','total','cai','rangoDesde','rangoHasta','fechaLimite',
                        'estado','usuario','anuladaPor','anuladaEl'],
     pagosProveedor:   ['id','numero','seq','fecha','hora','proveedorId','proveedorNombre','proveedorRtn','monto','metodo','ref','obs','origen','aplicaciones',
-                       'estado','usuario','anuladoPor','anuladoEl']
+                       'estado','usuario','anuladoPor','anuladoEl'],
+    apartados:        ['id','numero','seq','fecha','clienteId','clienteNombre','clienteTel','clienteRtn','items','subtotal','isv','total','fechaLimite','plazos',
+                       'abonos','obs','estado','facturaId','facturaNumero','devolucion','motivoCancelacion','canceladoPor','canceladoEl','usuario']
   };
 
   function proyectar(col, doc) {
@@ -1758,7 +1769,7 @@
     var mapa = {
       dashboard: 'renderDashboard', facturas: 'renderFacturas', inventario: 'renderInventario',
       clientes: 'renderClientes', reportes: 'renderReportes', cajeros: 'renderCajeros',
-      cpc: 'renderCPC', cotizaciones: 'renderCotizaciones', notascredito: 'renderNotasCredito', plazos: 'renderPlazos', ordenes: 'renderOrdenes', proveedores: 'renderProveedores', retenciones: 'renderRetenciones', cxp: 'renderCxP'
+      cpc: 'renderCPC', cotizaciones: 'renderCotizaciones', notascredito: 'renderNotasCredito', plazos: 'renderPlazos', ordenes: 'renderOrdenes', proveedores: 'renderProveedores', retenciones: 'renderRetenciones', cxp: 'renderCxP', apartados: 'renderApartados'
     };
     var fn = mapa[id];
     if (fn && typeof window[fn] === 'function') {
@@ -2138,7 +2149,7 @@
     EDITA_CONTRATOS: ['Modificó un contrato a plazos', 'ventas'], COBRO_CUOTA: ['Cobró una cuota de venta a plazos', 'ventas'],
     CREA_ORDENESCOMPRA: ['Hizo una orden de compra', 'inventario'], EDITA_ORDENESCOMPRA: ['Modificó una orden de compra', 'inventario'],
     ANULA_ORDEN_COMPRA: ['Anuló una orden de compra', 'inventario', 1], RECIBE_ORDEN_COMPRA: ['Recibió mercadería de una orden', 'inventario'],
-    CIERRA_ORDEN_COMPRA: ['Cerró una orden de compra sin recibir todo', 'inventario'], EMITE_RETENCION: ['Emitió un comprobante de retención', 'inventario', 1], ANULA_RETENCION: ['Anuló un comprobante de retención', 'inventario', 1], PAGO_PROVEEDOR: ['Registró un pago a proveedor', 'inventario'], ANULA_PAGO_PROVEEDOR: ['Anuló un pago a proveedor', 'inventario', 1], CREA_PROVEEDORES: ['Agregó un proveedor', 'inventario'], EDITA_PROVEEDORES: ['Modificó un proveedor', 'inventario'],
+    CIERRA_ORDEN_COMPRA: ['Cerró una orden de compra sin recibir todo', 'inventario'], EMITE_RETENCION: ['Emitió un comprobante de retención', 'inventario', 1], ANULA_RETENCION: ['Anuló un comprobante de retención', 'inventario', 1], PAGO_PROVEEDOR: ['Registró un pago a proveedor', 'inventario'], CREA_APARTADO: ['Registró un apartado', 'ventas'], ABONO_APARTADO: ['Abonó a un apartado', 'ventas'], FACTURA_APARTADO: ['Facturó un apartado', 'ventas'], CANCELA_APARTADO: ['Canceló un apartado', 'ventas', 1], AMPLIA_APARTADO: ['Amplió el plazo de un apartado', 'ventas', 1], ANULA_PAGO_PROVEEDOR: ['Anuló un pago a proveedor', 'inventario', 1], CREA_PROVEEDORES: ['Agregó un proveedor', 'inventario'], EDITA_PROVEEDORES: ['Modificó un proveedor', 'inventario'],
     COBRO_CUOTA_SIN_MORA: ['Cobró una cuota perdonando la mora', 'ventas', 1], ELIMINA_CONTRATOS: ['Eliminó un contrato a plazos', 'ventas', 1], ANULA_NOTA_CREDITO: ['Anuló una nota de crédito', 'ventas', 1],
     CREA_CLIENTES: ['Registró un cliente', 'config'], EDITA_CLIENTES: ['Modificó un cliente', 'config'], ELIMINA_CLIENTES: ['Eliminó un cliente', 'config', 1],
     EDITA_EMPRESA: ['Modificó los datos de la empresa', 'config'], EDITA_PARAMETROS_FISCALES: ['Cambió CAI, rango o correlativo', 'config', 1],

@@ -873,6 +873,9 @@
     #sec-cxp .cxp-dk{display:none;}
     #pp-facturas b{white-space:normal;word-break:break-all;font-size:11.5px;} #pp-facturas td:nth-child(2){max-width:120px;} #pp-facturas td:nth-child(2) div{white-space:normal;font-size:10.5px;} #pp-facturas input[type=number]{width:84px;} #modal-pp td,#modal-pp th{padding-left:5px;padding-right:5px;} #modal-pp th:first-child,#modal-pp td:first-child{width:22px;}
     #modal-pp th:nth-child(3),#modal-pp td:nth-child(3),#modal-pp th:nth-child(4),#modal-pp td:nth-child(4),#modal-pp th:nth-child(5),#modal-pp td:nth-child(5),#modal-pp th:nth-child(6),#modal-pp td:nth-child(6){display:none;} }
+  .ap-buscar{width:100%;padding:9px 11px;border-radius:8px;border:1px solid var(--border);background:var(--surface2);color:var(--text);font-family:Inter;font-size:13px;}
+  #ap-items input[type=number]{width:64px;padding:5px 8px;text-align:right;border-radius:6px;border:1px solid var(--border);background:var(--surface2);color:var(--text);font-family:Inter;}
+  #ap-items td.n,#modal-ap th.n,#tabla-ap td.n,#sec-apartados th.n{text-align:right;white-space:nowrap;}
   .etq-grid{display:grid;grid-template-columns:1.35fr 1fr;gap:18px;}
   .etq-add{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:10px;}
   .etq-add input,.etq-add select{padding:9px 11px;border-radius:8px;border:1px solid var(--border);background:var(--surface2);color:var(--text);font-family:Inter;font-size:13px;width:100%;}
@@ -1030,6 +1033,7 @@ html[data-theme=light] .marca-molina .logo-m.claro{display:block}
     <div class="nav-item active" onclick="showSection('dashboard',this)"><span class="nav-icon">📊</span> Inicio</div>
     <div class="nav-item" onclick="showSection('facturas',this)"><span class="nav-icon">🧾</span> Facturas</div>
     <div class="nav-item" onclick="showSection('cotizaciones',this)"><span class="nav-icon">📋</span> Cotizaciones</div>
+    <div class="nav-item" onclick="showSection('apartados',this)"><span class="nav-icon">🛍️</span> Apartados</div>
     <div class="nav-item" onclick="showSection('notascredito',this)"><span class="nav-icon">📄</span> Notas de crédito</div>
     <div class="nav-item" onclick="showSection('inventario',this)"><span class="nav-icon">📦</span> Inventario</div>
     <div class="nav-item" onclick="showSection('clientes',this)"><span class="nav-icon">👥</span> Clientes</div>
@@ -1156,6 +1160,24 @@ html[data-theme=light] .marca-molina .logo-m.claro{display:block}
   </div>
 
   <!-- ===== COTIZACIONES ===== -->
+  <div id="sec-apartados" class="section">
+    <div class="topbar">
+      <div><div class="page-title">Apartados</div><div class="page-sub">El cliente reserva con una prima, abona y se factura al completar el pago</div></div>
+      <div class="btn-group"><button class="btn btn-primary" onclick="abrirApartado()">+ Nuevo apartado</button></div>
+    </div>
+    <div class="cards-row" id="ap-cards"></div>
+    <div class="search-bar">
+      <input class="search-input" id="search-ap" placeholder="Buscar por N°, cliente, teléfono o producto…" oninput="renderApartados()">
+      <select id="filter-ap" onchange="renderApartados()" class="cot-filtro">
+        <option value="activos">Activos</option><option value="vigente">Vigentes</option><option value="pagado">Listos para facturar</option>
+        <option value="vencido">Vencidos</option><option value="facturado">Facturados</option><option value="cancelado">Cancelados</option><option value="">Todos</option>
+      </select>
+    </div>
+    <div class="table-wrap"><table>
+      <thead><tr><th>Apartado</th><th>Cliente</th><th>Productos</th><th class="n">Abonado / total</th><th class="n">Saldo</th><th>Fecha límite</th><th>Estado</th><th>Acciones</th></tr></thead>
+      <tbody id="tabla-ap"></tbody></table></div>
+  </div>
+
   <div id="sec-cotizaciones" class="section">
     <div class="topbar">
       <div><div class="page-title">Cotizaciones</div><div class="page-sub">Proformas sin valor fiscal · se convierten en factura con un clic</div></div>
@@ -1715,6 +1737,11 @@ html[data-theme=light] .marca-molina .logo-m.claro{display:block}
             <div class="form-group"><label>Tasa de interés (% mensual)</label><input type="number" id="emp-pz-tasa" min="0" max="20" step="0.01" placeholder="3"></div>
             <div class="form-group"><label>Mora por cuota atrasada (%)</label><input type="number" id="emp-pz-mora" min="0" max="50" step="0.01" placeholder="5"></div>
             <div class="form-group"><label>Días de gracia</label><input type="number" id="emp-pz-gracia" min="0" max="60" step="1" placeholder="3"></div>
+            <div class="form-group full"><div class="emp-sub">Apartados <span>· condiciones de cada apartado nuevo</span></div></div>
+            <div class="form-group"><label>Prima mínima (% del total)</label><input type="number" id="emp-ap-prima" min="0" max="100" step="1" placeholder="20"></div>
+            <div class="form-group"><label>Plazo (días)</label><input type="number" id="emp-ap-dias" min="1" max="365" step="1" placeholder="60"></div>
+            <div class="form-group"><label>Penalidad por cancelación (% del total)</label><input type="number" id="emp-ap-penalidad" min="0" max="100" step="0.5" placeholder="0"></div>
+            <div class="form-group full"><label>Condiciones del apartado <span style="font-weight:400;color:var(--text3)">— una por línea; {penalidad} se reemplaza con el porcentaje. Van impresas en el comprobante.</span></label><textarea id="emp-ap-condiciones" rows="5" style="width:100%;resize:vertical;"></textarea></div>
             <div class="form-group full"><label>Cláusulas del contrato <span style="font-weight:400;color:var(--text3)">— una por línea; {mora} y {gracia} se reemplazan con los datos de cada contrato. Haz que un abogado las revise.</span></label><textarea id="emp-pz-clausulas" rows="7" style="width:100%;resize:vertical;"></textarea></div>
           </div>
           <div style="background:rgba(0,212,180,0.06);border:1px solid rgba(0,212,180,0.18);border-radius:var(--radius-sm);padding:14px 16px;">
@@ -2248,6 +2275,70 @@ html[data-theme=light] .marca-molina .logo-m.claro{display:block}
     <div class="modal-footer">
       <button class="btn btn-ghost" onclick="closeModal('modal-ret')">Cancelar</button>
       <button class="btn btn-primary" id="ret-guardar" onclick="guardarRetencionDoc()">Emitir comprobante</button>
+    </div>
+  </div>
+</div>
+
+<!-- ===== MODAL: NUEVO APARTADO ===== -->
+<div class="modal-overlay" id="modal-ap">
+  <div class="modal" style="width:880px;">
+    <div class="modal-title">Nuevo apartado</div>
+    <datalist id="ap-cli-lista"></datalist><input type="hidden" id="ap-cli">
+    <div class="ret-mgrid" style="grid-template-columns:2fr 1fr 1fr">
+      <div class="form-group"><label>Cliente *</label><input type="text" id="ap-cli-txt" list="ap-cli-lista" placeholder="Nombre del cliente" oninput="apElegirCliente()" autocomplete="off"></div>
+      <div class="form-group"><label>Teléfono *</label><input type="tel" id="ap-cli-tel" placeholder="9999-9999"></div>
+      <div class="form-group"><label>RTN</label><input type="text" id="ap-cli-rtn" placeholder="Opcional"></div>
+    </div>
+    <div style="position:relative;margin-bottom:8px"><input type="text" id="ap-buscar" class="ap-buscar" placeholder="Busca o escanea el producto a apartar…" oninput="apBuscar()" onkeydown="apBuscarEnter(event)" autocomplete="off"><div id="ap-buscar-res" class="etq-resbox"></div></div>
+    <div class="table-wrap oc-lineas" style="max-height:230px"><table><thead><tr><th>Producto</th><th class="n">Precio</th><th class="n" style="width:80px">Cant.</th><th class="n">Total</th><th style="width:40px"></th></tr></thead><tbody id="ap-items"></tbody></table></div>
+    <div class="rec-cols" style="margin-top:12px">
+      <div style="flex:1">
+        <div class="ret-mgrid" style="grid-template-columns:1fr 1fr">
+          <div class="form-group"><label>Fecha límite *</label><input type="date" id="ap-limite" onchange="calcApartado()"></div>
+          <div class="form-group"><label>Prima *</label><input type="number" id="ap-prima" min="0" step="0.01" placeholder="0.00" oninput="calcApartado()"></div>
+          <div class="form-group"><label>Forma de pago de la prima</label><select id="ap-metodo"><option value="efectivo">Efectivo</option><option value="tarjeta">Tarjeta</option><option value="transferencia">Transferencia</option><option value="cheque">Cheque</option></select></div>
+          <div class="form-group"><label>Referencia</label><input type="text" id="ap-ref" maxlength="80" placeholder="Opcional"></div>
+        </div>
+        <div class="form-group"><label>Nota</label><input type="text" id="ap-obs" maxlength="200" placeholder="Opcional: color, talla, entrega…"></div>
+      </div>
+      <div id="ap-res" style="min-width:260px"></div>
+    </div>
+    <div class="modal-footer">
+      <button class="btn btn-ghost" onclick="closeModal('modal-ap')">Cancelar</button>
+      <button class="btn btn-primary" id="ap-guardar" onclick="guardarApartado()">Registrar apartado</button>
+    </div>
+  </div>
+</div>
+
+<!-- ===== MODAL: ABONO A APARTADO ===== -->
+<div class="modal-overlay" id="modal-ap-abono">
+  <div class="modal" style="width:560px;">
+    <div class="modal-title" id="apb-titulo">Abono</div>
+    <div id="apb-info"></div>
+    <div class="ret-mgrid" style="grid-template-columns:1fr 1fr;margin-top:12px">
+      <div class="form-group"><label>Monto del abono *</label><div style="display:flex;gap:6px"><input type="number" id="apb-monto" min="0" step="0.01" placeholder="0.00" style="flex:1"><button type="button" class="btn btn-ghost btn-sm" onclick="apbTodo()">Todo</button></div></div>
+      <div class="form-group"><label>Forma de pago</label><select id="apb-metodo"><option value="efectivo">Efectivo</option><option value="tarjeta">Tarjeta</option><option value="transferencia">Transferencia</option><option value="cheque">Cheque</option></select></div>
+    </div>
+    <div class="form-group"><label>Referencia</label><input type="text" id="apb-ref" maxlength="80" placeholder="Opcional"></div>
+    <div class="modal-footer">
+      <button class="btn btn-ghost" onclick="closeModal('modal-ap-abono')">Cancelar</button>
+      <button class="btn btn-primary" id="apb-guardar" onclick="guardarAbonoApartado()">Registrar abono</button>
+    </div>
+  </div>
+</div>
+
+<!-- ===== MODAL: VER APARTADO ===== -->
+<div class="modal-overlay" id="modal-ver-ap">
+  <div class="modal" style="width:820px;">
+    <div id="ver-ap-content"></div>
+    <div class="modal-footer" style="flex-wrap:wrap">
+      <button class="btn btn-danger" id="vap-cancelar" onclick="cancelarApartado(window.__apVista)" style="margin-right:auto">Cancelar apartado</button>
+      <button class="btn btn-ghost" onclick="closeModal('modal-ver-ap')">Cerrar</button>
+      <button class="btn btn-ghost" id="vap-ampliar" onclick="ampliarApartado(window.__apVista)">Ampliar plazo</button>
+      <button class="btn btn-ghost" onclick="imprimirApartado(window.__apVista)">Imprimir</button>
+      <button class="btn btn-wa" onclick="whatsappApartado(window.__apVista)">WhatsApp</button>
+      <button class="btn btn-primary" id="vap-abonar" onclick="closeModal('modal-ver-ap');abrirAbonoApartado(window.__apVista)">Abonar</button>
+      <button class="btn btn-primary" id="vap-facturar" onclick="closeModal('modal-ver-ap');facturarApartado(window.__apVista)">Facturar</button>
     </div>
   </div>
 </div>
@@ -2791,6 +2882,7 @@ const DEFAULT_DATA = {
   ordenesCompra: [],
   retenciones: [],
   pagosProveedor: [],
+  apartados: [],
   seguridad: {
     pin: '1234',
     adminPass: 'admin1234'
@@ -2812,6 +2904,7 @@ function loadData(){
       if(!data.ordenesCompra)    data.ordenesCompra=[];
       if(!data.retenciones)      data.retenciones=[];
       if(!data.pagosProveedor)   data.pagosProveedor=[];
+      if(!data.apartados)        data.apartados=[];
       if(!data.historialArqueos) data.historialArqueos=[];
       if(!data.arqueoActual || data.arqueoActual.turnoCerrado===undefined){
         data.arqueoActual = data.arqueoActual || {};
@@ -2913,6 +3006,7 @@ function showSection(id, el){
   if(id==='proveedores') renderProveedores();
   if(id==='retenciones') renderRetenciones();
   if(id==='cxp') renderCxP();
+  if(id==='apartados') renderApartados();
   if(id==='inventario') renderInventario();
   if(id==='clientes')   renderClientes();
   if(id==='cpc')        renderCPC();
@@ -2931,6 +3025,7 @@ function openModal(id){
   if(id==='modal-factura'){
     window.modoCot=!!window._abrirComoCot; window._abrirComoCot=false;
     window._cotOrigen=window._convertirDesde||null; window._convertirDesde=null;
+    window._apOrigen=window._apartadoOrigen||null; window._apartadoOrigen=null;
     initFacturaModal();
     ajustarModoCot();
   }
@@ -4892,6 +4987,283 @@ function imprimirRepRetenciones(){
   imprimirDocumento(html,'carta');
 }
 
+/* ======================= APARTADOS ======================= */
+/* El cliente aparta productos con una prima y abona hasta completar el pago; entonces se factura.
+   El producto queda reservado (no se puede vender a otro) sin descontar el stock hasta la factura. */
+function confApartado(){ const e=data.empresa||{}, n=(v,d)=>{ const x=parseFloat(v); return isNaN(x)?d:x; };
+  return {prima:n(e.apartadoPrima,20),dias:Math.round(n(e.apartadoDias,60)),penalidad:n(e.apartadoPenalidad,0),condiciones:e.apartadoCondiciones||''}; }
+const COND_APARTADO_DEF='El producto queda reservado a nombre del cliente hasta la fecha límite indicada.\nEl cliente puede abonar en cualquier momento; cada abono recibe su recibo numerado.\nAl completar el pago se emite la factura y se entrega el producto.\nSi el cliente cancela el apartado, se devuelve lo abonado menos el {penalidad}% del total por gastos administrativos.\nSi vence la fecha límite sin completar el pago, el negocio puede liberar el producto; lo abonado se devuelve según la política anterior.';
+function totalesApartado(items){ let s=0,i=0; (items||[]).forEach(it=>{ const m=(Number(it.qty)||0)*(Number(it.precio)||0); s+=m; i+=m*(Number(it.isv)||0)/100; }); return {subtotal:r2c(s),isv:r2c(i),total:r2c(s+i)}; }
+function pagadoApartado(a){ return r2c((a.abonos||[]).reduce((s,x)=>s+(Number(x.monto)||0),0)); }
+function estadoApartado(a){
+  if(a.estado==='facturado'||a.estado==='cancelado') return a.estado;
+  if(pagadoApartado(a)>=r2c(a.total)-0.004) return 'pagado';
+  return String(a.fechaLimite||'')<hoyISO()?'vencido':'vigente';
+}
+const EST_AP={vigente:['Vigente','badge-blue'],pagado:['Listo para facturar','badge-green'],vencido:['Vencido','badge-red'],facturado:['Facturado','badge-gray'],cancelado:['Cancelado','badge-gray']};
+/** Unidades de un producto reservadas en apartados activos (sin contar el apartado indicado). */
+function reservadoProducto(prodId,excluir){
+  let q=0; (data.apartados||[]).forEach(a=>{ if(a.id===excluir||a.estado==='facturado'||a.estado==='cancelado') return;
+    (a.items||[]).forEach(it=>{ if(Number(it.prodId)===Number(prodId)) q+=Number(it.qty)||0; }); });
+  return q;
+}
+function disponibleProducto(p,excluir){ return Math.max(0,(Number(p.stock)||0)-reservadoProducto(p.id,excluir)); }
+function puedeApartar(){ return !(window.SF&&SF.puede)||SF.puede('factura.crear'); }
+function renderApartados(){
+  const tb=document.getElementById('tabla-ap'); if(!tb) return;
+  const lista=data.apartados||[], q=(document.getElementById('search-ap').value||'').toLowerCase(), fe=document.getElementById('filter-ap').value, hoy=hoyISO(), mes=hoy.slice(0,7);
+  const activos=lista.filter(a=>['vigente','vencido','pagado'].includes(estadoApartado(a)));
+  const saldo=activos.reduce((s,a)=>s+Math.max(0,r2c(a.total-pagadoApartado(a))),0);
+  const venc=activos.filter(a=>estadoApartado(a)==='vencido'), prox=activos.filter(a=>estadoApartado(a)==='vigente'&&diasEntre(hoy,a.fechaLimite)<=7), listos=activos.filter(a=>estadoApartado(a)==='pagado');
+  const cobradoMes=lista.reduce((s,a)=>s+(a.abonos||[]).filter(x=>String(x.fecha).startsWith(mes)).reduce((t,x)=>t+(Number(x.monto)||0),0),0);
+  document.getElementById('ap-cards').innerHTML=`
+    <div class="card c-purple"><div class="card-label">Apartados activos</div><div class="card-value">${activos.length}</div><div class="card-delta">Saldo por cobrar ${L(saldo)}</div></div>
+    <div class="card c-green"><div class="card-label">Listos para facturar</div><div class="card-value" style="color:var(--green)">${listos.length}</div><div class="card-delta">Pagados por completo</div></div>
+    <div class="card c-gold"><div class="card-label">Vencen en 7 días</div><div class="card-value" style="color:var(--gold)">${prox.length}</div><div class="card-delta">${venc.length} ya vencido${venc.length===1?'':'s'}</div></div>
+    <div class="card c-teal"><div class="card-label">Abonado este mes</div><div class="card-value">${L(cobradoMes)}</div><div class="card-delta">Primas y abonos</div></div>`;
+  let ver=lista.filter(a=>(a.numero+' '+a.clienteNombre+' '+(a.clienteTel||'')+' '+(a.items||[]).map(i=>i.nombre).join(' ')).toLowerCase().includes(q));
+  if(fe==='activos') ver=ver.filter(a=>['vigente','vencido','pagado'].includes(estadoApartado(a))); else if(fe) ver=ver.filter(a=>estadoApartado(a)===fe);
+  ver.sort((a,b)=>(b.seq||0)-(a.seq||0));
+  tb.innerHTML=ver.length?ver.map(a=>{ const e=estadoApartado(a), pag=pagadoApartado(a), sal=Math.max(0,r2c(a.total-pag)), pct=a.total>0?Math.min(100,Math.round(pag/a.total*100)):0, b=EST_AP[e]||[e,'badge-gray'];
+    const dias=diasEntre(hoy,a.fechaLimite);
+    return `<tr><td style="white-space:nowrap"><b style="font-size:12.5px">${escH(a.numero)}</b><div style="font-size:11px;color:var(--text3)">${fechaCorta(a.fecha)}</div></td>
+    <td style="min-width:140px"><strong>${escH(a.clienteNombre)}</strong>${a.clienteTel?`<div style="font-size:11px;color:var(--text3);white-space:nowrap">${escH(a.clienteTel)}</div>`:''}</td>
+    <td style="font-size:12px;min-width:130px">${(a.items||[]).slice(0,2).map(i=>escH(i.qty+' × '+i.nombre)).join('<br>')}${(a.items||[]).length>2?`<div style="color:var(--text3)">y ${(a.items||[]).length-2} más</div>`:''}</td>
+    <td class="n" style="min-width:120px"><span style="color:var(--green)">${L(pag)}</span><div style="font-size:10.5px;color:var(--text3)">de ${L(a.total)}</div><div class="cxp-bar"><i style="width:${pct}%"></i></div></td>
+    <td class="n"><b style="color:${sal>0.004?'var(--red)':'var(--text3)'}">${L(sal)}</b></td>
+    <td style="font-size:12px;white-space:nowrap">${fechaCorta(a.fechaLimite)}${e==='vigente'?`<div style="font-size:10.5px;color:${dias<=7?'var(--gold)':'var(--text3)'}">en ${dias} día${dias===1?'':'s'}</div>`:e==='vencido'?`<div style="font-size:10.5px;color:var(--red)">hace ${-dias} día${dias===-1?'':'s'}</div>`:''}</td>
+    <td><span class="badge ${b[1]}" style="white-space:nowrap">${b[0]}</span></td>
+    <td><div class="action-row cot-acc">
+      ${(e==='vigente'||e==='vencido')&&puedeApartar()?`<button class="btn btn-primary btn-xs" onclick="abrirAbonoApartado(${a.id})">Abonar</button>`:''}
+      ${e==='pagado'&&puedeApartar()?`<button class="btn btn-primary btn-xs" onclick="facturarApartado(${a.id})">Facturar</button>`:''}
+      <button class="btn btn-ghost btn-xs ic" title="Ver apartado" onclick="verApartado(${a.id})">${ICO_COT.kx}</button>
+      <button class="btn btn-ghost btn-xs ic" title="Imprimir comprobante" onclick="imprimirApartado(${a.id})">${ICO_COT.imp}</button>
+    </div></td></tr>`; }).join('')
+    :`<tr><td colspan="8" style="text-align:center;padding:32px;color:var(--text3);">${lista.length?'Ningún apartado coincide con el filtro':'Aún no hay apartados. Toca «+ Nuevo apartado».'}</td></tr>`;
+}
+/* ---- Nuevo apartado ---- */
+let _apItems=[];
+function abrirApartado(){
+  if(!turnoAbierto()){ toast('Abre un turno de caja para recibir la prima del apartado','error'); abrirAperturaTurno(); return; }
+  const c=confApartado(); _apItems=[];
+  ['ap-cli-txt','ap-cli-tel','ap-cli-rtn','ap-buscar','ap-obs','ap-ref'].forEach(i=>document.getElementById(i).value='');
+  document.getElementById('ap-cli').value=''; document.getElementById('ap-metodo').value='efectivo';
+  document.getElementById('ap-limite').value=sumarDias(hoyISO(),c.dias); document.getElementById('ap-prima').value='';
+  document.getElementById('ap-cli-lista').innerHTML=(data.clientes||[]).map(x=>`<option value="${escAttr(x.nombre)}"></option>`).join('');
+  pintarApartadoItems(); document.getElementById('modal-ap').classList.add('open');
+}
+function apElegirCliente(){
+  const t=document.getElementById('ap-cli-txt').value.trim(), c=(data.clientes||[]).find(x=>x.nombre===t);
+  document.getElementById('ap-cli').value=c?c.id:'';
+  if(c){ if(c.tel) document.getElementById('ap-cli-tel').value=c.tel; if(c.rtn) document.getElementById('ap-cli-rtn').value=c.rtn; }
+}
+function apBuscar(){
+  const q=document.getElementById('ap-buscar').value.trim().toLowerCase(), box=document.getElementById('ap-buscar-res');
+  if(q.length<2){ box.innerHTML=''; return; }
+  const r=(data.productos||[]).filter(p=>(p.nombre+' '+p.codigo+' '+(p.barras||'')).toLowerCase().includes(q)).slice(0,8);
+  box.innerHTML=r.length?r.map(p=>{ const d=disponibleProducto(p); return `<button type="button" class="etq-res" ${d<=0?'disabled style="opacity:.5"':''} onclick="apAgregar(${p.id})"><b>${escH(p.nombre)}</b><span>${L(precioEtq(p,'con'))} · disp. ${d}</span></button>`; }).join('')
+    :'<div style="padding:8px 10px;font-size:12.5px;color:var(--text3)">Ningún producto coincide</div>';
+}
+function apBuscarEnter(ev){ if(ev.key!=='Enter') return; ev.preventDefault(); const q=ev.target.value.trim(); const p=(data.productos||[]).find(x=>String(x.barras||'')===q||String(x.codigo)===q); if(p) apAgregar(p.id); }
+function apAgregar(prodId){
+  const p=getProducto(prodId); if(!p||!p.id) return;
+  const x=_apItems.find(z=>z.prodId===p.id), ya=x?x.qty:0;
+  if(ya+1>disponibleProducto(p)){ toast('No hay más unidades disponibles de '+p.nombre,'error'); return; }
+  if(x) x.qty++; else _apItems.push({prodId:p.id,qty:1});
+  document.getElementById('ap-buscar').value=''; document.getElementById('ap-buscar-res').innerHTML=''; pintarApartadoItems();
+}
+function apCantidad(i,v){ const p=getProducto(_apItems[i].prodId)||{}; let n=Math.max(1,Math.round(Number(v)||1)); const d=disponibleProducto(p);
+  if(n>d){ n=d; toast('Solo hay '+d+' disponible(s) de '+p.nombre,'error'); } _apItems[i].qty=n; calcApartado(); }
+function apQuitar(i){ _apItems.splice(i,1); pintarApartadoItems(); }
+function itemsApartado(){ return _apItems.map(x=>{ const p=getProducto(x.prodId)||{}; return {prodId:p.id,codigo:p.codigo||'',nombre:p.nombre||'',qty:x.qty,precio:Number(p.precio)||0,isv:Number(p.isv)||0}; }).filter(x=>x.prodId); }
+function pintarApartadoItems(){
+  document.getElementById('ap-items').innerHTML=_apItems.length?_apItems.map((x,i)=>{ const p=getProducto(x.prodId)||{}, u=precioEtq(p,'con');
+    return `<tr><td><b style="font-size:12.5px">${escH(p.nombre)}</b><div style="font-size:11px;color:var(--text3)">${escH(p.codigo||'')} · disp. ${disponibleProducto(p)}</div></td><td class="n">${L(u)}</td>
+    <td class="n"><input type="number" min="1" value="${x.qty}" oninput="apCantidad(${i},this.value)"></td><td class="n"><b>${L(u*x.qty)}</b></td>
+    <td><div class="action-row cot-acc"><button class="btn btn-ghost btn-xs ic" title="Quitar" onclick="apQuitar(${i})">${ICO_COT.x}</button></div></td></tr>`; }).join('')
+    :'<tr><td colspan="5" style="text-align:center;padding:18px;color:var(--text3)">Busca o escanea los productos que el cliente quiere apartar.</td></tr>';
+  calcApartado();
+}
+function calcApartado(){
+  const c=confApartado(), t=totalesApartado(itemsApartado()), min=r2c(t.total*c.prima/100), prima=r2c(parseFloat(document.getElementById('ap-prima').value)||0);
+  document.querySelectorAll('#ap-items tr').forEach((tr,i)=>{ const x=_apItems[i]; if(!x) return; const p=getProducto(x.prodId)||{}, td=tr.children[3]; if(td) td.innerHTML='<b>'+L(precioEtq(p,'con')*x.qty)+'</b>'; });
+  const dias=diasEntre(hoyISO(),document.getElementById('ap-limite').value||hoyISO());
+  document.getElementById('ap-res').innerHTML=t.total?`<div class="oc-tot"><div>Subtotal <b>${L(t.subtotal)}</b></div><div>ISV <b>${L(t.isv)}</b></div><div class="t">Total <b>${L(t.total)}</b></div>
+    <div style="margin-top:6px">Prima mínima (${c.prima}%) <b>${L(min)}</b></div><div>Prima <b style="color:${prima<min-0.004?'var(--red)':'var(--green)'}">${L(prima)}</b></div>
+    <div>Saldo por pagar <b>${L(Math.max(0,r2c(t.total-prima)))}</b></div><div style="font-size:11.5px;color:var(--text3);margin-top:4px">${dias>0?'Plazo de '+dias+' días':'Revisa la fecha límite'}</div></div>`:'';
+  return {t,min,prima};
+}
+async function guardarApartado(){
+  const cli=document.getElementById('ap-cli-txt').value.trim(), tel=document.getElementById('ap-cli-tel').value.trim(), rtn=document.getElementById('ap-cli-rtn').value.trim().replace(/\D/g,'');
+  const items=itemsApartado(), lim=document.getElementById('ap-limite').value, metodo=document.getElementById('ap-metodo').value, ref=document.getElementById('ap-ref').value.trim();
+  const k=calcApartado(), c=confApartado();
+  if(!cli){ toast('Escribe el nombre del cliente','error'); return; }
+  if(tel.replace(/\D/g,'').length<8){ toast('Escribe el teléfono del cliente (para avisarle de sus abonos)','error'); return; }
+  if(rtn && !/^\d{13,14}$/.test(rtn)){ toast('El RTN debe tener 13 o 14 dígitos','error'); return; }
+  if(!items.length){ toast('Agrega al menos un producto','error'); return; }
+  if(!lim || lim<=hoyISO()){ toast('La fecha límite debe ser posterior a hoy','error'); return; }
+  if(diasEntre(hoyISO(),lim)>365){ toast('El plazo máximo es de 365 días','error'); return; }
+  if(!(k.prima>0)){ toast('Escribe la prima que deja el cliente','error'); return; }
+  if(k.prima<k.min-0.004){ toast('La prima mínima es '+L(k.min)+' ('+c.prima+'% del total)','error'); return; }
+  if(k.prima>k.t.total+0.004){ toast('La prima no puede ser mayor que el total','error'); return; }
+  if(!turnoAbierto()){ toast('Abre un turno de caja para recibir la prima','error'); return; }
+  if(!(await SFD.confirmar(`Se apartarán ${items.reduce((s,x)=>s+x.qty,0)} producto(s) a nombre de ${cli} por ${L(k.t.total)}, con una prima de ${L(k.prima)} y fecha límite ${fechaCorta(lim)}. Los productos quedan reservados y no se podrán vender a otro cliente.`,{titulo:'Registrar apartado',si:'Registrar'}))) return;
+  const btn=document.getElementById('ap-guardar'); btn.disabled=true; btn.textContent='Registrando…';
+  const id=(window.SF&&SF.nuevoId)?SF.nuevoId('apartados'):Date.now(), uid='ab'+Date.now().toString(36)+Math.random().toString(36).slice(2,7);
+  if(!data.apartados) data.apartados=[];
+  data.apartados.unshift({id,numero:'(pendiente)',fecha:hoyISO(),clienteId:Number(document.getElementById('ap-cli').value)||0,clienteNombre:cli,clienteTel:tel,clienteRtn:rtn,
+    items,...k.t,fechaLimite:lim,obs:document.getElementById('ap-obs').value.trim(),estado:'vigente',abonos:[{uid,monto:k.prima,metodo,ref}]});
+  saveData();
+  const a=await esperarNumeroApartado(id,x=>/^AP-\d{6}$/.test(x.numero||''));
+  btn.disabled=false; btn.textContent='Registrar apartado';
+  if(!a){ data.apartados=data.apartados.filter(z=>z.id!==id); saveData(); return; }
+  const ab=(a.abonos||[])[0]; if(ab) registrarAbonoEnCaja(a,ab);
+  closeModal('modal-ap'); renderApartados(); toast('Apartado '+a.numero+' registrado');
+  if(await SFD.confirmar('Se registró el apartado '+a.numero+'. ¿Imprimir el comprobante para el cliente?',{titulo:'Apartado registrado',si:'Imprimir',no:'Después'})) imprimirApartado(a.id);
+}
+async function esperarNumeroApartado(id,listo){
+  if(window.SF && SF.sync){
+    SF.ultimosRechazos=[];
+    for(let i=0;i<40;i++){ await SF.sync.enviarYa(); const x=(data.apartados||[]).find(z=>z.id===id);
+      if(x&&listo(x)) return x; if((SF.ultimosRechazos||[]).some(z=>z.op&&Number(z.op.id)===id)) break; await new Promise(z=>setTimeout(z,300)); }
+    const m=(((SF.ultimosRechazos)||[]).find(z=>z.op&&Number(z.op.id)===id)||{}).motivo;
+    toast('No se guardó'+(m?': '+m:'. Revisa tu conexión.'),'error'); return null;
+  }
+  return (data.apartados||[]).find(z=>z.id===id);
+}
+function registrarAbonoEnCaja(a,ab){
+  if(!turnoAbierto()) return;
+  data.arqueoActual.movimientos.push({id:data.arqueoActual.nextMovId++,hora:new Date().toLocaleTimeString('es-HN'),tipo:'ingreso',
+    concepto:`${ab.reciboSeq===((a.abonos||[])[0]||{}).reciboSeq?'Prima':'Abono'} apartado ${a.numero} · ${ab.recibo||''} · ${a.clienteNombre}`,monto:Number(ab.monto)||0,ref:ab.recibo||a.numero,metodoPago:ab.metodo||'efectivo',usuario:data.arqueoActual.cajero||'Sistema'});
+  saveData();
+}
+/* ---- Abonos ---- */
+function abrirAbonoApartado(id){
+  const a=(data.apartados||[]).find(x=>x.id===id); if(!a) return;
+  if(!turnoAbierto()){ toast('Abre un turno de caja para recibir el abono','error'); abrirAperturaTurno(); return; }
+  window.__apAbono=id; const sal=Math.max(0,r2c(a.total-pagadoApartado(a)));
+  document.getElementById('apb-titulo').textContent='Abono al apartado '+a.numero;
+  document.getElementById('apb-info').innerHTML=`<div class="vc-datos"><div><span>Cliente</span><b>${escH(a.clienteNombre)}</b></div><div><span>Total</span><b>${L(a.total)}</b></div><div><span>Abonado</span><b style="color:var(--green)">${L(pagadoApartado(a))}</b></div><div><span>Saldo</span><b style="color:var(--red)">${L(sal)}</b></div><div><span>Fecha límite</span><b>${fechaCorta(a.fechaLimite)}</b></div></div>`;
+  document.getElementById('apb-monto').value=''; document.getElementById('apb-monto').max=sal; document.getElementById('apb-metodo').value='efectivo'; document.getElementById('apb-ref').value='';
+  document.getElementById('modal-ap-abono').classList.add('open'); setTimeout(()=>document.getElementById('apb-monto').focus(),50);
+}
+function apbTodo(){ const a=(data.apartados||[]).find(x=>x.id===window.__apAbono); if(a) document.getElementById('apb-monto').value=Math.max(0,r2c(a.total-pagadoApartado(a))).toFixed(2); }
+async function guardarAbonoApartado(){
+  const a=(data.apartados||[]).find(x=>x.id===window.__apAbono); if(!a) return;
+  const monto=r2c(parseFloat(document.getElementById('apb-monto').value)||0), sal=Math.max(0,r2c(a.total-pagadoApartado(a))), metodo=document.getElementById('apb-metodo').value, ref=document.getElementById('apb-ref').value.trim();
+  if(!(monto>0)){ toast('Escribe el monto del abono','error'); return; }
+  if(monto>sal+0.004){ toast('El abono supera el saldo ('+L(sal)+')','error'); return; }
+  if(!turnoAbierto()){ toast('Abre un turno de caja','error'); return; }
+  const btn=document.getElementById('apb-guardar'); btn.disabled=true; btn.textContent='Registrando…';
+  const uid='ab'+Date.now().toString(36)+Math.random().toString(36).slice(2,7), antes=(a.abonos||[]).length;
+  a.abonos=[...(a.abonos||[]),{uid,monto,metodo,ref}]; saveData();
+  const x=await esperarNumeroApartado(a.id,z=>(z.abonos||[]).some(b=>b.uid===uid&&b.recibo));
+  btn.disabled=false; btn.textContent='Registrar abono';
+  if(!x){ a.abonos=(a.abonos||[]).filter(b=>b.uid!==uid); saveData(); return; }
+  const ab=x.abonos.find(b=>b.uid===uid); registrarAbonoEnCaja(x,ab);
+  closeModal('modal-ap-abono'); renderApartados(); const s2=Math.max(0,r2c(x.total-pagadoApartado(x)));
+  toast('Abono '+ab.recibo+' registrado'+(s2<=0.004?' · apartado pagado':''));
+  const r=await SFD.confirmar(s2<=0.004?`El apartado ${x.numero} quedó pagado por completo. ¿Imprimir el recibo ${ab.recibo}? Después puedes facturarlo y entregar el producto.`:`Se registró el abono ${ab.recibo} por ${L(monto)}. Saldo pendiente: ${L(s2)}. ¿Imprimir el recibo?`,{titulo:'Abono registrado',si:'Imprimir recibo',no:'Después'});
+  if(r) imprimirReciboApartado(x.id,ab.uid);
+}
+/* ---- Facturar ---- */
+async function facturarApartado(id){
+  const a=(data.apartados||[]).find(x=>x.id===id); if(!a) return;
+  if(estadoApartado(a)!=='pagado'){ toast('El apartado aún tiene saldo pendiente','error'); return; }
+  if(!turnoAbierto()){ toast('Debes abrir un turno de caja antes de facturar','error'); abrirAperturaTurno(); return; }
+  for(const it of a.items||[]){ const p=getProducto(it.prodId)||{}; if((Number(p.stock)||0)<it.qty){ toast('No hay existencia suficiente de '+it.nombre+' (hay '+(p.stock||0)+')','error'); return; } }
+  window._apartadoOrigen=a.id;
+  openModal('modal-factura');
+  cargarDocEnModal({clienteId:a.clienteId,clienteNombre:a.clienteNombre,clienteRtn:a.clienteRtn,items:a.items.map(i=>({prodId:i.prodId,qty:i.qty,precio:i.precio,isv:i.isv})),obs:'Según apartado '+a.numero});
+  document.getElementById('f-estado').value='pagada'; toggleMetodoPago('pagada');
+  const f=document.getElementById('mp-filas'); if(f){ f.innerHTML=''; agregarFilaPago('apartado'); const inp=f.querySelector('input'); if(inp) inp.value=pagadoApartado(a).toFixed(2); calcPagosMultiples(); }
+  toast('Revisa la factura y guárdala: se cubre con lo abonado en el apartado');
+}
+/* ---- Cancelar ---- */
+async function cancelarApartado(id){
+  const a=(data.apartados||[]).find(x=>x.id===id); if(!a||a.estado==='facturado'||a.estado==='cancelado') return;
+  const c=confApartado(), pag=pagadoApartado(a), pen=Math.min(pag,r2c(a.total*c.penalidad/100)), dev=r2c(pag-pen);
+  const v=await SFD.pedir(`Cancelar el apartado ${a.numero}: el cliente abonó ${L(pag)}. Según la política (${c.penalidad}% del total) se le devuelven ${L(dev)}. Puedes cambiar el monto a devolver. Los productos vuelven a quedar disponibles.`,{titulo:'Cancelar apartado',placeholder:'Monto a devolver',valor:dev.toFixed(2),si:'Continuar',icono:'info'});
+  if(v===null) return; const devolver=r2c(parseFloat(v)||0);
+  if(devolver<0||devolver>pag+0.004){ toast('El monto a devolver debe estar entre 0 y '+L(pag),'error'); return; }
+  const motivo=await SFD.pedir('Escribe el motivo de la cancelación.',{titulo:'Motivo',placeholder:'Ej.: el cliente desistió',si:'Cancelar apartado'}); if(motivo===null) return;
+  if(!String(motivo).trim()){ toast('Escribe el motivo','error'); return; }
+  if(devolver>0 && !turnoAbierto()){ toast('Abre un turno de caja para devolver el dinero','error'); return; }
+  if(!(await SFD.confirmar(`¿Cancelar el apartado ${a.numero} y devolver ${L(devolver)} al cliente? Esto no se puede deshacer.`,{titulo:'Confirmar cancelación',si:'Cancelar apartado',peligro:true}))) return;
+  a.estado='cancelado'; a.devolucion=devolver; a.motivoCancelacion=String(motivo).trim().slice(0,200); saveData();
+  const x=await esperarNumeroApartado(a.id,z=>z.estado==='cancelado'&&!!z.canceladoPor);
+  if(!x){ a.estado='vigente'; delete a.devolucion; delete a.motivoCancelacion; saveData(); renderApartados(); return; }
+  if(devolver>0 && turnoAbierto()){ data.arqueoActual.movimientos.push({id:data.arqueoActual.nextMovId++,hora:new Date().toLocaleTimeString('es-HN'),tipo:'egreso',
+    concepto:`Devolución apartado ${x.numero} · ${x.clienteNombre}`,monto:devolver,ref:x.numero,metodoPago:'efectivo',usuario:data.arqueoActual.cajero||'Sistema'}); saveData(); }
+  closeModal('modal-ver-ap'); renderApartados(); toast('Apartado '+x.numero+' cancelado'+(devolver>0?' · devolver '+L(devolver):''));
+}
+async function ampliarApartado(id){
+  const a=(data.apartados||[]).find(x=>x.id===id); if(!a) return;
+  const v=await SFD.pedir(`Nueva fecha límite para ${a.numero} (actual: ${fechaCorta(a.fechaLimite)}). Escríbela como AAAA-MM-DD.`,{titulo:'Ampliar plazo',valor:sumarDias(a.fechaLimite>hoyISO()?a.fechaLimite:hoyISO(),30),si:'Ampliar'});
+  if(v===null) return; const f=String(v).trim();
+  if(!/^\d{4}-\d{2}-\d{2}$/.test(f)||f<=a.fechaLimite||f<=hoyISO()){ toast('La fecha debe ser posterior a la actual y a hoy','error'); return; }
+  const prev=a.fechaLimite; a.fechaLimite=f; saveData();
+  const x=await esperarNumeroApartado(a.id,z=>z.fechaLimite===f&&((z.plazos||[]).slice(-1)[0]||{}).a===f);
+  if(!x){ a.fechaLimite=prev; saveData(); return; }
+  verApartado(a.id); renderApartados(); toast('Nueva fecha límite: '+fechaCorta(f));
+}
+/* ---- Ver y documentos ---- */
+function verApartado(id){
+  const a=(data.apartados||[]).find(x=>x.id===id); if(!a) return; window.__apVista=id;
+  const e=estadoApartado(a), b=EST_AP[e]||[e,'badge-gray'], pag=pagadoApartado(a), sal=Math.max(0,r2c(a.total-pag)), dato=(k,v)=>`<div><span>${k}</span><b>${v}</b></div>`;
+  document.getElementById('ver-ap-content').innerHTML=`
+    <div class="vc-cab"><div><div class="modal-title" style="margin:0">Apartado ${escH(a.numero)}</div><div style="font-size:12px;color:var(--text3)">${fechaCorta(a.fecha)} · registrado por ${escH(a.usuario||'—')}</div></div><span class="badge ${b[1]}">${b[0]}</span></div>
+    <div class="vc-datos">${dato('Cliente',escH(a.clienteNombre))}${dato('Teléfono',escH(a.clienteTel||'—'))}${dato('Fecha límite',fechaCorta(a.fechaLimite))}${dato('Total',L(a.total))}${dato('Abonado','<span style="color:var(--green)">'+L(pag)+'</span>')}${dato('Saldo','<span style="color:'+(sal>0.004?'var(--red)':'var(--text3)')+'">'+L(sal)+'</span>')}</div>
+    ${a.estado==='facturado'?`<div class="ret-aviso" style="border-color:rgba(16,185,129,.4);color:var(--green);background:rgba(16,185,129,.08)">Facturado con ${escH(a.facturaNumero||'')}</div>`:''}
+    ${a.estado==='cancelado'?`<div class="ret-aviso">Cancelado por ${escH(a.canceladoPor||'')} el ${fechaCorta(String(a.canceladoEl||'').slice(0,10))} · devuelto ${L(a.devolucion||0)} · ${escH(a.motivoCancelacion||'')}</div>`:''}
+    <div class="vc-sub">Productos apartados</div>
+    <div class="table-wrap pz-plan"><table><thead><tr><th>Producto</th><th class="n">Cant.</th><th class="n">Precio</th><th class="n">Total</th></tr></thead><tbody>
+      ${(a.items||[]).map(i=>`<tr><td><strong>${escH(i.nombre)}</strong><div style="font-size:11px;color:var(--text3)">${escH(i.codigo||'')}</div></td><td class="n">${i.qty}</td><td class="n">${L(i.precio*(1+i.isv/100))}</td><td class="n"><b>${L(i.qty*i.precio*(1+i.isv/100))}</b></td></tr>`).join('')}</tbody></table></div>
+    <div class="vc-sub">Abonos</div>
+    <div class="table-wrap pz-plan" style="max-height:200px"><table><thead><tr><th>Recibo</th><th>Fecha</th><th>Forma</th><th class="n">Monto</th><th></th></tr></thead><tbody>
+      ${(a.abonos||[]).filter(x=>x.recibo).map((x,i)=>`<tr><td><b>${escH(x.recibo)}</b>${i===0?'<div style="font-size:11px;color:var(--text3)">prima</div>':''}</td><td>${fechaCorta(x.fecha)} <span style="font-size:11px;color:var(--text3)">${escH(x.usuario||'')}</span></td><td>${({efectivo:'Efectivo',tarjeta:'Tarjeta',transferencia:'Transferencia',cheque:'Cheque'})[x.metodo]||escH(x.metodo)}${x.ref?' · '+escH(x.ref):''}</td><td class="n"><b>${L(x.monto)}</b></td>
+      <td><div class="action-row cot-acc"><button class="btn btn-ghost btn-xs ic" title="Imprimir recibo" onclick="imprimirReciboApartado(${a.id},'${escAttr(x.uid)}')">${ICO_COT.imp}</button></div></td></tr>`).join('')}</tbody></table></div>`;
+  const activo=['vigente','vencido','pagado'].includes(e);
+  document.getElementById('vap-abonar').style.display=activo&&e!=='pagado'&&puedeApartar()?'':'none';
+  document.getElementById('vap-facturar').style.display=e==='pagado'&&puedeApartar()?'':'none';
+  document.getElementById('vap-ampliar').style.display=activo&&e!=='pagado'&&(!(window.SF&&SF.puede)||SF.puede('factura.anular'))?'':'none';
+  document.getElementById('vap-cancelar').style.display=activo&&(!(window.SF&&SF.puede)||SF.puede('factura.anular'))?'':'none';
+  document.getElementById('modal-ver-ap').classList.add('open');
+}
+function documentoApartado(a,soloAbono){
+  const emp=data.empresa||{}, e=escH, c=confApartado(), pag=pagadoApartado(a), sal=Math.max(0,r2c(a.total-pag)), Lp=v=>'L '+L(v).replace(/^L\s*/,'');
+  const cond=(emp.apartadoCondiciones||COND_APARTADO_DEF).split('\n').map(x=>x.trim()).filter(Boolean).map(x=>`<li>${e(x.replace(/\{penalidad\}/g,c.penalidad))}</li>`).join('');
+  const ab=soloAbono?(a.abonos||[]).find(x=>x.uid===soloAbono):null;
+  const titulo=ab?'RECIBO DE ABONO':'COMPROBANTE DE APARTADO', num=ab?ab.recibo:a.numero;
+  return `<!DOCTYPE html><html lang="es"><head><meta charset="utf-8"><title>${titulo} ${e(num)}</title><style>${estiloDocCxP()}
+  .cond{font-size:9.5px;color:#333;margin:4px 0 0 16px;padding:0}.cond li{margin-bottom:2px}.firmas{margin-top:40px}</style></head><body><div class="q">
+  ${encabezadoDocCxP(titulo,num,'Fecha: <b>'+fechaCorta(ab?ab.fecha:a.fecha)+'</b>'+(ab?'<br>Apartado '+e(a.numero):''),a.estado==='cancelado'?'<br><span class="sello">CANCELADO</span>':'')}
+  <div class="partes"><div class="card"><div class="t">Cliente</div><b>${e(a.clienteNombre)}</b><div class="d">${a.clienteRtn?'RTN '+e(a.clienteRtn)+' · ':''}Tel. ${e(a.clienteTel||'—')}</div></div>
+    <div class="card"><div class="t">Apartado ${e(a.numero)}</div><b>Fecha límite: ${fechaCorta(a.fechaLimite)}</b><div class="d">Registrado el ${fechaCorta(a.fecha)}</div></div></div>
+  ${ab?`<div class="tot"><div class="l">Recibimos de <b>${e(a.clienteNombre)}</b> la cantidad de <b>${Lp(ab.monto)}</b> (${numeroALetras(ab.monto)}) como ${ab.uid===((a.abonos||[])[0]||{}).uid?'prima':'abono'} al apartado ${e(a.numero)}, en ${({efectivo:'efectivo',tarjeta:'tarjeta',transferencia:'transferencia',cheque:'cheque'})[ab.metodo]||e(ab.metodo)}${ab.ref?' (ref. '+e(ab.ref)+')':''}.</div><div class="v"><span>Abono</span><b>${Lp(ab.monto)}</b></div></div>`:''}
+  <h2>Productos apartados</h2>
+  <table><tr><th>Producto</th><th class="n">Cantidad</th><th class="n">Precio</th><th class="n">Total</th></tr>
+  ${(a.items||[]).map(i=>`<tr><td><b>${e(i.nombre)}</b><div style="font-size:9px;color:#555">${e(i.codigo||'')}</div></td><td class="n">${i.qty}</td><td class="n">${L(i.precio*(1+i.isv/100))}</td><td class="n">${L(i.qty*i.precio*(1+i.isv/100))}</td></tr>`).join('')}
+  <tr class="tt"><td colspan="3">Total (ISV incluido)</td><td class="n">${L(a.total)}</td></tr></table>
+  <h2>Abonos</h2>
+  <table><tr><th>Recibo</th><th>Fecha</th><th>Forma</th><th class="n">Monto</th></tr>${(a.abonos||[]).filter(x=>x.recibo).map(x=>`<tr${ab&&x.uid===ab.uid?' style="background:#fff8e1"':''}><td>${e(x.recibo)}</td><td>${fechaCorta(x.fecha)}</td><td>${({efectivo:'Efectivo',tarjeta:'Tarjeta',transferencia:'Transferencia',cheque:'Cheque'})[x.metodo]||e(x.metodo)}</td><td class="n">${L(x.monto)}</td></tr>`).join('')}
+  <tr class="tt"><td colspan="3">Total abonado</td><td class="n">${L(pag)}</td></tr></table>
+  <div class="kpis" style="grid-template-columns:repeat(3,1fr)"><div class="kpi"><span>Total</span><b>${L(a.total)}</b></div><div class="kpi"><span>Abonado</span><b>${L(pag)}</b></div><div class="kpi s"><span>Saldo pendiente</span><b>${L(sal)}</b></div></div>
+  ${ab?'':`<h2>Condiciones</h2><ol class="cond">${cond}</ol>`}
+  <div class="fir firmas"><div>Entregado por<br>${e(emp.nombre||'')}</div><div>Cliente<br>${e(a.clienteNombre)}</div></div>
+  <div class="pie"><span>Este documento no es factura. La factura se emite al completar el pago.</span><span>${e(ab?ab.usuario||'':a.usuario||'')}</span></div>
+  </div></body></html>`;
+}
+function imprimirApartado(id){ const a=(data.apartados||[]).find(x=>x.id===id); if(a) imprimirDocumento(documentoApartado(a),'carta'); }
+function imprimirReciboApartado(id,uid){ const a=(data.apartados||[]).find(x=>x.id===id); if(a) imprimirDocumento(documentoApartado(a,uid),'carta'); }
+function whatsappApartado(id){
+  const a=(data.apartados||[]).find(x=>x.id===id); if(!a) return; const emp=data.empresa||{}, pag=pagadoApartado(a), sal=Math.max(0,r2c(a.total-pag)), e=estadoApartado(a);
+  const t=`Hola ${a.clienteNombre}, le saluda ${emp.nombreComercial||emp.nombre||''}. Su apartado ${a.numero} (${(a.items||[]).map(i=>i.qty+' × '+i.nombre).join(', ')}): total ${L(a.total)}, abonado ${L(pag)}, `+
+    (e==='pagado'?'¡ya está pagado por completo! Puede pasar a retirarlo.':`saldo ${L(sal)}. Fecha límite: ${fechaCorta(a.fechaLimite)}.`)+' Gracias por su preferencia.';
+  let dig=String(a.clienteTel||'').replace(/\D/g,''); if(dig.length===8) dig='504'+dig;
+  window.open('https://wa.me/'+dig+'?text='+encodeURIComponent(t),'_blank');
+}
+
 /* ======================= ETIQUETAS DE PRECIO CON CÓDIGO DE BARRAS ======================= */
 const C128=['212222','222122','222221','121223','121322','131222','122213','122312','132212','221213','221312','231212','112232','122132','122231','113222','123122','123221','223211','221132',
 '221231','213212','223112','312131','311222','321122','321221','312212','322112','322211','212123','212321','232121','111323','131123','131321','112313','132113','132311','211313',
@@ -5084,8 +5456,19 @@ function cargarDocEnModal(c){
 }
 function guardarDocModal(){
   if(window.modoCot) return guardarCotizacion();
-  const origen=window._cotOrigen, antes=data.facturas.length;
+  const origen=window._cotOrigen, antes=data.facturas.length, apO=window._apOrigen;
+  if(apO){
+    const a=(data.apartados||[]).find(x=>x.id===apO), tot=parseFloat((document.getElementById('inv-total')?.textContent||'0').replace(/[^\d.]/g,''))||0;
+    if(a && Math.abs(tot-pagadoApartado(a))>0.05){ toast('El total de la factura ('+L(tot)+') debe ser igual a lo abonado en el apartado ('+L(pagadoApartado(a))+'). No cambies productos ni precios.','error'); return; }
+    if(document.getElementById('f-estado').value!=='pagada'){ toast('La factura de un apartado se emite como pagada','error'); return; }
+  }
   const r=guardarFactura();
+  if(apO && data.facturas.length>antes){
+    const a=(data.apartados||[]).find(x=>x.id===apO), f=data.facturas[0];
+    if(a && f){ a.estado='facturado'; a.facturaId=f.id; a.facturaNumero=f.numero; saveData(); }
+    window._apOrigen=null;
+    if(document.getElementById('sec-apartados').classList.contains('active')) renderApartados();
+  }
   if(origen && data.facturas.length>antes){
     const c=(data.cotizaciones||[]).find(x=>x.id===origen), f=data.facturas[0];
     if(c && f){ c.estado='facturada'; c.facturaId=f.id; c.facturaNumero=f.numero; saveData(); }
@@ -5406,6 +5789,7 @@ function agregarFilaPago(metodoDefault='efectivo'){
       <option value="tarjeta"    ${metodoDefault==='tarjeta'?'selected':''}>💳 Tarjeta</option>
       <option value="transferencia" ${metodoDefault==='transferencia'?'selected':''}>🏦 Transferencia</option>
       <option value="cheque"     ${metodoDefault==='cheque'?'selected':''}>📄 Cheque</option>
+      ${window._apOrigen?`<option value="apartado" ${metodoDefault==='apartado'?'selected':''}>🛍️ Abonos del apartado</option>`:''}
     </select>
     <input type="number" placeholder="0.00" step="0.01" min="0"
       style="width:130px;font-family:Inter;text-align:right;"
@@ -5558,6 +5942,11 @@ function guardarFactura(){
       toast(`⚠ Stock insuficiente para "${p.nombre}". Disponible: ${p.stock} ${p.unidad} — Requerido: ${it.qty} ${p.unidad}`,'error');
       return;
     }
+    const resv=p?reservadoProducto(p.id,window._apOrigen||null):0;
+    if(p && resv>0 && p.stock-resv<it.qty){
+      toast(`⚠ ${resv} unidad(es) de "${p.nombre}" están en apartados. Disponible para vender: ${Math.max(0,p.stock-resv)} ${p.unidad}`,'error');
+      return;
+    }
   }
 
   const estado=document.getElementById('f-estado').value;
@@ -5618,7 +6007,7 @@ function guardarFactura(){
   if(f.estado==='pagada'){
     // Registrar un movimiento por cada método de pago
     if(pagos.length>0){
-      pagos.forEach(pg=>{
+      pagos.filter(pg=>pg.metodo!=='apartado').forEach(pg=>{   // lo abonado al apartado ya entró a la caja
         data.arqueoActual.movimientos.push({
           id:data.arqueoActual.nextMovId++,
           hora:new Date().toLocaleTimeString('es-HN'),
@@ -5820,7 +6209,7 @@ function verFactura(id){
           <span>${{efectivo:'💵 Efectivo',tarjeta:'💳 Tarjeta',transferencia:'🏦 Transferencia',cheque:'📄 Cheque'}[pg.metodo]||pg.metodo}</span>
           <span style="font-family:Inter;font-weight:700;">${L(pg.monto)}</span>
         </div>`).join('')
-      :`<div style="font-size:13px;font-weight:700;">${{efectivo:'💵 Efectivo',tarjeta:'💳 Tarjeta',transferencia:'🏦 Transferencia',cheque:'📄 Cheque',mixto:'🔀 Pago Mixto'}[f.metodoPago]||f.metodoPago}</div>`}
+      :`<div style="font-size:13px;font-weight:700;">${{efectivo:'💵 Efectivo',tarjeta:'💳 Tarjeta',transferencia:'🏦 Transferencia',cheque:'📄 Cheque',mixto:'🔀 Pago Mixto',apartado:'🛍️ Abonos de apartado'}[f.metodoPago]||f.metodoPago}</div>`}
       ${f.refPago?`<div style="margin-top:6px;font-size:11px;color:var(--text3);">Ref: ${f.refPago}</div>`:''}
       ${(()=>{const cambio=Math.max(0,(f.montoPagado||0)-tot);return cambio>0?`<div style="margin-top:6px;font-size:12px;color:var(--green);">Cambio: ${L(cambio)}</div>`:''})()}
     </div>`:''}
@@ -5858,7 +6247,7 @@ function renderInventario(){
       <td style="font-family:Inter;font-size:12px;color:var(--green);font-weight:700;">${L(p.precio)}</td>
       <td><span class="badge ${p.isv===18?'badge-yellow':p.isv===0?'badge-purple':'badge-teal'}">${p.isv}%</span></td>
       <td style="color:var(--yellow);">${margen}</td>
-      <td class="${stockClass}">${p.stock} ${p.unidad}</td>
+      <td class="${stockClass}">${p.stock} ${p.unidad}${(()=>{const r=reservadoProducto(p.id);return r?`<div style="font-size:10.5px;color:var(--gold);font-weight:500">${r} apartado${r===1?'':'s'} · disp. ${Math.max(0,p.stock-r)}</div>`:'';})()}</td>
       <td><div class="action-row cot-acc">
         <button class="btn btn-ghost btn-xs ic" title="Editar" onclick="editarProducto(${p.id})">${ICO_COT.ed}</button>
         <button class="btn btn-ghost btn-xs ic" title="Ver kardex" onclick="verKardex(${p.id})">${ICO_COT.kx}</button>
@@ -6790,7 +7179,7 @@ function renderFacturasCliente(){
               <td style="${tdS};text-align:right;font-family:Inter;color:var(--yellow);">${L(isvFactura(f))}</td>
               <td style="${tdS};text-align:right;font-family:Inter;font-weight:700;">${L(totalFactura(f))}</td>
               <td style="${tdS}">${estadoBadge(f.estado)}</td>
-              <td style="${tdS};font-size:11px;color:var(--text3);">${f.metodoPago?({efectivo:'💵 Efectivo',tarjeta:'💳 Tarjeta',transferencia:'🏦 Transf.',cheque:'📄 Cheque',mixto:'🔀 Mixto'}[f.metodoPago]||f.metodoPago):'—'}</td>
+              <td style="${tdS};font-size:11px;color:var(--text3);">${f.metodoPago?({efectivo:'💵 Efectivo',tarjeta:'💳 Tarjeta',transferencia:'🏦 Transf.',cheque:'📄 Cheque',mixto:'🔀 Mixto',apartado:'🛍️ Apartado'}[f.metodoPago]||f.metodoPago):'—'}</td>
               <td style="${tdS};">
                 <div style="display:flex;gap:4px;align-items:center;">
                   <button class="btn btn-ghost btn-xs" onclick="verFactura(${f.id})">Ver</button>
@@ -7212,7 +7601,7 @@ function renderReporteDia(){
         <td style="${tdStyle}">${cliDoc(f).nombre}</td>
         <td style="${tdStyle};text-align:right;font-family:Inter;font-weight:700;">${L(totalFactura(f))}</td>
         <td style="${tdStyle}">${estadoBadge(f.estado)}</td>
-        <td style="${tdStyle};font-size:11px;color:var(--text3);">${f.metodoPago?({efectivo:'💵 Efectivo',tarjeta:'💳 Tarjeta',transferencia:'🏦 Transf.',cheque:'📄 Cheque',mixto:'🔀 Mixto'}[f.metodoPago]||f.metodoPago):'—'}</td>
+        <td style="${tdStyle};font-size:11px;color:var(--text3);">${f.metodoPago?({efectivo:'💵 Efectivo',tarjeta:'💳 Tarjeta',transferencia:'🏦 Transf.',cheque:'📄 Cheque',mixto:'🔀 Mixto',apartado:'🛍️ Apartado'}[f.metodoPago]||f.metodoPago):'—'}</td>
       </tr>`).join('')}</tbody></table></div>`
       :`<div style="color:var(--text3);font-size:13px;padding:16px 0;">Sin facturas este día</div>`}
     </div>
@@ -7483,6 +7872,8 @@ function cargarCamposEmpresa(){
   document.getElementById('emp-giro').value=e.giro;
   [['emp-pz-tasa','plazoTasa'],['emp-pz-mora','plazoMora'],['emp-pz-gracia','plazoGracia']].forEach(([i,k])=>{ const el=document.getElementById(i); if(el) el.value=e[k]??''; });
   { const el=document.getElementById('emp-pz-clausulas'); if(el) el.value=e.contratoClausulas||CLAUSULAS_PLAZO_DEF; }
+  [['emp-ap-prima','apartadoPrima'],['emp-ap-dias','apartadoDias'],['emp-ap-penalidad','apartadoPenalidad']].forEach(([i,k])=>{ const el=document.getElementById(i); if(el) el.value=e[k]??''; });
+  { const el=document.getElementById('emp-ap-condiciones'); if(el) el.value=e.apartadoCondiciones||COND_APARTADO_DEF; }
   { const nc=document.getElementById('emp-nombre-comercial'); if(nc) nc.value=e.nombreComercial||''; }
   [['emp-nc-cai','ncCai'],['emp-nc-desde','ncRangoDesde'],['emp-nc-hasta','ncRangoHasta'],['emp-nc-fecha','ncFechaLimite'],['emp-ret-cai','retCai'],['emp-ret-desde','retRangoDesde'],['emp-ret-hasta','retRangoHasta'],['emp-ret-fecha','retFechaLimite']].forEach(([i,k])=>{ const el=document.getElementById(i); if(el) el.value=e[k]||''; });
   pintarTiposRet(tiposRetencion());
@@ -7673,6 +8064,8 @@ function guardarEmpresa(){
     giro:document.getElementById('emp-giro').value,
     plazoTasa:(document.getElementById('emp-pz-tasa')||{}).value||'', plazoMora:(document.getElementById('emp-pz-mora')||{}).value||'', plazoGracia:(document.getElementById('emp-pz-gracia')||{}).value||'',
     contratoClausulas:String((document.getElementById('emp-pz-clausulas')||{}).value||'').trim().slice(0,6000),
+    apartadoPrima:(document.getElementById('emp-ap-prima')||{}).value||'', apartadoDias:(document.getElementById('emp-ap-dias')||{}).value||'', apartadoPenalidad:(document.getElementById('emp-ap-penalidad')||{}).value||'',
+    apartadoCondiciones:String((document.getElementById('emp-ap-condiciones')||{}).value||'').trim().slice(0,3000),
     nombreComercial:(document.getElementById('emp-nombre-comercial')||{}).value||'',
     modoFacturacion:(document.querySelector('input[name="emp-modo"]:checked')||{}).value==='interno'?'interno':'sar',
     logo:data.empresa.logo||''   // preservar logo al guardar

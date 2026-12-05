@@ -1,4 +1,4 @@
 {
-  "version": "7.22.0",
-  "novedades": "Nuevo: etiquetas de precio con código de barras (rollo térmico u hoja carta), desde Inventario o desde lo recibido en una orden de compra."
+  "version": "7.23.0",
+  "novedades": "Nuevo: apartados con prima, abonos con recibo, reserva de inventario y facturación al completar el pago."
 }
