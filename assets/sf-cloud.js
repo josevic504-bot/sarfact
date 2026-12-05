@@ -17,7 +17,7 @@
 
   var CFG = window.SF_CONFIG || {};
   var SF = window.SF = {
-    version: '7.21.0',
+    version: '7.22.0',
     token: null,
     sesion: null,
     permisos: [],
@@ -1148,6 +1148,7 @@
     guardarRetencionDoc:   'compra.crear',
     anularRetencion:       'factura.anular',
     abrirPagoProveedor:    'compra.crear',
+    abrirEtiquetas:        'ver.inventario',
     guardarPagoProveedor:  'compra.crear',
     anularPagoProveedor:   'factura.anular',
     anularContrato:        'factura.anular',
