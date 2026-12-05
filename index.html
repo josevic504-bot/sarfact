@@ -378,9 +378,10 @@
   .lv-caja{background:var(--surface);border:1px solid var(--border);border-radius:var(--radius);padding:16px 20px;}
   .lv-caja h3{font-size:14px;font-weight:700;margin:0 0 10px;}
   .lv-caja .fila{display:flex;justify-content:space-between;padding:7px 0;border-bottom:1px solid var(--border);font-size:13px;color:var(--text2);}
-  .lv-caja .fila b{color:var(--text);font-weight:600;}
+  .lv-caja .fila b{color:var(--text);font-weight:600;white-space:nowrap;padding-left:8px;}
   .lv-caja .fila.tot{border-bottom:0;padding-top:10px;font-size:14px;}
   .lv-caja .fila.tot b,.lv-caja .fila.tot span{color:var(--text);font-weight:800;}
+  .lc-favor{width:120px;padding:4px 8px;text-align:right;border-radius:6px;border:1px solid var(--border);background:var(--surface2);color:var(--text);font-family:Inter;font-weight:600;font-size:13px;}
   .lv-caja .nota{font-size:12.5px;color:var(--text2);margin-top:8px;line-height:1.5;}
   .lv-tabla{overflow-x:auto;}
   .lv-tabla table{min-width:1060px;}
@@ -1521,6 +1522,7 @@ html[data-theme=light] .marca-molina .logo-m.claro{display:block}
       <div class="tab active" onclick="switchReportTab('general',this)">Resumen general</div>
       <div class="tab" onclick="switchReportTab('dia',this)">Reporte del día</div>
       <div class="tab" onclick="switchReportTab('libro',this)">Libro de ventas</div>
+      <div class="tab" onclick="switchReportTab('lcompras',this)">Libro de compras e ISV</div>
       <div class="tab" onclick="switchReportTab('ret',this)">Retenciones</div>
     </div>
 
@@ -1556,6 +1558,18 @@ html[data-theme=light] .marca-molina .logo-m.claro{display:block}
         <button class="btn btn-ghost btn-sm" onclick="imprimirLibroVentas()">Imprimir / PDF</button>
       </div>
       <div id="libro-ventas-content"></div>
+    </div>
+
+    <!-- TAB: LIBRO DE COMPRAS E ISV -->
+    <div id="rep-tab-lcompras" class="tab-panel">
+      <div class="lv-barra">
+        <select id="lc-mes" onchange="renderLibroCompras()"></select>
+        <select id="lc-anio" onchange="renderLibroCompras()"></select>
+        <span class="lv-esp"></span>
+        <button class="btn btn-gold btn-sm" onclick="exportarLibroComprasExcel()">Descargar Excel</button>
+        <button class="btn btn-ghost btn-sm" onclick="imprimirLibroCompras()">Imprimir / PDF</button>
+      </div>
+      <div id="libro-compras-content"></div>
     </div>
 
     <!-- TAB: RETENCIONES -->
@@ -6647,6 +6661,8 @@ function switchReportTab(tab, el){
   document.getElementById('rep-tab-dia').classList.toggle('active',     tab==='dia');
   document.getElementById('rep-tab-libro').classList.toggle('active',   tab==='libro');
   document.getElementById('rep-tab-ret').classList.toggle('active',     tab==='ret');
+  document.getElementById('rep-tab-lcompras').classList.toggle('active', tab==='lcompras');
+  if(tab==='lcompras') renderLibroCompras();
   if(tab==='ret') renderRepRetenciones();
   if(tab==='general') renderReportes();
   if(tab==='libro') renderLibroVentas();
@@ -6811,6 +6827,143 @@ function imprimirLibroVentas(){
   ${D.ncFilas.length?`<tr><td>(−) ISV de notas de crédito</td><td>${n(D.nct.isv15+D.nct.isv18)}</td></tr><tr><td><b>ISV neto</b></td><td><b>${n(t.isv15+t.isv18-D.nct.isv15-D.nct.isv18)}</b></td></tr>`:''}</tbody></table>
   ${D.ncFilas.length?`<table><thead><tr><th colspan="2">Notas de crédito del mes</th><th>Factura</th><th>Total</th></tr></thead><tbody>${D.ncFilas.map(x=>`<tr><td>${fFecha(x.n.fecha)}</td><td>${E(x.n.numero)}${x.anul?' (anulada)':''}</td><td>${E(x.n.facturaNumero)}</td><td>${n(x.d.total)}</td></tr>`).join('')}</tbody></table>`:''}</div>
   <div class="pie">Generado el ${new Date().toLocaleString('es-HN')} con SarFact-VM · Molina Soluciones Digitales. Revise los valores con su contador antes de presentar la declaración.</div>
+  </body></html>`;
+  imprimirDocumento(html,'carta');
+}
+
+/* ---------- Libro de compras y resumen del ISV del mes ---------- */
+function desgloseRecepcion(r){
+  const d={exento:0,grav15:0,grav18:0,isv15:0,isv18:0,total:0};
+  (r.items||[]).forEach(it=>{ const v=(Number(it.qty)||0)*(Number(it.costo)||0), t=Number(it.isv)||0;
+    if(t===18){ d.grav18+=v; d.isv18+=v*0.18; } else if(t===15){ d.grav15+=v; d.isv15+=v*0.15; } else d.exento+=v; });
+  Object.keys(d).forEach(k=>d[k]=r2c(d[k])); d.total=r2c(d.exento+d.grav15+d.grav18+d.isv15+d.isv18);
+  return d;
+}
+function selectoresMes(idMes,idAnio,fechas){
+  const ms=document.getElementById(idMes), as=document.getElementById(idAnio), hoy=new Date();
+  if(ms && !ms.options.length){
+    ms.innerHTML=LV_MESES.map((m,i)=>`<option value="${i+1}">${m}</option>`).join(''); ms.value=String(hoy.getMonth()+1);
+    const anios=new Set([hoy.getFullYear()]); fechas.forEach(f=>{ const a=parseInt(String(f||'').slice(0,4)); if(a>2000) anios.add(a); });
+    as.innerHTML=[...anios].sort((a,b)=>b-a).map(a=>`<option value="${a}">${a}</option>`).join(''); as.value=String(hoy.getFullYear());
+  }
+  return {mes:parseInt(ms?ms.value:hoy.getMonth()+1), anio:parseInt(as?as.value:hoy.getFullYear())};
+}
+function comprasDelMes(pref){
+  const filas=[];
+  (data.ordenesCompra||[]).forEach(o=>{ const prov=provDe(o.proveedorId)||{};
+    (o.recepciones||[]).filter(r=>r.seq&&String(r.fechaFactura||r.fecha).slice(0,7)===pref).forEach(r=>{
+      const rtn=String(prov.rtn||o.proveedorRtn||'').trim();
+      filas.push({fecha:r.fechaFactura||r.fecha,factura:r.facturaProveedor,cai:r.caiProveedor||'',proveedor:prov.nombre||o.proveedorNombre||'',rtn,oc:o.numero,pago:r.pago,d:desgloseRecepcion(r),sinRtn:!/^\d{14}$/.test(rtn.replace(/\D/g,''))});
+    }); });
+  return filas.sort((a,b)=>String(a.fecha).localeCompare(String(b.fecha))||String(a.factura).localeCompare(String(b.factura)));
+}
+function isvVentasMes(mes,anio){
+  const pref=anio+'-'+String(mes).padStart(2,'0'), esFiscal=f=>f.tipoDoc!=='recibo'&&!String(f.numero||'').startsWith('REC-');
+  let deb=0; (data.facturas||[]).filter(f=>esFiscal(f)&&f.estado!=='cancelada'&&String(f.fecha||'').slice(0,7)===pref).forEach(f=>{ const d=desgloseFactura(f); deb+=d.isv15+d.isv18; });
+  let nc=0; (data.notasCredito||[]).filter(n=>n.estado!=='anulada'&&String(n.fecha||'').slice(0,7)===pref&&/^\d{3}-/.test(String(n.numero||''))).forEach(n=>nc+=(Number(n.isv15)||0)+(Number(n.isv18)||0));
+  return {debito:r2c(deb),nc:r2c(nc),neto:r2c(deb-nc)};
+}
+function isvComprasMes(mes,anio){ const f=comprasDelMes(anio+'-'+String(mes).padStart(2,'0')); return r2c(f.reduce((s,x)=>s+x.d.isv15+x.d.isv18,0)); }
+/** Saldo a favor que arrastra cada mes, desde el primer mes con movimiento hasta el anterior al elegido. */
+function favorArrastrado(mes,anio){
+  const fechas=[...(data.facturas||[]).map(f=>f.fecha),...(data.ordenesCompra||[]).flatMap(o=>(o.recepciones||[]).map(r=>r.fechaFactura||r.fecha))].filter(Boolean).sort();
+  if(!fechas.length) return 0;
+  let y=parseInt(fechas[0].slice(0,4)), m=parseInt(fechas[0].slice(5,7)), favor=0;
+  while(y<anio||(y===anio&&m<mes)){ const v=isvVentasMes(m,y).neto, c=isvComprasMes(m,y); favor=Math.max(0,r2c(c+favor-v)); m++; if(m>12){ m=1; y++; } }
+  return favor;
+}
+function datosLibroCompras(){
+  const fechas=(data.ordenesCompra||[]).flatMap(o=>(o.recepciones||[]).map(r=>r.fechaFactura||r.fecha));
+  const {mes,anio}=selectoresMes('lc-mes','lc-anio',fechas.concat((data.facturas||[]).map(f=>f.fecha)));
+  const pref=anio+'-'+String(mes).padStart(2,'0'), filas=comprasDelMes(pref);
+  const tot={exento:0,grav15:0,grav18:0,isv15:0,isv18:0,total:0}; filas.forEach(f=>Object.keys(tot).forEach(k=>tot[k]+=f.d[k])); Object.keys(tot).forEach(k=>tot[k]=r2c(tot[k]));
+  const ven=isvVentasMes(mes,anio), credito=r2c(tot.isv15+tot.isv18);
+  const inp=document.getElementById('lc-favor'), calc=favorArrastrado(mes,anio);
+  if(inp && inp.dataset.per!==pref){ inp.dataset.per=pref; inp.value=calc.toFixed(2); }
+  const favorAnt=r2c(inp?(parseFloat(inp.value)||0):calc);
+  const res=r2c(ven.neto-credito-favorAnt);
+  const rets={}; (data.retenciones||[]).filter(r=>r.estado!=='anulada'&&String(r.fecha||'').slice(0,7)===pref).forEach(r=>(r.lineas||[]).forEach(l=>{ const t=rets[l.tipoId]||(rets[l.tipoId]={nombre:l.nombre,pct:l.pct,base:0,importe:0,n:0}); t.base+=Number(l.base)||0; t.importe+=Number(l.importe)||0; t.n++; }));
+  const otras=(data.compras||[]).filter(c=>String(c.fecha||'').slice(0,7)===pref);
+  return {mes,anio,pref,titulo:LV_MESES[mes-1]+' '+anio,filas,tot,ven,credito,favorAnt,favorCalc:calc,aPagar:Math.max(0,res),favorSig:Math.max(0,-res),rets:Object.values(rets),otras,sinRtn:filas.filter(f=>f.sinRtn).length};
+}
+function renderLibroCompras(){
+  const el=document.getElementById('libro-compras-content'); if(!el) return;
+  const D=datosLibroCompras(), t=D.tot, E=escH, nt=s=>E(String(s||'').replace(/^Retención\s+(del\s+|de\s+)?/i,''));
+  el.innerHTML=`
+    <div class="cards-row">
+      <div class="card c-teal"><div class="card-label">Compras del mes</div><div class="card-value">${L(t.total)}</div><div class="card-delta">${D.filas.length} factura${D.filas.length===1?'':'s'} de proveedores</div></div>
+      <div class="card c-purple"><div class="card-label">ISV pagado en compras</div><div class="card-value">${L(D.credito)}</div><div class="card-delta">Crédito fiscal</div></div>
+      <div class="card c-gold"><div class="card-label">ISV cobrado en ventas</div><div class="card-value">${L(D.ven.neto)}</div><div class="card-delta">Débito fiscal (neto de notas de crédito)</div></div>
+      <div class="card ${D.aPagar>0?'c-red':'c-green'}"><div class="card-label">${D.aPagar>0?'ISV a pagar':'Saldo a favor'}</div><div class="card-value" style="color:${D.aPagar>0?'var(--red)':'var(--green)'}">${L(D.aPagar>0?D.aPagar:D.favorSig)}</div><div class="card-delta">${D.aPagar>0?'Estimado del mes':'Pasa al próximo mes'}</div></div>
+    </div>
+    ${D.sinRtn?`<div class="ret-aviso" style="margin-bottom:14px">${D.sinRtn} factura${D.sinRtn===1?'':'s'} de proveedores sin RTN válido de 14 dígitos. Sin RTN la factura no respalda crédito fiscal: complétalo en Proveedores.</div>`:''}
+    <div class="lv-res">
+      <div class="lv-caja"><h3>Resumen del ISV · ${D.titulo}</h3>
+        <div class="fila"><span>ISV cobrado en ventas (15% y 18%)</span><b>${L(D.ven.debito)}</b></div>
+        ${D.ven.nc?`<div class="fila"><span>(−) ISV de notas de crédito emitidas</span><b>${L(D.ven.nc)}</b></div>`:''}
+        <div class="fila"><span><b>Débito fiscal</b></span><b>${L(D.ven.neto)}</b></div>
+        <div class="fila"><span>(−) ISV pagado en compras (crédito fiscal)</span><b>${L(D.credito)}</b></div>
+        <div class="fila"><span>(−) Saldo a favor del mes anterior</span><b><input type="number" id="lc-favor" class="lc-favor" min="0" step="0.01" value="${D.favorAnt.toFixed(2)}" data-per="${D.pref}" onchange="renderLibroCompras()"></b></div>
+        <div class="fila tot"><span>${D.aPagar>0?'ISV a pagar del mes':'Saldo a favor para el próximo mes'}</span><b style="color:${D.aPagar>0?'var(--red)':'var(--green)'}">${L(D.aPagar>0?D.aPagar:D.favorSig)}</b></div>
+      </div>
+      <div class="lv-caja"><h3>Cómo se arma</h3>
+        <div class="nota">Toma las facturas de proveedores recibidas con orden de compra, según la <b>fecha de la factura</b>, sin importar si se pagaron al contado o al crédito.<br><br>El saldo a favor anterior lo calcula el programa con los meses previos${Math.abs(D.favorAnt-D.favorCalc)>0.004?` (calculado: ${L(D.favorCalc)})`:''}. Si tu última declaración dio otro valor, corrígelo aquí.<br><br>Es un cálculo de apoyo: tu contador confirma los valores y presenta la declaración al SAR.</div>
+        ${D.otras.length?`<div class="nota" style="color:var(--gold)">Hay ${D.otras.length} compra${D.otras.length===1?'':'s'} registrada${D.otras.length===1?'':'s'} en «Compras» simple sin factura del proveedor: no entran al libro.</div>`:''}
+      </div>
+    </div>
+    <div class="table-wrap lv-tabla">
+      <div class="table-header"><span class="table-title">Libro de compras · ${D.titulo}</span><span style="font-size:12px;color:var(--text3);">${D.filas.length} factura${D.filas.length===1?'':'s'}</span></div>
+      <table><thead><tr><th>Fecha</th><th>N° factura y CAI</th><th>Proveedor</th><th>RTN</th><th class="n">Exento</th><th class="n">Gravado 15%</th><th class="n">Gravado 18%</th><th class="n">ISV 15%</th><th class="n">ISV 18%</th><th class="n">Total</th></tr></thead>
+      <tbody>${D.filas.length?D.filas.map(r=>`<tr><td>${fechaCorta(r.fecha)}</td><td style="white-space:nowrap">${E(r.factura)}<div style="font-size:10.5px;color:var(--text3)">CAI ${E(r.cai)}</div><div style="font-size:10.5px;color:var(--text3)">${E(r.oc)} · ${r.pago==='credito'?'crédito':'contado'}</div></td><td>${E(r.proveedor)}</td><td style="white-space:nowrap">${r.sinRtn?'<span class="badge badge-red">Sin RTN</span>':E(r.rtn)}</td><td class="n">${L(r.d.exento)}</td><td class="n">${L(r.d.grav15)}</td><td class="n">${L(r.d.grav18)}</td><td class="n">${L(r.d.isv15)}</td><td class="n">${L(r.d.isv18)}</td><td class="n"><b>${L(r.d.total)}</b></td></tr>`).join('')
+        :`<tr><td colspan="10" style="text-align:center;padding:22px;color:var(--text3);">No hay facturas de proveedores en ${D.titulo}</td></tr>`}</tbody>
+      ${D.filas.length?`<tfoot><tr><td colspan="4">Totales del mes</td><td class="n">${L(t.exento)}</td><td class="n">${L(t.grav15)}</td><td class="n">${L(t.grav18)}</td><td class="n">${L(t.isv15)}</td><td class="n">${L(t.isv18)}</td><td class="n">${L(t.total)}</td></tr></tfoot>`:''}
+      </table>
+    </div>
+    ${D.rets.length?`<div class="table-wrap" style="margin-top:18px">
+      <div class="table-header"><span class="table-title">Retenciones hechas en el mes</span><span style="font-size:12px;color:var(--text3);">Se enteran al SAR aparte del ISV</span></div>
+      <table><thead><tr><th>Tipo</th><th class="n">Tasa</th><th class="n">Líneas</th><th class="n">Base</th><th class="n">Retenido</th></tr></thead>
+      <tbody>${D.rets.map(x=>`<tr><td>${nt(x.nombre)}</td><td class="n">${x.pct}%</td><td class="n">${x.n}</td><td class="n">${L(x.base)}</td><td class="n"><b>${L(x.importe)}</b></td></tr>`).join('')}</tbody></table></div>`:''}`;
+}
+function exportarLibroComprasExcel(){
+  if(typeof XLSX==='undefined'){ toast('La librería de Excel no está disponible','error'); return; }
+  const D=datosLibroCompras(), t=D.tot, emp=data.empresa||{}, r2=r2c;
+  if(!D.filas.length){ toast('No hay facturas de proveedores en '+D.titulo,'error'); return; }
+  const det=D.filas.map(r=>({'Fecha factura':r.fecha,'N° factura':r.factura,'CAI':r.cai,'Proveedor':r.proveedor,'RTN':r.rtn,'Orden':r.oc,'Pago':r.pago==='credito'?'Crédito':'Contado',
+    'Exento':r2(r.d.exento),'Gravado 15%':r2(r.d.grav15),'Gravado 18%':r2(r.d.grav18),'ISV 15%':r2(r.d.isv15),'ISV 18%':r2(r.d.isv18),'Total':r2(r.d.total)}));
+  det.push({'Fecha factura':'','N° factura':'','CAI':'','Proveedor':'TOTALES DEL MES','RTN':'','Orden':'','Pago':'','Exento':t.exento,'Gravado 15%':t.grav15,'Gravado 18%':t.grav18,'ISV 15%':t.isv15,'ISV 18%':t.isv18,'Total':t.total});
+  const res=[['Resumen del ISV',D.titulo],['Empresa',emp.nombre||''],['RTN',emp.rtn||''],[],['Concepto','Monto (L)'],
+    ['ISV cobrado en ventas',D.ven.debito],['(−) ISV de notas de crédito',D.ven.nc],['Débito fiscal',D.ven.neto],
+    ['Compras gravadas 15%',t.grav15],['Compras gravadas 18%',t.grav18],['Compras exentas',t.exento],
+    ['(−) ISV pagado en compras (crédito fiscal)',D.credito],['(−) Saldo a favor del mes anterior',D.favorAnt],
+    [D.aPagar>0?'ISV a pagar del mes':'Saldo a favor para el próximo mes',D.aPagar>0?D.aPagar:D.favorSig],[],['Cálculo de apoyo. El contador confirma los valores antes de declarar.']];
+  const wb=XLSX.utils.book_new();
+  const w1=XLSX.utils.aoa_to_sheet(res); w1['!cols']=[{wch:42},{wch:16}]; XLSX.utils.book_append_sheet(wb,w1,'Resumen ISV');
+  const w2=XLSX.utils.json_to_sheet(det); w2['!cols']=[{wch:12},{wch:21},{wch:38},{wch:32},{wch:16},{wch:11},{wch:9},{wch:12},{wch:13},{wch:13},{wch:11},{wch:11},{wch:13}]; XLSX.utils.book_append_sheet(wb,w2,'Libro de compras');
+  if(D.rets.length){ const w3=XLSX.utils.aoa_to_sheet([['Tipo de retención','Tasa %','Líneas','Base','Retenido']].concat(D.rets.map(x=>[x.nombre,x.pct,x.n,r2(x.base),r2(x.importe)]))); w3['!cols']=[{wch:44},{wch:8},{wch:8},{wch:14},{wch:14}]; XLSX.utils.book_append_sheet(wb,w3,'Retenciones'); }
+  XLSX.writeFile(wb,`Libro-de-compras_${D.anio}-${String(D.mes).padStart(2,'0')}.xlsx`); toast('Libro de compras descargado — '+D.titulo);
+}
+function imprimirLibroCompras(){
+  const D=datosLibroCompras(), t=D.tot, emp=data.empresa||{}, E=escH;
+  const n=v=>Number(v).toLocaleString('en-US',{minimumFractionDigits:2,maximumFractionDigits:2});
+  const filas=D.filas.map(r=>`<tr><td>${fechaCorta(r.fecha)}</td><td>${E(r.factura)}</td><td class="cai">${E(r.cai)}</td><td>${E(r.proveedor)}</td><td>${r.sinRtn?'SIN RTN':E(r.rtn)}</td><td>${n(r.d.exento)}</td><td>${n(r.d.grav15)}</td><td>${n(r.d.grav18)}</td><td>${n(r.d.isv15)}</td><td>${n(r.d.isv18)}</td><td>${n(r.d.total)}</td></tr>`).join('')||'<tr><td colspan="11" style="text-align:center;padding:14px">Sin facturas de proveedores en el mes</td></tr>';
+  const html=`<!DOCTYPE html><html lang="es"><head><meta charset="utf-8"><title>Libro de compras ${E(D.titulo)}</title>
+  <style>*{box-sizing:border-box}body{font-family:Arial,Helvetica,sans-serif;color:#111;font-size:9.5px;margin:0}
+  .cab{display:flex;justify-content:space-between;align-items:flex-end;border-bottom:2px solid #111;padding-bottom:6px;margin-bottom:10px}.cab h1{font-size:15px;margin:0 0 3px}.cab div{line-height:1.45}.der{text-align:right}
+  table{width:100%;border-collapse:collapse}th{background:#eee;border:1px solid #999;padding:4px 5px;font-size:8.5px;text-transform:uppercase;text-align:left}
+  td{border:1px solid #ccc;padding:3px 5px;white-space:nowrap}td:nth-child(n+6),th:nth-child(n+6){text-align:right}td:nth-child(4){white-space:normal}td.cai{font-size:8px;white-space:normal;word-break:break-all;max-width:120px}
+  tfoot td{font-weight:bold;background:#f3f3f3;border-top:2px solid #111;text-align:right}tfoot td:first-child{text-align:left}
+  .res{display:flex;gap:16px;margin-top:12px;align-items:flex-start}.res table{width:auto;min-width:320px}.res td{text-align:right}.res td:first-child{text-align:left}.res tr.t td{font-weight:bold;border-top:2px solid #111}
+  .pie{margin-top:14px;font-size:8.5px;color:#555}@page{size:letter landscape;margin:10mm}</style></head><body>
+  <div class="cab"><div><h1>Libro de compras — ${E(D.titulo)}</h1><b>${E(emp.nombre||'')}</b><br>RTN: ${E(emp.rtn||'—')}${emp.direccion?'<br>'+E(emp.direccion):''}</div>
+  <div class="der">Facturas de proveedores: <b>${D.filas.length}</b><br>Ordenadas por fecha de factura<br>Valores en Lempiras</div></div>
+  <table><thead><tr><th>Fecha</th><th>N° factura</th><th>CAI</th><th>Proveedor</th><th>RTN</th><th>Exento</th><th>Gravado 15%</th><th>Gravado 18%</th><th>ISV 15%</th><th>ISV 18%</th><th>Total</th></tr></thead>
+  <tbody>${filas}</tbody>${D.filas.length?`<tfoot><tr><td colspan="5">TOTALES DEL MES</td><td>${n(t.exento)}</td><td>${n(t.grav15)}</td><td>${n(t.grav18)}</td><td>${n(t.isv15)}</td><td>${n(t.isv18)}</td><td>${n(t.total)}</td></tr></tfoot>`:''}</table>
+  <div class="res"><table><thead><tr><th colspan="2">Resumen del ISV del mes</th></tr></thead><tbody>
+  <tr><td>ISV cobrado en ventas</td><td>${n(D.ven.debito)}</td></tr>${D.ven.nc?`<tr><td>(−) ISV de notas de crédito</td><td>${n(D.ven.nc)}</td></tr>`:''}
+  <tr><td><b>Débito fiscal</b></td><td><b>${n(D.ven.neto)}</b></td></tr><tr><td>(−) ISV pagado en compras</td><td>${n(D.credito)}</td></tr><tr><td>(−) Saldo a favor del mes anterior</td><td>${n(D.favorAnt)}</td></tr>
+  <tr class="t"><td>${D.aPagar>0?'ISV a pagar del mes':'Saldo a favor para el próximo mes'}</td><td>${n(D.aPagar>0?D.aPagar:D.favorSig)}</td></tr></tbody></table>
+  ${D.rets.length?`<table><thead><tr><th colspan="2">Retenciones hechas en el mes</th></tr></thead><tbody>${D.rets.map(x=>`<tr><td>${E(x.nombre)}</td><td>${n(x.importe)}</td></tr>`).join('')}</tbody></table>`:''}</div>
+  <div class="pie">Generado el ${new Date().toLocaleString('es-HN')} con SarFact-VM · Molina Soluciones Digitales. Cálculo de apoyo: revise los valores con su contador antes de presentar la declaración.</div>
   </body></html>`;
   imprimirDocumento(html,'carta');
 }

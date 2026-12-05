@@ -1,4 +1,4 @@
 {
-  "version": "7.20.0",
-  "novedades": "Nuevo: cuentas por pagar a proveedores, pagos y abonos con comprobante, estado de cuenta del proveedor y reporte de retenciones."
+  "version": "7.21.0",
+  "novedades": "Nuevo: libro de compras y resumen mensual del ISV (débito, crédito fiscal y saldo a favor) en Reportes."
 }
