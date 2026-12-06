@@ -998,7 +998,17 @@
   .lb-tabla td.n,.lb-tabla th.n{text-align:right;white-space:nowrap;font-variant-numeric:tabular-nums;} .lb-tabla tfoot td{font-weight:800;border-top:2px solid var(--border);background:var(--surface2);padding:12px 16px;font-size:13px;}
   .lb-tabla tr.lb-g td{font-weight:700;color:var(--text);} #sec-contabilidad .lb-tabla tr.lb-n1 td{background:var(--surface2);text-transform:uppercase;letter-spacing:.3px;} .lb-tabla tr.lb-det:hover td{background:var(--surface2);}
   .lb-tabla td.neg,.lb-mres b.neg{color:var(--red);} .lb-diario tr.lb-ph td{background:var(--surface2);font-weight:600;color:var(--text);border-top:2px solid var(--border);} .lb-diario tr.cr .pd-cn{padding-left:16px;}
-  .lb-codm,.lb-sm{display:none;} .lb-nota{font-size:11.5px;color:var(--text3);margin:8px 2px 14px;} .lb-mbar select{flex:1;max-width:460px;} .lb-cinfo{font-size:12px;color:var(--text3);}
+  .lb-codm,.lb-sm{display:none;}
+  .ef-doc{padding:22px 26px;} .ef-cab{text-align:center;margin-bottom:16px;} .ef-cab b{font-size:13px;color:var(--text2);} .ef-cab h3{font-size:19px;margin:4px 0;color:var(--text);} .ef-cab span{font-size:12px;color:var(--text3);}
+  .ef-t{width:100%;border-collapse:collapse;max-width:860px;margin:0 auto;} .ef-t td,.ef-t th{padding:6px 10px;font-size:13px;color:var(--text2);} .ef-t th{font-size:10.5px;text-transform:uppercase;letter-spacing:.5px;color:var(--text3);font-weight:600;}
+  .ef-t td.n,.ef-t th.n{text-align:right;white-space:nowrap;font-variant-numeric:tabular-nums;width:150px;} .ef-t .ef-pc{width:90px;color:var(--text3);font-size:12px;}
+  .ef-sec td{padding-top:16px;font-weight:800;text-transform:uppercase;letter-spacing:.6px;color:var(--accent2);font-size:12px;border-bottom:1px solid var(--border);}
+  .ef-t tr.g td{color:var(--text);font-weight:600;} .ef-t tr.ef-n2.g td{font-weight:700;} .ef-tot td{font-weight:700;color:var(--text);border-top:1px solid var(--border);}
+  .ef-res td{font-weight:800;color:var(--text);background:var(--surface2);border-top:2px solid var(--border);padding-top:10px;padding-bottom:10px;font-size:14px;} .ef-res.neg td.n{color:var(--red);} .ef-res.fin td{border-bottom:3px double var(--border);font-size:15px;}
+  .ef-2{display:grid;grid-template-columns:1fr 1fr;gap:26px;align-items:start;} .ef-2 .ef-t td.n{width:130px;}
+  .ef-check{margin-top:16px;text-align:center;font-weight:700;font-size:13px;padding:10px;border-radius:9px;} .ef-check.ok{background:rgba(16,185,129,.12);color:var(--green);} .ef-check.no{background:rgba(239,68,68,.12);color:var(--red);}
+  @media(max-width:1100px){ .ef-2{grid-template-columns:1fr;} }
+  @media(max-width:760px){ .ef-doc{padding:14px 10px;} .ef-t td,.ef-t th{padding:6px 4px;font-size:12px;} .ef-t td.n,.ef-t th.n{width:1%;} .ef-t{table-layout:auto;} .ef-t .ef-pc{display:none;} .ef-t{--efi:10px;} .ef-res td{font-size:13px;} } .lb-nota{font-size:11.5px;color:var(--text3);margin:8px 2px 14px;} .lb-mbar select{flex:1;max-width:460px;} .lb-cinfo{font-size:12px;color:var(--text3);}
   .lb-mhead{display:flex;justify-content:space-between;align-items:center;gap:16px;flex-wrap:wrap;} .lb-mhead h3{font-size:16px;margin:4px 0 6px;}
   .lb-mres{display:grid;grid-template-columns:repeat(4,auto);gap:8px;} .lb-mres div{background:var(--surface2);border-radius:9px;padding:8px 12px;text-align:right;} .lb-mres span{display:block;font-size:10.5px;color:var(--text3);text-transform:uppercase;letter-spacing:.4px;} .lb-mres b{font-size:14px;font-variant-numeric:tabular-nums;}
   @media(max-width:760px){ #sec-contabilidad .lb-dk{display:none;} #sec-contabilidad .lb-sm{display:table-cell;} .lb-codm{display:block;font:600 10.5px 'JetBrains Mono',Consolas,monospace;color:var(--text3);margin-bottom:1px;} .lb-tabla{--lbi:5px;} .lb-tabla .pd-conc{font-size:12px;} .lb-mres{grid-template-columns:1fr 1fr;width:100%;} .lb-seg{width:100%;} .lb-seg button{flex:1;padding:7px 6px;} .lb-mbar select{max-width:none;min-width:0;} }
@@ -1418,6 +1428,7 @@ html[data-theme=light] .marca-molina .logo-m.claro{display:block}
       <div class="tab" data-t="par" onclick="ccTab('par',this)">Partidas</div>
       <div class="tab" data-t="pend" onclick="ccTab('pend',this)">Por contabilizar <span class="pd-badge" id="pd-badge"></span></div>
       <div class="tab" data-t="lib" onclick="ccTab('lib',this)">Libros</div>
+      <div class="tab" data-t="ef" onclick="ccTab('ef',this)">Estados financieros</div>
       <div class="tab" data-t="cat" onclick="ccTab('cat',this)">Catálogo de cuentas</div>
       <div class="tab" data-t="enl" onclick="ccTab('enl',this)">Enlaces contables</div>
       <div class="tab" data-t="conf" onclick="ccTab('conf',this)">Configuración</div>
@@ -5889,6 +5900,7 @@ function renderContabilidad(){
   const prop=cat.some(c=>c.movimiento)?(window.__pdProp=pdPropuestas(pdEstado().agrupar)):(window.__pdProp=[]);
   const bd=document.getElementById('pd-badge'); if(bd){ bd.textContent=prop.length?String(prop.length):''; bd.style.display=prop.length?'':'none'; }
   if(tab==='lib'){ document.getElementById('cc-cards').innerHTML=lbCards(); body.innerHTML=lbVista(); return; }
+  if(tab==='ef'){ document.getElementById('cc-cards').innerHTML=efCards(); body.innerHTML=efVista(); return; }
   if(tab==='par'||tab==='pend'){ document.getElementById('cc-cards').innerHTML=pdCards(prop); body.innerHTML=tab==='par'?pdVistaLista():pdVistaPendientes(prop); return; }
   const det=cat.filter(c=>c.movimiento), inac=cat.filter(c=>c.activa===false), niveles=cat.reduce((m,c)=>Math.max(m,Number(c.nivel)||c.codigo.split('.').length),0);
   const porTipo=Object.keys(CC_TIPOS).map(t=>cat.filter(c=>c.tipo===t).length);
@@ -6805,6 +6817,133 @@ function lbExcel(){
   const dia=[['Fecha','Partida','Concepto','Código','Cuenta','Detalle','Debe','Haber']]; lbPartidasPeriodo().forEach(p=>(p.lineas||[]).forEach(x=>dia.push([p.fecha,p.numero,p.concepto,x.cuenta,x.nombre,x.detalle||'',Number(x.debe)||0,Number(x.haber)||0])));
   add('Diario',dia,[11,11,46,14,34,24,13,13]);
   XLSX.writeFile(wb,'Libros_'+(st.desde||'inicio')+'_al_'+(st.hasta||hoyISO())+'.xlsx');
+}
+
+/* =====================================================================
+   CONTABILIDAD · estados financieros: estado de resultados y balance general
+   Se calculan de las partidas vigentes con la estructura del catálogo.
+   Sin partida de cierre, los resultados acumulados se muestran en el patrimonio.
+   ===================================================================== */
+const EF_VISTAS={resultados:'Estado de resultados',balance:'Balance general'};
+const efFmt=v=>Math.abs(v)<0.005?'—':(v<0?'(':'')+pdN(Math.abs(v))+(v<0?')':'');
+function efSaldos(desde,hasta){ const m=new Map(); lbVigentes().forEach(p=>{ if((desde&&p.fecha<desde)||(hasta&&p.fecha>hasta)) return;
+  (p.lineas||[]).forEach(x=>m.set(x.cuenta,(m.get(x.cuenta)||0)+(Number(x.debe)||0)-(Number(x.haber)||0))); }); return m; }
+function efTipo(cod){ const c=ccPorCodigo(cod); return c?c.tipo:(ccPorCodigo(String(cod).split('.')[0])||{}).tipo; }
+/** Cuentas de los tipos pedidos con su valor (signo 1: saldo deudor positivo; -1: acreedor positivo) y los grupos sumados. */
+function efFilas(tipos,sal,signo,det,excl){
+  const val=new Map(), fuera=[]; let total=0;
+  sal.forEach((v,cod)=>{ if(!tipos.includes(efTipo(cod))||(excl&&excl(cod))) return; const x=r2c(v*signo); if(Math.abs(x)<0.005) return; total+=x;
+    const p=cod.split('.'); for(let i=1;i<=p.length;i++){ const k=p.slice(0,i).join('.'); val.set(k,(val.get(k)||0)+x); }
+    if(!ccPorCodigo(cod)) fuera.push({codigo:cod,nombre:'Cuenta '+cod+' (ya no está en el catálogo)',nivel:Math.max(2,p.length),valor:x,grupo:false}); });
+  const rows=catalogo().filter(c=>val.has(c.codigo)&&Math.abs(val.get(c.codigo))>=0.005).map(c=>({codigo:c.codigo,nombre:c.nombre,nivel:c.codigo.split('.').length,valor:r2c(val.get(c.codigo)),grupo:!c.movimiento}))
+    .filter(r=>r.nivel>1&&(det||r.nivel<=3));
+  return {rows:rows.concat(fuera),total:r2c(total)};
+}
+function efISR(){ const g=catalogo().filter(c=>c.tipo==='gasto'&&!c.movimiento&&/impuesto sobre la renta/i.test(c.nombre)).map(c=>c.codigo); return cod=>g.some(x=>cod===x||cod.startsWith(x+'.')); }
+function efResultados(){
+  const st=lbEstado(), sal=efSaldos(st.desde,st.hasta), det=!!st.efDet, isr=efISR();
+  const I=efFilas(['ingreso'],sal,-1,det), C=efFilas(['costo'],sal,1,det), G=efFilas(['gasto'],sal,1,det,isr), R=efFilas(['gasto'],sal,1,det,c=>!isr(c));
+  const UB=r2c(I.total-C.total), UAI=r2c(UB-G.total), UN=r2c(UAI-R.total);
+  return {I,C,G,R,UB,UAI,UN};
+}
+function efBalance(){
+  const st=lbEstado(), hasta=st.hasta||hoyISO(), sal=efSaldos('',hasta), det=!!st.efDet, ini=hasta.slice(0,4)+'-01-01';
+  const A=efFilas(['activo'],sal,1,det), P=efFilas(['pasivo'],sal,-1,det), K=efFilas(['patrimonio'],sal,-1,det);
+  const resTot=r2c(-[...sal].filter(([c])=>['ingreso','costo','gasto'].includes(efTipo(c))).reduce((s,[,v])=>s+v,0));
+  const salA=efSaldos(ini,hasta), resEj=r2c(-[...salA].filter(([c])=>['ingreso','costo','gasto'].includes(efTipo(c))).reduce((s,[,v])=>s+v,0));
+  const resAnt=r2c(resTot-resEj), totK=r2c(K.total+resTot), totPK=r2c(P.total+totK);
+  return {A,P,K,resEj,resAnt,totK,totPK,dif:r2c(A.total-totPK),hasta};
+}
+
+/* ---- Vista ---- */
+function efCards(){
+  const r=efResultados(), b=efBalance(), pct=(v,t)=>t?Math.round(v/t*1000)/10+'%':'—';
+  return `<div class="card c-blue"><div class="card-label">Ingresos del período</div><div class="card-value" style="font-size:21px">L ${pdN(r.I.total)}</div><div class="card-delta">${escH(lbRango())}</div></div>
+    <div class="card c-teal"><div class="card-label">Utilidad bruta</div><div class="card-value" style="font-size:21px">${efFmt(r.UB)}</div><div class="card-delta">Margen bruto ${pct(r.UB,r.I.total)}</div></div>
+    <div class="card ${r.UN<0?'c-red':'c-green'}"><div class="card-label">${r.UN<0?'Pérdida':'Utilidad'} del período</div><div class="card-value" style="font-size:21px">${efFmt(r.UN)}</div><div class="card-delta">Margen neto ${pct(r.UN,r.I.total)}</div></div>
+    <div class="card ${Math.abs(b.dif)<0.01?'c-purple':'c-red'}"><div class="card-label">Activo = Pasivo + Patrimonio</div><div class="card-value" style="font-size:21px">${Math.abs(b.dif)<0.01?'✓ L '+pdN(b.A.total):'Diferencia '+pdN(b.dif)}</div><div class="card-delta">Al ${fechaCorta(b.hasta)}</div></div>`;
+}
+function efBarra(){
+  const st=lbEstado(), v=st.ef||'resultados';
+  return `<div class="bk-box lb-top"><div class="lb-seg">${Object.keys(EF_VISTAS).map(k=>`<button class="${v===k?'on':''}" onclick="lbEstado().ef='${k}';renderContabilidad()">${EF_VISTAS[k]}</button>`).join('')}</div>
+    <div class="pd-f">${v==='resultados'?`<div class="form-group"><label>Desde</label><input type="date" value="${escAttr(st.desde)}" onchange="lbEstado().desde=this.value;renderContabilidad()"></div>`:''}
+      <div class="form-group"><label>${v==='resultados'?'Hasta':'Al'}</label><input type="date" value="${escAttr(st.hasta)}" onchange="lbEstado().hasta=this.value;renderContabilidad()"></div>
+      <div class="lb-rap">${[['Este mes',0],['Mes anterior',1],['Este año',2]].map(([t,i])=>`<button class="btn btn-ghost btn-xs" onclick="lbPeriodo(${i})">${t}</button>`).join('')}</div>
+      <label class="etq-chk pd-agr"><input type="checkbox" ${st.efDet?'checked':''} onchange="lbEstado().efDet=this.checked;renderContabilidad()"> Detallado (todas las cuentas)</label>
+      <span class="sp"></span><div style="display:flex;gap:8px"><button class="btn btn-ghost btn-sm" onclick="efExcel()">Excel</button><button class="btn btn-ghost btn-sm" onclick="efImprimir()">Imprimir</button></div></div></div>`;
+}
+function efVista(){
+  if(!(data.partidas||[]).some(p=>p.estado!=='anulada')) return efBarra()+`<div class="bk-box" style="text-align:center;padding:30px 20px"><div style="font-size:30px">📊</div><h3 style="font-size:16px;margin:8px 0 6px">Los estados se arman con las partidas</h3>
+    <p style="margin:0 auto 14px;max-width:480px">Contabiliza lo pendiente y registra la partida de apertura con los saldos iniciales.</p><button class="btn btn-primary" onclick="ccTab('pend')">Ver lo pendiente</button></div>`;
+  return efBarra()+((lbEstado().ef||'resultados')==='balance'?efVistaBalance():efVistaResultados());
+}
+function efSeccion(titulo,F,base,totTxt){
+  const pc=v=>base?`<td class="n ef-pc">${Math.round(v/base*1000)/10}%</td>`:'';
+  return `<tr class="ef-sec"><td colspan="${base?3:2}">${titulo}</td></tr>`+
+    (F.rows.length?F.rows.map(r=>`<tr class="ef-n${Math.min(r.nivel,4)}${r.grupo?' g':''}"><td><span style="padding-left:calc(${r.nivel-2} * var(--efi,16px))">${escH(r.nombre)}</span></td><td class="n">${efFmt(r.valor)}</td>${pc(r.valor)}</tr>`).join('')
+      :`<tr><td style="color:var(--text3)">Sin movimiento</td><td class="n">—</td>${base?'<td></td>':''}</tr>`)+
+    `<tr class="ef-tot"><td>${totTxt}</td><td class="n">${efFmt(F.total)}</td>${pc(F.total)}</tr>`;
+}
+const efRes=(t,v,base,cls)=>`<tr class="ef-res ${cls||''}${v<0?' neg':''}"><td>${t}</td><td class="n">${efFmt(v)}</td>${base?`<td class="n ef-pc">${Math.round(v/base*1000)/10}%</td>`:''}</tr>`;
+function efVistaResultados(){
+  const r=efResultados(), b=r.I.total||0;
+  return `<div class="bk-box ef-doc"><div class="ef-cab"><b>${escH((data.empresa||{}).nombre||'')}</b><h3>Estado de resultados</h3><span>${escH(lbRango())} · cifras en lempiras</span></div>
+    <table class="ef-t"><thead><tr><th></th><th class="n">Lempiras</th>${b?'<th class="n ef-pc">% ingresos</th>':''}</tr></thead><tbody>
+    ${efSeccion('Ingresos',r.I,b,'Total ingresos')}${efSeccion('Costos',r.C,b,'Total costos')}${efRes('Utilidad bruta',r.UB,b)}
+    ${efSeccion('Gastos',r.G,b,'Total gastos')}${r.R.rows.length?efRes('Utilidad antes del impuesto sobre la renta',r.UAI,b)+efSeccion('Impuesto sobre la renta',r.R,b,'Total impuesto'):''}
+    ${efRes(r.UN<0?'Pérdida neta del período':'Utilidad neta del período',r.UN,b,'fin')}</tbody></table></div>
+    <p class="lb-nota">Las cuentas de devoluciones y descuentos restan dentro de los ingresos. Si tu catálogo tiene un grupo de gastos llamado «Impuesto sobre la renta», se muestra aparte.</p>`;
+}
+function efVistaBalance(){
+  const B=efBalance(), ok=Math.abs(B.dif)<0.01;
+  const patr={rows:B.K.rows.slice(),total:B.totK};
+  if(Math.abs(B.resAnt)>=0.005) patr.rows.push({nombre:'Resultados de ejercicios anteriores (sin cerrar)',nivel:2,valor:B.resAnt,grupo:false});
+  patr.rows.push({nombre:(B.resEj<0?'Pérdida':'Utilidad')+' del ejercicio '+B.hasta.slice(0,4),nivel:2,valor:B.resEj,grupo:false});
+  return `<div class="bk-box ef-doc"><div class="ef-cab"><b>${escH((data.empresa||{}).nombre||'')}</b><h3>Balance general</h3><span>Al ${fechaCorta(B.hasta)} · cifras en lempiras</span></div>
+    <div class="ef-2"><table class="ef-t"><tbody>${efSeccion('Activo',B.A,0,'Total activo')}</tbody></table>
+      <table class="ef-t"><tbody>${efSeccion('Pasivo',B.P,0,'Total pasivo')}${efSeccion('Patrimonio',patr,0,'Total patrimonio')}${efRes('Total pasivo + patrimonio',B.totPK,0,'fin')}</tbody></table></div>
+    <div class="ef-check ${ok?'ok':'no'}">${ok?'✓ El activo es igual al pasivo más el patrimonio: L '+pdN(B.A.total):'Diferencia de L '+pdN(B.dif)+': revisa que todas las partidas estén en cuentas del catálogo.'}</div></div>
+    <p class="lb-nota">Mientras no se registre la partida de cierre, la utilidad o pérdida del año y la de años anteriores se calculan de las cuentas de ingresos, costos y gastos.</p>`;
+}
+
+/* ---- Impresión y Excel ---- */
+function efDocImp(titulo,sub,cuerpo){
+  const emp=data.empresa||{}, e=escH;
+  return `<!DOCTYPE html><html lang="es"><head><meta charset="utf-8"><title>${e(titulo)}</title><style>@page{size:letter;margin:14mm 16mm}body{margin:0;font:10.5px/1.45 Arial,Helvetica,sans-serif;color:#1a1f2e}
+    .c{text-align:center;margin-bottom:14px}.c img{max-height:50px;margin-bottom:4px}.c h1{font-size:15px;margin:0;color:#1F3864}.c div{font-size:10px;color:#555}.c h2{font-size:13px;margin:8px 0 2px;letter-spacing:.5px}
+    table{width:100%;border-collapse:collapse}td{padding:3px 6px}.n{text-align:right;white-space:nowrap;width:110px}.sec td{font-weight:bold;text-transform:uppercase;padding-top:10px;color:#1F3864;border-bottom:1px solid #1F3864}
+    .g td{font-weight:bold}.tot td{font-weight:bold;border-top:1px solid #999}.res td{font-weight:bold;background:#eef2f8;border-top:1.5px solid #1F3864;border-bottom:1.5px solid #1F3864}.fin td{border-bottom:3px double #1F3864}
+    .dos{display:grid;grid-template-columns:1fr 1fr;gap:18px}.ok{margin-top:10px;text-align:center;font-size:9.5px;color:#555}.fir{display:flex;gap:28px;margin-top:56px}.fir div{flex:1;border-top:1px solid #444;padding-top:5px;text-align:center;font-size:9.5px}
+    .pc{color:#666;width:60px}</style></head><body><div class="c">${emp.logo?`<img src="${emp.logo}" alt="">`:''}<h1>${e(emp.nombre||'')}</h1><div>RTN ${e(emp.rtn||'—')}</div><h2>${e(titulo.toUpperCase())}</h2><div>${e(sub)} · Cifras expresadas en lempiras</div></div>
+    ${cuerpo}<div class="fir"><div>Elaborado por</div><div>Contador</div><div>Gerente o propietario</div></div></body></html>`;
+}
+function efFilasImp(titulo,F,base,tot){
+  const pc=v=>base?`<td class="n pc">${Math.round(v/base*1000)/10}%</td>`:'';
+  return `<tr class="sec"><td colspan="${base?3:2}">${escH(titulo)}</td></tr>`+F.rows.map(r=>`<tr${r.grupo?' class="g"':''}><td style="padding-left:${6+(r.nivel-2)*14}px">${escH(r.nombre)}</td><td class="n">${efFmt(r.valor)}</td>${pc(r.valor)}</tr>`).join('')+`<tr class="tot"><td>${escH(tot)}</td><td class="n">${efFmt(F.total)}</td>${pc(F.total)}</tr>`;
+}
+const efResImp=(t,v,base,fin)=>`<tr class="res${fin?' fin':''}"><td>${escH(t)}</td><td class="n">${efFmt(v)}</td>${base?`<td class="n pc">${Math.round(v/base*1000)/10}%</td>`:''}</tr>`;
+function efImprimir(){
+  if((lbEstado().ef||'resultados')==='balance'){ const B=efBalance(), patr={rows:B.K.rows.slice(),total:B.totK};
+    if(Math.abs(B.resAnt)>=0.005) patr.rows.push({nombre:'Resultados de ejercicios anteriores (sin cerrar)',nivel:2,valor:B.resAnt});
+    patr.rows.push({nombre:(B.resEj<0?'Pérdida':'Utilidad')+' del ejercicio '+B.hasta.slice(0,4),nivel:2,valor:B.resEj});
+    imprimirDocumento(efDocImp('Balance general','Al '+fechaCorta(B.hasta),`<div class="dos"><table>${efFilasImp('Activo',B.A,0,'Total activo')}</table><table>${efFilasImp('Pasivo',B.P,0,'Total pasivo')}${efFilasImp('Patrimonio',patr,0,'Total patrimonio')}${efResImp('Total pasivo + patrimonio',B.totPK,0,1)}</table></div>
+      <div class="ok">${Math.abs(B.dif)<0.01?'Activo igual a pasivo más patrimonio':'Diferencia de L '+pdN(B.dif)}</div>`),'carta'); return; }
+  const r=efResultados(), b=r.I.total||0;
+  imprimirDocumento(efDocImp('Estado de resultados',lbRango(),`<table>${b?'<tr><td></td><td class="n" style="font-size:9px;color:#666">Lempiras</td><td class="n pc" style="font-size:9px">% ingresos</td></tr>':''}${efFilasImp('Ingresos',r.I,b,'Total ingresos')}${efFilasImp('Costos',r.C,b,'Total costos')}${efResImp('Utilidad bruta',r.UB,b)}
+    ${efFilasImp('Gastos',r.G,b,'Total gastos')}${r.R.rows.length?efResImp('Utilidad antes del impuesto sobre la renta',r.UAI,b)+efFilasImp('Impuesto sobre la renta',r.R,b,'Total impuesto'):''}${efResImp(r.UN<0?'Pérdida neta del período':'Utilidad neta del período',r.UN,b,1)}</table>`),'carta');
+}
+function efExcel(){
+  if(typeof XLSX==='undefined'){ toast('No se pudo cargar Excel','error'); return; }
+  const wb=XLSX.utils.book_new(), r=efResultados(), B=efBalance(), sec=(a,t,F,tot)=>{ a.push([t.toUpperCase()]); F.rows.forEach(x=>a.push(['  '.repeat(Math.max(0,x.nivel-2))+x.nombre,x.valor])); a.push([tot,F.total]); };
+  const er=[[(data.empresa||{}).nombre||''],['Estado de resultados · '+lbRango()],[]];
+  sec(er,'Ingresos',r.I,'Total ingresos'); sec(er,'Costos',r.C,'Total costos'); er.push(['UTILIDAD BRUTA',r.UB]); sec(er,'Gastos',r.G,'Total gastos');
+  if(r.R.rows.length){ er.push(['UTILIDAD ANTES DEL ISR',r.UAI]); sec(er,'Impuesto sobre la renta',r.R,'Total impuesto'); } er.push([r.UN<0?'PÉRDIDA NETA':'UTILIDAD NETA',r.UN]);
+  const bg=[[(data.empresa||{}).nombre||''],['Balance general al '+fechaCorta(B.hasta)],[]];
+  sec(bg,'Activo',B.A,'Total activo'); sec(bg,'Pasivo',B.P,'Total pasivo'); sec(bg,'Patrimonio',B.K,'Capital y reservas');
+  if(Math.abs(B.resAnt)>=0.005) bg.push(['Resultados de ejercicios anteriores (sin cerrar)',B.resAnt]);
+  bg.push(['Resultado del ejercicio '+B.hasta.slice(0,4),B.resEj],['Total patrimonio',B.totK],['TOTAL PASIVO + PATRIMONIO',B.totPK]);
+  [['Resultados',er],['Balance',bg]].forEach(([n,a])=>{ const ws=XLSX.utils.aoa_to_sheet(a); ws['!cols']=[{wch:52},{wch:16}]; XLSX.utils.book_append_sheet(wb,ws,n); });
+  XLSX.writeFile(wb,'Estados_financieros_'+(lbEstado().hasta||hoyISO())+'.xlsx');
 }
 
 /* ---- Estado de cuenta del proveedor ---- */
