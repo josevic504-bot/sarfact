@@ -17,7 +17,7 @@
 
   var CFG = window.SF_CONFIG || {};
   var SF = window.SF = {
-    version: '7.30.0',
+    version: '7.30.1',
     token: null,
     sesion: null,
     permisos: [],
@@ -1681,6 +1681,8 @@
     if (t) t.textContent = texto || (estado === 'ok' ? 'En línea' :
                                      estado === 'sync' ? 'Sincronizando…' : 'Sin conexión');
   };
+
+  SF.cambiarClave = function () { modalCambiarClave(); };
 
   function modalCambiarClave() {
     SFD.formulario({

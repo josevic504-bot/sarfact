@@ -1,4 +1,4 @@
 {
-  "version": "7.30.0",
-  "novedades": "Nuevo: prueba gratis de 15 días en autoservicio desde la pantalla de entrada, con aviso de días restantes y botón para activar la licencia."
+  "version": "7.30.1",
+  "novedades": "Arreglos: Bancos › Configuración ya abre en empresas sin cuentas; la pestaña Seguridad explica cómo funcionan las contraseñas y los permisos por rol, y ya no se pide un PIN que el usuario no tiene."
 }

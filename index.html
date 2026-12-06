@@ -1946,63 +1946,28 @@ html[data-theme=light] .marca-molina .logo-m.claro{display:block}
       <div id="tab-admin-seguridad" class="tab-panel">
         <div class="admin-two-col">
 
-          <!-- CAMBIAR CONTRASEÑA ADMIN -->
+          <!-- CONTRASEÑA DE CADA USUARIO -->
           <div class="card c-teal" style="padding:24px;">
-            <div style="font-family:Inter;font-size:15px;font-weight:800;margin-bottom:6px;color:var(--text);">🔐 Contraseña de Administrador</div>
-            <p style="font-size:12px;color:var(--text2);margin-bottom:18px;line-height:1.6;">Protege el acceso al panel de administración (empresa, configuración y seguridad).</p>
-            <div class="form-group" style="margin-bottom:12px;">
-              <label>Contraseña actual</label>
-              <div style="position:relative;">
-                <input type="password" id="adm-pass-actual" placeholder="••••••••" style="padding-right:40px;">
-                <span onclick="togglePassVis('adm-pass-actual',this)" style="position:absolute;right:11px;top:50%;transform:translateY(-50%);cursor:pointer;font-size:14px;color:var(--text3);">👁</span>
-              </div>
-            </div>
-            <div class="form-group" style="margin-bottom:12px;">
-              <label>Nueva contraseña</label>
-              <div style="position:relative;">
-                <input type="password" id="adm-pass-nueva" placeholder="Mín. 4 caracteres" style="padding-right:40px;">
-                <span onclick="togglePassVis('adm-pass-nueva',this)" style="position:absolute;right:11px;top:50%;transform:translateY(-50%);cursor:pointer;font-size:14px;color:var(--text3);">👁</span>
-              </div>
-            </div>
-            <div class="form-group" style="margin-bottom:18px;">
-              <label>Confirmar nueva contraseña</label>
-              <div style="position:relative;">
-                <input type="password" id="adm-pass-confirmar" placeholder="Repite la contraseña" style="padding-right:40px;">
-                <span onclick="togglePassVis('adm-pass-confirmar',this)" style="position:absolute;right:11px;top:50%;transform:translateY(-50%);cursor:pointer;font-size:14px;color:var(--text3);">👁</span>
-              </div>
-            </div>
-            <button class="btn btn-primary" onclick="cambiarPasswordAdmin()" style="width:100%;">Cambiar Contraseña</button>
+            <div style="font-family:Inter;font-size:15px;font-weight:800;margin-bottom:6px;color:var(--text);">🔐 Tu contraseña</div>
+            <p style="font-size:12.5px;color:var(--text2);margin-bottom:18px;line-height:1.7;">Cada persona entra con su propio usuario y contraseña. La contraseña se guarda cifrada en el servidor y nadie más puede verla, ni siquiera el administrador.</p>
+            <button class="btn btn-primary" onclick="SF.cambiarClave&&SF.cambiarClave()" style="width:100%;">Cambiar mi contraseña</button>
           </div>
 
-          <!-- CAMBIAR PIN DE SEGURIDAD -->
+          <!-- PERMISOS POR ROL -->
           <div class="card c-gold" style="padding:24px;">
-            <div style="font-family:Inter;font-size:15px;font-weight:800;margin-bottom:6px;color:var(--text);">🔢 PIN de Seguridad</div>
-            <p style="font-size:12px;color:var(--text2);margin-bottom:18px;line-height:1.6;">Se usa para eliminar facturas, borrar datos y acciones irreversibles en el sistema.</p>
-            <div style="background:rgba(245,158,11,0.07);border:1px solid rgba(245,158,11,0.2);border-radius:var(--radius-sm);padding:10px 14px;margin-bottom:16px;font-size:12px;color:var(--yellow);display:flex;align-items:center;justify-content:space-between;">
-              <span>PIN actual: <span id="pin-actual-display" style="font-family:Inter;font-weight:700;letter-spacing:4px;">••••</span></span>
-              <span onclick="togglePinDisplay()" style="cursor:pointer;font-size:14px;color:var(--text3);padding:2px 6px;" title="Mostrar PIN">👁</span>
-            </div>
-            <div class="form-group" style="margin-bottom:12px;">
-              <label>Nuevo PIN (4 dígitos)</label>
-              <input type="password" id="pin-nuevo" placeholder="####" maxlength="4" pattern="[0-9]{4}"
-                oninput="this.value=this.value.replace(/\D/g,'')" style="font-family:Inter;font-size:20px;letter-spacing:8px;text-align:center;">
-            </div>
-            <div class="form-group" style="margin-bottom:18px;">
-              <label>Confirmar PIN</label>
-              <input type="password" id="pin-confirmar" placeholder="####" maxlength="4" pattern="[0-9]{4}"
-                oninput="this.value=this.value.replace(/\D/g,'')" style="font-family:Inter;font-size:20px;letter-spacing:8px;text-align:center;">
-            </div>
-            <button class="btn btn-gold" onclick="cambiarPIN()" style="width:100%;">Cambiar PIN</button>
+            <div style="font-family:Inter;font-size:15px;font-weight:800;margin-bottom:6px;color:var(--text);">👥 Permisos por rol</div>
+            <p style="font-size:12.5px;color:var(--text2);margin-bottom:18px;line-height:1.7;">Lo que cada usuario puede hacer (anular o eliminar facturas, cambiar la empresa o el CAI, borrar datos) depende de su rol: Administrador, Auditor, Facturador 2 o Facturador. El servidor lo revisa en cada acción.</p>
+            <button class="btn btn-gold" onclick="showSection('usuarios',document.querySelector(&quot;.nav-item[onclick*='usuarios']&quot;))" style="width:100%;">Ir a Usuarios y roles</button>
           </div>
 
-          <!-- INFO SESIÓN -->
+          <!-- INFO -->
           <div class="card c-purple" style="padding:20px;grid-column:1/-1;">
             <div style="font-size:11px;color:var(--purple);text-transform:uppercase;letter-spacing:1.5px;margin-bottom:10px;font-weight:700;">ℹ️ Información de seguridad</div>
             <div style="font-size:12.5px;color:var(--text2);line-height:1.9;">
-              • La <strong style="color:var(--text);">contraseña de administrador</strong> protege esta sección (datos de empresa, CAI, rangos SAR).<br>
-              • El <strong style="color:var(--text);">PIN de seguridad</strong> se requiere para eliminar facturas y borrar datos.<br>
-              • Ambos se guardan localmente en este navegador — no se envían a ningún servidor.<br>
-              • <strong style="color:var(--yellow);">Contraseña inicial: <span style="font-family:Inter;">admin1234</span></strong> — cámbiala antes de usar el sistema en producción.
+              • Los datos de la empresa se guardan en la nube, no en este navegador.<br>
+              • Todo lo que se hace queda en la <strong style="color:var(--text);">bitácora</strong> con el usuario, la fecha y la hora.<br>
+              • Si alguien olvida su contraseña, usa <strong style="color:var(--text);">«¿Olvidaste tu contraseña?»</strong> en la entrada y el administrador le genera una clave temporal.<br>
+              • Al terminar en una computadora compartida, cierra la sesión.
             </div>
           </div>
         </div>
@@ -3118,7 +3083,7 @@ html[data-theme=light] .marca-molina .logo-m.claro{display:block}
 // SEGURIDAD — PIN y contraseña de admin (se leen de data)
 // ============================================================
 // PIN_SEGURIDAD se resuelve dinámicamente desde data.seguridad.pin
-function getPIN(){ return (data.seguridad && data.seguridad.pin) ? data.seguridad.pin : '1234'; }
+function getPIN(){ return (data.seguridad && data.seguridad.pin) ? String(data.seguridad.pin) : ''; }
 function getAdminPass(){ return (data.seguridad && data.seguridad.adminPass) ? data.seguridad.adminPass : 'admin1234'; }
 
 // ============================================================
@@ -5300,7 +5265,7 @@ function renderBancos(){
       ${puedeBk('banco.config')?'<button class="btn btn-primary" onclick="abrirCuentaBanco()">+ Agregar cuenta</button>':'<div style="color:var(--text3);font-size:12.5px">Pide al administrador que agregue las cuentas.</div>'}</div>`;
     return;
   }
-  if(!st.cuenta||!ctaDe(st.cuenta)) st.cuenta=(act[0]||ctas[0]).id;
+  if(!st.cuenta||!ctaDe(st.cuenta)) st.cuenta=(act[0]||ctas[0]||{}).id||0;   // sin cuentas (solo pasa en Configuración)
   if(!st.cc||!ctaDe(st.cc)) st.cc=st.cuenta;
   if(tab==='cuentas') body.innerHTML=bkVistaCuentas(ctas);
   else if(tab==='libro') body.innerHTML=bkVistaLibro();
@@ -9980,8 +9945,6 @@ function cargarCamposEmpresa(){
     el.removeEventListener('input',updatePreviewEncabezado);
     el.addEventListener('input',updatePreviewEncabezado);
   });
-  document.getElementById('pin-actual-display').textContent='••••';
-  document.getElementById('pin-actual-display').dataset.visible='0';
   renderCajerosEmpresa();
 }
 

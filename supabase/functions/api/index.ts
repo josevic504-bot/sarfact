@@ -11,7 +11,7 @@ import { molina, claveNueva } from './molina.ts';
 
 const sql = postgres(Deno.env.get('SUPABASE_DB_URL')!, { prepare: false, max: 4, idle_timeout: 20 });
 
-const APP = { nombre: 'SarFact-VM', version: '7.5.0', sesionHoras: 12, maxIntentos: 5, bloqueoMinutos: 15, bitacoraMax: 1500 };
+const APP = { nombre: 'SarFact-VM', version: '7.30.0', sesionHoras: 12, maxIntentos: 5, bloqueoMinutos: 15, bitacoraMax: 1500 };
 const ZONA = 'America/Tegucigalpa';
 const MAX_CUERPO = 3_000_000;      // bytes por petición
 const MAX_DOC = 400_000;           // bytes por documento
@@ -23,15 +23,43 @@ const COLECCIONES: Record<string, string[]> = {
              'terceraEdad','subtotal','isv','total','usuario','terminal','items','pagos','obs','anuladaPor','anuladaEl','motivoAnulacion',
              'clienteNombre','clienteRtn','tipoDoc','exoOrden','exoConstancia','exoSag'],
   compras: ['id','fecha','prodId','prodCodigo','prodNombre','qty','costo','total','proveedor','ref','obs','pago','usuario'],
-  cuentasPorCobrar: ['id','facturaId','numero','clienteId','clienteNombre','clienteRtn','fechaEmision','fechaVencimiento','totalOriginal','saldo','abonos'],
+  cuentasPorCobrar: ['id','facturaId','numero','clienteId','clienteNombre','clienteRtn','fechaEmision','fechaVencimiento','totalOriginal','saldo','abonos',
+                     'contratoId','contratoNumero'],
   historialArqueos: ['id','turno','fecha','apertura','cierre','cajero','usuario','terminal','fondoInicial','totalIngresos','totalEgresos',
                      'totalEfectivo','totalNoEfectivo','totalFisico','esperado','diferencia','estado','detalle'],
+  cotizaciones: ['id','numero','seq','fecha','validaHasta','clienteId','clienteNombre','clienteRtn','items','terceraEdad','exonerada',
+                 'obs','estado','facturaId','facturaNumero','total','usuario','anuladaPor','anuladaEl'],
+  ajustesInventario: ['id','fecha','ts','prodId','prodCodigo','prodNombre','tipo','qty','motivo','stockAntes','stockDespues','obs','usuario'],
+  notasCredito: ['id','numero','fecha','facturaId','facturaNumero','facturaFecha','clienteId','clienteNombre','clienteRtn','motivo','obs',
+                 'items','devuelveInventario','reintegro','subtotal','isv15','isv18','exento','total','estado','cai','rangoDesde','rangoHasta',
+                 'fechaLimite','usuario','anuladaPor','anuladaEl'],
+  contratos: ['id','numero','seq','fecha','facturaId','facturaNumero','facturaFecha','clienteId','clienteNombre','clienteRtn','clienteTel',
+              'clienteDir','items','precioContado','prima','primaMetodo','financiado','tasaMensual','metodo','frecuencia','nCuotas',
+              'primeraCuota','moraPct','diasGracia','cuotas','totalInteres','totalPagar','cuota','pagos','fiador','obs','estado','usuario',
+              'anuladoPor','anuladoEl'],
+  proveedores: ['id','nombre','rtn','contacto','tel','email','dir','obs','diasCredito','retencionId','activo'],
+  ordenesCompra: ['id','numero','seq','fecha','proveedorId','proveedorNombre','proveedorRtn','fechaEntrega','condicion','obs','items',
+                  'subtotal','isv','total','estado','recepciones','usuario','anuladaPor','anuladaEl','cerradaPor','cerradaEl'],
+  retenciones: ['id','numero','fecha','proveedorId','proveedorNombre','proveedorRtn','lineas','total','cai','rangoDesde','rangoHasta','fechaLimite',
+                'estado','usuario','anuladaPor','anuladaEl'],
+  pagosProveedor: ['id','numero','seq','fecha','hora','proveedorId','proveedorNombre','proveedorRtn','monto','metodo','ref','obs','origen','aplicaciones',
+                   'estado','usuario','anuladoPor','anuladoEl','cuentaId','movId','movNumero'],
+  apartados: ['id','numero','seq','fecha','clienteId','clienteNombre','clienteTel','clienteRtn','items','subtotal','isv','total','fechaLimite','plazos',
+              'abonos','obs','estado','facturaId','facturaNumero','devolucion','motivoCancelacion','canceladoPor','canceladoEl','usuario'],
+  cuentasBanco: ['id','banco','alias','tipo','numero','moneda','saldoInicial','fechaInicial','chequeInicial','sobregiro','comisionTarjeta','metodos','activa','obs'],
+  movBancos: ['id','numero','seq','cuentaId','cuentaDestinoId','fecha','tipo','monto','beneficiario','concepto','categoria','categoriaNombre','ref','chequeNumero',
+              'cobros','bruto','comision','origen','origenId','origenNumero','estado','usuario','anuladoPor','anuladoEl','motivoAnulacion'],
+  conciliaciones: ['id','numero','seq','cuentaId','fechaCorte','saldoBanco','saldoLibros','movs','circulacion','transito','ajustado','diferencia','obs','estado',
+                   'usuario','anuladaPor','anuladaEl'],
+  cuentasContables: ['id','codigo','nombre','tipo','naturaleza','nivel','padre','movimiento','activa','descripcion','usuario'],
+  partidas: ['id','numero','seq','fecha','periodo','tipo','claves','origen','origenNumero','concepto','lineas','totalDebe','totalHaber','estado','usuario',
+             'anuladaPor','anuladaEl','motivoAnulacion'],
 };
 
 const PERMISOS: Record<string, string[]> = {
   administrador: ['*'],
   auditor: ['ver.dashboard','ver.facturas','ver.inventario','ver.clientes','ver.arqueo','ver.reportes','ver.empresa','ver.usuarios',
-            'ver.bitacora','ver.compras','ver.cpc','factura.ver.todas','producto.costo.ver','arqueo.ver.todos','reporte.dia',
+            'ver.bitacora','ver.compras','ver.cpc','ver.bancos','ver.contabilidad','factura.ver.todas','producto.costo.ver','arqueo.ver.todos','reporte.dia',
             'reporte.financiero','reporte.exportar','bitacora.ver','bitacora.exportar','auditoria.observar','datos.backup'],
   facturador2: ['ver.dashboard','ver.facturas','ver.inventario','ver.clientes','ver.arqueo','ver.reportes','ver.compras','ver.cpc',
                 'factura.crear','factura.ver.todas','factura.anular','factura.cobrar','factura.descuento','factura.tercera_edad',
@@ -74,6 +102,7 @@ function licenciaVigente(e: any) {
   const v = e.licencia_vence instanceof Date ? e.licencia_vence.toISOString().slice(0, 10) : String(e.licencia_vence).slice(0, 10);
   return v >= hoy();
 }
+const MSG_PRUEBA = 'Tu prueba gratis terminó. Tus datos siguen guardados: escríbenos por WhatsApp al +504 3313-0265 para activar tu licencia.';
 const MSG_LICENCIA = 'La licencia de esta empresa no está vigente. Comunícate con Molina Soluciones Digitales para reactivarla.';
 
 function sesionPublica(s: Sesion) {
@@ -125,7 +154,7 @@ async function accionLogin(p: P) {
   const emp = await sql`select id, codigo, nombre, licencia_estado, licencia_vence from public.empresas where codigo = ${codigo}`;
   if (!emp.length) return NO;
   const e = emp[0], empresaId = n(e.id);
-  if (!licenciaVigente(e)) return err('LICENCIA', MSG_LICENCIA);
+  if (!licenciaVigente(e)) return err('LICENCIA', e.licencia_estado === 'prueba' ? MSG_PRUEBA : MSG_LICENCIA);
 
   const us = await sql`select * from public.usuarios where empresa_id = ${empresaId} and lower(usuario) = ${usuario}`;
   if (!us.length) {
@@ -185,6 +214,90 @@ async function accionSolicitarClave(p: P) {
   return LISTO;
 }
 
+// ------------------------------------------------- prueba gratis (autoservicio)
+const PRUEBA_DIAS = 15, PRUEBA_POR_IP = 3, PRUEBA_POR_DIA = 60;
+const sinAcentos = (t: string) => t.normalize('NFD').replace(/[̀-ͯ]/g, '');
+/** Código de empresa a partir del nombre del negocio: «Ferretería El Roble» → FERRETERIA-ROBLE */
+function codigoDeNombre(nombre: string) {
+  const vacias = new Set(['EL', 'LA', 'LOS', 'LAS', 'DE', 'DEL', 'Y', 'S', 'A', 'R', 'L', 'DE', 'SA', 'SRL', 'CV']);
+  const pal = sinAcentos(nombre).toUpperCase().replace(/[^A-Z0-9 ]/g, ' ').split(/\s+/).filter(w => w && !vacias.has(w));
+  let c = '';
+  for (const w of pal) { const n = c ? c + '-' + w : w; if (n.length > 20) break; c = n; }
+  if (!c && pal.length) c = pal[0].slice(0, 20);
+  return c.length >= 3 ? c : (c + 'EMPRESA').slice(0, 12);
+}
+async function codigoLibre(db: any, base: string) {
+  for (let i = 1; i < 100; i++) {
+    const c = i === 1 ? base : (base.slice(0, 26) + '-' + i);
+    const [x] = await db`select 1 as y from public.empresas where codigo = ${c}`;
+    if (!x) return c;
+  }
+  return base.slice(0, 20) + '-' + Math.floor(Math.random() * 9000 + 1000);
+}
+async function hashIp(ip: string) {
+  const b = await crypto.subtle.digest('SHA-256', new TextEncoder().encode('sarfact-vm|' + ip));
+  return [...new Uint8Array(b)].map(x => x.toString(16).padStart(2, '0')).join('');
+}
+/** Sugerencia de código mientras la persona escribe el nombre del negocio. */
+async function accionSugerirCodigo(p: P) {
+  const nombre = String(p.nombre || '').trim().slice(0, 120), propio = String(p.codigo || '').trim().toUpperCase();
+  if (propio) {
+    if (!/^[A-Z0-9-]{3,30}$/.test(propio)) return { ok: true, codigo: propio, libre: false, motivo: 'Usa de 3 a 30 letras, números o guiones.' };
+    const [x] = await sql`select 1 as y from public.empresas where codigo = ${propio}`;
+    return { ok: true, codigo: propio, libre: !x, motivo: x ? 'Ese código ya está en uso.' : '' };
+  }
+  if (nombre.length < 3) return { ok: true, codigo: '', libre: false };
+  return { ok: true, codigo: await codigoLibre(sql, codigoDeNombre(nombre)), libre: true };
+}
+/** Crea una empresa de prueba con su administrador y abre la sesión. */
+async function accionRegistroPrueba(p: P) {
+  const NO = (m: string) => err('DATOS', m);
+  if (String(p.web || '').trim()) return NO('No se pudo completar el registro.');            // campo trampa para robots
+  if (!(n(p.t) >= 3000)) return NO('Revisa los datos y vuelve a tocar «Crear mi cuenta».');   // formulario llenado en menos de 3 s
+  const negocio = String(p.negocio || '').trim().replace(/\s+/g, ' ').slice(0, 120), contacto = String(p.contacto || '').trim().replace(/\s+/g, ' ').slice(0, 80);
+  let wa = String(p.whatsapp || '').replace(/\D/g, ''); if (wa.length === 11 && wa.startsWith('504')) wa = wa.slice(3);
+  const correo = String(p.correo || '').trim().toLowerCase().slice(0, 120), clave = String(p.password || '');
+  if (negocio.length < 3) return NO('Escribe el nombre de tu negocio.');
+  if (contacto.length < 3) return NO('Escribe tu nombre.');
+  if (!/^[2-9]\d{7}$/.test(wa)) return NO('Escribe un número de WhatsApp de Honduras de 8 dígitos.');
+  if (correo && !/^[^@\s]+@[^@\s]+\.[^@\s]{2,}$/.test(correo)) return NO('Revisa el correo.');
+  if (clave.length < 8) return NO('La contraseña debe tener al menos 8 caracteres.');
+  if (!p.acepta) return NO('Debes aceptar los términos de uso y la política de privacidad.');
+  let codigo = String(p.codigo || '').trim().toUpperCase();
+  if (codigo && !/^[A-Z0-9-]{3,30}$/.test(codigo)) return NO('El código de empresa debe tener de 3 a 30 letras, números o guiones.');
+  const ipHash = await hashIp(String(p._ip || 'sin-ip'));
+
+  return await sql.begin(async (tx: any) => {
+    await tx`select pg_advisory_xact_lock(hashtext('sarfact-registro-prueba'))`;   // un registro a la vez
+    const [{ porIp }] = await tx`select count(*)::int as "porIp" from public.registros_prueba where ip_hash = ${ipHash} and creado_el > now() - interval '24 hours'`;
+    if (porIp >= PRUEBA_POR_IP) return NO('Ya se crearon varias cuentas de prueba desde esta conexión hoy. Escríbenos por WhatsApp y te ayudamos.');
+    const [{ hoyN }] = await tx`select count(*)::int as "hoyN" from public.registros_prueba where creado_el > now() - interval '24 hours'`;
+    if (hoyN >= PRUEBA_POR_DIA) return NO('Hoy recibimos muchos registros. Intenta mañana o escríbenos por WhatsApp.');
+    const [ya] = await tx`select r.codigo from public.registros_prueba r where r.whatsapp = ${wa} limit 1`;
+    if (ya) return NO('Ese WhatsApp ya tiene una cuenta de prueba (código ' + ya.codigo + '). Si olvidaste tus datos, escríbenos por WhatsApp.');
+    if (codigo) { const [x] = await tx`select 1 as y from public.empresas where codigo = ${codigo}`; if (x) return NO('El código ' + codigo + ' ya está en uso. Elige otro.'); }
+    else codigo = await codigoLibre(tx, codigoDeNombre(negocio));
+
+    const vence = sumarDiasUTC(hoy(), PRUEBA_DIAS), tel = wa.slice(0, 4) + '-' + wa.slice(4);
+    const datos = { nombre: negocio, tel, email: correo, modoFacturacion: 'interno' };
+    const [e] = await tx`insert into public.empresas (codigo, nombre, datos, licencia_estado, licencia_vence, licencia_plan, contacto, telefono, notas)
+                         values (${codigo}, ${negocio}, ${sql.json(datos)}, 'prueba', ${vence}::date, 'Prueba web', ${contacto}, ${tel},
+                                 ${'Se registró desde la página el ' + hoy() + (correo ? ' · ' + correo : '')}) returning id`;
+    const empresaId = n(e.id);
+    const [u] = await tx`insert into public.usuarios (empresa_id, usuario, nombre, rol, terminal, hash, pin)
+                         values (${empresaId}, 'admin', ${contacto}, 'administrador', 1, public.sf_hash(${clave}), '') returning id`;
+    await tx`insert into public.registros_prueba (ip_hash, whatsapp, correo, empresa_id, codigo) values (${ipHash}, ${wa}, ${correo || null}, ${empresaId}, ${codigo})`;
+    const token = tokenNuevo(), expira = new Date(Date.now() + APP.sesionHoras * 3600_000);
+    await tx`insert into public.sesiones (token, empresa_id, usuario_id, expira_el, agente)
+             values (${token}, ${empresaId}, ${u.id}, ${expira}, ${String(p.agente || '').slice(0, 120)})`;
+    await tx`update public.usuarios set ultimo_acceso_el = now() where id = ${u.id}`;
+    const s: Sesion = { token, usuarioId: n(u.id), usuario: 'admin', nombre: contacto, rol: 'administrador', terminal: 1,
+                        expiraEl: expira.toISOString(), empresaId, empresaCodigo: codigo, empresaNombre: negocio };
+    await bitacora(tx, s, empresaId, 'REGISTRO_PRUEBA', 'empresa', codigo, negocio + ' · ' + contacto + ' · WhatsApp ' + tel + ' · prueba hasta ' + vence);
+    return { ok: true, token, codigo, usuario: 'admin', vence, sesion: sesionPublica(s), permisos: PERMISOS[s.rol] || [] };
+  });
+}
+
 async function accionSolicitudesClave(_p: P, s: Sesion) {
   const r = await sql`select sc.id, sc.creado_el, u.usuario, u.nombre, u.rol from public.solicitudes_clave sc
                         join public.usuarios u on u.id = sc.usuario_id
@@ -235,7 +348,10 @@ async function accionCambiarPassword(p: P, s: Sesion) {
 
 // -------------------------------------------------------------------- datos
 function filtrarPorRol(col: string, filas: P[], s: Sesion) {
-  if (col === 'facturas' && !tienePermiso(s.rol, 'factura.ver.todas')) filas = filas.filter(f => String(f.usuario) === String(s.usuario));
+  if ((col === 'movBancos' || col === 'conciliaciones') && !tienePermiso(s.rol, 'ver.bancos')) return [];
+  if (col === 'partidas' && !tienePermiso(s.rol, 'ver.contabilidad')) return [];
+  if (col === 'cuentasBanco' && !tienePermiso(s.rol, 'ver.bancos')) filas = filas.map(r => ({ id: r.id, banco: r.banco, alias: r.alias, numero: r.numero, tipo: r.tipo, moneda: r.moneda, activa: r.activa, metodos: r.metodos }));
+  if ((col === 'facturas' || col === 'cotizaciones') && !tienePermiso(s.rol, 'factura.ver.todas')) filas = filas.filter(f => String(f.usuario) === String(s.usuario));
   if (col === 'historialArqueos' && !tienePermiso(s.rol, 'arqueo.ver.todos')) filas = filas.filter(a => String(a.usuario) === String(s.usuario));
   if (col === 'productos' && !tienePermiso(s.rol, 'producto.costo.ver')) filas = filas.map(r => ({ ...r, costo: 0 }));
   return filas;
@@ -303,7 +419,10 @@ function soloCambioStock(previo: P, doc: P) {
 function permisoDeOperacion(col: string, op: string, previo: P | null, doc: P) {
   if (op === 'delete') {
     return ({ facturas: 'factura.eliminar', productos: 'producto.eliminar', clientes: 'cliente.eliminar', compras: 'compra.eliminar',
-              cuentasPorCobrar: 'cpc.eliminar', historialArqueos: 'arqueo.eliminar' } as P)[col] || 'datos.borrar';
+              cuentasPorCobrar: 'cpc.eliminar', historialArqueos: 'arqueo.eliminar', cotizaciones: 'factura.anular',
+              ajustesInventario: 'datos.borrar', notasCredito: 'datos.borrar', contratos: 'datos.borrar',
+              proveedores: 'datos.borrar', ordenesCompra: 'datos.borrar', retenciones: 'datos.borrar', pagosProveedor: 'datos.borrar', apartados: 'datos.borrar',
+              cuentasBanco: 'datos.borrar', movBancos: 'datos.borrar', conciliaciones: 'datos.borrar', cuentasContables: 'conta.config', partidas: 'datos.borrar' } as P)[col] || 'datos.borrar';
   }
   switch (col) {
     case 'facturas':
@@ -319,6 +438,31 @@ function permisoDeOperacion(col: string, op: string, previo: P | null, doc: P) {
     case 'compras': return 'compra.crear';
     case 'cuentasPorCobrar': return previo ? 'cpc.abonar' : 'factura.crear';
     case 'historialArqueos': return 'arqueo.cerrar';
+    case 'cotizaciones': return 'factura.crear';
+    case 'ajustesInventario': return previo ? 'datos.borrar' : 'producto.editar';   // un ajuste no se edita: se hace otro
+    case 'notasCredito': return 'factura.anular';
+    case 'contratos':
+      if (previo && previo.estado !== 'anulado' && doc.estado === 'anulado') return 'factura.anular';
+      return 'cpc.abonar';
+    case 'proveedores': return 'compra.crear';
+    case 'retenciones':
+      if (previo && previo.estado !== 'anulada' && doc.estado === 'anulada') return 'factura.anular';
+      return 'compra.crear';
+    case 'pagosProveedor':
+      if (previo && previo.estado !== 'anulado' && doc.estado === 'anulado') return 'factura.anular';
+      return 'compra.crear';
+    case 'cuentasBanco': return 'banco.config';
+    case 'movBancos': return 'banco.mover';
+    case 'conciliaciones': return 'banco.conciliar';
+    case 'cuentasContables': return 'conta.config';
+    case 'partidas': return 'conta.partidas';
+    case 'apartados':
+      if (previo && previo.estado !== 'cancelado' && doc.estado === 'cancelado') return 'factura.anular';
+      if (previo && doc.fechaLimite && doc.fechaLimite !== previo.fechaLimite) return 'factura.anular';
+      return 'factura.crear';
+    case 'ordenesCompra':
+      if (previo && previo.estado !== 'anulada' && doc.estado === 'anulada') return 'factura.anular';
+      return 'compra.crear';
   }
   return 'datos.escribir';
 }
@@ -329,7 +473,21 @@ function resumenDoc(col: string, d: P) {
   if (col === 'clientes') return (d.nombre || '') + ' · RTN ' + (d.rtn || '');
   if (col === 'compras') return (d.prodNombre || '') + ' · L ' + (d.total || 0);
   if (col === 'cuentasPorCobrar') return (d.numero || '') + ' · saldo L ' + (d.saldo || 0);
+  if (col === 'cotizaciones') return (d.numero || '') + ' · ' + (d.estado || '') + ' · L ' + (d.total || 0);
+  if (col === 'ajustesInventario') return (d.prodNombre || '') + ' · ' + (d.tipo === 'entrada' ? '+' : '-') + (d.qty || 0) + ' · ' + (d.motivo || '') + ' · stock ' + (d.stockAntes ?? '') + '→' + (d.stockDespues ?? '');
   if (col === 'historialArqueos') return 'Turno ' + (d.turno || '') + ' · dif L ' + (d.diferencia || 0);
+  if (col === 'notasCredito') return (d.numero || '') + ' · factura ' + (d.facturaNumero || '') + ' · ' + (d.estado || '') + ' · L ' + (d.total || 0);
+  if (col === 'retenciones') return (d.numero || '') + ' · ' + (d.proveedorNombre || '') + ' · ' + [...new Set((d.lineas || []).map((l: P) => l.facturaProveedor))].join(', ') + ' · L ' + (d.total || 0) + ' · ' + (d.estado || '');
+  if (col === 'pagosProveedor') return (d.numero || '') + ' · ' + (d.proveedorNombre || '') + ' · L ' + (d.monto || 0) + ' · ' + (d.metodo || '') + (d.ref ? ' ' + d.ref : '') + ' · ' + (d.aplicaciones || []).map((a: P) => a.facturaProveedor + ' L ' + a.monto).join(', ') + ' · ' + (d.estado || '');
+  if (col === 'apartados') return (d.numero || '') + ' · ' + (d.clienteNombre || '') + ' · total L ' + (d.total || 0) + ' · abonado L ' + r2c((d.abonos || []).reduce((x: number, a: P) => x + n(a.monto), 0)) + ' · vence ' + (d.fechaLimite || '') + ' · ' + (d.estado || '');
+  if (col === 'cuentasBanco') return (d.banco || '') + ' · ' + (d.alias || '') + ' · ' + (d.numero || '') + ' · ' + (d.moneda || '') + (d.activa === false ? ' · inactiva' : '');
+  if (col === 'movBancos') return (d.numero || '') + ' · ' + (d.tipo || '') + (d.chequeNumero ? ' #' + d.chequeNumero : '') + ' · L ' + (d.monto || 0) + ' · ' + (d.beneficiario || d.concepto || '') + ' · ' + (d.estado || '');
+  if (col === 'conciliaciones') return (d.numero || '') + ' · corte ' + (d.fechaCorte || '') + ' · banco ' + (d.saldoBanco || 0) + ' · diferencia ' + (d.diferencia || 0) + ' · ' + (d.estado || '');
+  if (col === 'cuentasContables') return (d.codigo || '') + ' · ' + (d.nombre || '') + ' · ' + (d.tipo || '') + (d.movimiento ? ' · de movimiento' : ' · de grupo') + (d.activa === false ? ' · inactiva' : '');
+  if (col === 'partidas') return (d.numero || '') + ' · ' + (d.fecha || '') + ' · ' + String(d.concepto || '').slice(0, 120) + ' · L ' + (d.totalDebe || 0) + ((d.claves || []).length > 1 ? ' · ' + d.claves.length + ' documentos' : '') + ' · ' + (d.estado || '');
+  if (col === 'proveedores') return (d.nombre || '') + (d.rtn ? ' · RTN ' + d.rtn : '');
+  if (col === 'ordenesCompra') return (d.numero || '') + ' · ' + (d.proveedorNombre || '') + ' · ' + (d.estado || '') + ' · L ' + (d.total || 0);
+  if (col === 'contratos') return (d.numero || '') + ' · factura ' + (d.facturaNumero || '') + ' · ' + (d.nCuotas || 0) + ' cuotas de L ' + (d.cuota || 0) + ' · ' + (d.tasaMensual || 0) + '% mensual · ' + (d.estado || '');
   return '';
 }
 
@@ -346,7 +504,7 @@ async function accionSync(p: P, s: Sesion) {
 
   if (ops.length) {
     await sql.begin(async (tx: any) => {
-      const [e] = await tx`select rev from public.empresas where id = ${s.empresaId} for update`;   // serializa por empresa
+      const [e] = await tx`select rev, datos from public.empresas where id = ${s.empresaId} for update`;   // serializa por empresa
       const rev = n(e.rev) + 1;
       for (const o of ops) {
         const col = String(o?.col || '');
@@ -361,6 +519,11 @@ async function accionSync(p: P, s: Sesion) {
         const borrar = o.op === 'delete';
         if (borrar && !previo) { aplicadas.push({ col, id, op: 'delete' }); continue; }
 
+        if (borrar && col === 'cuentasContables') {
+          const [hijo] = await tx`select doc->>'codigo' as c from public.documentos where empresa_id = ${s.empresaId} and col = 'cuentasContables' and not deleted
+                                   and doc->>'padre' = ${String(previo!.codigo || '')} limit 1`;
+          if (hijo) { rechazadas.push({ op: { col, id }, motivo: 'La cuenta ' + previo!.codigo + ' tiene subcuentas: elimínalas primero.' }); continue; }
+        }
         const doc = limpiar(col, docIn);
         doc.id = id;
         // Quien no ve el costo lo recibe en 0: se conserva el costo real guardado
@@ -383,7 +546,130 @@ async function accionSync(p: P, s: Sesion) {
             doc.tipoDoc = previo.tipoDoc || 'factura';
           }
         }
+        // Cotizaciones: el servidor da el número (COT-000001) y conserva quién la hizo
+        if (col === 'cotizaciones' && !borrar) {
+          if (!previo) {
+            const [{ m }] = await tx`select coalesce(max((doc->>'seq')::int), 0)::int as m from public.documentos
+                                      where empresa_id = ${s.empresaId} and col = 'cotizaciones'`;
+            doc.seq = m + 1; doc.numero = 'COT-' + String(m + 1).padStart(6, '0'); doc.usuario = s.usuario;
+          } else {
+            doc.seq = previo.seq; doc.numero = previo.numero; doc.usuario = previo.usuario;
+            if (previo.estado === 'facturada') { doc.estado = 'facturada'; doc.facturaId = previo.facturaId; doc.facturaNumero = previo.facturaNumero; }
+            if (previo.estado !== 'anulada' && doc.estado === 'anulada') { doc.anuladaPor = s.usuario; doc.anuladaEl = new Date().toISOString(); }
+            else { doc.anuladaPor = previo.anuladaPor ?? ''; doc.anuladaEl = previo.anuladaEl ?? ''; }
+          }
+        }
+        // Notas de crédito: número del rango 03 asignado aquí, siempre sobre una factura emitida y sin pasarse de lo facturado
+        if (col === 'notasCredito' && !borrar) {
+          if (previo) {
+            const anular = previo.estado !== 'anulada' && doc.estado === 'anulada';
+            Object.keys(doc).forEach(k => delete doc[k]); Object.assign(doc, previo, { id });
+            if (anular) { doc.estado = 'anulada'; doc.anuladaPor = s.usuario; doc.anuladaEl = new Date().toISOString(); }
+          } else {
+            const motivo = await validarNotaCredito(tx, s, e.datos || {}, doc);
+            if (motivo) { rechazadas.push({ op: { col, id }, motivo }); continue; }
+          }
+        }
+        // Contratos a plazos: número CTR-000001 y plan de cuotas calculados aquí; el plan no se cambia después.
+        // Los pagos solo se agregan: el servidor reparte cada uno (mora, interés, capital) y le da su número de recibo.
+        let pagosNuevos: P[] = [];
+        if (col === 'contratos' && !borrar) {
+          if (previo) {
+            const anular = previo.estado !== 'anulado' && doc.estado === 'anulado';
+            const yaEstan = new Set((previo.pagos || []).map((x: P) => String(x.uid || '')));
+            const nuevos = (Array.isArray(docIn.pagos) ? docIn.pagos : []).filter((x: P) => x && typeof x.uid === 'string' && x.uid && !yaEstan.has(x.uid));
+            Object.keys(doc).forEach(k => delete doc[k]); Object.assign(doc, previo, { id });
+            if (anular) {
+              if ((previo.pagos || []).length) { rechazadas.push({ op: { col, id }, motivo: 'El contrato tiene pagos: no se puede anular.' }); continue; }
+              doc.estado = 'anulado'; doc.anuladoPor = s.usuario; doc.anuladoEl = new Date().toISOString();
+            } else if (nuevos.length) {
+              const r = await registrarPagosContrato(tx, s, doc, nuevos);
+              if (r.motivo) { rechazadas.push({ op: { col, id }, motivo: r.motivo }); continue; }
+              pagosNuevos = r.pagos;
+            }
+          } else {
+            const motivo = await validarContrato(tx, s, doc);
+            if (motivo) { rechazadas.push({ op: { col, id }, motivo }); continue; }
+          }
+        }
+        // Proveedores: nombre obligatorio
+        if (col === 'proveedores' && !borrar) {
+          doc.nombre = String(doc.nombre || '').trim().slice(0, 120);
+          if (!doc.nombre) { rechazadas.push({ op: { col, id }, motivo: 'El proveedor necesita un nombre.' }); continue; }
+          doc.diasCredito = Math.max(0, Math.min(365, Math.round(n(doc.diasCredito))));
+        }
+        // Órdenes de compra: número OC-000001 aquí; solo se editan mientras no reciben nada
+        if (col === 'ordenesCompra' && !borrar) {
+          const motivo = await validarOrdenCompra(tx, s, previo, doc, id, docIn, e.datos || {});
+          if (motivo) { rechazadas.push({ op: { col, id }, motivo }); continue; }
+        }
+        // Comprobantes de retención: número del rango de retenciones aquí; cada tipo una sola vez por factura
+        if (col === 'retenciones' && !borrar) {
+          if (previo) {
+            const anular = previo.estado !== 'anulada' && doc.estado === 'anulada';
+            Object.keys(doc).forEach(k => delete doc[k]); Object.assign(doc, previo, { id });
+            if (anular) { doc.estado = 'anulada'; doc.anuladaPor = s.usuario; doc.anuladaEl = new Date().toISOString(); }
+          } else {
+            const motivo = await validarRetencion(tx, s, e.datos || {}, doc);
+            if (motivo) { rechazadas.push({ op: { col, id }, motivo }); continue; }
+          }
+        }
+        // Pagos a proveedores: número PP-000001 aquí; cada monto sin pasarse del saldo de su factura
+        let movPago: P | null = null;
+        if (col === 'pagosProveedor' && !borrar) {
+          if (previo) {
+            const anular = previo.estado !== 'anulado' && doc.estado === 'anulado';
+            Object.keys(doc).forEach(k => delete doc[k]); Object.assign(doc, previo, { id });
+            if (anular && previo.movId) {
+              const motivo = await anularMovDePago(tx, s, previo, rev);
+              if (motivo) { rechazadas.push({ op: { col, id }, motivo }); continue; }
+            }
+            if (anular) { doc.estado = 'anulado'; doc.anuladoPor = s.usuario; doc.anuladoEl = new Date().toISOString(); }
+          } else {
+            const motivo = await validarPagoProveedor(tx, s, doc);
+            if (motivo) { rechazadas.push({ op: { col, id }, motivo }); continue; }
+            if (doc.origen === 'banco') {
+              const r = await prepararMovPago(tx, s, doc, id);
+              if (r.motivo) { rechazadas.push({ op: { col, id }, motivo: r.motivo }); continue; }
+              movPago = r.mov;
+            }
+          }
+        }
+        // Apartados: número AP-000001 y recibos AB-000001 aquí; precios del inventario; abonos solo se agregan
+        let accionAp = '';
+        if (col === 'apartados' && !borrar) {
+          const r = await validarApartado(tx, s, previo, doc, id, docIn, e.datos || {});
+          if (r.motivo) { rechazadas.push({ op: { col, id }, motivo: r.motivo }); continue; }
+          accionAp = r.accion;
+        }
+        // Bancos: cuentas, movimientos (MB-000001, cheques numerados por cuenta) y conciliaciones (CB-000001)
+        if (col === 'cuentasBanco' && !borrar) {
+          const motivo = await validarCuentaBanco(tx, s, previo, doc, id);
+          if (motivo) { rechazadas.push({ op: { col, id }, motivo }); continue; }
+        }
+        if (col === 'movBancos' && !borrar) {
+          const r = await validarMovBanco(tx, s, previo, doc, id, docIn);
+          if (r.motivo) { rechazadas.push({ op: { col, id }, motivo: r.motivo }); continue; }
+          accionAp = r.accion;
+        }
+        if (col === 'conciliaciones' && !borrar) {
+          const r = await validarConciliacion(tx, s, previo, doc, id, docIn);
+          if (r.motivo) { rechazadas.push({ op: { col, id }, motivo: r.motivo }); continue; }
+          accionAp = r.accion;
+        }
+        // Catálogo de cuentas: código jerárquico (1.1.01.001), el tipo lo hereda del grupo, solo las de detalle reciben movimientos
+        if (col === 'cuentasContables' && !borrar) {
+          const motivo = await validarCuentaContable(tx, s, previo, doc, id);
+          if (motivo) { rechazadas.push({ op: { col, id }, motivo }); continue; }
+        }
+        // Partidas: cuadradas, en cuentas de detalle activas, número PD-000001; un documento se contabiliza una sola vez
+        if (col === 'partidas' && !borrar) {
+          const r = await validarPartida(tx, s, previo, doc, id, docIn);
+          if (r.motivo) { rechazadas.push({ op: { col, id }, motivo: r.motivo }); continue; }
+          accionAp = r.accion;
+        }
         if (col === 'compras') doc.usuario = previo ? previo.usuario : s.usuario;
+        if (col === 'ajustesInventario') doc.usuario = previo ? previo.usuario : s.usuario;
         if (col === 'historialArqueos') {
           doc.usuario = previo ? previo.usuario : s.usuario;
           doc.terminal = previo ? previo.terminal : s.terminal;
@@ -401,8 +687,53 @@ async function accionSync(p: P, s: Sesion) {
           await tx`update public.correlativos set estado = 'usado', usado_el = now(), factura_id = ${id}
                     where empresa_id = ${s.empresaId} and correlativo = ${String(doc.numero)} and estado <> 'usado'`;
         }
+        if (movPago) {
+          await tx`insert into public.documentos (empresa_id, col, id, doc, rev, updated_at, updated_by, deleted)
+                   values (${s.empresaId}, 'movBancos', ${movPago.id}, ${sql.json(movPago)}, ${rev}, now(), ${s.usuario}, false)`;
+          await bitacora(tx, s, s.empresaId, movPago.tipo === 'cheque' ? 'CHEQUE_BANCO' : 'MOV_BANCO', 'movBancos', movPago.id, resumenDoc('movBancos', movPago));
+        }
         aplicadas.push({ col, id, op: borrar ? 'delete' : 'upsert' });
-        await bitacora(tx, s, s.empresaId, (borrar ? 'ELIMINA_' : (previo ? 'EDITA_' : 'CREA_')) + col.toUpperCase(), col, id, resumenDoc(col, guardar));
+        // Nombre claro de la acción para la bitácora (anular, cobrar, ajustar…)
+        let accionB = (borrar ? 'ELIMINA_' : (previo ? 'EDITA_' : 'CREA_')) + col.toUpperCase();
+        let detalleB = resumenDoc(col, guardar);
+        if (!borrar && previo) {
+          if (col === 'facturas' && permiso === 'factura.anular') accionB = 'ANULA_FACTURA';
+          else if (col === 'facturas' && permiso === 'factura.cobrar') accionB = 'COBRA_FACTURA';
+          else if (col === 'productos' && permiso === 'factura.crear') accionB = 'STOCK_PRODUCTO';
+          else if (col === 'cuentasPorCobrar') accionB = 'ABONO_CXC';
+          else if (col === 'cotizaciones' && previo.estado !== 'anulada' && doc.estado === 'anulada') accionB = 'ANULA_COTIZACION';
+          else if (col === 'cotizaciones' && previo.estado !== 'facturada' && doc.estado === 'facturada') accionB = 'FACTURA_COTIZACION';
+          if (col === 'productos' && accionB === 'EDITA_PRODUCTOS') {
+            const cambios: string[] = [];
+            if (n(previo.precio) !== n(doc.precio)) cambios.push('precio L ' + n(previo.precio).toFixed(2) + ' → L ' + n(doc.precio).toFixed(2));
+            if (n(previo.costo) !== n(doc.costo)) cambios.push('costo L ' + n(previo.costo).toFixed(2) + ' → L ' + n(doc.costo).toFixed(2));
+            if (n(previo.isv) !== n(doc.isv)) cambios.push('ISV ' + n(previo.isv) + '% → ' + n(doc.isv) + '%');
+            if (cambios.length) { accionB = 'CAMBIA_PRECIO'; detalleB = (doc.codigo || '') + ' · ' + (doc.nombre || '') + ' · ' + cambios.join(' · '); }
+          }
+        }
+        if (!borrar && !previo && col === 'ajustesInventario') accionB = 'AJUSTE_INVENTARIO';
+        if (!borrar && !previo && col === 'notasCredito') accionB = 'EMITE_NOTA_CREDITO';
+        if (!borrar && !previo && col === 'contratos') accionB = 'CONTRATO_PLAZOS';
+        if (!borrar && previo && col === 'contratos' && previo.estado !== 'anulado' && doc.estado === 'anulado') accionB = 'ANULA_CONTRATO';
+        if (pagosNuevos.length) {
+          accionB = pagosNuevos.some(x => x.moraPerdonada > 0) ? 'COBRO_CUOTA_SIN_MORA' : 'COBRO_CUOTA';
+          detalleB = (doc.numero || '') + ' · ' + pagosNuevos.map(x => x.recibo + ' L ' + x.monto.toFixed(2) + ' (capital ' + x.capital.toFixed(2) + ', interés ' + x.interes.toFixed(2) +
+            ', mora ' + x.mora.toFixed(2) + (x.moraPerdonada ? ', mora perdonada ' + x.moraPerdonada.toFixed(2) : '') + ')').join(' · ') + (doc.estado === 'cancelado' ? ' · contrato cancelado' : '');
+        }
+        if (!borrar && previo && col === 'notasCredito' && previo.estado !== 'anulada' && doc.estado === 'anulada') accionB = 'ANULA_NOTA_CREDITO';
+        if (!borrar && previo && col === 'ordenesCompra' && previo.estado !== 'anulada' && doc.estado === 'anulada') accionB = 'ANULA_ORDEN_COMPRA';
+        if (!borrar && previo && col === 'ordenesCompra' && previo.estado !== 'cerrada' && doc.estado === 'cerrada') accionB = 'CIERRA_ORDEN_COMPRA';
+        if (!borrar && previo && col === 'ordenesCompra' && (doc.recepciones || []).length > (previo.recepciones || []).length) {
+          const nuevas = (doc.recepciones || []).slice((previo.recepciones || []).length);
+          accionB = 'RECIBE_ORDEN_COMPRA';
+          detalleB = (doc.numero || '') + ' · ' + (doc.proveedorNombre || '') + ' · ' + nuevas.map((r: P) => 'factura ' + r.facturaProveedor + ' L ' + n(r.total).toFixed(2) + ' · ' + r.pago).join(' · ') + ' · ' + doc.estado;
+        }
+        if (!borrar && !previo && col === 'retenciones') accionB = 'EMITE_RETENCION';
+        if (!borrar && !previo && col === 'pagosProveedor') accionB = 'PAGO_PROVEEDOR';
+        if (accionAp) accionB = accionAp;
+        if (!borrar && previo && col === 'pagosProveedor' && previo.estado !== 'anulado' && doc.estado === 'anulado') accionB = 'ANULA_PAGO_PROVEEDOR';
+        if (!borrar && previo && col === 'retenciones' && previo.estado !== 'anulada' && doc.estado === 'anulada') accionB = 'ANULA_RETENCION';
+        await bitacora(tx, s, s.empresaId, accionB, col, id, detalleB);
       }
       if (aplicadas.length) await tx`update public.empresas set rev = ${rev} where id = ${s.empresaId}`;
     });
@@ -422,6 +753,786 @@ async function accionSync(p: P, s: Sesion) {
   res.aplicadas = aplicadas;
   res.rechazadas = rechazadas;
   return res;
+}
+
+const r2 = (v: number) => Math.round(v * 100) / 100;
+/** Revisa y completa una nota de crédito nueva. Devuelve el motivo del rechazo o '' si está bien. */
+async function validarNotaCredito(tx: any, s: Sesion, datos: P, doc: P): Promise<string> {
+  const re = /^(\d{3}-\d{3}-\d{2}-)(\d{8})$/;
+  const a = re.exec(String(datos.ncRangoDesde || '').trim()), b = re.exec(String(datos.ncRangoHasta || '').trim());
+  if (!a || !b || a[1] !== b[1]) return 'Registra el CAI y el rango de notas de crédito en Mi Empresa antes de emitir una.';
+  const limite = String(datos.ncFechaLimite || '');
+  if (/^\d{4}-\d{2}-\d{2}$/.test(limite) && hoy() > limite) return 'La fecha límite del CAI de notas de crédito (' + limite + ') ya pasó.';
+  const [fx] = await tx`select doc from public.documentos where empresa_id = ${s.empresaId} and col = 'facturas' and id = ${n(doc.facturaId)} and not deleted`;
+  if (!fx) return 'La factura de la nota de crédito no existe.';
+  const f = fx.doc;
+  if (f.estado === 'cancelada') return 'La factura ' + f.numero + ' está anulada: no admite nota de crédito.';
+  if (f.tipoDoc === 'recibo') return 'Un recibo interno no admite nota de crédito fiscal.';
+  // Lo ya acreditado a esa factura (sin contar notas anuladas)
+  const previas = await tx`select doc from public.documentos where empresa_id = ${s.empresaId} and col = 'notasCredito' and not deleted
+                             and (doc->>'facturaId')::bigint = ${n(doc.facturaId)} and coalesce(doc->>'estado','') <> 'anulada'`;
+  const lineaF: P = {}; for (const it of (f.items || [])) { const k = String(it.prodId); lineaF[k] ||= { qty: 0, monto: 0, isv: n(it.isv) }; lineaF[k].qty += n(it.qty); lineaF[k].monto += n(it.qty) * n(it.precio); }
+  const usado: P = {}; for (const p of previas) for (const it of (p.doc.items || [])) { const k = String(it.prodId); usado[k] ||= { qty: 0, monto: 0 }; usado[k].qty += n(it.qty); usado[k].monto += n(it.qty) * n(it.precio); }
+  const items = Array.isArray(doc.items) ? doc.items : [];
+  if (!items.length) return 'La nota de crédito no tiene productos.';
+  let sub = 0, i15 = 0, i18 = 0, exento = 0;
+  for (const it of items) {
+    const k = String(it.prodId), lf = lineaF[k];
+    if (!lf) return 'Un producto de la nota no está en la factura ' + f.numero + '.';
+    const q = n(it.qty), pu = n(it.precio), monto = q * pu, u = usado[k] || { qty: 0, monto: 0 };
+    if (q <= 0 || pu < 0) return 'Cantidades o precios no válidos en la nota de crédito.';
+    if (u.qty + q > lf.qty + 1e-9 && it.devuelve !== false && doc.devuelveInventario) return 'Se está devolviendo más cantidad de la facturada en ' + (it.nombre || k) + '.';
+    if (u.monto + monto > lf.monto + 0.01) return 'La nota supera lo facturado (menos notas anteriores) en ' + (it.nombre || k) + '.';
+    it.isv = lf.isv;   // la tasa la manda la factura
+    sub += monto; if (lf.isv === 18) i18 += monto * 0.18; else if (lf.isv === 15) i15 += monto * 0.15; else exento += monto;
+  }
+  // Siguiente número del rango de notas de crédito
+  const [{ m }] = await tx`select coalesce(max(right(doc->>'numero', 8)::bigint), 0)::bigint as m from public.documentos
+                            where empresa_id = ${s.empresaId} and col = 'notasCredito' and doc->>'numero' like ${a[1] + '%'}`;
+  const num = Math.max(n(m) + 1, Number(a[2])), hasta = Number(b[2]);
+  if (num > hasta) return 'El rango autorizado de notas de crédito se agotó (' + datos.ncRangoHasta + ').';
+  Object.assign(doc, {
+    numero: a[1] + pad8(num), estado: 'emitida', usuario: s.usuario, facturaNumero: f.numero, facturaFecha: f.fecha,
+    clienteId: f.clienteId || 0, clienteNombre: f.clienteNombre || '', clienteRtn: f.clienteRtn || '',
+    subtotal: r2(sub), isv15: r2(i15), isv18: r2(i18), exento: r2(exento), total: r2(sub + i15 + i18),
+    cai: String(datos.ncCai || ''), rangoDesde: datos.ncRangoDesde, rangoHasta: datos.ncRangoHasta, fechaLimite: limite,
+    anuladaPor: '', anuladaEl: '',
+  });
+  return '';
+}
+
+// ------------------------------------------------------ órdenes de compra
+function itemsOrden(lista: unknown): P[] | null {
+  if (!Array.isArray(lista) || !lista.length || lista.length > 300) return null;
+  const out: P[] = [];
+  for (const it of lista) {
+    const qty = r2c(n(it?.qty)), costo = r2c(n(it?.costo)), isv = [0, 15, 18].includes(n(it?.isv)) ? n(it?.isv) : 15;
+    if (!(n(it?.prodId) > 0) || !(qty > 0) || costo < 0) return null;
+    out.push({ prodId: n(it.prodId), codigo: String(it.codigo || '').slice(0, 40), nombre: String(it.nombre || '').slice(0, 160), unidad: String(it.unidad || '').slice(0, 20), qty, costo, isv });
+  }
+  return out;
+}
+function totalesOrden(items: P[]) {
+  let sub = 0, iv = 0;
+  for (const it of items) { const m = it.qty * it.costo; sub += m; iv += m * it.isv / 100; }
+  return { subtotal: r2c(sub), isv: r2c(iv), total: r2c(sub + iv) };
+}
+function tiposRetencionEmpresa(datos: P): P[] {
+  try { const t = JSON.parse(String(datos.tiposRetencion || '[]')); return Array.isArray(t) ? t.filter((x: P) => x && x.id && x.nombre && n(x.pct) > 0 && n(x.pct) <= 100) : []; }
+  catch (_e) { return []; }
+}
+/** Agrega a la orden las recepciones nuevas: cantidades, costos y factura del proveedor. La retención es un documento aparte. */
+async function registrarRecepciones(tx: any, s: Sesion, _datos: P, doc: P, nuevas: P[]): Promise<string> {
+  if (doc.estado !== 'pendiente' && doc.estado !== 'parcial') return 'La orden ' + (doc.numero || '') + ' ya no admite recepciones.';
+  if (nuevas.length > 3) return 'Demasiadas recepciones en una sola operación.';
+  for (const nr of nuevas) {
+    const fac = String(nr.facturaProveedor || '').trim(), cai = String(nr.caiProveedor || '').trim().toUpperCase().slice(0, 60);
+    if (!/^\d{3}-\d{3}-\d{2}-\d{8}$/.test(fac)) return 'El número de factura del proveedor debe tener el formato 000-000-00-00000000.';
+    if (cai.length < 10) return 'Falta el CAI de la factura del proveedor.';
+    const fFac = String(nr.fechaFactura || '');
+    if (!/^\d{4}-\d{2}-\d{2}$/.test(fFac) || fFac > hoy()) return 'La fecha de la factura del proveedor no es válida.';
+    const usada = await tx`select 1 from public.documentos d, jsonb_array_elements(coalesce(d.doc->'recepciones', '[]'::jsonb)) r
+                            where d.empresa_id = ${s.empresaId} and d.col = 'ordenesCompra' and not d.deleted
+                              and (d.doc->>'proveedorId')::bigint = ${n(doc.proveedorId)} and r->>'facturaProveedor' = ${fac} limit 1`;
+    if (usada.length || (doc.recepciones || []).some((r: P) => r.facturaProveedor === fac)) return 'La factura ' + fac + ' de este proveedor ya fue recibida.';
+    const items: P[] = [];
+    for (const it of (Array.isArray(nr.items) ? nr.items : [])) {
+      const oi = (doc.items || []).find((x: P) => n(x.prodId) === n(it?.prodId));
+      const qty = r2c(n(it?.qty)), costo = r2c(n(it?.costo));
+      if (!oi) return 'Un producto recibido no está en la orden.';
+      if (qty < 0 || costo < 0) return 'Cantidades o costos no válidos en la recepción.';
+      if (qty > 0) items.push({ prodId: n(oi.prodId), codigo: oi.codigo, nombre: oi.nombre, qty, costo, isv: n(oi.isv) });
+    }
+    if (!items.length) return 'La recepción no tiene cantidades.';
+    const t = totalesOrden(items);
+    doc.recepciones = [...(doc.recepciones || []), {
+      uid: String(nr.uid).slice(0, 40), seq: (doc.recepciones || []).length + 1, fecha: hoy(), hora: new Date().toLocaleTimeString('es-HN', { timeZone: ZONA }),
+      facturaProveedor: fac, caiProveedor: cai, fechaFactura: fFac, items, ...t,
+      pago: ['caja', 'aparte', 'credito'].includes(String(nr.pago)) ? String(nr.pago) : 'credito', actualizarCosto: !!nr.actualizarCosto, usuario: s.usuario,
+    }];
+  }
+  // ¿Ya llegó todo lo pedido?
+  const completa = (doc.items || []).every((oi: P) => (doc.recepciones || []).reduce((a: number, r: P) =>
+    a + (r.items || []).filter((x: P) => n(x.prodId) === n(oi.prodId)).reduce((b: number, x: P) => b + n(x.qty), 0), 0) >= n(oi.qty) - 1e-9);
+  doc.estado = completa ? 'recibida' : 'parcial';
+  return '';
+}
+/** Revisa y completa un comprobante de retención nuevo. Devuelve el motivo del rechazo o '' si está bien. */
+async function validarRetencion(tx: any, s: Sesion, datos: P, doc: P): Promise<string> {
+  const re = /^(\d{3}-\d{3}-\d{2}-)(\d{8})$/;
+  const a = re.exec(String(datos.retRangoDesde || '').trim()), b = re.exec(String(datos.retRangoHasta || '').trim());
+  if (!a || !b || a[1] !== b[1]) return 'Registra el CAI y el rango de comprobantes de retención en Mi Empresa.';
+  const lim = String(datos.retFechaLimite || '');
+  if (/^\d{4}-\d{2}-\d{2}$/.test(lim) && hoy() > lim) return 'La fecha límite del CAI de retenciones (' + lim + ') ya pasó.';
+  const [pv] = await tx`select doc from public.documentos where empresa_id = ${s.empresaId} and col = 'proveedores' and id = ${n(doc.proveedorId)} and not deleted`;
+  if (!pv) return 'El proveedor del comprobante no existe.';
+  const tipos = tiposRetencionEmpresa(datos);
+  const entrada = Array.isArray(doc.lineas) ? doc.lineas : [];
+  if (!entrada.length || entrada.length > 100) return 'El comprobante necesita al menos una factura con su tipo de retención.';
+  const lineas: P[] = [], vistos = new Set<string>();
+  for (const l of entrada) {
+    const t = tipos.find((x: P) => String(x.id) === String(l?.tipoId));
+    if (!t) return 'Un tipo de retención ya no existe. Recarga y vuelve a intentarlo.';
+    let fac = String(l?.facturaProveedor || '').trim(), cai = String(l?.caiProveedor || '').trim().toUpperCase().slice(0, 60), fFac = String(l?.fechaFactura || ''), base = r2c(n(l?.base));
+    let ocId = 0, recUid = '';
+    if (l?.recUid) {   // factura recibida por orden de compra: los datos salen de la recepción
+      const [ox] = await tx`select doc from public.documentos where empresa_id = ${s.empresaId} and col = 'ordenesCompra' and id = ${n(l.ocId)} and not deleted`;
+      const rec = ox && (ox.doc.recepciones || []).find((r: P) => r.uid === String(l.recUid));
+      if (!rec || n(ox.doc.proveedorId) !== n(doc.proveedorId)) return 'Una factura del comprobante no pertenece a este proveedor.';
+      fac = rec.facturaProveedor; cai = rec.caiProveedor; fFac = rec.fechaFactura; base = r2c(n(rec.subtotal)); ocId = n(l.ocId); recUid = rec.uid;
+    }
+    if (!/^\d{3}-\d{3}-\d{2}-\d{8}$/.test(fac)) return 'El número de factura debe tener el formato 000-000-00-00000000.';
+    if (cai.length < 10) return 'Falta el CAI de la factura ' + fac + '.';
+    if (!/^\d{4}-\d{2}-\d{2}$/.test(fFac) || fFac > hoy()) return 'La fecha de la factura ' + fac + ' no es válida.';
+    if (!(base > 0)) return 'El valor de la factura ' + fac + ' debe ser mayor que cero.';
+    const clave = fac + '|' + t.id;
+    if (vistos.has(clave)) return 'La factura ' + fac + ' lleva dos veces «' + t.nombre + '».';
+    vistos.add(clave);
+    const [ya] = await tx`select d.doc->>'numero' as numero from public.documentos d, jsonb_array_elements(coalesce(d.doc->'lineas', '[]'::jsonb)) x
+                           where d.empresa_id = ${s.empresaId} and d.col = 'retenciones' and not d.deleted and coalesce(d.doc->>'estado','') <> 'anulada'
+                             and (d.doc->>'proveedorId')::bigint = ${n(doc.proveedorId)} and x->>'facturaProveedor' = ${fac} and x->>'tipoId' = ${String(t.id)} limit 1`;
+    if (ya) return 'La factura ' + fac + ' ya tiene «' + t.nombre + '» en el comprobante ' + ya.numero + '.';
+    lineas.push({ tipoId: String(t.id), nombre: String(t.nombre).slice(0, 120), pct: r2c(n(t.pct)), leyenda: String(t.leyenda || '').slice(0, 600),
+                  facturaProveedor: fac, caiProveedor: cai, fechaFactura: fFac, base, importe: r2c(base * n(t.pct) / 100), ocId, recUid });
+  }
+  const [{ m }] = await tx`select coalesce(max(right(doc->>'numero', 8)::bigint), 0)::bigint as m from public.documentos
+                            where empresa_id = ${s.empresaId} and col = 'retenciones' and doc->>'numero' like ${a[1] + '%'}`;
+  const num = Math.max(n(m) + 1, Number(a[2]));
+  if (num > Number(b[2])) return 'El rango autorizado de comprobantes de retención se agotó (' + datos.retRangoHasta + ').';
+  Object.assign(doc, {
+    numero: a[1] + pad8(num), fecha: hoy(), proveedorId: n(doc.proveedorId), proveedorNombre: pv.doc.nombre || '', proveedorRtn: pv.doc.rtn || '',
+    lineas, total: r2c(lineas.reduce((x, l) => x + l.importe, 0)), cai: String(datos.retCai || ''), rangoDesde: datos.retRangoDesde, rangoHasta: datos.retRangoHasta,
+    fechaLimite: lim, estado: 'emitida', usuario: s.usuario, anuladaPor: '', anuladaEl: '',
+  });
+  return '';
+}
+// ------------------------------------------------------------- apartados
+const pctEmp = (v: unknown, def: number, max: number) => { const x = parseFloat(String(v ?? '')); return isNaN(x) ? def : Math.max(0, Math.min(max, x)); };
+async function siguienteReciboApartado(tx: any, s: Sesion) {
+  const [{ m }] = await tx`select coalesce(max((a->>'reciboSeq')::int), 0)::int as m
+                             from public.documentos d, jsonb_array_elements(coalesce(d.doc->'abonos', '[]'::jsonb)) a
+                            where d.empresa_id = ${s.empresaId} and d.col = 'apartados'`;
+  return n(m);
+}
+function abonoNuevo(x: P, seq: number, s: Sesion, monto: number) {
+  return { uid: String(x.uid).slice(0, 40), reciboSeq: seq, recibo: 'AB-' + String(seq).padStart(6, '0'), fecha: hoy(), hora: new Date().toLocaleTimeString('es-HN', { timeZone: ZONA }),
+           monto, metodo: METODOS_PAGO_PROV.includes(String(x.metodo)) ? String(x.metodo) : 'efectivo', ref: String(x.ref || '').slice(0, 80), usuario: s.usuario };
+}
+/** Revisa y completa un apartado (nuevo, abono, factura, cancelación o ampliación). */
+async function validarApartado(tx: any, s: Sesion, previo: P | null, doc: P, id: number, docIn: P, datos: P): Promise<{ motivo: string; accion: string }> {
+  const no = (motivo: string) => ({ motivo, accion: '' });
+  if (!previo) {
+    const nombre = String(doc.clienteNombre || '').trim().slice(0, 120), tel = String(doc.clienteTel || '').trim().slice(0, 30);
+    if (!nombre) return no('El apartado necesita el nombre del cliente.');
+    if (tel.replace(/\D/g, '').length < 8) return no('El apartado necesita el teléfono del cliente.');
+    const entrada = Array.isArray(doc.items) ? doc.items : [];
+    if (!entrada.length || entrada.length > 50) return no('El apartado necesita al menos un producto.');
+    const items: P[] = [];
+    for (const it of entrada) {
+      const qty = Math.round(n(it?.qty));
+      const [px] = await tx`select doc from public.documentos where empresa_id = ${s.empresaId} and col = 'productos' and id = ${n(it?.prodId)} and not deleted`;
+      if (!px || qty < 1) return no('Un producto del apartado no existe o tiene cantidad inválida.');
+      const [{ r }] = await tx`select coalesce(sum((i->>'qty')::numeric), 0) as r
+                                from public.documentos d, jsonb_array_elements(coalesce(d.doc->'items', '[]'::jsonb)) i
+                               where d.empresa_id = ${s.empresaId} and d.col = 'apartados' and not d.deleted
+                                 and coalesce(d.doc->>'estado','') in ('vigente', 'pagado') and (i->>'prodId')::bigint = ${n(it.prodId)}`;
+      const ya = items.filter(x => x.prodId === n(it.prodId)).reduce((a, x) => a + x.qty, 0);
+      if (n(px.doc.stock) - n(r) - ya < qty) return no('No hay suficientes unidades disponibles de ' + (px.doc.nombre || '') + ' (existencia ' + n(px.doc.stock) + ', ya apartadas ' + n(r) + ').');
+      items.push({ prodId: n(it.prodId), codigo: String(px.doc.codigo || ''), nombre: String(px.doc.nombre || ''), qty, precio: r2c(n(px.doc.precio)), isv: [0, 15, 18].includes(n(px.doc.isv)) ? n(px.doc.isv) : 15 });
+    }
+    let sub = 0, iv = 0; for (const it of items) { const m = it.qty * it.precio; sub += m; iv += m * it.isv / 100; }
+    const total = r2c(sub + iv);
+    const lim = String(doc.fechaLimite || '');
+    if (!/^\d{4}-\d{2}-\d{2}$/.test(lim) || lim <= hoy() || lim > sumarDiasUTC(hoy(), 365)) return no('La fecha límite debe ser posterior a hoy y como máximo dentro de un año.');
+    const ab = Array.isArray(docIn.abonos) ? docIn.abonos : [];
+    if (ab.length !== 1 || typeof ab[0]?.uid !== 'string') return no('El apartado necesita su prima.');
+    const prima = r2c(n(ab[0].monto)), minimo = r2c(total * pctEmp(datos.apartadoPrima, 20, 100) / 100);
+    if (prima < minimo - 0.005) return no('La prima mínima es L ' + minimo.toFixed(2) + '.');
+    if (prima > total + 0.005) return no('La prima no puede ser mayor que el total.');
+    const [{ m }] = await tx`select coalesce(max((doc->>'seq')::int), 0)::int as m from public.documentos where empresa_id = ${s.empresaId} and col = 'apartados'`;
+    const seq = await siguienteReciboApartado(tx, s) + 1;
+    Object.keys(doc).forEach(k => delete doc[k]);
+    Object.assign(doc, {
+      id, seq: m + 1, numero: 'AP-' + String(m + 1).padStart(6, '0'), fecha: hoy(), clienteId: n(docIn.clienteId), clienteNombre: nombre, clienteTel: tel,
+      clienteRtn: /^\d{13,14}$/.test(String(docIn.clienteRtn || '')) ? String(docIn.clienteRtn) : '', items, subtotal: r2c(sub), isv: r2c(iv), total,
+      fechaLimite: lim, plazos: [], abonos: [abonoNuevo(ab[0], seq, s, prima)], obs: String(docIn.obs || '').slice(0, 200),
+      estado: prima >= total - 0.005 ? 'pagado' : 'vigente', facturaId: 0, facturaNumero: '', devolucion: 0, motivoCancelacion: '', canceladoPor: '', canceladoEl: '', usuario: s.usuario,
+    });
+    return { motivo: '', accion: 'CREA_APARTADO' };
+  }
+  // Existente: el servidor parte de lo guardado y solo acepta un cambio a la vez
+  const pedido = doc, pagado = () => r2c((doc.abonos || []).reduce((x: number, a: P) => x + n(a.monto), 0));
+  const yaEstan = new Set((previo.abonos || []).map((a: P) => String(a.uid || '')));
+  const nuevos = (Array.isArray(docIn.abonos) ? docIn.abonos : []).filter((a: P) => a && typeof a.uid === 'string' && a.uid && !yaEstan.has(a.uid));
+  const quiere = { estado: String(pedido.estado || ''), lim: String(pedido.fechaLimite || ''), facturaId: n(pedido.facturaId), facturaNumero: String(pedido.facturaNumero || ''),
+                   dev: r2c(n(pedido.devolucion)), motivo: String(pedido.motivoCancelacion || '').trim().slice(0, 200) };
+  Object.keys(doc).forEach(k => delete doc[k]); Object.assign(doc, previo, { id });
+  const activo = previo.estado === 'vigente' || previo.estado === 'pagado';
+  if (nuevos.length) {
+    if (previo.estado !== 'vigente') return no('El apartado ' + previo.numero + ' ya no recibe abonos.');
+    if (nuevos.length > 3) return no('Demasiados abonos en una sola operación.');
+    let seq = await siguienteReciboApartado(tx, s);
+    for (const a of nuevos) {
+      const monto = r2c(n(a.monto)), saldo = r2c(n(doc.total) - pagado());
+      if (!(monto > 0)) return no('El abono debe ser mayor que cero.');
+      if (monto > saldo + 0.005) return no('El abono supera el saldo del apartado (L ' + saldo.toFixed(2) + ').');
+      doc.abonos = [...(doc.abonos || []), abonoNuevo(a, ++seq, s, monto)];
+    }
+    if (pagado() >= r2c(n(doc.total)) - 0.005) doc.estado = 'pagado';
+    return { motivo: '', accion: 'ABONO_APARTADO' };
+  }
+  if (quiere.estado === 'cancelado' && activo) {
+    if (!quiere.motivo) return no('Escribe el motivo de la cancelación.');
+    if (quiere.dev < 0 || quiere.dev > pagado() + 0.005) return no('La devolución no puede ser mayor que lo abonado (L ' + pagado().toFixed(2) + ').');
+    Object.assign(doc, { estado: 'cancelado', devolucion: quiere.dev, motivoCancelacion: quiere.motivo, canceladoPor: s.usuario, canceladoEl: new Date().toISOString() });
+    return { motivo: '', accion: 'CANCELA_APARTADO' };
+  }
+  if (quiere.estado === 'facturado' && previo.estado !== 'facturado') {
+    if (previo.estado !== 'pagado') return no('El apartado ' + previo.numero + ' todavía tiene saldo pendiente.');
+    const [fx] = await tx`select doc from public.documentos where empresa_id = ${s.empresaId} and col = 'facturas' and id = ${quiere.facturaId} and not deleted`;
+    if (fx && fx.doc.estado === 'cancelada') return no('La factura del apartado está anulada.');
+    Object.assign(doc, { estado: 'facturado', facturaId: quiere.facturaId, facturaNumero: fx ? String(fx.doc.numero || '') : quiere.facturaNumero.slice(0, 40) });
+    return { motivo: '', accion: 'FACTURA_APARTADO' };
+  }
+  if (quiere.lim && quiere.lim !== previo.fechaLimite) {
+    if (previo.estado !== 'vigente') return no('Solo se amplía el plazo de un apartado vigente.');
+    if (!/^\d{4}-\d{2}-\d{2}$/.test(quiere.lim) || quiere.lim <= previo.fechaLimite || quiere.lim <= hoy() || quiere.lim > sumarDiasUTC(hoy(), 365)) return no('La nueva fecha límite no es válida.');
+    doc.plazos = [...(previo.plazos || []), { de: previo.fechaLimite, a: quiere.lim, usuario: s.usuario, fecha: hoy() }];
+    doc.fechaLimite = quiere.lim;
+    return { motivo: '', accion: 'AMPLIA_APARTADO' };
+  }
+  return { motivo: '', accion: 'EDITA_APARTADOS' };   // sin cambios reales: se deja igual
+}
+// ---------------------------------------------------------------- bancos
+const TIPOS_MOV_BANCO = ['deposito', 'nc', 'retiro', 'cheque', 'transferencia', 'nd', 'traspaso'];
+const ENTRADAS_BANCO = ['deposito', 'nc'];
+const METODOS_COBRO_BANCO = ['tarjeta', 'transferencia', 'cheque'];
+const fechaOk = (v: unknown) => /^\d{4}-\d{2}-\d{2}$/.test(String(v || ''));
+/** Efecto del movimiento sobre una cuenta (+ entra, − sale, 0 no la toca). */
+function efectoMov(m: P, cuentaId: number) {
+  if (m.estado === 'anulado') return 0;
+  const monto = n(m.monto);
+  if (m.tipo === 'traspaso') return n(m.cuentaDestinoId) === cuentaId ? monto : n(m.cuentaId) === cuentaId ? -monto : 0;
+  if (n(m.cuentaId) !== cuentaId) return 0;
+  return ENTRADAS_BANCO.includes(m.tipo) ? monto : -monto;
+}
+async function movsDeCuenta(tx: any, s: Sesion, cuentaId: number): Promise<P[]> {
+  const r = await tx`select id, doc from public.documentos where empresa_id = ${s.empresaId} and col = 'movBancos' and not deleted
+                       and coalesce(doc->>'estado','') <> 'anulado'
+                       and ((doc->>'cuentaId')::bigint = ${cuentaId} or (doc->>'cuentaDestinoId')::bigint = ${cuentaId})`;
+  return r.map((x: P) => ({ ...x.doc, id: n(x.id) }));
+}
+async function cuentaBanco(tx: any, s: Sesion, id: number): Promise<P | null> {
+  const [c] = await tx`select doc from public.documentos where empresa_id = ${s.empresaId} and col = 'cuentasBanco' and id = ${id} and not deleted`;
+  return c ? { ...c.doc, id } : null;
+}
+async function concsDeCuenta(tx: any, s: Sesion, cuentaId: number): Promise<P[]> {
+  const r = await tx`select id, doc from public.documentos where empresa_id = ${s.empresaId} and col = 'conciliaciones' and not deleted
+                       and coalesce(doc->>'estado','') <> 'anulada' and (doc->>'cuentaId')::bigint = ${cuentaId}`;
+  return r.map((x: P) => ({ ...x.doc, id: n(x.id) }));
+}
+const ultimoCorte = (concs: P[]) => concs.reduce((m, c) => (String(c.fechaCorte) > m ? String(c.fechaCorte) : m), '');
+const saldoCuentaAl = (cta: P, movs: P[], hasta = '9999-12-31') =>
+  r2c(n(cta.saldoInicial) + movs.filter(m => String(m.fecha) <= hasta).reduce((a, m) => a + efectoMov(m, n(cta.id)), 0));
+async function siguienteMovBanco(tx: any, s: Sesion) {
+  const [{ m }] = await tx`select coalesce(max((doc->>'seq')::int), 0)::int as m from public.documentos where empresa_id = ${s.empresaId} and col = 'movBancos'`;
+  return n(m) + 1;
+}
+async function siguienteCheque(tx: any, s: Sesion, cta: P) {
+  const [{ m }] = await tx`select coalesce(max((doc->>'chequeNumero')::bigint), 0)::bigint as m from public.documentos
+                            where empresa_id = ${s.empresaId} and col = 'movBancos' and (doc->>'cuentaId')::bigint = ${n(cta.id)} and doc->>'tipo' = 'cheque'`;
+  return Math.max(n(m) + 1, Math.max(1, Math.round(n(cta.chequeInicial)) || 1));
+}
+/** Revisa una cuenta bancaria nueva o editada. */
+async function validarCuentaBanco(tx: any, s: Sesion, previo: P | null, doc: P, id: number): Promise<string> {
+  const banco = String(doc.banco || '').trim().slice(0, 60), numero = String(doc.numero || '').trim().slice(0, 40);
+  if (!banco || !numero) return 'La cuenta necesita el banco y el número de cuenta.';
+  const fi = String(doc.fechaInicial || '');
+  if (!fechaOk(fi) || fi > hoy()) return 'La fecha del saldo inicial no es válida.';
+  const out: P = {
+    id, banco, numero, alias: String(doc.alias || '').trim().slice(0, 60), tipo: doc.tipo === 'ahorro' ? 'ahorro' : 'cheques',
+    moneda: doc.moneda === 'USD' ? 'USD' : 'HNL', saldoInicial: r2c(n(doc.saldoInicial)), fechaInicial: fi,
+    chequeInicial: Math.max(1, Math.min(99_999_999, Math.round(n(doc.chequeInicial)) || 1)), sobregiro: !!doc.sobregiro,
+    comisionTarjeta: Math.max(0, Math.min(20, r2c(n(doc.comisionTarjeta)))),
+    metodos: (Array.isArray(doc.metodos) ? doc.metodos : []).filter((x: unknown) => METODOS_COBRO_BANCO.includes(String(x))),
+    activa: doc.activa !== false, obs: String(doc.obs || '').slice(0, 200),
+  };
+  if (previo) {
+    const movs = await movsDeCuenta(tx, s, id), concs = await concsDeCuenta(tx, s, id);
+    if (movs.length && out.moneda !== previo.moneda) return 'La cuenta ya tiene movimientos: no se puede cambiar la moneda.';
+    if (concs.length && (out.saldoInicial !== r2c(n(previo.saldoInicial)) || out.fechaInicial !== previo.fechaInicial))
+      return 'La cuenta ya tiene conciliaciones: el saldo inicial y su fecha no se pueden cambiar.';
+    if (movs.some(m => String(m.fecha) < out.fechaInicial)) return 'Hay movimientos anteriores a esa fecha de saldo inicial.';
+  }
+  Object.keys(doc).forEach(k => delete doc[k]); Object.assign(doc, out);
+  return '';
+}
+/** Monto de un cobro con tarjeta, transferencia o cheque, leído de su documento. Clave: F|C|A|K|P:id[:índice o uid]. */
+async function cobroBanco(tx: any, s: Sesion, clave: string): Promise<P | null> {
+  const [t, idS, sub] = String(clave).split(':'), docId = n(idS);
+  const col = ({ F: 'facturas', C: 'cuentasPorCobrar', A: 'apartados', K: 'contratos', P: 'contratos' } as P)[t];
+  if (!col || !(docId > 0)) return null;
+  const [x] = await tx`select doc from public.documentos where empresa_id = ${s.empresaId} and col = ${col} and id = ${docId} and not deleted`;
+  if (!x) return null;
+  const d = x.doc, ok = (m: unknown) => METODOS_COBRO_BANCO.includes(String(m));
+  if (t === 'F') {   // contado; si la factura tuvo cuenta por cobrar, sus cobros se toman de los abonos
+    if (d.estado === 'cancelada' || d.estado === 'credito') return null;
+    const [cx] = await tx`select 1 from public.documentos where empresa_id = ${s.empresaId} and col = 'cuentasPorCobrar' and not deleted
+                           and doc->>'facturaId' = ${String(docId)} limit 1`;
+    if (cx) return null;
+    const p = (Array.isArray(d.pagos) ? d.pagos : [])[n(sub)];
+    return p && ok(p.metodo) ? { monto: r2c(n(p.monto)), metodo: p.metodo } : null;
+  }
+  if (t === 'C') { const a = (d.abonos || [])[n(sub)]; return a && ok(a.metodo) && !/^RC-\d{6}/.test(String(a.ref || '')) ? { monto: r2c(n(a.monto)), metodo: a.metodo } : null; }
+  if (t === 'A') { const a = (d.abonos || []).find((z: P) => z.uid === sub); return a && ok(a.metodo) ? { monto: r2c(n(a.monto)), metodo: a.metodo } : null; }
+  if (t === 'K') { const a = (d.pagos || []).find((z: P) => z.uid === sub); return a && ok(a.metodo) ? { monto: r2c(n(a.monto)), metodo: a.metodo } : null; }
+  if (t === 'P') return d.estado !== 'anulado' && n(d.prima) > 0 && ok(d.primaMetodo) ? { monto: r2c(n(d.prima)), metodo: d.primaMetodo } : null;
+  return null;
+}
+async function fechaMovValida(tx: any, s: Sesion, cta: P, fecha: string): Promise<string> {
+  if (!fechaOk(fecha) || fecha > hoy()) return 'La fecha del movimiento no es válida.';
+  if (fecha < String(cta.fechaInicial || '')) return 'La fecha es anterior al saldo inicial de la cuenta ' + (cta.alias || cta.numero) + '.';
+  const corte = ultimoCorte(await concsDeCuenta(tx, s, n(cta.id)));
+  if (corte && fecha <= corte) return 'La cuenta ' + (cta.alias || cta.numero) + ' ya está conciliada hasta el ' + corte + ': usa una fecha posterior.';
+  return '';
+}
+async function sinFondos(tx: any, s: Sesion, cta: P, monto: number): Promise<string> {
+  if (cta.sobregiro) return '';
+  const saldo = saldoCuentaAl(cta, await movsDeCuenta(tx, s, n(cta.id)));
+  return saldo - monto < -0.005 ? 'Fondos insuficientes en ' + (cta.alias || cta.numero) + ' (saldo L ' + saldo.toFixed(2) + '). Si la cuenta permite sobregiro, actívalo en su configuración.' : '';
+}
+async function estaConciliado(tx: any, s: Sesion, m: P) {
+  const ctas = [n(m.cuentaId)]; if (m.tipo === 'traspaso') ctas.push(n(m.cuentaDestinoId));
+  for (const c of ctas) if ((await concsDeCuenta(tx, s, c)).some(x => (x.movs || []).map(Number).includes(n(m.id)))) return true;
+  return false;
+}
+/** Revisa un movimiento bancario nuevo o su anulación. */
+async function validarMovBanco(tx: any, s: Sesion, previo: P | null, doc: P, id: number, docIn: P): Promise<{ motivo: string; accion: string }> {
+  const no = (motivo: string) => ({ motivo, accion: '' });
+  if (previo) {
+    const anular = previo.estado !== 'anulado' && doc.estado === 'anulado', motivo = String(doc.motivoAnulacion || '').trim().slice(0, 200);
+    Object.keys(doc).forEach(k => delete doc[k]); Object.assign(doc, previo, { id });
+    if (!anular) return { motivo: '', accion: 'EDITA_MOVBANCOS' };
+    if (previo.origen === 'pagoProveedor') return no('Este movimiento salió del pago ' + (previo.origenNumero || '') + ': anula el pago a proveedor.');
+    if (!motivo) return no('Escribe el motivo de la anulación.');
+    if (await estaConciliado(tx, s, previo)) return no('El movimiento ya está en una conciliación: anula primero la conciliación.');
+    Object.assign(doc, { estado: 'anulado', anuladoPor: s.usuario, anuladoEl: new Date().toISOString(), motivoAnulacion: motivo });
+    return { motivo: '', accion: 'ANULA_MOV_BANCO' };
+  }
+  const tipo = String(doc.tipo || '');
+  if (!TIPOS_MOV_BANCO.includes(tipo)) return no('Tipo de movimiento no válido.');
+  const cta = await cuentaBanco(tx, s, n(doc.cuentaId));
+  if (!cta || cta.activa === false) return no('La cuenta bancaria no existe o está inactiva.');
+  const fecha = String(doc.fecha || '');
+  let m = await fechaMovValida(tx, s, cta, fecha); if (m) return no(m);
+  const origen = ['caja', 'cobros'].includes(String(doc.origen)) ? String(doc.origen) : 'manual';
+  let monto = r2c(n(doc.monto)), bruto = 0, comision = 0, cobros: P[] = [];
+  if (origen === 'cobros') {
+    if (tipo !== 'deposito') return no('Los cobros se acreditan con un depósito.');
+    const entrada = Array.isArray(docIn.cobros) ? docIn.cobros : [];
+    if (!entrada.length || entrada.length > 400) return no('Marca al menos un cobro para acreditar.');
+    const vistos = new Set<string>();
+    for (const c of entrada) {
+      const clave = String(c?.clave || '').slice(0, 80);
+      if (vistos.has(clave)) return no('Un cobro aparece dos veces.');
+      vistos.add(clave);
+      const x = await cobroBanco(tx, s, clave);
+      if (!x) return no('Un cobro ya no existe o no es con tarjeta, transferencia o cheque. Recarga e inténtalo de nuevo.');
+      const [ya] = await tx`select d.doc->>'numero' as numero from public.documentos d, jsonb_array_elements(coalesce(d.doc->'cobros', '[]'::jsonb)) z
+                             where d.empresa_id = ${s.empresaId} and d.col = 'movBancos' and not d.deleted and coalesce(d.doc->>'estado','') <> 'anulado'
+                               and z->>'clave' = ${clave} limit 1`;
+      if (ya) return no('Un cobro ya fue acreditado en ' + ya.numero + '.');
+      cobros.push({ clave, monto: x.monto, metodo: x.metodo, desc: String(c?.desc || '').slice(0, 120) });
+      bruto += x.monto;
+    }
+    bruto = r2c(bruto); comision = r2c(n(doc.comision));
+    if (comision < 0 || comision >= bruto) return no('La comisión no es válida.');
+    monto = r2c(bruto - comision);
+  }
+  if (!(monto > 0) || monto > 999_999_999) return no('El monto debe ser mayor que cero.');
+  const beneficiario = String(doc.beneficiario || '').trim().slice(0, 120), concepto = String(doc.concepto || '').trim().slice(0, 200);
+  if (tipo === 'cheque' && !beneficiario) return no('El cheque necesita el nombre del beneficiario.');
+  if (!concepto && origen === 'manual') return no('Escribe el concepto del movimiento.');
+  let destino: P | null = null;
+  if (tipo === 'traspaso') {
+    destino = await cuentaBanco(tx, s, n(doc.cuentaDestinoId));
+    if (!destino || destino.activa === false || n(destino.id) === n(cta.id)) return no('Elige una cuenta de destino distinta y activa.');
+    if (destino.moneda !== cta.moneda) return no('Las dos cuentas del traspaso deben ser de la misma moneda.');
+    m = await fechaMovValida(tx, s, destino, fecha); if (m) return no(m);
+  }
+  if (!ENTRADAS_BANCO.includes(tipo)) { m = await sinFondos(tx, s, cta, monto); if (m) return no(m); }
+  const seq = await siguienteMovBanco(tx, s);
+  Object.keys(doc).forEach(k => delete doc[k]);
+  Object.assign(doc, {
+    id, seq, numero: 'MB-' + String(seq).padStart(6, '0'), cuentaId: n(cta.id), cuentaDestinoId: destino ? n(destino.id) : 0, fecha, tipo, monto,
+    beneficiario, concepto, categoria: String(docIn.categoria || '').slice(0, 40), categoriaNombre: String(docIn.categoriaNombre || '').slice(0, 80),
+    ref: String(docIn.ref || '').trim().slice(0, 60), chequeNumero: tipo === 'cheque' ? await siguienteCheque(tx, s, cta) : 0,
+    cobros, bruto: origen === 'cobros' ? bruto : 0, comision, origen, origenId: 0, origenNumero: '',
+    estado: 'vigente', usuario: s.usuario, anuladoPor: '', anuladoEl: '', motivoAnulacion: '',
+  });
+  return { motivo: '', accion: tipo === 'cheque' ? 'CHEQUE_BANCO' : tipo === 'traspaso' ? 'TRASPASO_BANCO' : origen === 'cobros' ? 'ACREDITA_COBROS' : 'MOV_BANCO' };
+}
+/** Pago a proveedor desde una cuenta: prepara el cheque o la transferencia que se guarda junto con el pago. */
+async function prepararMovPago(tx: any, s: Sesion, pp: P, ppId: number): Promise<{ motivo: string; mov: P | null }> {
+  const cta = await cuentaBanco(tx, s, n(pp.cuentaId));
+  if (!cta || cta.activa === false) return { motivo: 'Elige una cuenta bancaria activa para el pago.', mov: null };
+  if (cta.moneda !== 'HNL') return { motivo: 'Los pagos a proveedores salen de una cuenta en lempiras.', mov: null };
+  if (!['cheque', 'transferencia'].includes(String(pp.metodo))) return { motivo: 'Desde una cuenta bancaria se paga con cheque o transferencia.', mov: null };
+  let m = await fechaMovValida(tx, s, cta, String(pp.fecha)); if (m) return { motivo: m, mov: null };
+  m = await sinFondos(tx, s, cta, n(pp.monto)); if (m) return { motivo: m, mov: null };
+  const seq = await siguienteMovBanco(tx, s), cheque = pp.metodo === 'cheque' ? await siguienteCheque(tx, s, cta) : 0;
+  const mov = {
+    id: 8_000_000_000_000 + seq, seq, numero: 'MB-' + String(seq).padStart(6, '0'), cuentaId: n(cta.id), cuentaDestinoId: 0, fecha: pp.fecha,
+    tipo: pp.metodo, monto: r2c(n(pp.monto)), beneficiario: pp.proveedorNombre, concepto: 'Pago ' + pp.numero + ' · facturas ' + (pp.aplicaciones || []).map((a: P) => a.facturaProveedor).join(', '),
+    categoria: 'pago_proveedores', categoriaNombre: 'Pago a proveedores', ref: pp.metodo === 'cheque' ? '' : String(pp.ref || ''), chequeNumero: cheque,
+    cobros: [], bruto: 0, comision: 0, origen: 'pagoProveedor', origenId: ppId, origenNumero: pp.numero,
+    estado: 'vigente', usuario: s.usuario, anuladoPor: '', anuladoEl: '', motivoAnulacion: '',
+  };
+  pp.cuentaId = n(cta.id); pp.movId = mov.id; pp.movNumero = mov.numero;
+  if (cheque) pp.ref = 'Cheque #' + cheque;
+  return { motivo: '', mov };
+}
+/** Al anular un pago a proveedor se anula su movimiento bancario (si no está conciliado). */
+async function anularMovDePago(tx: any, s: Sesion, pp: P, rev: number): Promise<string> {
+  const [x] = await tx`select doc from public.documentos where empresa_id = ${s.empresaId} and col = 'movBancos' and id = ${n(pp.movId)} and not deleted`;
+  if (!x || x.doc.estado === 'anulado') return '';
+  const mov = { ...x.doc, id: n(pp.movId) };
+  if (await estaConciliado(tx, s, mov)) return 'El ' + (mov.tipo === 'cheque' ? 'cheque' : 'movimiento') + ' de este pago ya está conciliado en el banco: registra la devolución como un depósito.';
+  Object.assign(mov, { estado: 'anulado', anuladoPor: s.usuario, anuladoEl: new Date().toISOString(), motivoAnulacion: 'Anulación del pago ' + pp.numero });
+  await tx`update public.documentos set doc = ${sql.json(mov)}, rev = ${rev}, updated_at = now(), updated_by = ${s.usuario}
+            where empresa_id = ${s.empresaId} and col = 'movBancos' and id = ${mov.id}`;
+  await bitacora(tx, s, s.empresaId, 'ANULA_MOV_BANCO', 'movBancos', mov.id, resumenDoc('movBancos', mov));
+  return '';
+}
+/** Revisa una conciliación nueva (los cálculos los hace el servidor) o la anulación de la última. */
+async function validarConciliacion(tx: any, s: Sesion, previo: P | null, doc: P, id: number, docIn: P): Promise<{ motivo: string; accion: string }> {
+  const no = (motivo: string) => ({ motivo, accion: '' });
+  if (previo) {
+    const anular = previo.estado !== 'anulada' && doc.estado === 'anulada';
+    Object.keys(doc).forEach(k => delete doc[k]); Object.assign(doc, previo, { id });
+    if (!anular) return { motivo: '', accion: 'EDITA_CONCILIACIONES' };
+    if (ultimoCorte(await concsDeCuenta(tx, s, n(previo.cuentaId))) !== previo.fechaCorte) return no('Solo se anula la última conciliación de la cuenta.');
+    Object.assign(doc, { estado: 'anulada', anuladaPor: s.usuario, anuladaEl: new Date().toISOString() });
+    return { motivo: '', accion: 'ANULA_CONCILIACION' };
+  }
+  const cta = await cuentaBanco(tx, s, n(doc.cuentaId));
+  if (!cta) return no('La cuenta bancaria no existe.');
+  const concs = await concsDeCuenta(tx, s, n(cta.id)), corteAnt = ultimoCorte(concs), corte = String(doc.fechaCorte || '');
+  if (!fechaOk(corte) || corte > hoy() || corte < String(cta.fechaInicial || '')) return no('La fecha de corte no es válida.');
+  if (corteAnt && corte <= corteAnt) return no('La cuenta ya está conciliada hasta el ' + corteAnt + ': la nueva fecha de corte debe ser posterior.');
+  const movs = await movsDeCuenta(tx, s, n(cta.id)), yaConc = new Set<number>();
+  concs.forEach(c => (c.movs || []).forEach((x: unknown) => yaConc.add(n(x))));
+  const marcados = [...new Set((Array.isArray(docIn.movs) ? docIn.movs : []).map((x: unknown) => n(x)))].slice(0, 5000);
+  for (const mid of marcados) {
+    const mv = movs.find(z => n(z.id) === mid);
+    if (!mv || String(mv.fecha) > corte) return no('Un movimiento marcado no pertenece a la cuenta o es posterior al corte.');
+    if (yaConc.has(mid)) return no('El movimiento ' + mv.numero + ' ya estaba conciliado.');
+  }
+  const conc = new Set<number>([...yaConc, ...marcados]);
+  const pend = movs.filter(z => String(z.fecha) <= corte && !conc.has(n(z.id)));
+  const circulacion = r2c(pend.reduce((a, z) => a + Math.max(0, -efectoMov(z, n(cta.id))), 0));
+  const transito = r2c(pend.reduce((a, z) => a + Math.max(0, efectoMov(z, n(cta.id))), 0));
+  const saldoLibros = saldoCuentaAl(cta, movs, corte), saldoBanco = r2c(n(doc.saldoBanco)), ajustado = r2c(saldoLibros + circulacion - transito);
+  const diferencia = r2c(saldoBanco - ajustado), obs = String(doc.obs || '').trim().slice(0, 300);
+  if (Math.abs(diferencia) > 0.005 && !obs) return no('Hay una diferencia de L ' + diferencia.toFixed(2) + ': escribe la explicación para cerrar así.');
+  const [{ m }] = await tx`select coalesce(max((doc->>'seq')::int), 0)::int as m from public.documentos where empresa_id = ${s.empresaId} and col = 'conciliaciones'`;
+  Object.keys(doc).forEach(k => delete doc[k]);
+  Object.assign(doc, { id, seq: n(m) + 1, numero: 'CB-' + String(n(m) + 1).padStart(6, '0'), cuentaId: n(cta.id), fechaCorte: corte, saldoBanco, saldoLibros,
+    movs: marcados, circulacion, transito, ajustado, diferencia, obs, estado: 'cerrada', usuario: s.usuario, anuladaPor: '', anuladaEl: '' });
+  return { motivo: '', accion: 'CONCILIACION_BANCO' };
+}
+// ------------------------------------------------------- contabilidad
+const TIPOS_CUENTA = ['activo', 'pasivo', 'patrimonio', 'ingreso', 'costo', 'gasto'];
+const NATURALEZA_TIPO: Record<string, string> = { activo: 'deudora', pasivo: 'acreedora', patrimonio: 'acreedora', ingreso: 'acreedora', costo: 'deudora', gasto: 'deudora' };
+async function cuentaPorCodigo(tx: any, s: Sesion, codigo: string): Promise<P | null> {
+  const [c] = await tx`select id, doc from public.documentos where empresa_id = ${s.empresaId} and col = 'cuentasContables' and not deleted and doc->>'codigo' = ${codigo} limit 1`;
+  return c ? { ...c.doc, id: n(c.id) } : null;
+}
+/** Revisa una cuenta del catálogo nueva o editada. Devuelve el motivo del rechazo o '' si está bien. */
+async function validarCuentaContable(tx: any, s: Sesion, previo: P | null, doc: P, id: number): Promise<string> {
+  const codigo = String(doc.codigo || '').trim(), nombre = String(doc.nombre || '').trim().slice(0, 120);
+  if (!/^\d{1,6}(\.\d{1,6}){0,7}$/.test(codigo)) return 'El código debe tener números separados por puntos, por ejemplo 1.1.01.001.';
+  if (!nombre) return 'La cuenta ' + codigo + ' necesita un nombre.';
+  const otra = await cuentaPorCodigo(tx, s, codigo);
+  if (otra && otra.id !== id) return 'Ya existe la cuenta ' + codigo + ' (' + otra.nombre + ').';
+  const partes = codigo.split('.'), nivel = partes.length, padre = nivel > 1 ? partes.slice(0, -1).join('.') : '';
+  let tipo = String(doc.tipo || ''), naturaleza = String(doc.naturaleza || '');
+  if (padre) {
+    const p = await cuentaPorCodigo(tx, s, padre);
+    if (!p) return 'Primero crea la cuenta de grupo ' + padre + '.';
+    if (p.movimiento) return 'La cuenta ' + padre + ' recibe movimientos: márcala como cuenta de grupo antes de agregarle subcuentas.';
+    tipo = p.tipo;
+    if (!['deudora', 'acreedora'].includes(naturaleza)) naturaleza = p.naturaleza;
+  } else if (!TIPOS_CUENTA.includes(tipo)) return 'Elige el tipo de la cuenta ' + codigo + ' (activo, pasivo, patrimonio, ingreso, costo o gasto).';
+  if (!['deudora', 'acreedora'].includes(naturaleza)) naturaleza = NATURALEZA_TIPO[tipo];
+  const [hijo] = previo ? await tx`select doc->>'codigo' as c from public.documentos where empresa_id = ${s.empresaId} and col = 'cuentasContables' and not deleted
+                                    and doc->>'padre' = ${String(previo.codigo || '')} and (doc->>'activa')::boolean is distinct from false limit 1` : [];
+  const [algunHijo] = previo ? await tx`select 1 from public.documentos where empresa_id = ${s.empresaId} and col = 'cuentasContables' and not deleted
+                                    and doc->>'padre' = ${String(previo.codigo || '')} limit 1` : [];
+  if (previo && algunHijo && previo.codigo !== codigo) return 'La cuenta ' + previo.codigo + ' tiene subcuentas: no se puede cambiar su código.';
+  if (previo && algunHijo && previo.tipo !== tipo) return 'La cuenta ' + previo.codigo + ' tiene subcuentas: no se puede cambiar su tipo.';
+  const movimiento = !!doc.movimiento;
+  if (movimiento && algunHijo) return 'La cuenta ' + codigo + ' tiene subcuentas: solo puede ser de grupo.';
+  const activa = doc.activa !== false, descripcion = String(doc.descripcion || '').slice(0, 300);
+  if (!activa && hijo) return 'La cuenta ' + codigo + ' tiene subcuentas activas: desactívalas primero.';
+  Object.keys(doc).forEach(k => delete doc[k]);
+  Object.assign(doc, { id, codigo, nombre, tipo, naturaleza, nivel, padre, movimiento, activa, descripcion,
+                       usuario: previo ? previo.usuario : s.usuario });
+  return '';
+}
+const ORIGENES_PARTIDA = ['ventas', 'nc', 'cobros', 'apartados', 'plazos', 'compras', 'pagos', 'ret', 'bancos', 'caja', 'inv', 'manual'];
+/** Revisa una partida nueva (manual o automática) o su anulación. Las partidas no se editan: se anulan y se hacen de nuevo. */
+async function validarPartida(tx: any, s: Sesion, previo: P | null, doc: P, id: number, docIn: P): Promise<{ motivo: string; accion: string }> {
+  const no = (motivo: string) => ({ motivo, accion: '' });
+  if (previo) {
+    const anular = previo.estado !== 'anulada' && doc.estado === 'anulada', motivo = String(doc.motivoAnulacion || '').trim().slice(0, 200);
+    Object.keys(doc).forEach(k => delete doc[k]); Object.assign(doc, previo, { id });
+    if (!anular) return { motivo: '', accion: 'EDITA_PARTIDAS' };
+    if (!motivo) return no('Escribe el motivo de la anulación.');
+    Object.assign(doc, { estado: 'anulada', anuladaPor: s.usuario, anuladaEl: new Date().toISOString(), motivoAnulacion: motivo });
+    return { motivo: '', accion: 'ANULA_PARTIDA' };
+  }
+  const fecha = String(doc.fecha || '');
+  if (!fechaOk(fecha) || fecha > hoy()) return no('La fecha de la partida no es válida.');
+  const concepto = String(doc.concepto || '').trim().slice(0, 200);
+  if (!concepto) return no('Escribe el concepto de la partida.');
+  const tipo = doc.tipo === 'auto' ? 'auto' : 'manual';
+  const entrada = Array.isArray(docIn.lineas) ? docIn.lineas : [];
+  if (entrada.length < 2 || entrada.length > 400) return no('La partida necesita al menos dos líneas (y como máximo 400).');
+  const cat = await tx`select doc->>'codigo' as c, doc->>'nombre' as nm, doc->'movimiento' as m, doc->'activa' as a
+                         from public.documentos where empresa_id = ${s.empresaId} and col = 'cuentasContables' and not deleted`;
+  const mapa = new Map<string, P>(cat.map((x: P) => [String(x.c), x]));
+  const lineas: P[] = []; let td = 0, th = 0;
+  for (const l of entrada) {
+    const cod = String(l?.cuenta || '').trim(), c = mapa.get(cod);
+    if (!c) return no('La cuenta ' + (cod || '(vacía)') + ' no existe en el catálogo.');
+    if (c.m !== true) return no('La cuenta ' + cod + ' es de grupo: usa una cuenta de detalle.');
+    if (c.a === false) return no('La cuenta ' + cod + ' está inactiva.');
+    const debe = r2c(n(l.debe)), haber = r2c(n(l.haber));
+    if (debe < 0 || haber < 0 || (debe > 0) === (haber > 0)) return no('Cada línea lleva un valor en el debe o en el haber, no en los dos.');
+    if (debe > 999_999_999 || haber > 999_999_999) return no('Un valor de la partida es demasiado grande.');
+    td += debe; th += haber;
+    lineas.push({ cuenta: cod, nombre: String(c.nm || ''), debe, haber, detalle: String(l.detalle || '').trim().slice(0, 120) });
+  }
+  td = r2c(td); th = r2c(th);
+  if (Math.abs(td - th) > 0.005) return no('La partida no cuadra: debe L ' + td.toFixed(2) + ' y haber L ' + th.toFixed(2) + '.');
+  let claves: string[] = [];
+  if (tipo === 'auto') {
+    claves = [...new Set((Array.isArray(docIn.claves) ? docIn.claves : []).map((x: unknown) => String(x).slice(0, 80)))] as string[];
+    if (!claves.length || claves.length > 2000) return no('La partida automática no indica su documento de origen.');
+    const [ya] = await tx`select doc->>'numero' as numero from public.documentos where empresa_id = ${s.empresaId} and col = 'partidas' and not deleted
+                           and coalesce(doc->>'estado','') <> 'anulada'
+                           and doc->'claves' ?| array(select jsonb_array_elements_text(${sql.json(claves)}::jsonb)) limit 1`;
+    if (ya) return no('Un documento de esta partida ya está contabilizado en ' + ya.numero + '. Recarga para ver lo pendiente.');
+  }
+  const [{ m }] = await tx`select coalesce(max((doc->>'seq')::int), 0)::int as m from public.documentos where empresa_id = ${s.empresaId} and col = 'partidas'`;
+  const seq = n(m) + 1;
+  Object.keys(doc).forEach(k => delete doc[k]);
+  Object.assign(doc, {
+    id, seq, numero: 'PD-' + String(seq).padStart(6, '0'), fecha, periodo: fecha.slice(0, 7), tipo, claves,
+    origen: tipo === 'auto' && ORIGENES_PARTIDA.includes(String(docIn.origen)) ? String(docIn.origen) : 'manual',
+    origenNumero: String(docIn.origenNumero || '').slice(0, 80), concepto, lineas, totalDebe: td, totalHaber: th,
+    estado: 'vigente', usuario: s.usuario, anuladaPor: '', anuladaEl: '', motivoAnulacion: '',
+  });
+  return { motivo: '', accion: tipo === 'auto' ? 'PARTIDA_AUTOMATICA' : 'PARTIDA_CONTABLE' };
+}
+const METODOS_PAGO_PROV = ['transferencia', 'cheque', 'efectivo', 'tarjeta'];
+/** Revisa y completa un pago a proveedor nuevo. Devuelve el motivo del rechazo o '' si está bien. */
+async function validarPagoProveedor(tx: any, s: Sesion, doc: P): Promise<string> {
+  const pid = n(doc.proveedorId);
+  const [pv] = await tx`select doc from public.documentos where empresa_id = ${s.empresaId} and col = 'proveedores' and id = ${pid} and not deleted`;
+  if (!pv) return 'El proveedor del pago no existe.';
+  const entrada = Array.isArray(doc.aplicaciones) ? doc.aplicaciones : [];
+  if (!entrada.length || entrada.length > 100) return 'El pago necesita al menos una factura.';
+  const apps: P[] = [], vistos = new Set<string>();
+  for (const a of entrada) {
+    const [ox] = await tx`select doc from public.documentos where empresa_id = ${s.empresaId} and col = 'ordenesCompra' and id = ${n(a?.ocId)} and not deleted`;
+    const rec = ox && (ox.doc.recepciones || []).find((r: P) => r.uid === String(a?.recUid || ''));
+    if (!rec || n(ox.doc.proveedorId) !== pid) return 'Una factura del pago no pertenece a este proveedor.';
+    const fac = String(rec.facturaProveedor);
+    if (rec.pago !== 'credito') return 'La factura ' + fac + ' no se recibió al crédito: no tiene saldo por pagar.';
+    if (vistos.has(rec.uid)) return 'La factura ' + fac + ' aparece dos veces en el pago.';
+    vistos.add(rec.uid);
+    const monto = r2c(n(a?.monto));
+    if (!(monto > 0)) return 'El monto aplicado a la factura ' + fac + ' debe ser mayor que cero.';
+    const [{ ret }] = await tx`select coalesce(sum((x->>'importe')::numeric), 0) as ret
+                                 from public.documentos d, jsonb_array_elements(coalesce(d.doc->'lineas', '[]'::jsonb)) x
+                                where d.empresa_id = ${s.empresaId} and d.col = 'retenciones' and not d.deleted and coalesce(d.doc->>'estado','') <> 'anulada'
+                                  and (d.doc->>'proveedorId')::bigint = ${pid} and x->>'facturaProveedor' = ${fac}`;
+    const [{ pag }] = await tx`select coalesce(sum((x->>'monto')::numeric), 0) as pag
+                                 from public.documentos d, jsonb_array_elements(coalesce(d.doc->'aplicaciones', '[]'::jsonb)) x
+                                where d.empresa_id = ${s.empresaId} and d.col = 'pagosProveedor' and not d.deleted and coalesce(d.doc->>'estado','') <> 'anulado'
+                                  and (d.doc->>'proveedorId')::bigint = ${pid} and x->>'recUid' = ${String(rec.uid)}`;
+    const saldo = Math.max(0, r2c(n(rec.total) - n(ret) - n(pag)));
+    if (monto > saldo + 0.005) return 'El pago a la factura ' + fac + ' (L ' + monto.toFixed(2) + ') supera su saldo de L ' + saldo.toFixed(2) + '.';
+    apps.push({ ocId: n(a.ocId), ocNumero: String(ox.doc.numero || ''), recUid: String(rec.uid), facturaProveedor: fac, fechaFactura: rec.fechaFactura, monto });
+  }
+  const [{ m }] = await tx`select coalesce(max((doc->>'seq')::int), 0)::int as m from public.documentos where empresa_id = ${s.empresaId} and col = 'pagosProveedor'`;
+  Object.assign(doc, {
+    seq: m + 1, numero: 'PP-' + String(m + 1).padStart(6, '0'), fecha: hoy(), hora: new Date().toLocaleTimeString('es-HN', { timeZone: ZONA }),
+    proveedorId: pid, proveedorNombre: pv.doc.nombre || '', proveedorRtn: pv.doc.rtn || '', aplicaciones: apps,
+    monto: r2c(apps.reduce((x, a) => x + a.monto, 0)), metodo: METODOS_PAGO_PROV.includes(String(doc.metodo)) ? String(doc.metodo) : 'transferencia',
+    ref: String(doc.ref || '').slice(0, 80), obs: String(doc.obs || '').slice(0, 200), origen: doc.origen === 'caja' ? 'caja' : doc.origen === 'banco' ? 'banco' : 'aparte',
+    estado: 'emitido', usuario: s.usuario, anuladoPor: '', anuladoEl: '',
+  });
+  return '';
+}
+/** Revisa y completa una orden de compra. Devuelve el motivo del rechazo o '' si está bien. */
+async function validarOrdenCompra(tx: any, s: Sesion, previo: P | null, doc: P, id: number, docIn: P, datos: P): Promise<string> {
+  if (previo && ((previo.recepciones || []).length || previo.estado !== 'pendiente')) {
+    // Ya recibió mercadería o está cerrada/anulada: solo se agregan recepciones o se cierra
+    const yaEstan = new Set((previo.recepciones || []).map((r: P) => String(r.uid || '')));
+    const nuevas = (Array.isArray(docIn.recepciones) ? docIn.recepciones : []).filter((r: P) => r && typeof r.uid === 'string' && r.uid && !yaEstan.has(r.uid));
+    const cerrar = previo.estado === 'parcial' && doc.estado === 'cerrada';
+    Object.keys(doc).forEach(k => delete doc[k]); Object.assign(doc, previo, { id });
+    if (nuevas.length) return await registrarRecepciones(tx, s, datos, doc, nuevas);
+    if (cerrar) { doc.estado = 'cerrada'; doc.cerradaPor = s.usuario; doc.cerradaEl = new Date().toISOString(); }
+    return '';
+  }
+  if (previo) {
+    const yaEstan = new Set((previo.recepciones || []).map((r: P) => String(r.uid || '')));
+    const nuevas = (Array.isArray(docIn.recepciones) ? docIn.recepciones : []).filter((r: P) => r && typeof r.uid === 'string' && r.uid && !yaEstan.has(r.uid));
+    if (nuevas.length) {   // primera recepción de una orden pendiente
+      Object.keys(doc).forEach(k => delete doc[k]); Object.assign(doc, previo, { id });
+      return await registrarRecepciones(tx, s, datos, doc, nuevas);
+    }
+  }
+  if (previo && doc.estado === 'anulada') {
+    Object.keys(doc).forEach(k => delete doc[k]); Object.assign(doc, previo, { id, estado: 'anulada', anuladaPor: s.usuario, anuladaEl: new Date().toISOString() });
+    return '';
+  }
+  const items = itemsOrden(doc.items);
+  if (!items) return 'La orden necesita productos con cantidad mayor que cero y costo válido.';
+  const [pv] = await tx`select doc from public.documentos where empresa_id = ${s.empresaId} and col = 'proveedores' and id = ${n(doc.proveedorId)} and not deleted`;
+  if (!pv) return 'El proveedor de la orden no existe.';
+  Object.assign(doc, totalesOrden(items), {
+    items, proveedorId: n(doc.proveedorId), proveedorNombre: pv.doc.nombre || '', proveedorRtn: pv.doc.rtn || '',
+    condicion: doc.condicion === 'credito' ? 'credito' : 'contado', obs: String(doc.obs || '').slice(0, 300),
+    fechaEntrega: /^\d{4}-\d{2}-\d{2}$/.test(String(doc.fechaEntrega || '')) ? doc.fechaEntrega : '',
+    estado: 'pendiente', recepciones: [], anuladaPor: '', anuladaEl: '',
+  });
+  if (previo) { doc.seq = previo.seq; doc.numero = previo.numero; doc.fecha = previo.fecha; doc.usuario = previo.usuario; }
+  else {
+    const [{ m }] = await tx`select coalesce(max((doc->>'seq')::int), 0)::int as m from public.documentos where empresa_id = ${s.empresaId} and col = 'ordenesCompra'`;
+    doc.seq = m + 1; doc.numero = 'OC-' + String(m + 1).padStart(6, '0'); doc.fecha = hoy(); doc.usuario = s.usuario;
+  }
+  return '';
+}
+
+// ------------------------------------------------------ ventas a plazos
+const r2c = (v: number) => Math.round((Number(v) + Number.EPSILON) * 100) / 100;
+const FREC_PLAZO: Record<string, number> = { mensual: 12, quincenal: 24, semanal: 52 };
+function fechaCuota(primera: string, k: number, frec: string) {
+  const [y, m, d] = String(primera).split('-').map(Number);
+  if (frec === 'mensual') {
+    const mm = m - 1 + k, yy = y + Math.floor(mm / 12), mo = ((mm % 12) + 12) % 12, ult = new Date(Date.UTC(yy, mo + 1, 0)).getUTCDate();
+    return yy + '-' + String(mo + 1).padStart(2, '0') + '-' + String(Math.min(d, ult)).padStart(2, '0');
+  }
+  const dt = new Date(Date.UTC(y, m - 1, d)); dt.setUTCDate(dt.getUTCDate() + k * (frec === 'quincenal' ? 15 : 7)); return dt.toISOString().slice(0, 10);
+}
+/** Mismo cálculo que el navegador (planCuotas en index.html). */
+function planCuotas(p: P) {
+  const P0 = r2c(p.financiado), nc = Math.round(Number(p.nCuotas) || 0), ppa = FREC_PLAZO[p.frecuencia], tasa = Number(p.tasaMensual) || 0;
+  if (!(P0 > 0) || !(nc >= 1 && nc <= 120) || !ppa || tasa < 0 || tasa > 20 || !/^\d{4}-\d{2}-\d{2}$/.test(p.primeraCuota || '')) return null;
+  const i = tasa / 100 * 12 / ppa, cuotas: P[] = []; let saldo = P0;
+  if (p.metodo === 'plano') {
+    const totInt = r2c(P0 * i * nc), ik = r2c(totInt / nc), ck = r2c(P0 / nc);
+    for (let k = 0; k < nc; k++) { const ult = k === nc - 1, cap = ult ? saldo : ck, int = ult ? r2c(totInt - ik * (nc - 1)) : ik; saldo = r2c(saldo - cap);
+      cuotas.push({ n: k + 1, fecha: fechaCuota(p.primeraCuota, k, p.frecuencia), capital: r2c(cap), interes: int, cuota: r2c(cap + int), saldo }); }
+  } else {
+    const c = i > 0 ? r2c(P0 * i / (1 - Math.pow(1 + i, -nc))) : r2c(P0 / nc);
+    for (let k = 0; k < nc; k++) { const int = r2c(saldo * i), ult = k === nc - 1, cap = ult ? saldo : r2c(c - int); saldo = r2c(saldo - cap);
+      cuotas.push({ n: k + 1, fecha: fechaCuota(p.primeraCuota, k, p.frecuencia), capital: r2c(cap), interes: int, cuota: r2c(cap + int), saldo }); }
+  }
+  const u = cuotas[cuotas.length - 1]; if (cuotas.some(q => q.capital < 0 || q.interes < 0) || u.cuota > cuotas[0].cuota * 1.5 + 1) return null;
+  const totalInteres = r2c(cuotas.reduce((a, c) => a + c.interes, 0));
+  return { cuotas, totalInteres, totalPagar: r2c(P0 + totalInteres), cuota: cuotas[0].cuota };
+}
+function sumarDiasUTC(iso: string, dias: number) {
+  const [y, m, d] = String(iso).split('-').map(Number), dt = new Date(Date.UTC(y, m - 1, d)); dt.setUTCDate(dt.getUTCDate() + dias); return dt.toISOString().slice(0, 10);
+}
+/** Mismo reparto que el navegador (aplicarPagoContrato en index.html): mora, interés y capital, de la cuota más antigua a la más nueva. */
+function aplicarPagoContrato(c: P, monto: number, fecha: string, perdonar: boolean) {
+  const pag: P = {};
+  for (const p of (c.pagos || [])) for (const d of (p.detalle || [])) {
+    const x = pag[d.n] ||= { capital: 0, interes: 0, mora: 0, moraPerdonada: 0 };
+    x.capital += Number(d.capital) || 0; x.interes += Number(d.interes) || 0; x.mora += Number(d.mora) || 0; x.moraPerdonada += Number(d.moraPerdonada) || 0;
+  }
+  let resto = r2c(monto); const detalle: P[] = [], moraPct = Number(c.moraPct) || 0, gracia = Math.round(Number(c.diasGracia) || 0);
+  for (const q of (c.cuotas || [])) {
+    if (resto <= 0.004 && !perdonar) break;
+    const x = pag[q.n] || { capital: 0, interes: 0, mora: 0, moraPerdonada: 0 }, capP = r2c(q.capital - x.capital), intP = r2c(q.interes - x.interes);
+    if (capP + intP <= 0.004) continue;
+    if (resto <= 0.004) break;
+    const moraP = (moraPct > 0 && sumarDiasUTC(q.fecha, gracia) < fecha) ? Math.max(0, r2c(r2c(q.cuota * moraPct / 100) - x.mora - x.moraPerdonada)) : 0;
+    const d = { n: q.n, capital: 0, interes: 0, mora: 0, moraPerdonada: 0 };
+    if (moraP > 0) { if (perdonar) d.moraPerdonada = moraP; else { d.mora = r2c(Math.min(resto, moraP)); resto = r2c(resto - d.mora); } }
+    d.interes = r2c(Math.min(resto, intP)); resto = r2c(resto - d.interes);
+    d.capital = r2c(Math.min(resto, capP)); resto = r2c(resto - d.capital);
+    if (d.capital || d.interes || d.mora || d.moraPerdonada) detalle.push(d);
+  }
+  const t = (k: string) => r2c(detalle.reduce((a, d: P) => a + d[k], 0));
+  return { detalle, capital: t('capital'), interes: t('interes'), mora: t('mora'), moraPerdonada: t('moraPerdonada'), sobrante: Math.max(0, resto) };
+}
+const METODOS_PAGO = ['efectivo', 'tarjeta', 'transferencia', 'cheque'];
+/** Agrega al contrato los pagos nuevos, repartidos y numerados aquí (RC-000001). */
+async function registrarPagosContrato(tx: any, s: Sesion, doc: P, nuevos: P[]): Promise<{ motivo: string; pagos: P[] }> {
+  if (doc.estado !== 'vigente') return { motivo: 'El contrato ' + (doc.numero || '') + ' no está vigente: no admite pagos.', pagos: [] };
+  if (nuevos.length > 5) return { motivo: 'Demasiados pagos en una sola operación.', pagos: [] };
+  const [{ m }] = await tx`select coalesce(max((p->>'reciboSeq')::int), 0)::int as m
+                             from public.documentos d, jsonb_array_elements(coalesce(d.doc->'pagos', '[]'::jsonb)) p
+                            where d.empresa_id = ${s.empresaId} and d.col = 'contratos'`;
+  let seq = n(m); const hechos: P[] = [];
+  for (const np of nuevos) {
+    const perdonar = !!np.perdonarMora, monto = r2c(n(np.monto));
+    if (perdonar && !tienePermiso(s.rol, 'factura.anular')) return { motivo: 'Perdonar la mora requiere permiso para anular facturas.', pagos: [] };
+    if (!(monto > 0)) return { motivo: 'El monto del pago debe ser mayor que cero.', pagos: [] };
+    const r = aplicarPagoContrato(doc, monto, hoy(), perdonar);
+    if (r.sobrante > 0.004) return { motivo: 'El pago supera lo pendiente del contrato por L ' + r.sobrante.toFixed(2) + '.', pagos: [] };
+    seq++;
+    const pago = {
+      uid: String(np.uid).slice(0, 40), reciboSeq: seq, recibo: 'RC-' + String(seq).padStart(6, '0'), fecha: hoy(),
+      hora: new Date().toLocaleTimeString('es-HN', { timeZone: ZONA }), monto,
+      metodo: METODOS_PAGO.includes(String(np.metodo)) ? String(np.metodo) : 'efectivo', ref: String(np.ref || '').slice(0, 80),
+      perdonarMora: perdonar, capital: r.capital, interes: r.interes, mora: r.mora, moraPerdonada: r.moraPerdonada, detalle: r.detalle, usuario: s.usuario,
+    };
+    doc.pagos = [...(doc.pagos || []), pago]; hechos.push(pago);
+  }
+  // ¿Quedó todo pagado?
+  const pagado: P = {};
+  for (const p of doc.pagos) for (const d of (p.detalle || [])) pagado[d.n] = (pagado[d.n] || 0) + n(d.capital) + n(d.interes);
+  if ((doc.cuotas || []).every((q: P) => r2c(q.cuota - (pagado[q.n] || 0)) <= 0.004)) doc.estado = 'cancelado';
+  return { motivo: '', pagos: hechos };
+}
+/** Revisa y completa un contrato nuevo. Devuelve el motivo del rechazo o '' si está bien. */
+async function validarContrato(tx: any, s: Sesion, doc: P): Promise<string> {
+  const [fx] = await tx`select doc from public.documentos where empresa_id = ${s.empresaId} and col = 'facturas' and id = ${n(doc.facturaId)} and not deleted`;
+  if (!fx) return 'La factura del contrato no existe.';
+  const f = fx.doc;
+  if (f.estado !== 'credito') return 'Solo una factura al crédito con saldo pendiente puede pasar a venta a plazos.';
+  const otros = await tx`select 1 from public.documentos where empresa_id = ${s.empresaId} and col = 'contratos' and not deleted
+                           and (doc->>'facturaId')::bigint = ${n(doc.facturaId)} and coalesce(doc->>'estado','') <> 'anulado' limit 1`;
+  if (otros.length) return 'La factura ' + f.numero + ' ya tiene un contrato a plazos vigente.';
+  const [cx] = await tx`select doc from public.documentos where empresa_id = ${s.empresaId} and col = 'cuentasPorCobrar' and not deleted
+                          and (doc->>'facturaId')::bigint = ${n(doc.facturaId)} limit 1`;
+  const saldo = cx ? n(cx.doc.saldo) : 0, prima = r2c(n(doc.prima)), financiado = r2c(n(doc.financiado));
+  if (prima < 0 || financiado <= 0) return 'El monto a financiar debe ser mayor que cero.';
+  if (r2c(prima + financiado) > r2c(saldo) + 0.01) return 'La prima más lo financiado supera el saldo al crédito de la factura (L ' + saldo.toFixed(2) + ').';
+  const moraPct = n(doc.moraPct), diasGracia = Math.round(n(doc.diasGracia));
+  if (moraPct < 0 || moraPct > 50 || diasGracia < 0 || diasGracia > 60) return 'La mora o los días de gracia no son válidos.';
+  if (String(doc.primeraCuota || '') < hoy()) return 'La primera cuota no puede ser antes de hoy.';
+  const params = { financiado, tasaMensual: n(doc.tasaMensual), metodo: doc.metodo === 'plano' ? 'plano' : 'saldo', frecuencia: String(doc.frecuencia || ''),
+                   nCuotas: Math.round(n(doc.nCuotas)), primeraCuota: String(doc.primeraCuota || '') };
+  const plan = planCuotas(params);
+  if (!plan) return 'Los datos del plan de pagos no son válidos (tasa 0–20% mensual, 1–120 cuotas).';
+  const [{ m }] = await tx`select coalesce(max((doc->>'seq')::int), 0)::int as m from public.documentos where empresa_id = ${s.empresaId} and col = 'contratos'`;
+  Object.assign(doc, params, plan, {
+    seq: m + 1, numero: 'CTR-' + String(m + 1).padStart(6, '0'), fecha: hoy(), prima, moraPct, diasGracia,
+    facturaNumero: f.numero, facturaFecha: f.fecha, clienteId: f.clienteId || 0, precioContado: r2c(n(f.total) || n(doc.precioContado)),
+    pagos: [], estado: 'vigente', usuario: s.usuario, anuladoPor: '', anuladoEl: '',
+  });
+  if (!doc.clienteNombre) doc.clienteNombre = f.clienteNombre || '';
+  return '';
 }
 
 async function accionCambios(p: P, s: Sesion) {
@@ -509,7 +1620,7 @@ async function guardarDatosEmpresa(emp: P, s: Sesion) {
   for (const [k, v] of Object.entries(emp)) {
     if (typeof k !== 'string' || k.length > 40) continue;
     if (v !== null && typeof v === 'object') continue;
-    limpio[k] = typeof v === 'string' ? v.slice(0, k === 'logo' ? 300_000 : 500) : v;
+    limpio[k] = typeof v === 'string' ? v.slice(0, k === 'logo' ? 300_000 : k === 'contratoClausulas' ? 6000 : k === 'tiposRetencion' || k === 'categoriasBanco' ? 4000 : k === 'contaEnlaces' ? 8000 : k === 'apartadoCondiciones' ? 3000 : 500) : v;
   }
   await sql`update public.empresas set datos = datos || ${sql.json(limpio)},
               nombre = coalesce(nullif(${String(limpio.nombre || '')}, ''), nombre) where id = ${s.empresaId}`;
@@ -617,6 +1728,7 @@ async function accionBitacora(p: P, s: Sesion) {
   const desde = /^\d{4}-\d{2}-\d{2}$/.test(String(p.desde || '')) ? p.desde + 'T00:00:00-06:00' : null;
   const hasta = /^\d{4}-\d{2}-\d{2}$/.test(String(p.hasta || '')) ? p.hasta + 'T23:59:59-06:00' : null;
   const fu = String(p.usuario || '').toLowerCase(), fa = String(p.filtroAccion || '').toUpperCase(), ft = String(p.texto || '').toLowerCase();
+  const oc = !!p.ocultarTecnico;   // sin la actividad automática (carga de datos, descuento de stock por venta…)
   const r = await sql`
     select fecha, usuario, rol, terminal, accion, entidad, entidad_id, detalle from public.bitacora
      where empresa_id = ${s.empresaId}
@@ -625,11 +1737,24 @@ async function accionBitacora(p: P, s: Sesion) {
        and (${fu} = '' or lower(usuario) like '%' || ${fu} || '%')
        and (${fa} = '' or upper(accion) like '%' || ${fa} || '%')
        and (${ft} = '' or lower(accion || ' ' || coalesce(entidad,'') || ' ' || coalesce(entidad_id,'') || ' ' || coalesce(detalle,'')) like '%' || ${ft} || '%')
+       and (not ${oc} or accion not in ('CARGA_DATOS', 'CONSULTA_BITACORA', 'STOCK_PRODUCTO'))
      order by id desc limit ${limite}`;
+  // Resumen de control del período (sin los demás filtros)
+  const [res] = await sql`
+    select count(*) filter (where accion in ('ANULA_FACTURA', 'ANULA_COTIZACION'))::int as anulaciones,
+           count(*) filter (where accion like 'ELIMINA_%' or accion = 'PURGA_TOTAL')::int as eliminaciones,
+           count(*) filter (where accion = 'AJUSTE_INVENTARIO')::int as ajustes,
+           count(*) filter (where accion = 'CAMBIA_PRECIO')::int as precios,
+           count(*) filter (where accion in ('LOGIN_FALLIDO', 'PERMISO_DENEGADO', 'RECHAZO_PERMISO'))::int as accesos
+      from public.bitacora
+     where empresa_id = ${s.empresaId}
+       and (${desde}::timestamptz is null or fecha >= ${desde}::timestamptz)
+       and (${hasta}::timestamptz is null or fecha <= ${hasta}::timestamptz)`;
+  const usuarios = (await sql`select distinct usuario from public.bitacora where empresa_id = ${s.empresaId} and usuario <> '—' order by usuario limit 60`).map((x: P) => x.usuario);
   const [{ total }] = await sql`select count(*)::int as total from public.bitacora where empresa_id = ${s.empresaId}`;
   await bitacora(sql, s, s.empresaId, 'CONSULTA_BITACORA', 'bitacora', '', r.length + ' registros');
   return {
-    ok: true, total,
+    ok: true, total, resumen: res, usuarios,
     registros: r.map((x: P) => ({ fecha: new Date(x.fecha).toISOString(), usuario: x.usuario, rol: x.rol, terminal: x.terminal,
                                  accion: x.accion, entidad: x.entidad, entidadId: x.entidad_id, detalle: x.detalle })),
   };
@@ -683,6 +1808,8 @@ const RUTAS: Record<string, Ruta> = {
   ping:                { publica: true, fn: async () => ({ ok: true, app: APP.nombre, version: APP.version, instalado: true, rev: 0 }) },
   login:               { publica: true, fn: (p) => accionLogin(p) },
   solicitarClave:      { publica: true, fn: (p) => accionSolicitarClave(p) },
+  registroPrueba:      { publica: true, fn: (p) => accionRegistroPrueba(p) },
+  sugerirCodigo:       { publica: true, fn: (p) => accionSugerirCodigo(p) },
   solicitudesClave:    { perm: 'usuario.editar', fn: accionSolicitudesClave },
   atenderSolicitud:    { perm: 'usuario.editar', fn: accionAtenderSolicitud },
   logout:              { fn: accionLogout },
@@ -731,6 +1858,10 @@ Deno.serve(async (req: Request) => {
   }
 
   const accion = String(payload.accion || 'ping');
+  delete payload._ip;
+  if (accion === 'registroPrueba') {   // la IP solo se usa (cifrada) para limitar registros de prueba
+    payload._ip = req.headers.get('cf-connecting-ip') || (req.headers.get('x-forwarded-for') || '').split(',')[0].trim() || req.headers.get('x-real-ip') || '';
+  }
 
   // Administración desde el Panel Molina: acceso propio, separado de las empresas
   if (accion.startsWith('molina')) {
