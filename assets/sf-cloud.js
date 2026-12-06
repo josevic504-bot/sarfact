@@ -17,7 +17,7 @@
 
   var CFG = window.SF_CONFIG || {};
   var SF = window.SF = {
-    version: '7.23.0',
+    version: '7.24.0',
     token: null,
     sesion: null,
     permisos: [],
@@ -170,6 +170,7 @@
     ordenes: '<circle cx="9" cy="20" r="1.5"/><circle cx="18" cy="20" r="1.5"/><path d="M2 3h3l2.7 12.4a2 2 0 0 0 2 1.6h7.7a2 2 0 0 0 2-1.6L21 7H6"/>',
     retenciones: '<rect x="4" y="2" width="16" height="20" rx="2"/><path d="M8 6h8M8 10h2M12 10h2M16 10h0M8 14h2M12 14h2M8 18h2M12 18h4"/>',
     apartados: '<path d="M6 2 3 6v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V6l-3-4Z"/><path d="M3 6h18"/><path d="M16 10a4 4 0 0 1-8 0"/>',
+    bancos: '<path d="M3 21h18"/><path d="M5 21V10M9.5 21V10M14.5 21V10M19 21V10"/><path d="m12 3 9 5H3Z"/>',
     cxp: '<path d="M4 4h12a2 2 0 0 1 2 2v14H6a2 2 0 0 1-2-2Z"/><path d="M18 8h2v12h-2"/><path d="M8 9h6M8 13h6M8 17h3"/>',
     proveedores: '<path d="M1 4h13v12H1z"/><path d="M14 8h4l3 3v5h-7z"/><circle cx="5.5" cy="18.5" r="2"/><circle cx="17.5" cy="18.5" r="2"/>',
     plazos: '<rect x="3" y="4" width="18" height="17" rx="2"/><path d="M3 9h18"/><path d="M8 2v4M16 2v4"/><path d="M7 13h2M11 13h2M15 13h2M7 17h2M11 17h2"/>',
@@ -1159,6 +1160,16 @@
     ampliarApartado:       'factura.anular',
     guardarPagoProveedor:  'compra.crear',
     anularPagoProveedor:   'factura.anular',
+    abrirCuentaBanco:      'banco.config',
+    guardarCuentaBanco:    'banco.config',
+    guardarCategoriasBanco:'banco.config',
+    abrirMovBanco:         'banco.mover',
+    guardarMovBanco:       'banco.mover',
+    anularMovBanco:        'banco.mover',
+    abrirAcreditar:        'banco.mover',
+    guardarAcreditar:      'banco.mover',
+    guardarConciliacion:   'banco.conciliar',
+    anularConciliacion:    'banco.conciliar',
     anularContrato:        'factura.anular',
     guardarNotaCredito:    'factura.anular',
     anularNotaCredito:     'factura.anular'
@@ -1176,6 +1187,7 @@
     retenciones: 'ver.compras',
     cxp: 'ver.compras',
     apartados: 'ver.facturas',
+    bancos: 'ver.bancos',
     inventario:'ver.inventario',
     clientes:  'ver.clientes',
     cpc:       'ver.cpc',
@@ -1589,9 +1601,14 @@
     retenciones:      ['id','numero','fecha','proveedorId','proveedorNombre','proveedorRtn','lineas','total','cai','rangoDesde','rangoHasta','fechaLimite',
                        'estado','usuario','anuladaPor','anuladaEl'],
     pagosProveedor:   ['id','numero','seq','fecha','hora','proveedorId','proveedorNombre','proveedorRtn','monto','metodo','ref','obs','origen','aplicaciones',
-                       'estado','usuario','anuladoPor','anuladoEl'],
+                       'estado','usuario','anuladoPor','anuladoEl','cuentaId','movId','movNumero'],
     apartados:        ['id','numero','seq','fecha','clienteId','clienteNombre','clienteTel','clienteRtn','items','subtotal','isv','total','fechaLimite','plazos',
-                       'abonos','obs','estado','facturaId','facturaNumero','devolucion','motivoCancelacion','canceladoPor','canceladoEl','usuario']
+                       'abonos','obs','estado','facturaId','facturaNumero','devolucion','motivoCancelacion','canceladoPor','canceladoEl','usuario'],
+    cuentasBanco:     ['id','banco','alias','tipo','numero','moneda','saldoInicial','fechaInicial','chequeInicial','sobregiro','comisionTarjeta','metodos','activa','obs'],
+    movBancos:        ['id','numero','seq','cuentaId','cuentaDestinoId','fecha','tipo','monto','beneficiario','concepto','categoria','categoriaNombre','ref','chequeNumero',
+                       'cobros','bruto','comision','origen','origenId','origenNumero','estado','usuario','anuladoPor','anuladoEl','motivoAnulacion'],
+    conciliaciones:   ['id','numero','seq','cuentaId','fechaCorte','saldoBanco','saldoLibros','movs','circulacion','transito','ajustado','diferencia','obs','estado',
+                       'usuario','anuladaPor','anuladaEl']
   };
 
   function proyectar(col, doc) {
@@ -1769,7 +1786,7 @@
     var mapa = {
       dashboard: 'renderDashboard', facturas: 'renderFacturas', inventario: 'renderInventario',
       clientes: 'renderClientes', reportes: 'renderReportes', cajeros: 'renderCajeros',
-      cpc: 'renderCPC', cotizaciones: 'renderCotizaciones', notascredito: 'renderNotasCredito', plazos: 'renderPlazos', ordenes: 'renderOrdenes', proveedores: 'renderProveedores', retenciones: 'renderRetenciones', cxp: 'renderCxP', apartados: 'renderApartados'
+      cpc: 'renderCPC', cotizaciones: 'renderCotizaciones', notascredito: 'renderNotasCredito', plazos: 'renderPlazos', ordenes: 'renderOrdenes', proveedores: 'renderProveedores', retenciones: 'renderRetenciones', cxp: 'renderCxP', apartados: 'renderApartados', bancos: 'renderBancos'
     };
     var fn = mapa[id];
     if (fn && typeof window[fn] === 'function') {
@@ -1891,7 +1908,7 @@
         '<select id="sf-bit-usuario"><option value="">Todos los usuarios</option></select>' +
         '<select id="sf-bit-cat"><option value="">Todas las acciones</option><option value="alto">Solo importantes</option>' +
           '<option value="ventas">Ventas y cobros</option><option value="inventario">Inventario y precios</option>' +
-          '<option value="accesos">Accesos y contraseñas</option><option value="config">Empresa y usuarios</option></select>' +
+          '<option value="bancos">Bancos</option><option value="accesos">Accesos y contraseñas</option><option value="config">Empresa y usuarios</option></select>' +
         '<label class="bit-chk"><input type="checkbox" id="sf-bit-tec"> Ver actividad automática</label>' +
       '</div>' +
       '<div class="table-wrap"><table><thead><tr>' +
@@ -2156,6 +2173,10 @@
     USUARIO_CREADO: ['Creó un usuario', 'config'], USUARIO_EDITADO: ['Modificó un usuario', 'config'], USUARIO_DESACTIVADO: ['Desactivó un usuario', 'config', 1],
     RESPALDO_DESCARGADO: ['Descargó un respaldo de datos', 'config'], PURGA_TOTAL: ['Borró todos los datos', 'config', 1],
     OBSERVACION_AUDITORIA: ['Dejó una observación de auditoría', 'config'],
+    CREA_CUENTASBANCO: ['Agregó una cuenta bancaria', 'bancos', 1], EDITA_CUENTASBANCO: ['Modificó una cuenta bancaria', 'bancos', 1],
+    MOV_BANCO: ['Registró un movimiento bancario', 'bancos'], CHEQUE_BANCO: ['Emitió un cheque', 'bancos'], TRASPASO_BANCO: ['Traspasó entre cuentas bancarias', 'bancos'],
+    ACREDITA_COBROS: ['Acreditó cobros en el banco', 'bancos'], ANULA_MOV_BANCO: ['Anuló un movimiento bancario', 'bancos', 1],
+    CONCILIACION_BANCO: ['Cerró una conciliación bancaria', 'bancos'], ANULA_CONCILIACION: ['Anuló una conciliación bancaria', 'bancos', 1],
     CARGA_DATOS: ['Abrió el programa', 'sistema', 0, 1], CONSULTA_BITACORA: ['Consultó la bitácora', 'sistema', 0, 1], ERROR: ['Error del sistema', 'sistema', 1]
   };
   function infoAccion(a) {

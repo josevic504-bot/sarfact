@@ -1,4 +1,4 @@
 {
-  "version": "7.23.0",
-  "novedades": "Nuevo: apartados con prima, abonos con recibo, reserva de inventario y facturación al completar el pago."
+  "version": "7.24.0",
+  "novedades": "Nuevo: Bancos — cuentas, cheques numerados, depósitos, cobros con tarjeta por acreditar, conciliación bancaria y pagos a proveedores desde el banco."
 }

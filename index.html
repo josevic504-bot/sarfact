@@ -898,6 +898,60 @@
   .cxp-bar{height:6px;border-radius:4px;background:var(--surface2);overflow:hidden;margin-top:5px;min-width:90px}.cxp-bar i{display:block;height:100%;background:var(--green);}
   .rr-barra{flex-wrap:wrap;gap:10px;}.rr-barra label{font-size:12.5px;color:var(--text2);display:flex;align-items:center;gap:6px;}
   .rr-barra input[type=date],.rr-barra select{padding:7px 10px;border-radius:8px;border:1px solid var(--border);background:var(--surface);color:var(--text);font-family:Inter;font-size:12.5px;}
+  .bk-sub{text-transform:none;letter-spacing:0;font-weight:400;}
+  .bk-chks{display:flex;gap:18px;flex-wrap:wrap;margin:2px 0 10px;}
+  .bk-tipos{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:14px;}
+  .bk-tipos button{padding:8px 12px;border-radius:8px;border:1px solid var(--border);background:var(--surface2);color:var(--text2);font-family:Inter;font-size:12.5px;font-weight:600;cursor:pointer;display:flex;align-items:center;gap:6px;}
+  .bk-tipos button.on{background:var(--accent);border-color:var(--accent);color:#fff;}
+  .bk-tipos button i{font-style:normal;font-size:10.5px;opacity:.75;font-weight:500;}
+  .bk-ctas{display:grid;grid-template-columns:repeat(auto-fill,minmax(285px,1fr));gap:14px;}
+  .bk-cta{background:var(--surface);border:1px solid var(--border);border-radius:14px;padding:16px 18px;display:flex;flex-direction:column;gap:10px;position:relative;overflow:hidden;}
+  .bk-cta:before{content:'';position:absolute;left:0;top:0;bottom:0;width:4px;background:var(--c,var(--accent));}
+  .bk-cta.off{opacity:.6;}
+  .bk-cta .h{display:flex;justify-content:space-between;gap:10px;align-items:flex-start;}
+  .bk-cta .b{font-weight:700;font-size:14.5px;} .bk-cta .a{font-size:12px;color:var(--text3);margin-top:2px;}
+  .bk-cta .num{font:600 12px 'JetBrains Mono',Consolas,monospace;color:var(--text2);background:var(--surface2);border-radius:6px;padding:3px 7px;white-space:nowrap;}
+  .bk-cta .s{font-size:24px;font-weight:800;letter-spacing:-.5px;} .bk-cta .s small{font-size:12px;font-weight:600;color:var(--text3);margin-right:4px;}
+  .bk-cta .m{display:grid;grid-template-columns:1fr 1fr;gap:6px 12px;font-size:11.5px;color:var(--text3);} .bk-cta .m b{display:block;color:var(--text);font-size:12.5px;}
+  .bk-cta .tags{display:flex;gap:5px;flex-wrap:wrap;}
+  .bk-nueva{border:1.5px dashed var(--border2);border-radius:14px;display:flex;align-items:center;justify-content:center;min-height:190px;color:var(--text3);font-weight:600;font-size:13px;cursor:pointer;background:none;font-family:Inter;}
+  .bk-nueva:hover{color:var(--accent);border-color:var(--accent);}
+  .bk-barra{display:flex;gap:10px;flex-wrap:wrap;align-items:center;margin-bottom:12px;}
+  .bk-barra select,.bk-barra input{padding:9px 11px;border-radius:8px;border:1px solid var(--border);background:var(--surface);color:var(--text);font-family:Inter;font-size:13px;}
+  .bk-barra .search-input{max-width:230px;}
+  .bk-barra select{width:auto;max-width:340px;} .bk-barra input[type=date]{width:auto;}
+  .bk-barra label{display:flex!important;align-items:center;gap:6px;text-transform:none!important;letter-spacing:0!important;font-weight:500!important;margin:0!important;font-size:12.5px!important;color:var(--text2);}
+  p.bk-nota{margin:6px 0 0;font-size:11.5px;color:var(--text3);line-height:1.45;} p.bk-nota b{color:var(--text);}
+  #pp-res{max-width:330px;flex:0 1 330px;}
+  #mb-res b,#acr-res b{white-space:nowrap;}
+  .bk-mes{display:flex;flex-direction:column;gap:2px;font-size:18px!important;line-height:1.2;}
+  .bk-barra .sp{flex:1;}
+  #sec-bancos td.n,#sec-bancos th.n{text-align:right;white-space:nowrap;}
+  #sec-bancos tr.bk-ini td{background:var(--surface2);font-weight:600;color:var(--text2);}
+  #sec-bancos tr.bk-anul td{opacity:.5;} #sec-bancos tr.bk-anul td:nth-child(4){text-decoration:line-through;}
+  .bk-ent{color:var(--green);} .bk-sal{color:var(--red);}
+  .bk-ok{display:inline-flex;width:18px;height:18px;border-radius:50%;background:rgba(16,185,129,.15);color:var(--green);align-items:center;justify-content:center;font-size:11px;font-weight:800;}
+  .bk-tipo{font-size:11.5px;font-weight:600;white-space:nowrap;}
+  .bk-pie{position:sticky;bottom:0;display:flex;gap:14px;align-items:center;justify-content:flex-end;flex-wrap:wrap;background:var(--surface);border:1px solid var(--border);border-radius:10px;padding:10px 14px;margin-top:10px;font-size:13px;}
+  .bk-conc{display:grid;grid-template-columns:1fr 330px;gap:16px;align-items:start;}
+  .bk-res{background:var(--surface);border:1px solid var(--border);border-radius:12px;padding:14px 16px;font-size:13px;}
+  .bk-res .r{display:flex;justify-content:space-between;gap:10px;padding:5px 0;color:var(--text2);} .bk-res .r b{color:var(--text);white-space:nowrap;}
+  .bk-res .r.t{border-top:1px solid var(--border);margin-top:4px;padding-top:8px;font-size:14px;}
+  .bk-res .dif{margin-top:10px;border-radius:9px;padding:10px 12px;text-align:center;font-weight:700;}
+  .bk-res .dif.ok{background:rgba(16,185,129,.12);color:var(--green);} .bk-res .dif.no{background:rgba(239,68,68,.12);color:var(--red);}
+  .bk-res input,.bk-res textarea{width:100%;padding:8px 10px;border-radius:8px;border:1px solid var(--border);background:var(--surface2);color:var(--text);font-family:Inter;font-size:13px;}
+  .bk-res label{display:block;font-size:11px;text-transform:uppercase;letter-spacing:.5px;color:var(--text3);font-weight:600;margin:10px 0 4px;}
+  .bk-cats{display:grid;grid-template-columns:1fr 1fr;gap:16px;}
+  .bk-cats .lst{display:flex;flex-direction:column;gap:6px;}
+  .bk-cats .it{display:flex;gap:6px;align-items:center;}
+  .bk-cats .it input{flex:1;padding:7px 10px;border-radius:8px;border:1px solid var(--border);background:var(--surface2);color:var(--text);font-family:Inter;font-size:13px;}
+  .bk-box{background:var(--surface);border:1px solid var(--border);border-radius:12px;padding:14px 16px;margin-bottom:14px;}
+  .bk-box h3{font-size:13px;margin:0 0 10px;color:var(--text);} .bk-box p{font-size:12px;color:var(--text3);margin:-4px 0 10px;}
+  .bk-m{display:none;}
+  @media(max-width:760px){ .bk-conc,.bk-cats{grid-template-columns:1fr;} .bk-dk{display:none;} .bk-m{display:block;font-size:11.5px;color:var(--text3);margin-top:3px;white-space:normal;}
+    body #sec-bancos .table-wrap td{white-space:normal;} body #sec-bancos .table-wrap td.n{white-space:nowrap;} body #sec-bancos .table-wrap table{width:100%!important;min-width:0!important;}
+    body #sec-bancos .table-wrap td,body #sec-bancos .table-wrap th{padding:9px 6px;} body #sec-bancos .table-wrap td:first-child{font-size:11px!important;}
+    .bk-barra .search-input{max-width:none;flex:1 1 100%;} .bk-barra select{flex:1 1 100%;max-width:none;} .bk-barra label{flex:1 1 40%;} .bk-barra label input{flex:1;min-width:0;} #pp-res{max-width:none;flex:1 1 auto;} .bk-tipos button{flex:1 1 30%;justify-content:center;padding:8px 6px;font-size:12px;} .bk-tipos button i{display:none;} }
   .rr-chk input{width:auto!important;}
   .rr-grid{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin:14px 0;}
   @media(max-width:760px){ .rr-grid{grid-template-columns:1fr;} .pp-rep input{width:110px;} }
@@ -1045,6 +1099,7 @@ html[data-theme=light] .marca-molina .logo-m.claro{display:block}
     <div class="nav-item" onclick="showSection('cxp',this)"><span class="nav-icon">📒</span> Cuentas por pagar</div>
     <div class="nav-item" onclick="showSection('retenciones',this)"><span class="nav-icon">🧮</span> Retenciones</div>
     <div class="nav-item" onclick="showSection('arqueo',this)"><span class="nav-icon">💰</span> Arqueo de Caja</div>
+    <div class="nav-item" onclick="showSection('bancos',this)"><span class="nav-icon">🏦</span> Bancos</div>
     <div class="nav-item" onclick="showSection('reportes',this)"><span class="nav-icon">📈</span> Reportes</div>
     <div class="nav-section">Configuración</div>
     <div class="nav-item" onclick="showSection('empresa',this)"><span class="nav-icon">🏢</span> Mi Empresa</div>
@@ -1275,6 +1330,23 @@ html[data-theme=light] .marca-molina .logo-m.claro{display:block}
       <select id="cxp-filtro" class="cxp-sel" onchange="renderCxP()"><option value="pend">Con saldo</option><option value="venc">Vencidas</option><option value="todas">Todas</option></select>
     </div>
     <div class="table-wrap"><table><thead id="cxp-head"></thead><tbody id="tabla-cxp"></tbody></table></div>
+  </div>
+
+  <!-- ===== BANCOS ===== -->
+  <div id="sec-bancos" class="section">
+    <div class="topbar">
+      <div><div class="page-title">Bancos</div><div class="page-sub">Cuentas, cheques, depósitos, cobros por acreditar y conciliación bancaria</div></div>
+      <div class="btn-group"><button class="btn btn-ghost" onclick="abrirAcreditar()">Acreditar cobros</button><button class="btn btn-primary" onclick="abrirMovBanco()">+ Movimiento</button></div>
+    </div>
+    <div class="cards-row" id="bk-cards"></div>
+    <div class="tab-row" id="bk-tabs">
+      <div class="tab active" data-t="cuentas" onclick="bkTab('cuentas',this)">Cuentas</div>
+      <div class="tab" data-t="libro" onclick="bkTab('libro',this)">Libro de bancos</div>
+      <div class="tab" data-t="cobros" onclick="bkTab('cobros',this)">Cobros por acreditar</div>
+      <div class="tab" data-t="conc" onclick="bkTab('conc',this)">Conciliación</div>
+      <div class="tab" data-t="conf" onclick="bkTab('conf',this)">Configuración</div>
+    </div>
+    <div id="bk-body"></div>
   </div>
 
   <!-- ===== PROVEEDORES ===== -->
@@ -2387,12 +2459,14 @@ html[data-theme=light] .marca-molina .logo-m.claro{display:block}
       <div style="flex:1">
         <div class="rec-sub">¿De dónde sale el dinero?</div>
         <div class="rec-pago">
-          <label><input type="radio" name="pp-origen" value="aparte" checked onchange="calcPP()"> Banco u otra cuenta</label>
+          <label id="pp-origen-banco"><input type="radio" name="pp-origen" value="banco" onchange="calcPP()"> Cuenta bancaria</label>
           <label><input type="radio" name="pp-origen" value="caja" onchange="calcPP()"> Caja del turno (efectivo)</label>
+          <label><input type="radio" name="pp-origen" value="aparte" checked onchange="calcPP()"> Otra (no se registra en Bancos)</label>
         </div>
+        <div class="form-group" id="pp-cuenta-g" style="display:none"><label>Cuenta bancaria</label><select id="pp-cuenta" onchange="calcPP()"></select></div>
         <div class="ret-mgrid" style="grid-template-columns:1fr 1fr">
-          <div class="form-group"><label>Forma de pago</label><select id="pp-metodo"><option value="transferencia">Transferencia</option><option value="cheque">Cheque</option><option value="efectivo">Efectivo</option><option value="tarjeta">Tarjeta</option></select></div>
-          <div class="form-group"><label>Referencia</label><input type="text" id="pp-ref" maxlength="80" placeholder="N° de transferencia o cheque"></div>
+          <div class="form-group"><label>Forma de pago</label><select id="pp-metodo" onchange="calcPP()"><option value="transferencia">Transferencia</option><option value="cheque">Cheque</option><option value="efectivo">Efectivo</option><option value="tarjeta">Tarjeta</option></select></div>
+          <div class="form-group" id="pp-ref-g"><label>Referencia</label><input type="text" id="pp-ref" maxlength="80" placeholder="N° de transferencia o cheque"></div>
         </div>
         <div class="form-group"><label>Nota</label><input type="text" id="pp-obs" maxlength="200" placeholder="Opcional"></div>
       </div>
@@ -2401,6 +2475,87 @@ html[data-theme=light] .marca-molina .logo-m.claro{display:block}
     <div class="modal-footer">
       <button class="btn btn-ghost" onclick="closeModal('modal-pp')">Cancelar</button>
       <button class="btn btn-primary" id="pp-guardar" onclick="guardarPagoProveedor()">Registrar pago</button>
+    </div>
+  </div>
+</div>
+
+<!-- ===== MODAL: CUENTA BANCARIA ===== -->
+<div class="modal-overlay" id="modal-cta">
+  <div class="modal" style="width:640px;">
+    <div class="modal-title" id="cta-titulo">Nueva cuenta bancaria</div>
+    <input type="hidden" id="cta-id">
+    <datalist id="cta-bancos"></datalist>
+    <div class="ret-mgrid" style="grid-template-columns:1fr 1fr">
+      <div class="form-group"><label>Banco *</label><input type="text" id="cta-banco" list="cta-bancos" maxlength="60" placeholder="Ej.: BAC Credomatic"></div>
+      <div class="form-group"><label>Nombre corto</label><input type="text" id="cta-alias" maxlength="60" placeholder="Ej.: Cuenta de cheques principal"></div>
+      <div class="form-group"><label>Número de cuenta *</label><input type="text" id="cta-numero" maxlength="40" placeholder="Ej.: 730123456"></div>
+      <div class="form-group"><label>Tipo</label><select id="cta-tipo"><option value="cheques">Cheques</option><option value="ahorro">Ahorro</option></select></div>
+      <div class="form-group"><label>Moneda</label><select id="cta-moneda"><option value="HNL">Lempiras (L)</option><option value="USD">Dólares (US$)</option></select></div>
+      <div class="form-group"><label>Próximo número de cheque</label><input type="number" id="cta-cheque" min="1" step="1" placeholder="1"></div>
+      <div class="form-group"><label>Saldo inicial *</label><input type="number" id="cta-saldo" step="0.01" placeholder="0.00"></div>
+      <div class="form-group"><label>Fecha del saldo inicial *</label><input type="date" id="cta-fecha"></div>
+    </div>
+    <div class="rec-sub">Cobros que se acreditan aquí <span class="bk-sub">— al acreditar, esta cuenta se propone para esos cobros</span></div>
+    <div class="bk-chks">
+      <label class="etq-chk"><input type="checkbox" class="cta-met" value="tarjeta"> Tarjeta (POS)</label>
+      <label class="etq-chk"><input type="checkbox" class="cta-met" value="transferencia"> Transferencias</label>
+      <label class="etq-chk"><input type="checkbox" class="cta-met" value="cheque"> Cheques recibidos</label>
+    </div>
+    <div class="ret-mgrid" style="grid-template-columns:1fr 1fr">
+      <div class="form-group"><label>Comisión del POS (%)</label><input type="number" id="cta-comision" min="0" max="20" step="0.01" placeholder="0.00"></div>
+      <div class="form-group"><label>Nota</label><input type="text" id="cta-obs" maxlength="200" placeholder="Opcional"></div>
+    </div>
+    <div class="bk-chks">
+      <label class="etq-chk"><input type="checkbox" id="cta-sobregiro"> Permitir saldo negativo (sobregiro)</label>
+      <label class="etq-chk"><input type="checkbox" id="cta-activa" checked> Cuenta activa</label>
+    </div>
+    <div class="modal-footer">
+      <button class="btn btn-ghost" onclick="closeModal('modal-cta')">Cancelar</button>
+      <button class="btn btn-primary" id="cta-guardar" onclick="guardarCuentaBanco()">Guardar cuenta</button>
+    </div>
+  </div>
+</div>
+
+<!-- ===== MODAL: MOVIMIENTO BANCARIO ===== -->
+<div class="modal-overlay" id="modal-mb">
+  <div class="modal" style="width:720px;">
+    <div class="modal-title">Nuevo movimiento bancario</div>
+    <div class="bk-tipos" id="mb-tipos"></div>
+    <div class="ret-mgrid" style="grid-template-columns:1fr 1fr">
+      <div class="form-group"><label id="mb-cuenta-lbl">Cuenta *</label><select id="mb-cuenta" onchange="calcMovBanco()"></select></div>
+      <div class="form-group" id="mb-destino-g"><label>Cuenta de destino *</label><select id="mb-destino" onchange="calcMovBanco()"></select></div>
+      <div class="form-group"><label>Fecha *</label><input type="date" id="mb-fecha"></div>
+      <div class="form-group"><label>Monto *</label><input type="number" id="mb-monto" min="0" step="0.01" placeholder="0.00" oninput="calcMovBanco()"></div>
+      <div class="form-group" id="mb-benef-g"><label id="mb-benef-lbl">Beneficiario</label><input type="text" id="mb-benef" maxlength="120" list="mb-benef-lista" placeholder="A nombre de…"></div>
+      <div class="form-group" id="mb-cat-g"><label>Categoría</label><select id="mb-cat"></select></div>
+      <div class="form-group" id="mb-ref-g"><label>Referencia</label><input type="text" id="mb-ref" maxlength="60" placeholder="N° de boleta, transferencia o nota"></div>
+    </div>
+    <datalist id="mb-benef-lista"></datalist>
+    <div class="form-group"><label>Concepto *</label><input type="text" id="mb-concepto" maxlength="200" placeholder="Ej.: Pago de alquiler de diciembre"></div>
+    <div id="mb-caja-g"><label class="etq-chk"><input type="checkbox" id="mb-caja" onchange="calcMovBanco()"> El efectivo sale de la caja del turno (se registra como egreso en el arqueo)</label></div>
+    <div id="mb-res"></div>
+    <div class="modal-footer">
+      <button class="btn btn-ghost" onclick="closeModal('modal-mb')">Cancelar</button>
+      <button class="btn btn-primary" id="mb-guardar" onclick="guardarMovBanco()">Registrar</button>
+    </div>
+  </div>
+</div>
+
+<!-- ===== MODAL: ACREDITAR COBROS ===== -->
+<div class="modal-overlay" id="modal-acr">
+  <div class="modal" style="width:620px;">
+    <div class="modal-title">Acreditar cobros en el banco</div>
+    <div id="acr-info"></div>
+    <div class="ret-mgrid" style="grid-template-columns:1fr 1fr;margin-top:10px">
+      <div class="form-group"><label>Cuenta *</label><select id="acr-cuenta" onchange="acrComisionSugerida();calcAcreditar()"></select></div>
+      <div class="form-group"><label>Fecha en que el banco acreditó *</label><input type="date" id="acr-fecha"></div>
+      <div class="form-group"><label>Comisión o retención del banco</label><input type="number" id="acr-comision" min="0" step="0.01" placeholder="0.00" oninput="calcAcreditar()"></div>
+      <div class="form-group"><label>Referencia</label><input type="text" id="acr-ref" maxlength="60" placeholder="N° de lote, boleta o transferencia"></div>
+    </div>
+    <div id="acr-res"></div>
+    <div class="modal-footer">
+      <button class="btn btn-ghost" onclick="closeModal('modal-acr')">Cancelar</button>
+      <button class="btn btn-primary" id="acr-guardar" onclick="guardarAcreditar()">Acreditar</button>
     </div>
   </div>
 </div>
@@ -2883,6 +3038,9 @@ const DEFAULT_DATA = {
   retenciones: [],
   pagosProveedor: [],
   apartados: [],
+  cuentasBanco: [],
+  movBancos: [],
+  conciliaciones: [],
   seguridad: {
     pin: '1234',
     adminPass: 'admin1234'
@@ -2905,6 +3063,9 @@ function loadData(){
       if(!data.retenciones)      data.retenciones=[];
       if(!data.pagosProveedor)   data.pagosProveedor=[];
       if(!data.apartados)        data.apartados=[];
+      if(!data.cuentasBanco)     data.cuentasBanco=[];
+      if(!data.movBancos)        data.movBancos=[];
+      if(!data.conciliaciones)   data.conciliaciones=[];
       if(!data.historialArqueos) data.historialArqueos=[];
       if(!data.arqueoActual || data.arqueoActual.turnoCerrado===undefined){
         data.arqueoActual = data.arqueoActual || {};
@@ -3007,6 +3168,7 @@ function showSection(id, el){
   if(id==='retenciones') renderRetenciones();
   if(id==='cxp') renderCxP();
   if(id==='apartados') renderApartados();
+  if(id==='bancos') renderBancos();
   if(id==='inventario') renderInventario();
   if(id==='clientes')   renderClientes();
   if(id==='cpc')        renderCPC();
@@ -4723,7 +4885,7 @@ function renderCxP(){
     tb.innerHTML=lista.length?lista.map(p=>`<tr><td style="white-space:nowrap"><b style="font-size:12px">${escH(p.numero)}</b><div style="font-size:11px;color:var(--text3)">${fechaCorta(p.fecha)} · ${escH(p.usuario||'')}</div></td>
       <td><strong>${escH(p.proveedorNombre)}</strong></td>
       <td style="font-size:12px">${(p.aplicaciones||[]).slice(0,2).map(a=>'<span style="white-space:nowrap">'+escH(a.facturaProveedor)+' · '+L(a.monto)+'</span>').join('<br>')}${(p.aplicaciones||[]).length>2?`<div style="color:var(--text3)">y ${(p.aplicaciones||[]).length-2} más</div>`:''}</td>
-      <td style="font-size:12px">${({transferencia:'Transferencia',cheque:'Cheque',efectivo:'Efectivo',tarjeta:'Tarjeta'})[p.metodo]||escH(p.metodo||'')}${p.origen==='caja'?' · caja':''}${p.ref?`<div style="color:var(--text3)">${escH(p.ref)}</div>`:''}</td>
+      <td style="font-size:12px">${({transferencia:'Transferencia',cheque:'Cheque',efectivo:'Efectivo',tarjeta:'Tarjeta'})[p.metodo]||escH(p.metodo||'')}${p.origen==='caja'?' · caja':''}${p.origen==='banco'?' · '+escH(ctaNombre(ctaDe(p.cuentaId))):''}${p.ref?`<div style="color:var(--text3)">${escH(p.ref)}</div>`:''}</td>
       <td class="n"><b>${L(p.monto)}</b></td><td>${p.estado==='anulado'?'<span class="badge badge-red">Anulado</span>':'<span class="badge badge-green">Aplicado</span>'}</td>
       <td><div class="action-row cot-acc"><button class="btn btn-ghost btn-xs ic" title="Imprimir comprobante" onclick="imprimirPagoProveedor(${p.id})">${ICO_COT.imp}</button>
         ${p.estado!=='anulado'&&(!(window.SF&&SF.puede)||SF.puede('factura.anular'))?`<button class="btn btn-ghost btn-xs ic" title="Anular pago" onclick="anularPagoProveedor(${p.id})">${ICO_COT.x}</button>`:''}</div></td></tr>`).join('')
@@ -4739,7 +4901,10 @@ function abrirPagoProveedor(provId,pre){
   sel.innerHTML='<option value="">— Elige un proveedor —</option>'+(data.proveedores||[]).filter(p=>conSaldo.has(p.id)).sort((a,b)=>a.nombre.localeCompare(b.nombre))
     .map(p=>`<option value="${p.id}"${Number(provId)===p.id?' selected':''}>${escH(p.nombre)} · saldo ${L(saldoProveedor(p.id))}</option>`).join('');
   document.getElementById('pp-global').value=''; document.getElementById('pp-ref').value=''; document.getElementById('pp-obs').value='';
-  document.querySelector('input[name="pp-origen"][value="aparte"]').checked=true; document.getElementById('pp-metodo').value='transferencia';
+  const ctasPP=ctasBanco(true).filter(c=>c.moneda!=='USD');
+  document.getElementById('pp-cuenta').innerHTML=ctasPP.map(c=>`<option value="${c.id}">${escH(c.banco)} · ${escH(ctaNombre(c))}</option>`).join('');
+  document.getElementById('pp-origen-banco').style.display=ctasPP.length?'':'none';
+  document.querySelector(`input[name="pp-origen"][value="${ctasPP.length?'banco':'aparte'}"]`).checked=true; document.getElementById('pp-metodo').value='transferencia';
   cambiarProvPP();
   document.getElementById('modal-pp').classList.add('open');
 }
@@ -4770,26 +4935,36 @@ function calcPP(){
     if(c) c.checked=m>0; if(!f||!(m>0)) return; if(m>f.saldo+0.004) err.push(f.facturaProveedor);
     apps.push({ocId:f.ocId,recUid:f.recUid,facturaProveedor:f.facturaProveedor,monto:m,saldo:f.saldo}); });
   const tot=r2c(apps.reduce((s,a)=>s+a.monto,0)), origen=(document.querySelector('input[name="pp-origen"]:checked')||{}).value;
-  if(origen==='caja') document.getElementById('pp-metodo').value='efectivo';
+  const selMet=document.getElementById('pp-metodo');
+  if(origen==='caja') selMet.value='efectivo';
+  [...selMet.options].forEach(o=>{ o.disabled=origen==='banco'&&!['transferencia','cheque'].includes(o.value); });
+  if(origen==='banco'&&!['transferencia','cheque'].includes(selMet.value)) selMet.value='transferencia';
+  const ctaPP=origen==='banco'?ctaDe(document.getElementById('pp-cuenta').value):null, chqPP=!!(ctaPP&&selMet.value==='cheque');
+  document.getElementById('pp-cuenta-g').style.display=origen==='banco'?'':'none';
+  document.getElementById('pp-ref-g').style.display=chqPP?'none':'';
+  const saldoPP=ctaPP&&ctaPP.saldoInicial!==undefined?saldoCuenta(ctaPP):null;
   document.getElementById('pp-res').innerHTML=(err.length?`<div class="ret-aviso">El monto supera el saldo en: ${err.map(escH).join(', ')}</div>`:'')+
     (apps.length?`<div class="oc-tot"><div>${apps.length} factura${apps.length===1?'':'s'}</div>${apps.map(a=>`<div style="font-size:12px">${escH(a.facturaProveedor.slice(-8))}${a.monto<a.saldo-0.004?' · abono':''} <b>${L(a.monto)}</b></div>`).join('')}
-      <div class="t">Total del pago <b>${L(tot)}</b></div>${origen==='caja'?`<div style="font-size:11.5px;color:var(--text3);margin-top:4px">Se registrará como egreso en el arqueo del turno.</div>`:''}</div>`
+      <div class="t">Total del pago <b>${L(tot)}</b></div>${origen==='caja'?`<div style="font-size:11.5px;color:var(--text3);margin-top:4px">Se registrará como egreso en el arqueo del turno.</div>`:''}
+      ${ctaPP?`<p class="bk-nota">${chqPP?'Se emite el cheque N° <b>'+numCheque(proximoCheque(ctaPP))+'</b> de '+escH(ctaNombre(ctaPP))+' (lo confirma el servidor).':'Se registra la transferencia en '+escH(ctaNombre(ctaPP))+'.'}${saldoPP!==null?' Saldo de la cuenta: <b>'+L(saldoPP)+'</b>.':''}</p>
+        ${saldoPP!==null&&!ctaPP.sobregiro&&saldoPP-tot<-0.004?'<div class="ret-aviso" style="margin-top:6px">Fondos insuficientes en la cuenta.</div>':''}`:''}</div>`
       :'<div style="font-size:12.5px;color:var(--text3)">Marca al menos una factura.</div>');
-  return {pid,apps,tot,err,origen};
+  return {pid,apps,tot,err,origen,cuenta:ctaPP};
 }
 async function guardarPagoProveedor(){
   const c=calcPP();
   if(!c.pid){ toast('Elige el proveedor','error'); return; }
   if(!c.apps.length){ toast('Marca al menos una factura con monto mayor que cero','error'); return; }
   if(c.err.length){ toast('El monto supera el saldo de '+c.err.join(', '),'error'); return; }
-  if(c.origen==='caja' && !turnoAbierto()){ toast('Para pagar de caja necesitas un turno abierto. Elige «Banco u otra cuenta» o abre el turno.','error'); return; }
+  if(c.origen==='caja' && !turnoAbierto()){ toast('Para pagar de caja necesitas un turno abierto. Elige otra forma o abre el turno.','error'); return; }
+  if(c.origen==='banco' && !c.cuenta){ toast('Elige la cuenta bancaria','error'); return; }
   const prov=provDe(c.pid), metodo=document.getElementById('pp-metodo').value, ref=document.getElementById('pp-ref').value.trim(), obs=document.getElementById('pp-obs').value.trim();
-  if((metodo==='transferencia'||metodo==='cheque') && !ref && !(await SFD.confirmar('No escribiste el número de '+metodo+'. ¿Registrar el pago sin referencia?',{titulo:'Sin referencia',si:'Registrar así'}))) return;
-  if(!(await SFD.confirmar(`Se registrará un pago de ${L(c.tot)} a ${prov.nombre}, aplicado a ${c.apps.length} factura${c.apps.length===1?'':'s'}${c.origen==='caja'?', saliendo de la caja del turno':''}. El número lo da el servidor y el pago no se modifica; si hay un error se anula.`,{titulo:'Registrar pago',si:'Registrar'}))) return;
+  if(c.origen!=='banco' && (metodo==='transferencia'||metodo==='cheque') && !ref && !(await SFD.confirmar('No escribiste el número de '+metodo+'. ¿Registrar el pago sin referencia?',{titulo:'Sin referencia',si:'Registrar así'}))) return;
+  if(!(await SFD.confirmar(`Se registrará un pago de ${L(c.tot)} a ${prov.nombre}, aplicado a ${c.apps.length} factura${c.apps.length===1?'':'s'}${c.origen==='caja'?', saliendo de la caja del turno':''}${c.cuenta?(metodo==='cheque'?', con un cheque de ':', por transferencia desde ')+c.cuenta.banco+' '+ctaNombre(c.cuenta):''}. El número lo da el servidor y el pago no se modifica; si hay un error se anula.`,{titulo:'Registrar pago',si:'Registrar'}))) return;
   const btn=document.getElementById('pp-guardar'); btn.disabled=true; btn.textContent='Registrando…';
   const id=(window.SF&&SF.nuevoId)?SF.nuevoId('pagosProveedor'):Date.now();
   if(!data.pagosProveedor) data.pagosProveedor=[];
-  data.pagosProveedor.unshift({id,numero:'(pendiente)',fecha:hoyISO(),proveedorId:prov.id,proveedorNombre:prov.nombre,proveedorRtn:prov.rtn||'',monto:c.tot,metodo,ref,obs,origen:c.origen,estado:'emitido',
+  data.pagosProveedor.unshift({id,numero:'(pendiente)',fecha:hoyISO(),proveedorId:prov.id,proveedorNombre:prov.nombre,proveedorRtn:prov.rtn||'',monto:c.tot,metodo,ref:c.origen==='banco'&&metodo==='cheque'?'':ref,obs,origen:c.origen,cuentaId:c.cuenta?c.cuenta.id:0,estado:'emitido',
     aplicaciones:c.apps.map(a=>({ocId:a.ocId,recUid:a.recUid,facturaProveedor:a.facturaProveedor,monto:a.monto}))});
   saveData();
   if(window.SF && SF.sync){
@@ -4805,12 +4980,16 @@ async function guardarPagoProveedor(){
     concepto:`Pago a proveedor ${p.proveedorNombre} · ${p.numero}`,monto:Number(p.monto)||0,ref:p.numero,metodoPago:'efectivo',usuario:data.arqueoActual.cajero||'Sistema'});
   saveData(); closeModal('modal-pp'); renderCxP(); if(document.getElementById('sec-proveedores').classList.contains('active')) renderProveedores();
   toast('Pago '+p.numero+' registrado');
+  const mvPP=p.movId?(data.movBancos||[]).find(x=>x.id===Number(p.movId)):null;
+  if(mvPP&&mvPP.tipo==='cheque'){ if(await SFD.confirmar('Se emitió el cheque N° '+numCheque(mvPP.chequeNumero)+' por '+L(mvPP.monto)+' a '+p.proveedorNombre+'. ¿Imprimir el voucher del cheque?',{titulo:'Cheque emitido',si:'Imprimir',no:'Después'})) imprimirMovBanco(mvPP.id); return; }
   if(await SFD.confirmar('Se registró el pago '+p.numero+' por '+L(p.monto)+'. ¿Quieres imprimir el comprobante?',{titulo:'Pago registrado',si:'Imprimir',no:'Después'})) imprimirPagoProveedor(p.id);
 }
 async function anularPagoProveedor(id){
   const p=(data.pagosProveedor||[]).find(x=>x.id===id); if(!p||p.estado==='anulado') return;
-  if(!(await SFD.confirmar(`¿Anular el pago ${p.numero} por ${L(p.monto)}? Las facturas vuelven a quedar con ese saldo pendiente.${p.origen==='caja'?' El egreso que se registró en la caja no se revierte solo: si el dinero regresó, regístralo como ingreso en el arqueo.':''} La anulación queda en la bitácora.`,{titulo:'Anular pago',si:'Anular',peligro:true}))) return;
-  p.estado='anulado'; saveData(); renderCxP(); toast('Pago '+p.numero+' anulado');
+  if(!(await SFD.confirmar(`¿Anular el pago ${p.numero} por ${L(p.monto)}? Las facturas vuelven a quedar con ese saldo pendiente.${p.movId?' El '+(p.metodo==='cheque'?'cheque':'movimiento')+' registrado en Bancos también se anula.':''}${p.origen==='caja'?' El egreso que se registró en la caja no se revierte solo: si el dinero regresó, regístralo como ingreso en el arqueo.':''} La anulación queda en la bitácora.`,{titulo:'Anular pago',si:'Anular',peligro:true}))) return;
+  const antes=JSON.parse(JSON.stringify(p)); p.estado='anulado';
+  const err=await bkEnviarCambio('pagosProveedor',p.id,antes); renderCxP();
+  if(err){ toast('No se anuló: '+err,'error'); return; } toast('Pago '+p.numero+' anulado');
 }
 function pagoDe(id){ return (data.pagosProveedor||[]).find(x=>x.id===Number(id)); }
 function estiloDocCxP(){ return `@page{size:letter;margin:12mm 14mm}html,body{margin:0;background:#fff}*{box-sizing:border-box;-webkit-print-color-adjust:exact;print-color-adjust:exact}
@@ -4852,6 +5031,545 @@ function documentoPagoProveedor(p){
   </div></body></html>`;
 }
 function imprimirPagoProveedor(id){ const p=pagoDe(id); if(p) imprimirDocumento(documentoPagoProveedor(p),'carta'); }
+/* =====================================================================
+   BANCOS · cuentas, movimientos, cheques, cobros por acreditar y conciliación
+   El servidor numera (MB-000001, cheques por cuenta, CB-000001) y valida saldos.
+   ===================================================================== */
+const BK_TIPOS={
+  deposito:{t:'Depósito',e:1,d:'Entra dinero'},
+  cheque:{t:'Cheque',e:0,d:'Numerado'},
+  transferencia:{t:'Transferencia',e:0,d:'Banca en línea'},
+  retiro:{t:'Retiro',e:0,d:'Sale dinero'},
+  nd:{t:'Nota de débito',e:0,d:'Comisión o cargo'},
+  nc:{t:'Nota de crédito',e:1,d:'Interés o abono'},
+  traspaso:{t:'Traspaso',e:0,d:'Entre tus cuentas'}
+};
+const BK_BANCOS=['BAC Credomatic','Banco Atlántida','Ficohsa','Banpaís','Banco de Occidente','Davivienda','Banco Lafise','Banco Promérica','Banrural','Banco Popular','Banco Azteca','Banco de los Trabajadores'];
+const BK_COLORES=['#3b82f6','#10b981','#f59e0b','#8b5cf6','#ef4444','#14b8a6','#ec4899','#6366f1'];
+const CATS_BANCO_DEF=[
+  {id:'ventas',nombre:'Depósito de ventas',tipo:'ingreso'},{id:'cobros',nombre:'Cobros a clientes',tipo:'ingreso'},
+  {id:'prestamo_recibido',nombre:'Préstamo recibido',tipo:'ingreso'},{id:'aporte_socios',nombre:'Aporte de socios',tipo:'ingreso'},
+  {id:'intereses',nombre:'Intereses ganados',tipo:'ingreso'},{id:'otros_ingresos',nombre:'Otros ingresos',tipo:'ingreso'},
+  {id:'pago_proveedores',nombre:'Pago a proveedores',tipo:'egreso'},{id:'planilla',nombre:'Sueldos y salarios',tipo:'egreso'},
+  {id:'alquiler',nombre:'Alquiler',tipo:'egreso'},{id:'servicios',nombre:'Energía, agua y teléfono',tipo:'egreso'},
+  {id:'impuestos',nombre:'Impuestos y tasas',tipo:'egreso'},{id:'comisiones',nombre:'Comisiones y cargos bancarios',tipo:'egreso'},
+  {id:'cuota_prestamo',nombre:'Cuota de préstamo',tipo:'egreso'},{id:'retiro_socios',nombre:'Retiro de socios',tipo:'egreso'},
+  {id:'otros_gastos',nombre:'Otros gastos',tipo:'egreso'}
+];
+const BK_MET={tarjeta:'Tarjeta',transferencia:'Transferencia',cheque:'Cheque'};
+function categoriasBanco(){ try{ const t=JSON.parse((data.empresa||{}).categoriasBanco||''); if(Array.isArray(t)&&t.length) return t.filter(x=>x&&x.id&&x.nombre); }catch(e){} return CATS_BANCO_DEF.map(x=>({...x})); }
+function catNombre(id){ const c=categoriasBanco().find(x=>x.id===id); return c?c.nombre:''; }
+function ctasBanco(soloActivas){ return (data.cuentasBanco||[]).filter(c=>!soloActivas||c.activa!==false).sort((a,b)=>String(a.banco+' '+(a.alias||'')).localeCompare(String(b.banco+' '+(b.alias||'')))); }
+function ctaDe(id){ return (data.cuentasBanco||[]).find(c=>c.id===Number(id)); }
+function ctaNombre(c){ return c?(c.alias||c.banco)+' ··'+String(c.numero||'').slice(-4):'—'; }
+function ctaColor(c){ const i=ctasBanco(false).findIndex(x=>x.id===(c&&c.id)); return BK_COLORES[(i<0?0:i)%BK_COLORES.length]; }
+function monCta(c){ return c&&c.moneda==='USD'?'US$':'L'; }
+function fmtM(c,v){ return monCta(c)+' '+Number(v||0).toLocaleString('en-US',{minimumFractionDigits:2,maximumFractionDigits:2}); }
+function letrasCta(c,v){ const t=numeroALetras(Number(v)||0); return c&&c.moneda==='USD'?t.replace(/lempiras?/,x=>x==='lempira'?'dólar':'dólares'):t; }
+function efectoMovBanco(m,cid){
+  if(!m||m.estado==='anulado') return 0; const v=Number(m.monto)||0;
+  if(m.tipo==='traspaso') return Number(m.cuentaDestinoId)===cid?v:Number(m.cuentaId)===cid?-v:0;
+  if(Number(m.cuentaId)!==cid) return 0; return BK_TIPOS[m.tipo]&&BK_TIPOS[m.tipo].e?v:-v;
+}
+function movsCuenta(cid,conAnulados){ return (data.movBancos||[]).filter(m=>(conAnulados||m.estado!=='anulado')&&(Number(m.cuentaId)===cid||(m.tipo==='traspaso'&&Number(m.cuentaDestinoId)===cid))); }
+function saldoCuenta(c,hasta){ if(!c) return 0; const h=hasta||'9999-12-31'; return r2c((Number(c.saldoInicial)||0)+movsCuenta(c.id).filter(m=>String(m.fecha)<=h).reduce((s,m)=>s+efectoMovBanco(m,c.id),0)); }
+function concsCuenta(cid){ return (data.conciliaciones||[]).filter(x=>x.estado!=='anulada'&&Number(x.cuentaId)===cid).sort((a,b)=>String(a.fechaCorte).localeCompare(String(b.fechaCorte))); }
+function ultimoCorteCuenta(cid){ const l=concsCuenta(cid); return l.length?l[l.length-1].fechaCorte:''; }
+function conciliadosCuenta(cid){ const s=new Set(); concsCuenta(cid).forEach(c=>(c.movs||[]).forEach(x=>s.add(Number(x)))); return s; }
+function movConciliado(m){ return conciliadosCuenta(Number(m.cuentaId)).has(m.id)||(m.tipo==='traspaso'&&conciliadosCuenta(Number(m.cuentaDestinoId)).has(m.id)); }
+function chequesCirculacion(cid){ const conc=conciliadosCuenta(cid); return movsCuenta(cid).filter(m=>m.tipo==='cheque'&&Number(m.cuentaId)===cid&&!conc.has(m.id)); }
+function proximoCheque(c){ const m=(data.movBancos||[]).filter(x=>x.tipo==='cheque'&&Number(x.cuentaId)===c.id).reduce((a,x)=>Math.max(a,Number(x.chequeNumero)||0),0); return Math.max(m+1,Number(c.chequeInicial)||1); }
+function numCheque(n){ return String(n||'').padStart(6,'0'); }
+function puedeBk(p){ return !(window.SF&&SF.puede)||SF.puede(p); }
+
+/* ---- Cobros con tarjeta, transferencia o cheque todavía sin acreditar (mismas claves que el servidor) ---- */
+function cobrosBanco(incluirAcreditados){
+  const MET=['tarjeta','transferencia','cheque'], out=[], conCpc=new Set((data.cuentasPorCobrar||[]).map(c=>Number(c.facturaId)));
+  const cliN=id=>((data.clientes||[]).find(c=>c.id===Number(id))||{}).nombre;
+  (data.facturas||[]).forEach(f=>{ if(f.estado==='cancelada'||f.estado==='credito'||conCpc.has(f.id)) return;
+    (f.pagos||[]).forEach((p,i)=>{ if(MET.includes(p.metodo)&&Number(p.monto)>0) out.push({clave:'F:'+f.id+':'+i,fecha:String(f.fecha||'').slice(0,10),doc:'Factura '+(f.numero||''),quien:f.clienteNombre||cliN(f.clienteId)||'Consumidor final',metodo:p.metodo,monto:r2c(p.monto)}); }); });
+  (data.cuentasPorCobrar||[]).forEach(c=>(c.abonos||[]).forEach((a,i)=>{ if(MET.includes(a.metodo)&&Number(a.monto)>0&&!/^RC-\d{6}/.test(String(a.ref||'')))
+    out.push({clave:'C:'+c.id+':'+i,fecha:String(a.fecha||'').slice(0,10),doc:'Abono · '+(c.numero||''),quien:c.clienteNombre||cliN(c.clienteId)||'',metodo:a.metodo,monto:r2c(a.monto)}); }));
+  (data.apartados||[]).forEach(a=>(a.abonos||[]).forEach(b=>{ if(b.recibo&&MET.includes(b.metodo)) out.push({clave:'A:'+a.id+':'+b.uid,fecha:b.fecha,doc:b.recibo+' · '+a.numero,quien:a.clienteNombre,metodo:b.metodo,monto:r2c(b.monto)}); }));
+  (data.contratos||[]).forEach(k=>{ (k.pagos||[]).forEach(p=>{ if(p.recibo&&MET.includes(p.metodo)) out.push({clave:'K:'+k.id+':'+p.uid,fecha:p.fecha,doc:p.recibo+' · '+k.numero,quien:k.clienteNombre,metodo:p.metodo,monto:r2c(p.monto)}); });
+    if(k.estado!=='anulado'&&Number(k.prima)>0&&MET.includes(k.primaMetodo)&&/^CTR-/.test(k.numero||'')) out.push({clave:'P:'+k.id,fecha:k.fecha,doc:'Prima · '+k.numero,quien:k.clienteNombre,metodo:k.primaMetodo,monto:r2c(k.prima)}); });
+  const ya=new Map(); (data.movBancos||[]).filter(m=>m.estado!=='anulado').forEach(m=>(m.cobros||[]).forEach(c=>ya.set(c.clave,m)));
+  out.forEach(c=>{ c.mov=ya.get(c.clave)||null; });
+  return (incluirAcreditados?out:out.filter(c=>!c.mov)).sort((a,b)=>String(b.fecha).localeCompare(String(a.fecha))||a.clave.localeCompare(b.clave));
+}
+
+/* ---- Espera a que el servidor numere un documento nuevo ---- */
+async function bkEsperar(col,id,listo){
+  if(window.SF&&SF.sync){ SF.ultimosRechazos=[];
+    for(let i=0;i<40;i++){ await SF.sync.enviarYa(); const x=(data[col]||[]).find(z=>z.id===id);
+      if(!x||listo(x)) break; if((SF.ultimosRechazos||[]).some(z=>z.op&&Number(z.op.id)===id)) break; await new Promise(z=>setTimeout(z,300)); } }
+  const x=(data[col]||[]).find(z=>z.id===id);
+  if(x&&listo(x)) return {doc:x};
+  return {doc:null,motivo:(((window.SF&&SF.ultimosRechazos)||[]).find(z=>z.op&&Number(z.op.id)===id)||{}).motivo||''};
+}
+/* Envía un cambio a un documento existente; si el servidor lo rechaza, lo devuelve a como estaba. */
+async function bkEnviarCambio(col,id,antes){
+  saveData();
+  if(!(window.SF&&SF.sync)) return '';
+  SF.ultimosRechazos=[]; await SF.sync.enviarYa();
+  const r=(SF.ultimosRechazos||[]).find(z=>z.op&&Number(z.op.id)===id&&(!z.op.col||z.op.col===col));
+  if(r){ const i=(data[col]||[]).findIndex(z=>z.id===id); if(i>=0&&antes) data[col][i]=antes; saveData(); return r.motivo||'El servidor no aceptó el cambio.'; }
+  return '';
+}
+
+/* ---- Vista principal ---- */
+function bkTab(t,el){ window.__bkTab=t; document.querySelectorAll('#bk-tabs .tab').forEach(x=>x.classList.toggle('active',x.dataset.t===t)); renderBancos(); }
+function bkEstado(){ if(!window.__bk){ const h=hoyISO(); window.__bk={cuenta:0,desde:h.slice(0,8)+'01',hasta:h,q:'',met:'',cdesde:sumarDias(h,-60),chasta:h,sel:new Set(),cc:0,corte:'',saldoBanco:'',csel:new Set(),cobs:''}; } return window.__bk; }
+function renderBancos(){
+  const body=document.getElementById('bk-body'); if(!body) return;
+  const st=bkEstado(), tab=window.__bkTab||'cuentas', ctas=ctasBanco(false), act=ctas.filter(c=>c.activa!==false);
+  const hn=act.filter(c=>c.moneda!=='USD'), us=act.filter(c=>c.moneda==='USD');
+  const circ=act.reduce((a,c)=>{ const l=chequesCirculacion(c.id); a.n+=l.length; a.v+=c.moneda==='USD'?0:l.reduce((s,m)=>s+(Number(m.monto)||0),0); return a; },{n:0,v:0});
+  const cob=cobrosBanco(), mes=hoyISO().slice(0,7);
+  let ent=0,sal=0; hn.forEach(c=>movsCuenta(c.id).filter(m=>String(m.fecha).startsWith(mes)&&m.tipo!=='traspaso').forEach(m=>{ const e=efectoMovBanco(m,c.id); if(e>0) ent+=e; else sal-=e; }));
+  document.getElementById('bk-cards').innerHTML=`
+    <div class="card c-blue"><div class="card-label">Saldo en bancos</div><div class="card-value">${L(hn.reduce((s,c)=>s+saldoCuenta(c),0))}</div><div class="card-delta">${hn.length} cuenta${hn.length===1?'':'s'} en lempiras${us.length?` · US$ ${us.reduce((s,c)=>s+saldoCuenta(c),0).toLocaleString('en-US',{minimumFractionDigits:2,maximumFractionDigits:2})} en dólares`:''}</div></div>
+    <div class="card c-teal"><div class="card-label">Movimiento del mes</div><div class="card-value bk-mes"><span class="bk-ent">+ ${L(ent)}</span><span class="bk-sal">− ${L(sal)}</span></div><div class="card-delta">Entradas y salidas en lempiras</div></div>
+    <div class="card c-gold"><div class="card-label">Cheques en circulación</div><div class="card-value" style="color:var(--gold)">${L(circ.v)}</div><div class="card-delta">${circ.n} cheque${circ.n===1?'':'s'} sin cobrar en el banco</div></div>
+    <div class="card c-purple" style="cursor:pointer" onclick="bkTab('cobros')"><div class="card-label">Cobros por acreditar</div><div class="card-value">${L(cob.reduce((s,c)=>s+c.monto,0))}</div><div class="card-delta">${cob.length} cobro${cob.length===1?'':'s'} con tarjeta, transferencia o cheque</div></div>`;
+  if(!ctas.length && tab!=='conf'){
+    body.innerHTML=`<div class="bk-box" style="text-align:center;padding:34px 20px"><div style="font-size:34px">🏦</div><h3 style="font-size:16px;margin:8px 0 6px">Agrega tu primera cuenta bancaria</h3>
+      <p style="margin:0 auto 14px;max-width:460px">Registra el banco, el número de cuenta y el saldo con el que empiezas. Desde ahí llevas cheques, depósitos, transferencias y la conciliación de cada mes.</p>
+      ${puedeBk('banco.config')?'<button class="btn btn-primary" onclick="abrirCuentaBanco()">+ Agregar cuenta</button>':'<div style="color:var(--text3);font-size:12.5px">Pide al administrador que agregue las cuentas.</div>'}</div>`;
+    return;
+  }
+  if(!st.cuenta||!ctaDe(st.cuenta)) st.cuenta=(act[0]||ctas[0]).id;
+  if(!st.cc||!ctaDe(st.cc)) st.cc=st.cuenta;
+  if(tab==='cuentas') body.innerHTML=bkVistaCuentas(ctas);
+  else if(tab==='libro') body.innerHTML=bkVistaLibro();
+  else if(tab==='cobros') body.innerHTML=bkVistaCobros();
+  else if(tab==='conc') { body.innerHTML=bkVistaConc(); calcConciliacion(); }
+  else body.innerHTML=bkVistaConf();
+}
+function bkVistaCuentas(ctas){
+  const tarjetas=ctas.map(c=>{ const s=saldoCuenta(c), corte=ultimoCorteCuenta(c.id), circ=chequesCirculacion(c.id), cob=cobrosBanco().filter(x=>(c.metodos||[]).includes(x.metodo));
+    return `<div class="bk-cta${c.activa===false?' off':''}" style="--c:${ctaColor(c)}">
+      <div class="h"><div><div class="b">${escH(c.banco)}</div><div class="a">${escH(c.alias||'')}${c.alias?' · ':''}${c.tipo==='ahorro'?'Ahorro':'Cheques'} · ${c.moneda==='USD'?'Dólares':'Lempiras'}</div></div><span class="num">··${escH(String(c.numero).slice(-4))}</span></div>
+      <div class="s" style="color:${s<0?'var(--red)':'var(--text)'}"><small>${monCta(c)}</small>${Number(s).toLocaleString('en-US',{minimumFractionDigits:2,maximumFractionDigits:2})}</div>
+      <div class="m"><div>Conciliada hasta<b>${corte?fechaCorta(corte):'Sin conciliar'}</b></div><div>Cheques en circulación<b>${circ.length?circ.length+' · '+fmtM(c,circ.reduce((a,m)=>a+(Number(m.monto)||0),0)):'Ninguno'}</b></div></div>
+      <div class="tags">${c.activa===false?'<span class="badge badge-gray">Inactiva</span>':''}${(c.metodos||[]).map(m=>`<span class="badge badge-blue">${BK_MET[m]}</span>`).join('')}${c.sobregiro?'<span class="badge badge-yellow">Sobregiro</span>':''}${cob.length?`<span class="badge badge-purple">${cob.length} por acreditar</span>`:''}</div>
+      <div class="action-row cot-acc"><button class="btn btn-ghost btn-xs" onclick="bkVerLibro(${c.id})">Ver libro</button>
+        ${c.activa!==false?`<button class="btn btn-primary btn-xs" onclick="abrirMovBanco('',${c.id})">Movimiento</button><button class="btn btn-ghost btn-xs" onclick="bkConciliar(${c.id})">Conciliar</button>`:''}
+        <button class="btn btn-ghost btn-xs ic" title="Editar cuenta" onclick="abrirCuentaBanco(${c.id})">${ICO_COT.ed}</button></div></div>`; }).join('');
+  return `<div class="bk-ctas">${tarjetas}${puedeBk('banco.config')?'<button class="bk-nueva" onclick="abrirCuentaBanco()">+ Nueva cuenta bancaria</button>':''}</div>`;
+}
+function bkVerLibro(id){ bkEstado().cuenta=id; bkTab('libro'); }
+function bkConciliar(id){ const st=bkEstado(); st.cc=id; st.corte=''; st.saldoBanco=''; st.csel=new Set(); st.cobs=''; bkTab('conc'); }
+function bkOpcionesCuentas(sel,soloActivas){ return ctasBanco(soloActivas).map(c=>`<option value="${c.id}"${Number(sel)===c.id?' selected':''}>${escH(c.banco)} · ${escH(ctaNombre(c))}${c.moneda==='USD'?' (US$)':''}${c.activa===false?' · inactiva':''}</option>`).join(''); }
+function bkSet(k,v){ const st=bkEstado(); st[k]=v; renderBancos(); }
+
+/* ---- Libro de bancos ---- */
+function lineasLibro(c,desde,hasta){
+  const ini=saldoCuenta(c,sumarDias(desde,-1)), conc=conciliadosCuenta(c.id);
+  const movs=movsCuenta(c.id,true).filter(m=>String(m.fecha)>=desde&&String(m.fecha)<=hasta).sort((a,b)=>String(a.fecha).localeCompare(String(b.fecha))||(a.seq||0)-(b.seq||0));
+  let s=ini; const filas=movs.map(m=>{ const e=efectoMovBanco(m,c.id); s=r2c(s+e);
+    const otra=m.tipo==='traspaso'?ctaDe(Number(m.cuentaId)===c.id?m.cuentaDestinoId:m.cuentaId):null;
+    const det=m.tipo==='traspaso'?(Number(m.cuentaId)===c.id?'Traspaso a ':'Traspaso de ')+ctaNombre(otra):(m.beneficiario||'');
+    const ent=m.tipo==='traspaso'?Number(m.cuentaDestinoId)===c.id:!!(BK_TIPOS[m.tipo]||{}).e;
+    return {m,det,concepto:m.concepto||'',ent:m.estado==='anulado'?0:ent?Number(m.monto):0,sal:m.estado==='anulado'?0:ent?0:Number(m.monto),saldo:s,conc:conc.has(m.id),anul:m.estado==='anulado',
+      ref:m.tipo==='cheque'?'Ch. '+numCheque(m.chequeNumero):(m.ref||'')}; });
+  return {ini,filas,fin:s,ent:r2c(filas.reduce((a,f)=>a+f.ent,0)),sal:r2c(filas.reduce((a,f)=>a+f.sal,0))};
+}
+function bkVistaLibro(){
+  const st=bkEstado(), c=ctaDe(st.cuenta), q=(st.q||'').toLowerCase(), r=lineasLibro(c,st.desde,st.hasta);
+  const filas=r.filas.filter(f=>!q||(f.m.numero+' '+f.det+' '+f.concepto+' '+f.ref+' '+(f.m.categoriaNombre||'')).toLowerCase().includes(q));
+  const mover=puedeBk('banco.mover');
+  return `<div class="bk-barra"><select onchange="bkSet('cuenta',Number(this.value))">${bkOpcionesCuentas(st.cuenta,false)}</select>
+      <label style="font-size:12.5px;color:var(--text2)">Desde <input type="date" value="${st.desde}" onchange="bkSet('desde',this.value)"></label>
+      <label style="font-size:12.5px;color:var(--text2)">Hasta <input type="date" value="${st.hasta}" onchange="bkSet('hasta',this.value)"></label>
+      <input class="search-input" placeholder="Buscar número, beneficiario, concepto…" value="${escAttr(st.q)}" oninput="bkEstado().q=this.value;clearTimeout(window.__bkQ);window.__bkQ=setTimeout(()=>{renderBancos();const i=document.querySelector('#bk-body .search-input');if(i){i.focus();i.setSelectionRange(i.value.length,i.value.length);}},250)">
+      <span class="sp"></span><div style="display:flex;gap:8px"><button class="btn btn-ghost btn-sm" onclick="exportarLibroBancosExcel()">Excel</button><button class="btn btn-ghost btn-sm" onclick="imprimirLibroBancos()">Imprimir</button></div></div>
+    <div class="table-wrap"><table><thead><tr><th>Fecha</th><th>Movimiento</th><th class="bk-dk">Beneficiario / concepto</th><th class="bk-dk">Referencia</th><th class="n bk-dk">Entrada</th><th class="n bk-dk">Salida</th><th class="n">Saldo</th><th title="Conciliado">✓</th><th class="bk-dk"></th></tr></thead><tbody>
+    <tr class="bk-ini"><td>${fechaCorta(st.desde)}</td><td>Saldo anterior</td><td class="bk-dk"></td><td class="bk-dk"></td><td class="bk-dk"></td><td class="bk-dk"></td><td class="n">${fmtM(c,r.ini)}</td><td></td><td class="bk-dk"></td></tr>
+    ${filas.length?filas.map(f=>`<tr class="${f.anul?'bk-anul':''}"><td style="white-space:nowrap;font-size:12px">${fechaCorta(f.m.fecha)}</td>
+      <td><b style="font-size:12px;white-space:nowrap">${escH(f.m.numero)}</b><div class="bk-tipo" style="color:var(--text3)">${(BK_TIPOS[f.m.tipo]||{}).t||escH(f.m.tipo)}${f.m.tipo==='cheque'?' '+numCheque(f.m.chequeNumero):''}${f.anul?' · <span style="color:var(--red)">anulado</span>':''}</div>
+        <div class="bk-m">${f.ent?`<b class="bk-ent">+ ${fmtM(c,f.ent)}</b> · `:f.sal?`<b class="bk-sal">− ${fmtM(c,f.sal)}</b> · `:''}${escH(f.det||f.concepto)}${f.det&&f.concepto?' · '+escH(f.concepto):''}</div></td>
+      <td class="bk-dk"><b style="font-size:12.5px">${escH(f.det)}</b>${f.concepto?`<div style="font-size:11.5px;color:var(--text3)">${escH(f.concepto)}</div>`:''}${f.m.categoriaNombre?`<div style="font-size:10.5px;color:var(--text3)">${escH(f.m.categoriaNombre)}</div>`:''}</td>
+      <td class="bk-dk" style="font-size:12px;white-space:nowrap">${escH(f.ref)}</td>
+      <td class="n bk-ent bk-dk">${f.ent?fmtM(c,f.ent):''}</td><td class="n bk-sal bk-dk">${f.sal?fmtM(c,f.sal):''}</td><td class="n"><b>${f.anul?'':fmtM(c,f.saldo)}</b></td>
+      <td>${f.conc?'<span class="bk-ok" title="Conciliado">✓</span>':''}</td>
+      <td class="bk-dk"><div class="action-row cot-acc"><button class="btn btn-ghost btn-xs ic" title="Imprimir comprobante" onclick="imprimirMovBanco(${f.m.id})">${ICO_COT.imp}</button>
+        ${mover&&!f.anul&&!f.conc&&f.m.origen!=='pagoProveedor'&&/^MB-/.test(f.m.numero||'')?`<button class="btn btn-ghost btn-xs ic" title="Anular movimiento" onclick="anularMovBanco(${f.m.id})">${ICO_COT.x}</button>`:''}</div></td></tr>`).join('')
+      :`<tr><td colspan="9" style="text-align:center;padding:28px;color:var(--text3)">${r.filas.length?'Ningún movimiento coincide':'Sin movimientos en estas fechas'}</td></tr>`}
+    <tr class="bk-ini"><td colspan="2">Saldo final al ${fechaCorta(st.hasta)}<div class="bk-m"><span class="bk-ent">+ ${fmtM(c,r.ent)}</span> · <span class="bk-sal">− ${fmtM(c,r.sal)}</span></div></td><td class="bk-dk"></td><td class="bk-dk"></td><td class="n bk-ent bk-dk">${fmtM(c,r.ent)}</td><td class="n bk-sal bk-dk">${fmtM(c,r.sal)}</td><td class="n">${fmtM(c,r.fin)}</td><td></td><td class="bk-dk"></td></tr>
+    </tbody></table></div>`;
+}
+
+/* ---- Cobros por acreditar ---- */
+function bkVistaCobros(){
+  const st=bkEstado(), q=(st.q||'').toLowerCase();
+  const todos=cobrosBanco(), lista=todos.filter(c=>(!st.met||c.metodo===st.met)&&(!st.cdesde||c.fecha>=st.cdesde)&&(!st.chasta||c.fecha<=st.chasta)&&(!q||(c.doc+' '+c.quien).toLowerCase().includes(q)));
+  [...st.sel].forEach(k=>{ if(!todos.some(c=>c.clave===k)) st.sel.delete(k); });
+  const sel=todos.filter(c=>st.sel.has(c.clave)), tot=r2c(sel.reduce((s,c)=>s+c.monto,0)), todosMarcados=lista.length&&lista.every(c=>st.sel.has(c.clave));
+  const porMet=['tarjeta','transferencia','cheque'].map(m=>{ const l=todos.filter(c=>c.metodo===m); return l.length?`<span class="badge badge-gray">${BK_MET[m]}: ${l.length} · ${L(l.reduce((s,c)=>s+c.monto,0))}</span>`:''; }).join(' ');
+  return `<div class="bk-box" style="padding:10px 14px;font-size:12.5px;color:var(--text2)">Ventas y abonos cobrados con tarjeta, transferencia o cheque que todavía no registras como depositados en el banco. Marca los que el banco ya acreditó y regístralos juntos, con la comisión si la hubo. ${porMet}</div>
+    <div class="bk-barra"><select onchange="bkSet('met',this.value)"><option value="">Todas las formas</option>${Object.keys(BK_MET).map(m=>`<option value="${m}"${st.met===m?' selected':''}>${BK_MET[m]}</option>`).join('')}</select>
+      <label style="font-size:12.5px;color:var(--text2)">Desde <input type="date" value="${st.cdesde}" onchange="bkSet('cdesde',this.value)"></label>
+      <label style="font-size:12.5px;color:var(--text2)">Hasta <input type="date" value="${st.chasta}" onchange="bkSet('chasta',this.value)"></label></div>
+    <div class="table-wrap"><table><thead><tr><th style="width:34px"><input type="checkbox" ${todosMarcados?'checked':''} onchange="bkMarcarCobros(this.checked)" title="Marcar todos"></th><th>Fecha</th><th>Documento</th><th class="bk-dk">Cliente</th><th>Forma</th><th class="n">Monto</th></tr></thead><tbody>
+    ${lista.length?lista.map(c=>`<tr><td><input type="checkbox" ${st.sel.has(c.clave)?'checked':''} onchange="bkMarcarCobro('${escAttr(c.clave)}',this.checked)"></td><td style="font-size:12px;white-space:nowrap">${fechaCorta(c.fecha)}</td>
+      <td><b style="font-size:12.5px">${escH(c.doc)}</b><div class="bk-m">${escH(c.quien||'')}</div></td><td class="bk-dk">${escH(c.quien||'')}</td><td><span class="badge badge-${c.metodo==='tarjeta'?'blue':c.metodo==='cheque'?'yellow':'purple'}">${BK_MET[c.metodo]}</span></td><td class="n"><b>${L(c.monto)}</b></td></tr>`).join('')
+      :`<tr><td colspan="6" style="text-align:center;padding:28px;color:var(--text3)">${todos.length?'Ningún cobro en este filtro':'No hay cobros pendientes de acreditar 🎉'}</td></tr>`}
+    </tbody></table></div>
+    <div class="bk-pie"><span>${sel.length} seleccionado${sel.length===1?'':'s'} · <b>${L(tot)}</b></span>${st.sel.size?'<button class="btn btn-ghost btn-sm" onclick="bkEstado().sel.clear();renderBancos()">Quitar selección</button>':''}<button class="btn btn-primary btn-sm" onclick="abrirAcreditar()"${sel.length?'':' disabled'}>Acreditar seleccionados</button></div>`;
+}
+function bkMarcarCobro(k,v){ const s=bkEstado().sel; if(v) s.add(k); else s.delete(k); renderBancos(); }
+function bkMarcarCobros(v){ const st=bkEstado(), q=(st.q||'').toLowerCase();
+  cobrosBanco().filter(c=>(!st.met||c.metodo===st.met)&&(!st.cdesde||c.fecha>=st.cdesde)&&(!st.chasta||c.fecha<=st.chasta)&&(!q||(c.doc+' '+c.quien).toLowerCase().includes(q))).forEach(c=>{ if(v) st.sel.add(c.clave); else st.sel.delete(c.clave); });
+  renderBancos(); }
+function abrirAcreditar(){
+  if(!ctasBanco(true).some(c=>c.moneda!=='USD')){ SFD.aviso('Primero agrega una cuenta bancaria en lempiras.',{titulo:'Sin cuentas',icono:'info'}); return; }
+  const st=bkEstado(), sel=cobrosBanco().filter(c=>st.sel.has(c.clave));
+  if(!sel.length){ if(!document.getElementById('sec-bancos').classList.contains('active')) showSection('bancos',document.querySelector('.nav-item[onclick*=bancos]'));
+    bkTab('cobros'); toast(cobrosBanco().length?'Marca los cobros que el banco ya acreditó':'No hay cobros pendientes de acreditar','info'); return; }
+  const met={}; sel.forEach(c=>{ met[c.metodo]=(met[c.metodo]||0)+c.monto; });
+  const pri=Object.keys(met).sort((a,b)=>met[b]-met[a])[0], ctas=ctasBanco(true).filter(c=>c.moneda!=='USD'), def=ctas.find(c=>(c.metodos||[]).includes(pri))||ctas[0];
+  document.getElementById('acr-cuenta').innerHTML=ctas.map(c=>`<option value="${c.id}"${c.id===def.id?' selected':''}>${escH(c.banco)} · ${escH(ctaNombre(c))}</option>`).join('');
+  document.getElementById('acr-fecha').value=hoyISO(); document.getElementById('acr-ref').value='';
+  document.getElementById('acr-info').innerHTML=`<div class="oc-tot">${Object.keys(met).map(m=>`<div>${BK_MET[m]} · ${sel.filter(c=>c.metodo===m).length} cobro${sel.filter(c=>c.metodo===m).length===1?'':'s'} <b>${L(met[m])}</b></div>`).join('')}<div class="t">Total cobrado <b>${L(sel.reduce((s,c)=>s+c.monto,0))}</b></div></div>`;
+  window.__acr=sel; acrComisionSugerida(); calcAcreditar();
+  document.getElementById('modal-acr').classList.add('open');
+}
+function acrComisionSugerida(){ const c=ctaDe(document.getElementById('acr-cuenta').value), sel=window.__acr||[];
+  const t=sel.filter(x=>x.metodo==='tarjeta').reduce((s,x)=>s+x.monto,0); document.getElementById('acr-comision').value=c&&Number(c.comisionTarjeta)>0&&t>0?r2c(t*Number(c.comisionTarjeta)/100).toFixed(2):''; }
+function calcAcreditar(){ const sel=window.__acr||[], bruto=r2c(sel.reduce((s,c)=>s+c.monto,0)), com=r2c(parseFloat(document.getElementById('acr-comision').value)||0), c=ctaDe(document.getElementById('acr-cuenta').value);
+  document.getElementById('acr-res').innerHTML=`<div class="oc-tot" style="margin-top:4px"><div>Cobrado <b>${L(bruto)}</b></div><div>Comisión / retención <b class="bk-sal">− ${L(com).slice(2)}</b></div><div class="t">Entra al banco <b>${L(r2c(bruto-com))}</b></div>
+    ${com>0?`<p class="bk-nota">La comisión queda registrada dentro del mismo depósito${c&&Number(c.comisionTarjeta)>0?' (POS '+c.comisionTarjeta+'% sobre lo cobrado con tarjeta)':''}.</p>`:''}</div>`;
+  return {sel,bruto,com,neto:r2c(bruto-com),c}; }
+async function guardarAcreditar(){
+  const r=calcAcreditar(), fecha=document.getElementById('acr-fecha').value, ref=document.getElementById('acr-ref').value.trim();
+  if(!r.c){ toast('Elige la cuenta','error'); return; } if(!fecha){ toast('Escribe la fecha en que el banco acreditó','error'); return; }
+  if(r.com<0||r.com>=r.bruto){ toast('La comisión no es válida','error'); return; }
+  if(!(await SFD.confirmar(`Se registrará un depósito de ${L(r.neto)} en ${r.c.banco} ${ctaNombre(r.c)} por ${r.sel.length} cobro${r.sel.length===1?'':'s'}${r.com?` (comisión ${L(r.com)})`:''}.`,{titulo:'Acreditar cobros',si:'Acreditar'}))) return;
+  const btn=document.getElementById('acr-guardar'); btn.disabled=true; btn.textContent='Registrando…';
+  const id=SF&&SF.nuevoId?SF.nuevoId('movBancos'):Date.now(), mets=[...new Set(r.sel.map(c=>BK_MET[c.metodo].toLowerCase()))];
+  if(!data.movBancos) data.movBancos=[];
+  data.movBancos.unshift({id,numero:'(pendiente)',cuentaId:r.c.id,fecha,tipo:'deposito',monto:r.neto,beneficiario:'',concepto:`Acreditación de ${r.sel.length} cobro${r.sel.length===1?'':'s'} (${mets.join(', ')})`,
+    categoria:'ventas',categoriaNombre:catNombre('ventas')||'Depósito de ventas',ref,origen:'cobros',cobros:r.sel.map(c=>({clave:c.clave,desc:c.doc+' · '+(c.quien||'')})),comision:r.com,estado:'vigente'});
+  saveData();
+  const res=await bkEsperar('movBancos',id,x=>/^MB-\d{6}$/.test(x.numero||''));
+  btn.disabled=false; btn.textContent='Acreditar';
+  if(!res.doc){ data.movBancos=data.movBancos.filter(z=>z.id!==id); saveData(); toast('No se registró'+(res.motivo?': '+res.motivo:'. Revisa tu conexión.'),'error'); return; }
+  bkEstado().sel.clear(); closeModal('modal-acr'); renderBancos(); toast('Depósito '+res.doc.numero+' registrado');
+}
+
+/* ---- Cuenta bancaria ---- */
+function abrirCuentaBanco(id){
+  const c=id?ctaDe(id):null;
+  document.getElementById('cta-titulo').textContent=c?'Editar cuenta bancaria':'Nueva cuenta bancaria';
+  document.getElementById('cta-bancos').innerHTML=BK_BANCOS.map(b=>`<option value="${escAttr(b)}">`).join('');
+  const v=(k,x)=>{ document.getElementById(k).value=x==null?'':x; };
+  v('cta-id',c?c.id:''); v('cta-banco',c?c.banco:''); v('cta-alias',c?c.alias:''); v('cta-numero',c?c.numero:''); v('cta-tipo',c?c.tipo:'cheques'); v('cta-moneda',c?c.moneda:'HNL');
+  v('cta-cheque',c?proximoCheque(c):1); v('cta-saldo',c?Number(c.saldoInicial||0).toFixed(2):''); v('cta-fecha',c?c.fechaInicial:hoyISO().slice(0,8)+'01'); v('cta-comision',c&&Number(c.comisionTarjeta)?c.comisionTarjeta:''); v('cta-obs',c?c.obs:'');
+  document.querySelectorAll('.cta-met').forEach(x=>{ x.checked=!!(c&&(c.metodos||[]).includes(x.value)); });
+  document.getElementById('cta-sobregiro').checked=!!(c&&c.sobregiro); document.getElementById('cta-activa').checked=!c||c.activa!==false;
+  const bloq=!!(c&&concsCuenta(c.id).length), conMov=!!(c&&movsCuenta(c.id,true).length);
+  document.getElementById('cta-saldo').disabled=bloq; document.getElementById('cta-fecha').disabled=bloq; document.getElementById('cta-moneda').disabled=conMov;
+  document.getElementById('modal-cta').classList.add('open');
+}
+async function guardarCuentaBanco(){
+  const g=k=>document.getElementById(k).value, id=Number(g('cta-id'))||0, previo=id?ctaDe(id):null;
+  const banco=g('cta-banco').trim(), numero=g('cta-numero').trim(), fecha=g('cta-fecha');
+  if(!banco||!numero){ toast('Escribe el banco y el número de cuenta','error'); return; }
+  if(!fecha){ toast('Escribe la fecha del saldo inicial','error'); return; }
+  const metodos=[...document.querySelectorAll('.cta-met:checked')].map(x=>x.value);
+  const doc={id:id||(SF&&SF.nuevoId?SF.nuevoId('cuentasBanco'):Date.now()),banco,alias:g('cta-alias').trim(),numero,tipo:g('cta-tipo'),moneda:g('cta-moneda'),saldoInicial:r2c(parseFloat(g('cta-saldo'))||0),fechaInicial:fecha,
+    chequeInicial:Math.max(1,parseInt(g('cta-cheque'))||1),sobregiro:document.getElementById('cta-sobregiro').checked,comisionTarjeta:r2c(parseFloat(g('cta-comision'))||0),metodos,activa:document.getElementById('cta-activa').checked,obs:g('cta-obs').trim()};
+  if(previo&&doc.chequeInicial<proximoCheque(previo)) doc.chequeInicial=Number(previo.chequeInicial)||1;   // no retrocede la numeración
+  if(!data.cuentasBanco) data.cuentasBanco=[];
+  // Cada forma de cobro se acredita por defecto en una sola cuenta
+  const antes=JSON.parse(JSON.stringify(data.cuentasBanco));
+  if(metodos.length) data.cuentasBanco.forEach(c=>{ if(c.id!==doc.id&&(c.metodos||[]).some(m=>metodos.includes(m))) c.metodos=(c.metodos||[]).filter(m=>!metodos.includes(m)); });
+  const i=data.cuentasBanco.findIndex(c=>c.id===doc.id); if(i>=0) data.cuentasBanco[i]=Object.assign({},data.cuentasBanco[i],doc); else data.cuentasBanco.push(doc);
+  const btn=document.getElementById('cta-guardar'); btn.disabled=true;
+  const motivo=await bkEnviarCambio('cuentasBanco',doc.id,null); btn.disabled=false;
+  if(motivo){ data.cuentasBanco=antes; saveData(); toast('No se guardó: '+motivo,'error'); return; }
+  closeModal('modal-cta'); renderBancos(); toast(previo?'Cuenta actualizada':'Cuenta agregada');
+}
+
+/* ---- Movimiento ---- */
+function abrirMovBanco(tipo,cuentaId){
+  const ctas=ctasBanco(true);
+  if(!ctas.length){ SFD.aviso('Primero agrega una cuenta bancaria en Bancos → Cuentas.',{titulo:'Sin cuentas',icono:'info'}); return; }
+  window.__mbTipo=tipo||'deposito';
+  const cid=Number(cuentaId)||bkEstado().cuenta||ctas[0].id;
+  document.getElementById('mb-cuenta').innerHTML=bkOpcionesCuentas(ctaDe(cid)&&ctaDe(cid).activa!==false?cid:ctas[0].id,true);
+  document.getElementById('mb-fecha').value=hoyISO(); ['mb-monto','mb-benef','mb-ref','mb-concepto'].forEach(k=>document.getElementById(k).value='');
+  document.getElementById('mb-caja').checked=false;
+  const nombres=new Set([...(data.proveedores||[]).map(p=>p.nombre),...(data.movBancos||[]).map(m=>m.beneficiario).filter(Boolean)]);
+  document.getElementById('mb-benef-lista').innerHTML=[...nombres].slice(0,400).map(n=>`<option value="${escAttr(n)}">`).join('');
+  mbTipo(window.__mbTipo);
+  document.getElementById('modal-mb').classList.add('open');
+  setTimeout(()=>document.getElementById('mb-monto').focus(),80);
+}
+function mbTipo(t){
+  window.__mbTipo=t;
+  document.getElementById('mb-tipos').innerHTML=Object.keys(BK_TIPOS).map(k=>`<button type="button" class="${k===t?'on':''}" onclick="mbTipo('${k}')">${BK_TIPOS[k].t}<i>${BK_TIPOS[k].d}</i></button>`).join('');
+  const es=(...l)=>l.includes(t), show=(id,v)=>{ document.getElementById(id).style.display=v?'':'none'; };
+  show('mb-destino-g',es('traspaso')); show('mb-benef-g',es('cheque','transferencia','retiro')); show('mb-cat-g',!es('traspaso')); show('mb-ref-g',!es('cheque')); show('mb-caja-g',es('deposito'));
+  document.getElementById('mb-cuenta-lbl').textContent=es('traspaso')?'Cuenta de origen *':'Cuenta *';
+  document.getElementById('mb-benef-lbl').textContent=es('cheque')?'Páguese a la orden de *':es('retiro')?'Retirado por':'Beneficiario';
+  document.getElementById('mb-ref').placeholder=es('deposito')?'N° de boleta de depósito':es('transferencia')?'N° de transferencia o autorización':'N° de nota o referencia';
+  const ing=BK_TIPOS[t].e, cats=categoriasBanco().filter(c=>c.tipo===(ing?'ingreso':'egreso'));
+  const def={deposito:'ventas',nc:'intereses',nd:'comisiones'}[t];
+  document.getElementById('mb-cat').innerHTML='<option value="">— Sin categoría —</option>'+cats.map(c=>`<option value="${escAttr(c.id)}"${c.id===def?' selected':''}>${escH(c.nombre)}</option>`).join('');
+  document.getElementById('mb-concepto').placeholder={deposito:'Ej.: Depósito de ventas del día',cheque:'Ej.: Pago de alquiler de diciembre',transferencia:'Ej.: Pago de planilla quincenal',retiro:'Ej.: Retiro para caja chica',nd:'Ej.: Comisión por manejo de cuenta',nc:'Ej.: Intereses del mes',traspaso:'Ej.: Traslado de fondos'}[t];
+  calcMovBanco();
+}
+function calcMovBanco(){
+  const t=window.__mbTipo, c=ctaDe(document.getElementById('mb-cuenta').value), monto=r2c(parseFloat(document.getElementById('mb-monto').value)||0);
+  if(t==='traspaso'){ const sel=document.getElementById('mb-destino'), prev=Number(sel.value);
+    const ops=ctasBanco(true).filter(x=>c&&x.id!==c.id&&x.moneda===c.moneda); sel.innerHTML=ops.length?ops.map(x=>`<option value="${x.id}"${x.id===prev?' selected':''}>${escH(x.banco)} · ${escH(ctaNombre(x))}</option>`).join(''):'<option value="">No hay otra cuenta en la misma moneda</option>'; }
+  if(!c){ document.getElementById('mb-res').innerHTML=''; return; }
+  const s=saldoCuenta(c), ent=BK_TIPOS[t].e, despues=r2c(s+(ent?monto:-monto)), falta=!ent&&despues<-0.004&&!c.sobregiro;
+  document.getElementById('mb-res').innerHTML=`<div class="oc-tot" style="margin-top:6px"><div>Saldo actual de ${escH(ctaNombre(c))} <b>${fmtM(c,s)}</b></div>
+    ${monto?`<div>${ent?'Entra':'Sale'} <b class="${ent?'bk-ent':'bk-sal'}">${ent?'+':'−'} ${fmtM(c,monto).replace(/^\S+\s/,'')}</b></div><div class="t">Saldo después <b style="${despues<0?'color:var(--red)':''}">${fmtM(c,despues)}</b></div>`:''}
+    ${t==='cheque'?`<p class="bk-nota">Cheque N° <b>${numCheque(proximoCheque(c))}</b> (lo confirma el servidor)${monto?' · '+escH(letrasCta(c,monto)):''}</p>`:''}
+    ${falta?`<div class="ret-aviso" style="margin-top:6px">Fondos insuficientes. Esta cuenta no permite sobregiro.</div>`:''}
+    ${t==='deposito'&&document.getElementById('mb-caja').checked&&!turnoAbierto()?`<div class="ret-aviso" style="margin-top:6px">No hay un turno de caja abierto.</div>`:''}</div>`;
+}
+async function guardarMovBanco(){
+  const t=window.__mbTipo, g=k=>document.getElementById(k).value, c=ctaDe(g('mb-cuenta')), monto=r2c(parseFloat(g('mb-monto'))||0), fecha=g('mb-fecha');
+  const benef=g('mb-benef').trim(), concepto=g('mb-concepto').trim(), caja=t==='deposito'&&document.getElementById('mb-caja').checked;
+  if(!c){ toast('Elige la cuenta','error'); return; }
+  if(!(monto>0)){ toast('Escribe el monto','error'); return; }
+  if(!fecha||fecha>hoyISO()){ toast('La fecha no es válida','error'); return; }
+  const corte=ultimoCorteCuenta(c.id); if(corte&&fecha<=corte){ toast('La cuenta está conciliada hasta el '+fechaCorta(corte)+': usa una fecha posterior','error'); return; }
+  if(t==='cheque'&&!benef){ toast('Escribe a la orden de quién va el cheque','error'); return; }
+  if(!concepto){ toast('Escribe el concepto','error'); return; }
+  const dest=t==='traspaso'?ctaDe(g('mb-destino')):null; if(t==='traspaso'&&!dest){ toast('Elige la cuenta de destino','error'); return; }
+  if(!BK_TIPOS[t].e&&!c.sobregiro&&saldoCuenta(c)-monto<-0.004){ toast('Fondos insuficientes en '+ctaNombre(c),'error'); return; }
+  if(caja&&!turnoAbierto()){ toast('Para sacar el efectivo de caja necesitas un turno abierto','error'); return; }
+  const cat=t==='traspaso'?'':g('mb-cat');
+  const txt={deposito:'un depósito',cheque:'un cheque',transferencia:'una transferencia',retiro:'un retiro',nd:'una nota de débito',nc:'una nota de crédito',traspaso:'un traspaso'}[t];
+  if(!(await SFD.confirmar(`Se registrará ${txt} de ${fmtM(c,monto)} en ${c.banco} ${ctaNombre(c)}${dest?' hacia '+ctaNombre(dest):''}${t==='cheque'?' a la orden de '+benef:''}${caja?', sacando el efectivo de la caja del turno':''}. El número lo da el servidor; si hay un error se anula.`,{titulo:'Registrar movimiento',si:'Registrar'}))) return;
+  const btn=document.getElementById('mb-guardar'); btn.disabled=true; btn.textContent='Registrando…';
+  const id=SF&&SF.nuevoId?SF.nuevoId('movBancos'):Date.now();
+  if(!data.movBancos) data.movBancos=[];
+  data.movBancos.unshift({id,numero:'(pendiente)',cuentaId:c.id,cuentaDestinoId:dest?dest.id:0,fecha,tipo:t,monto,beneficiario:benef,concepto,categoria:cat,categoriaNombre:cat?catNombre(cat):'',
+    ref:t==='cheque'?'':g('mb-ref').trim(),origen:caja?'caja':'manual',estado:'vigente'});
+  saveData();
+  const res=await bkEsperar('movBancos',id,x=>/^MB-\d{6}$/.test(x.numero||''));
+  btn.disabled=false; btn.textContent='Registrar';
+  if(!res.doc){ data.movBancos=data.movBancos.filter(z=>z.id!==id); saveData(); toast('No se registró'+(res.motivo?': '+res.motivo:'. Revisa tu conexión.'),'error'); return; }
+  const m=res.doc;
+  if(caja&&turnoAbierto()){ data.arqueoActual.movimientos.push({id:data.arqueoActual.nextMovId++,hora:new Date().toLocaleTimeString('es-HN'),tipo:'egreso',
+    concepto:`Depósito a ${c.banco} ${ctaNombre(c)} · ${m.numero}`,monto:Number(m.monto)||0,ref:m.numero,metodoPago:'efectivo',usuario:data.arqueoActual.cajero||'Sistema'}); saveData(); }
+  closeModal('modal-mb'); bkEstado().cuenta=c.id; renderBancos();
+  toast((m.tipo==='cheque'?'Cheque '+numCheque(m.chequeNumero):'Movimiento '+m.numero)+' registrado');
+  if(m.tipo==='cheque'&&await SFD.confirmar('Se emitió el cheque N° '+numCheque(m.chequeNumero)+' por '+fmtM(c,m.monto)+'. ¿Imprimir el voucher?',{titulo:'Cheque registrado',si:'Imprimir',no:'Después'})) imprimirMovBanco(m.id);
+}
+async function anularMovBanco(id){
+  const m=(data.movBancos||[]).find(x=>x.id===id); if(!m||m.estado==='anulado') return;
+  if(m.origen==='pagoProveedor'){ SFD.aviso('Este movimiento salió del pago '+m.origenNumero+'. Para anularlo, anula el pago en Cuentas por pagar.',{titulo:'Anular desde el pago',icono:'info'}); return; }
+  if(movConciliado(m)){ SFD.aviso('El movimiento ya está en una conciliación. Anula primero la conciliación de ese mes.',{titulo:'Movimiento conciliado',icono:'info'}); return; }
+  const motivo=await SFD.pedir(`Vas a anular ${m.numero} (${(BK_TIPOS[m.tipo]||{}).t||m.tipo}${m.tipo==='cheque'?' N° '+numCheque(m.chequeNumero):''}) por ${fmtM(ctaDe(m.cuentaId),m.monto)}.${m.origen==='caja'?' El egreso que se registró en la caja no se revierte solo.':''}${m.origen==='cobros'?' Los cobros vuelven a quedar por acreditar.':''} Queda en la bitácora.`,{titulo:'Anular movimiento',label:'Motivo',placeholder:'Ej.: cheque mal llenado',requerido:true,si:'Anular'});
+  if(!motivo) return;
+  const antes=JSON.parse(JSON.stringify(m)); m.estado='anulado'; m.motivoAnulacion=String(motivo).trim();
+  const err=await bkEnviarCambio('movBancos',id,antes);
+  renderBancos(); if(err) toast('No se anuló: '+err,'error'); else toast('Movimiento '+m.numero+' anulado');
+}
+
+/* ---- Conciliación ---- */
+function finMesAnterior(){ const d=new Date(); d.setDate(0); return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0'); }
+function bkVistaConc(){
+  const st=bkEstado(), c=ctaDe(st.cc), ult=ultimoCorteCuenta(c.id), puede=puedeBk('banco.conciliar');
+  if(!st.corte){ const f=finMesAnterior(); st.corte=f>ult&&f>=String(c.fechaInicial||'')?f:hoyISO(); }
+  const conc=conciliadosCuenta(c.id), pend=movsCuenta(c.id).filter(m=>String(m.fecha)<=st.corte&&!conc.has(m.id)).sort((a,b)=>String(a.fecha).localeCompare(String(b.fecha))||(a.seq||0)-(b.seq||0));
+  [...st.csel].forEach(x=>{ if(!pend.some(m=>m.id===x)) st.csel.delete(x); });
+  const hist=(data.conciliaciones||[]).filter(x=>Number(x.cuentaId)===c.id).sort((a,b)=>String(b.fechaCorte).localeCompare(String(a.fechaCorte))||(b.seq||0)-(a.seq||0));
+  const todos=pend.length&&pend.every(m=>st.csel.has(m.id));
+  return `<div class="bk-barra"><select onchange="bkConciliar(Number(this.value))">${bkOpcionesCuentas(c.id,false)}</select>
+      <span style="font-size:12.5px;color:var(--text3)">${ult?'Conciliada hasta el <b>'+fechaCorta(ult)+'</b>':'Primera conciliación de esta cuenta'}</span></div>
+    <div class="bk-conc"><div>
+      <div class="bk-box" style="padding:10px 14px;font-size:12.5px;color:var(--text2)">Con el estado de cuenta del banco a la mano, marca cada movimiento que <b>sí aparece</b> en él. Lo que quede sin marcar son cheques en circulación y depósitos en tránsito.</div>
+      <div class="table-wrap"><table><thead><tr><th style="width:34px"><input type="checkbox" ${todos?'checked':''} onchange="bkConcTodos(this.checked)" title="Marcar todos"></th><th>Fecha</th><th>Movimiento</th><th class="bk-dk">Detalle</th><th class="n">Entrada</th><th class="n">Salida</th></tr></thead><tbody>
+      ${pend.length?pend.map(m=>{ const e=efectoMovBanco(m,c.id), otra=m.tipo==='traspaso'?ctaDe(Number(m.cuentaId)===c.id?m.cuentaDestinoId:m.cuentaId):null;
+        const det=m.tipo==='traspaso'?(e>0?'Traspaso de ':'Traspaso a ')+ctaNombre(otra):(m.beneficiario||m.concepto||'');
+        return `<tr><td><input type="checkbox" ${st.csel.has(m.id)?'checked':''} onchange="bkConcMarcar(${m.id},this.checked)"></td><td style="font-size:12px;white-space:nowrap">${fechaCorta(m.fecha)}</td>
+        <td><b style="font-size:12px;white-space:nowrap">${escH(m.numero)}</b><div class="bk-tipo" style="color:var(--text3)">${(BK_TIPOS[m.tipo]||{}).t}${m.tipo==='cheque'?' '+numCheque(m.chequeNumero):m.ref?' · '+escH(m.ref):''}</div><div class="bk-m">${escH(det)}</div></td>
+        <td class="bk-dk" style="font-size:12px">${escH(det)}</td><td class="n bk-ent">${e>0?fmtM(c,e):''}</td><td class="n bk-sal">${e<0?fmtM(c,-e):''}</td></tr>`; }).join('')
+        :`<tr><td colspan="6" style="text-align:center;padding:26px;color:var(--text3)">No hay movimientos pendientes de conciliar hasta esa fecha</td></tr>`}
+      </tbody></table></div></div>
+      <div class="bk-res"><label style="margin-top:0">Fecha de corte del estado de cuenta</label><input type="date" value="${st.corte}" onchange="bkEstado().corte=this.value;renderBancos()">
+        <label>Saldo final según el banco</label><input type="number" step="0.01" id="cb-saldo" value="${escAttr(st.saldoBanco)}" placeholder="0.00" oninput="bkEstado().saldoBanco=this.value;calcConciliacion()">
+        <div id="cb-calc"></div>
+        <label>Explicación de la diferencia</label><textarea id="cb-obs" rows="2" maxlength="300" placeholder="Solo si cierras con diferencia" oninput="bkEstado().cobs=this.value">${escH(st.cobs)}</textarea>
+        ${puede?`<button class="btn btn-primary" style="width:100%;margin-top:12px" id="cb-guardar" onclick="guardarConciliacion()">Cerrar conciliación</button>`:''}</div></div>
+    <div class="rec-sub" style="margin-top:20px">Conciliaciones de esta cuenta</div>
+    <div class="table-wrap"><table><thead><tr><th>N°</th><th>Corte</th><th class="n">Saldo banco</th><th class="n bk-dk">Saldo libros</th><th class="n">Diferencia</th><th>Estado</th><th></th></tr></thead><tbody>
+    ${hist.length?hist.map((x,i)=>`<tr class="${x.estado==='anulada'?'bk-anul':''}"><td><b style="font-size:12px">${escH(x.numero)}</b><div style="font-size:11px;color:var(--text3)">${escH(x.usuario||'')}</div></td><td style="font-size:12px">${fechaCorta(x.fechaCorte)}</td>
+      <td class="n">${fmtM(c,x.saldoBanco)}</td><td class="n bk-dk">${fmtM(c,x.saldoLibros)}</td><td class="n" style="color:${Math.abs(Number(x.diferencia)||0)>0.004?'var(--red)':'var(--green)'}">${fmtM(c,x.diferencia)}</td>
+      <td>${x.estado==='anulada'?'<span class="badge badge-red">Anulada</span>':'<span class="badge badge-green">Cerrada</span>'}</td>
+      <td><div class="action-row cot-acc"><button class="btn btn-ghost btn-xs ic" title="Imprimir" onclick="imprimirConciliacion(${x.id})">${ICO_COT.imp}</button>
+        ${puede&&x.estado!=='anulada'&&x.fechaCorte===ult?`<button class="btn btn-ghost btn-xs ic" title="Anular conciliación" onclick="anularConciliacion(${x.id})">${ICO_COT.x}</button>`:''}</div></td></tr>`).join('')
+      :`<tr><td colspan="7" style="text-align:center;padding:22px;color:var(--text3)">Todavía no hay conciliaciones</td></tr>`}
+    </tbody></table></div>`;
+}
+function bkConcMarcar(id,v){ const s=bkEstado().csel; if(v) s.add(id); else s.delete(id); calcConciliacion(); }
+function bkConcTodos(v){ const st=bkEstado(), c=ctaDe(st.cc), conc=conciliadosCuenta(c.id);
+  movsCuenta(c.id).filter(m=>String(m.fecha)<=st.corte&&!conc.has(m.id)).forEach(m=>{ if(v) st.csel.add(m.id); else st.csel.delete(m.id); }); renderBancos(); }
+function calcConciliacion(){
+  const el=document.getElementById('cb-calc'); if(!el) return null;
+  const st=bkEstado(), c=ctaDe(st.cc), conc=conciliadosCuenta(c.id);
+  const pend=movsCuenta(c.id).filter(m=>String(m.fecha)<=st.corte&&!conc.has(m.id)&&!st.csel.has(m.id));
+  const libros=saldoCuenta(c,st.corte), circ=r2c(pend.reduce((a,m)=>a+Math.max(0,-efectoMovBanco(m,c.id)),0)), trans=r2c(pend.reduce((a,m)=>a+Math.max(0,efectoMovBanco(m,c.id)),0));
+  const ajust=r2c(libros+circ-trans), hay=String(st.saldoBanco).trim()!=='', banco=r2c(parseFloat(st.saldoBanco)||0), dif=r2c(banco-ajust);
+  const nc=pend.filter(m=>efectoMovBanco(m,c.id)<0).length, nt=pend.filter(m=>efectoMovBanco(m,c.id)>0).length;
+  el.innerHTML=`<div style="margin-top:12px"><div class="r">Saldo en libros al ${fechaCorta(st.corte)} <b>${fmtM(c,libros)}</b></div>
+    <div class="r"><span>(+) Cheques y débitos en circulación (${nc})</span> <b>${fmtM(c,circ)}</b></div>
+    <div class="r"><span>(−) Depósitos en tránsito (${nt})</span> <b>${fmtM(c,trans)}</b></div>
+    <div class="r t">Saldo que debe mostrar el banco <b>${fmtM(c,ajust)}</b></div>
+    ${hay?`<div class="dif ${Math.abs(dif)<=0.004?'ok':'no'}">${Math.abs(dif)<=0.004?'✓ Cuadra con el banco':'Diferencia '+fmtM(c,dif)}</div>`:'<div class="dif" style="background:var(--surface2);color:var(--text3);font-weight:500">Escribe el saldo del estado de cuenta</div>'}</div>`;
+  return {c,libros,circ,trans,ajust,banco,dif,hay};
+}
+async function guardarConciliacion(){
+  const st=bkEstado(), r=calcConciliacion(); if(!r) return;
+  if(!r.hay){ toast('Escribe el saldo final según el estado de cuenta','error'); return; }
+  const ult=ultimoCorteCuenta(r.c.id); if(ult&&st.corte<=ult){ toast('La fecha de corte debe ser posterior al '+fechaCorta(ult),'error'); return; }
+  if(st.corte>hoyISO()){ toast('La fecha de corte no puede ser futura','error'); return; }
+  const obs=(document.getElementById('cb-obs').value||'').trim();
+  if(Math.abs(r.dif)>0.004&&!obs){ toast('Hay una diferencia de '+fmtM(r.c,r.dif)+': escribe la explicación para cerrar así','error'); document.getElementById('cb-obs').focus(); return; }
+  if(!(await SFD.confirmar(`Se cerrará la conciliación de ${ctaNombre(r.c)} al ${fechaCorta(st.corte)} con ${st.csel.size} movimiento${st.csel.size===1?'':'s'} conciliado${st.csel.size===1?'':'s'}${Math.abs(r.dif)>0.004?' y una diferencia de '+fmtM(r.c,r.dif):''}. Después de cerrarla, ya no se registran movimientos con fecha igual o anterior al corte.`,{titulo:'Cerrar conciliación',si:'Cerrar'}))) return;
+  const btn=document.getElementById('cb-guardar'); if(btn){ btn.disabled=true; btn.textContent='Cerrando…'; }
+  const id=SF&&SF.nuevoId?SF.nuevoId('conciliaciones'):Date.now();
+  if(!data.conciliaciones) data.conciliaciones=[];
+  data.conciliaciones.unshift({id,numero:'(pendiente)',cuentaId:r.c.id,fechaCorte:st.corte,saldoBanco:r.banco,movs:[...st.csel],obs,estado:'cerrada'});
+  saveData();
+  const res=await bkEsperar('conciliaciones',id,x=>/^CB-\d{6}$/.test(x.numero||''));
+  if(!res.doc){ data.conciliaciones=data.conciliaciones.filter(z=>z.id!==id); saveData(); renderBancos(); toast('No se cerró'+(res.motivo?': '+res.motivo:'. Revisa tu conexión.'),'error'); return; }
+  st.corte=''; st.saldoBanco=''; st.csel=new Set(); st.cobs=''; renderBancos(); toast('Conciliación '+res.doc.numero+' cerrada');
+  if(await SFD.confirmar('¿Imprimir la conciliación '+res.doc.numero+'?',{titulo:'Conciliación cerrada',si:'Imprimir',no:'Después'})) imprimirConciliacion(res.doc.id);
+}
+async function anularConciliacion(id){
+  const x=(data.conciliaciones||[]).find(z=>z.id===id); if(!x||x.estado==='anulada') return;
+  if(!(await SFD.confirmar(`¿Anular la conciliación ${x.numero} al ${fechaCorta(x.fechaCorte)}? Sus movimientos vuelven a quedar pendientes de conciliar. Queda en la bitácora.`,{titulo:'Anular conciliación',si:'Anular',peligro:true}))) return;
+  const antes=JSON.parse(JSON.stringify(x)); x.estado='anulada';
+  const err=await bkEnviarCambio('conciliaciones',id,antes); renderBancos();
+  if(err) toast('No se anuló: '+err,'error'); else toast('Conciliación '+x.numero+' anulada');
+}
+
+/* ---- Configuración ---- */
+function bkVistaConf(){
+  const ctas=ctasBanco(false), cats=window.__bkCats||(window.__bkCats=categoriasBanco()), ed=puedeBk('banco.config');
+  const lista=tipo=>cats.map((c,i)=>c.tipo!==tipo?'':`<div class="it"><input value="${escAttr(c.nombre)}" maxlength="60" ${ed?'':'disabled'} oninput="window.__bkCats[${i}].nombre=this.value">${ed?`<div class="action-row cot-acc"><button class="btn btn-ghost btn-xs ic" title="Quitar" onclick="window.__bkCats.splice(${i},1);renderBancos()">${ICO_COT.x}</button></div>`:''}</div>`).join('');
+  return `<div class="bk-box"><h3>Cuentas bancarias</h3><p>Banco, número, saldo inicial, numeración de cheques y qué cobros se acreditan en cada una.</p>
+    <div class="table-wrap"><table><thead><tr><th>Cuenta</th><th class="bk-dk">Número</th><th class="bk-dk">Tipo</th><th class="n bk-dk">Saldo inicial</th><th class="bk-dk">Próx. cheque</th><th>Estado</th><th></th></tr></thead><tbody>
+    ${ctas.length?ctas.map(c=>`<tr><td><b>${escH(c.banco)}</b><div style="font-size:11.5px;color:var(--text3)">${escH(c.alias||'')}</div><div class="bk-m">${escH(c.numero)} · ${c.moneda}</div></td><td class="bk-dk" style="font-family:'JetBrains Mono',Consolas,monospace;font-size:12px">${escH(c.numero)}</td>
+      <td class="bk-dk" style="font-size:12px">${c.tipo==='ahorro'?'Ahorro':'Cheques'} · ${c.moneda}</td><td class="n bk-dk">${fmtM(c,c.saldoInicial)}<div style="font-size:10.5px;color:var(--text3)">al ${fechaCorta(c.fechaInicial)}</div></td>
+      <td class="bk-dk">${numCheque(proximoCheque(c))}</td><td>${c.activa===false?'<span class="badge badge-gray">Inactiva</span>':'<span class="badge badge-green">Activa</span>'}</td>
+      <td>${ed?`<div class="action-row cot-acc"><button class="btn btn-ghost btn-xs ic" title="Editar" onclick="abrirCuentaBanco(${c.id})">${ICO_COT.ed}</button></div>`:''}</td></tr>`).join('')
+      :'<tr><td colspan="7" style="text-align:center;padding:20px;color:var(--text3)">Sin cuentas</td></tr>'}</tbody></table></div>
+    ${ed?'<button class="btn btn-primary btn-sm" style="margin-top:10px" onclick="abrirCuentaBanco()">+ Nueva cuenta</button>':''}</div>
+    <div class="bk-box"><h3>Categorías de movimientos</h3><p>Clasifican cada entrada y salida del banco. Más adelante cada categoría se enlaza con su cuenta contable.</p>
+    <div class="bk-cats"><div><div class="rec-sub">Ingresos</div><div class="lst">${lista('ingreso')}</div>${ed?`<button class="btn btn-ghost btn-xs" style="margin-top:8px" onclick="bkNuevaCat('ingreso')">+ Agregar ingreso</button>`:''}</div>
+      <div><div class="rec-sub">Egresos</div><div class="lst">${lista('egreso')}</div>${ed?`<button class="btn btn-ghost btn-xs" style="margin-top:8px" onclick="bkNuevaCat('egreso')">+ Agregar egreso</button>`:''}</div></div>
+    ${ed?'<div style="display:flex;gap:8px;margin-top:14px"><button class="btn btn-primary btn-sm" onclick="guardarCategoriasBanco()">Guardar categorías</button><button class="btn btn-ghost btn-sm" onclick="window.__bkCats=null;renderBancos()">Descartar cambios</button></div>':''}</div>`;
+}
+function bkNuevaCat(tipo){ window.__bkCats.push({id:'c'+Date.now().toString(36),nombre:'',tipo}); renderBancos(); const l=[...document.querySelectorAll('.bk-cats .lst')][tipo==='ingreso'?0:1]; const i=l&&l.querySelector('.it:last-child input'); if(i) i.focus(); }
+async function guardarCategoriasBanco(){
+  const cats=(window.__bkCats||[]).map(c=>({id:c.id,nombre:String(c.nombre||'').trim().slice(0,60),tipo:c.tipo})).filter(c=>c.nombre);
+  if(!cats.some(c=>c.tipo==='ingreso')||!cats.some(c=>c.tipo==='egreso')){ toast('Deja al menos una categoría de ingreso y una de egreso','error'); return; }
+  const txt=JSON.stringify(cats); if(txt.length>3900){ toast('Son demasiadas categorías','error'); return; }
+  data.empresa=Object.assign({},data.empresa,{categoriasBanco:txt}); saveData();
+  if(window.SF&&SF.enviarEmpresa){ const r=await SF.enviarEmpresa(); if(r&&r.ok===false) return; }
+  window.__bkCats=null; renderBancos(); toast('Categorías guardadas');
+}
+
+/* ---- Documentos: comprobante / voucher de cheque, libro y conciliación ---- */
+function estiloDocBanco(){ return estiloDocCxP()+`
+  .chq{border:1.5px solid #1F3864;border-radius:10px;padding:12px 16px;margin:12px 0;background:linear-gradient(135deg,#f7f9fd,#eef3fa);position:relative}
+  .chq .r1{display:flex;justify-content:space-between;align-items:center;font-size:10.5px;color:#444}.chq .r1 b{font-size:12.5px;color:#1F3864}
+  .chq .r2{display:flex;gap:10px;align-items:flex-end;margin-top:12px}.chq .r2 .lb{font-size:9px;text-transform:uppercase;letter-spacing:1px;color:#555;white-space:nowrap}
+  .chq .r2 .ln{flex:1;border-bottom:1px solid #1F3864;font-size:13px;font-weight:bold;padding:0 4px 2px}
+  .chq .mt{border:1.5px solid #1F3864;border-radius:6px;padding:4px 10px;font:bold 14px "Courier New",monospace;background:#fff;white-space:nowrap}
+  .chq .let{margin-top:10px;border-bottom:1px solid #1F3864;font-size:11px;padding-bottom:2px}
+  .chq .fir{margin-top:16px;display:flex;justify-content:flex-end}.chq .fir div{width:200px;border-top:1px solid #1F3864;text-align:center;font-size:9px;color:#555;padding-top:3px}
+  .corte{border-top:1.5px dashed #9aa8c0;margin:14px 0 4px;text-align:center;font-size:8.5px;color:#8a96ad;letter-spacing:2px}
+  .firs{display:grid;grid-template-columns:repeat(4,1fr);gap:14px;margin-top:34px}.firs div{border-top:1px solid #1F3864;text-align:center;font-size:9.5px;color:#444;padding-top:4px}
+  .firs.t3{grid-template-columns:repeat(3,1fr)}
+  .sello{display:inline-block;margin-top:4px;border:2px solid #b00;color:#b00;font-weight:bold;letter-spacing:2px;padding:1px 8px;border-radius:4px;font-size:11px}
+  .pie{display:flex;justify-content:space-between;margin-top:14px;padding-top:6px;border-top:1px solid #e1e6ef;font-size:9px;color:#777}`; }
+function documentoMovBanco(m){
+  const e=escH, c=ctaDe(m.cuentaId)||{}, dest=m.tipo==='traspaso'?ctaDe(m.cuentaDestinoId):null, T=(BK_TIPOS[m.tipo]||{}).t||m.tipo, ent=(BK_TIPOS[m.tipo]||{}).e;
+  const pp=m.origen==='pagoProveedor'?(data.pagosProveedor||[]).find(p=>p.id===Number(m.origenId)):null, anul=m.estado==='anulado';
+  const titulo=m.tipo==='cheque'?'VOUCHER DE CHEQUE':'COMPROBANTE DE '+(ent?'INGRESO':m.tipo==='traspaso'?'TRASPASO':'EGRESO');
+  const cheque=m.tipo==='cheque'?`<div class="chq"><div class="r1"><span><b>${e(c.banco||'')}</b> · Cuenta ${e(c.numero||'')}</span><span>Cheque N° <b>${numCheque(m.chequeNumero)}</b></span></div>
+    <div class="r1" style="margin-top:6px;justify-content:flex-end">Fecha: <b style="margin-left:6px">${fechaCorta(m.fecha)}</b></div>
+    <div class="r2"><span class="lb">Páguese a la orden de</span><span class="ln">${e(m.beneficiario||'')}</span><span class="mt">${monCta(c)} ${Number(m.monto).toLocaleString('en-US',{minimumFractionDigits:2,maximumFractionDigits:2})}</span></div>
+    <div class="let">La suma de: <i>${e(letrasCta(c,m.monto))}</i></div><div class="fir"><div>Firma autorizada</div></div></div><div class="corte">COMPROBANTE DE EGRESO</div>`:'';
+  const filasPP=pp?(pp.aplicaciones||[]).map(a=>`<tr><td>${e(a.facturaProveedor)}</td><td>${e(a.ocNumero||'')}</td><td>${fechaCorta(a.fechaFactura)}</td><td class="n">${L(a.monto)}</td></tr>`).join(''):'';
+  const filasCob=(m.cobros||[]).map(x=>{ const o=cobrosBanco(true).find(z=>z.clave===x.clave); return `<tr><td>${e(o?o.doc:x.desc||x.clave)}</td><td>${e(o?o.quien||'':'')}</td><td>${o?BK_MET[o.metodo]:''}</td><td class="n">${o?L(o.monto):''}</td></tr>`; }).join('');
+  return `<!DOCTYPE html><html lang="es"><head><meta charset="utf-8"><title>${e(titulo)} ${e(m.numero)}</title><style>${estiloDocBanco()}</style></head><body><div class="q">
+  ${encabezadoDocCxP(titulo,m.tipo==='cheque'?'N° '+numCheque(m.chequeNumero):m.numero,'Fecha: <b>'+fechaCorta(m.fecha)+'</b>'+(m.tipo==='cheque'?'<br>'+e(m.numero):''),anul?'<br><span class="sello">ANULADO</span>':'')}
+  ${cheque}
+  <div class="partes"><div class="card"><div class="t">${m.tipo==='traspaso'?'De la cuenta':'Cuenta bancaria'}</div><b>${e(c.banco||'')}</b><div class="d">${e(c.alias||'')} · N° ${e(c.numero||'')} · ${c.moneda==='USD'?'Dólares':'Lempiras'}</div></div>
+    <div class="card"><div class="t">${m.tipo==='traspaso'?'A la cuenta':m.tipo==='cheque'?'Beneficiario':'Detalle'}</div>${dest?`<b>${e(dest.banco)}</b><div class="d">${e(dest.alias||'')} · N° ${e(dest.numero)}</div>`:`<b>${e(m.beneficiario||T)}</b><div class="d">${e(T)}${m.ref?' · Ref. '+e(m.ref):''}</div>`}</div></div>
+  <h2>Concepto</h2>
+  <table><tr><th>Descripción</th><th>Categoría</th><th class="n">Monto</th></tr><tr><td>${e(m.concepto||'')}</td><td>${e(m.categoriaNombre||'')}</td><td class="n"><b>${fmtM(c,m.monto)}</b></td></tr></table>
+  ${filasPP?`<h2>Facturas pagadas · ${e(pp.numero)}</h2><table><tr><th>Factura del proveedor</th><th>Orden</th><th>Fecha factura</th><th class="n">Monto</th></tr>${filasPP}</table>`:''}
+  ${filasCob?`<h2>Cobros acreditados</h2><table><tr><th>Documento</th><th>Cliente</th><th>Forma</th><th class="n">Monto</th></tr>${filasCob}
+    <tr class="tt"><td colspan="3">Cobrado</td><td class="n">${L(m.bruto)}</td></tr><tr><td colspan="3">Comisión o retención del banco</td><td class="n">− ${L(m.comision).slice(2)}</td></tr><tr class="tt"><td colspan="3">Acreditado</td><td class="n">${L(m.monto)}</td></tr></table>`:''}
+  <div class="tot"><div class="l">${m.tipo==='cheque'?'Recibí conforme el cheque detallado por':ent?'Ingresa a la cuenta':'Sale de la cuenta'} la cantidad de <b>${fmtM(c,m.monto)}</b> (${e(letrasCta(c,m.monto))}).${anul?'<br><b>Anulado:</b> '+e(m.motivoAnulacion||''):''}</div><div class="v"><span>${T}</span><b>${fmtM(c,m.monto)}</b></div></div>
+  <div class="firs${m.tipo==='cheque'?'':' t3'}"><div>Elaborado por<br>${e(m.usuario||'')}</div><div>Revisado por</div><div>Autorizado por</div>${m.tipo==='cheque'?'<div>Recibí conforme<br>Nombre, identidad y fecha</div>':''}</div>
+  <div class="pie"><span>${e(m.numero)} · registrado por ${e(m.usuario||'')}</span><span>Documento interno</span></div>
+  </div></body></html>`;
+}
+function imprimirMovBanco(id){ const m=(data.movBancos||[]).find(x=>x.id===Number(id)); if(m) imprimirDocumento(documentoMovBanco(m),'carta'); }
+function documentoLibroBancos(){
+  const st=bkEstado(), c=ctaDe(st.cuenta), r=lineasLibro(c,st.desde,st.hasta), e=escH, emp=data.empresa||{};
+  const filas=r.filas.map(f=>`<tr${f.anul?' style="color:#999;text-decoration:line-through"':''}><td>${fechaCorta(f.m.fecha)}</td><td>${e(f.m.numero)}</td><td>${(BK_TIPOS[f.m.tipo]||{}).t}</td><td>${e(f.det)}${f.concepto?'<br><span style="color:#666">'+e(f.concepto)+'</span>':''}</td><td>${e(f.ref)}</td><td class="n">${f.ent?L(f.ent).slice(2):''}</td><td class="n">${f.sal?L(f.sal).slice(2):''}</td><td class="n">${f.anul?'':L(f.saldo).slice(2)}</td><td style="text-align:center">${f.conc?'✓':''}</td></tr>`).join('');
+  return `<!DOCTYPE html><html lang="es"><head><meta charset="utf-8"><title>Libro de bancos</title><style>${estiloDocBanco()}@page{size:letter landscape;margin:10mm 12mm}.q{max-width:none}td,th{font-size:9.5px}</style></head><body><div class="q">
+  ${encabezadoDocCxP('LIBRO DE BANCOS','','Del <b>'+fechaCorta(st.desde)+'</b> al <b>'+fechaCorta(st.hasta)+'</b>')}
+  <div class="kpis"><div class="kpi"><span>Cuenta</span><b style="font-size:11px">${e(c.banco)} · ${e(c.numero)}</b></div><div class="kpi"><span>Saldo anterior</span><b>${fmtM(c,r.ini)}</b></div><div class="kpi"><span>Entradas / salidas</span><b style="font-size:11px">+${L(r.ent).slice(2)} / −${L(r.sal).slice(2)}</b></div><div class="kpi s"><span>Saldo final</span><b>${fmtM(c,r.fin)}</b></div></div>
+  <table><tr><th>Fecha</th><th>N°</th><th>Tipo</th><th>Beneficiario / concepto</th><th>Ref.</th><th class="n">Entrada</th><th class="n">Salida</th><th class="n">Saldo</th><th>Conc.</th></tr>
+  <tr><td colspan="7"><b>Saldo anterior</b></td><td class="n"><b>${L(r.ini).slice(2)}</b></td><td></td></tr>${filas}
+  <tr class="tt"><td colspan="5">Totales y saldo final</td><td class="n">${L(r.ent).slice(2)}</td><td class="n">${L(r.sal).slice(2)}</td><td class="n">${L(r.fin).slice(2)}</td><td></td></tr></table>
+  <div class="pie"><span>${e(emp.nombre||'')} · ${monCta(c)}</span><span>Generado el ${fechaCorta(hoyISO())}</span></div></div></body></html>`;
+}
+function imprimirLibroBancos(){ imprimirDocumento(documentoLibroBancos(),'carta'); }
+function exportarLibroBancosExcel(){
+  if(typeof XLSX==='undefined'){ toast('No se pudo cargar el generador de Excel','error'); return; }
+  const st=bkEstado(), c=ctaDe(st.cuenta), r=lineasLibro(c,st.desde,st.hasta);
+  const aoa=[[`Libro de bancos · ${c.banco} · ${c.numero} (${c.moneda})`],[`Del ${fechaCorta(st.desde)} al ${fechaCorta(st.hasta)}`],[],
+    ['Fecha','Número','Tipo','Cheque','Beneficiario','Concepto','Categoría','Referencia','Entrada','Salida','Saldo','Conciliado','Estado'],
+    ['','','','','Saldo anterior','','','','','',r.ini,'','']];
+  r.filas.forEach(f=>aoa.push([f.m.fecha,f.m.numero,(BK_TIPOS[f.m.tipo]||{}).t,f.m.tipo==='cheque'?numCheque(f.m.chequeNumero):'',f.det,f.concepto,f.m.categoriaNombre||'',f.m.tipo==='cheque'?'':f.ref,f.ent||'',f.sal||'',f.anul?'':f.saldo,f.conc?'Sí':'',f.anul?'Anulado':'']));
+  aoa.push(['','','','','Totales','','','',r.ent,r.sal,r.fin,'','']);
+  const ws=XLSX.utils.aoa_to_sheet(aoa); ws['!cols']=[{wch:11},{wch:11},{wch:15},{wch:8},{wch:30},{wch:40},{wch:24},{wch:16},{wch:13},{wch:13},{wch:14},{wch:10},{wch:9}];
+  const wb=XLSX.utils.book_new(); XLSX.utils.book_append_sheet(wb,ws,'Libro');
+  XLSX.writeFile(wb,`Libro_bancos_${String(c.alias||c.banco).replace(/[^\wáéíóúñ]+/gi,'_')}_${st.desde}_${st.hasta}.xlsx`);
+}
+function documentoConciliacion(x){
+  const e=escH, c=ctaDe(x.cuentaId)||{}, conc=new Set((x.movs||[]).map(Number));
+  // Pendientes al corte = movimientos hasta el corte que no estaban conciliados en esta ni en conciliaciones anteriores
+  const previas=new Set(); (data.conciliaciones||[]).filter(z=>z.estado!=='anulada'&&Number(z.cuentaId)===c.id&&String(z.fechaCorte)<String(x.fechaCorte)).forEach(z=>(z.movs||[]).forEach(v=>previas.add(Number(v))));
+  const pend=(data.movBancos||[]).filter(m=>m.estado!=='anulado'&&String(m.fecha)<=x.fechaCorte&&efectoMovBanco(m,c.id)!==0&&!conc.has(m.id)&&!previas.has(m.id));
+  const fil=l=>l.map(m=>`<tr><td>${fechaCorta(m.fecha)}</td><td>${e(m.numero)}</td><td>${m.tipo==='cheque'?'Ch. '+numCheque(m.chequeNumero):(BK_TIPOS[m.tipo]||{}).t}</td><td>${e(m.beneficiario||m.concepto||'')}</td><td class="n">${L(Math.abs(efectoMovBanco(m,c.id))).slice(2)}</td></tr>`).join('');
+  const circ=pend.filter(m=>efectoMovBanco(m,c.id)<0), tran=pend.filter(m=>efectoMovBanco(m,c.id)>0), dif=Number(x.diferencia)||0;
+  return `<!DOCTYPE html><html lang="es"><head><meta charset="utf-8"><title>Conciliación ${e(x.numero)}</title><style>${estiloDocBanco()}</style></head><body><div class="q">
+  ${encabezadoDocCxP('CONCILIACIÓN BANCARIA',x.numero,'Corte al <b>'+fechaCorta(x.fechaCorte)+'</b>',x.estado==='anulada'?'<br><span class="sello">ANULADA</span>':'')}
+  <div class="partes"><div class="card"><div class="t">Cuenta</div><b>${e(c.banco||'')}</b><div class="d">${e(c.alias||'')} · N° ${e(c.numero||'')} · ${c.moneda==='USD'?'Dólares':'Lempiras'}</div></div>
+    <div class="card"><div class="t">Resultado</div><b style="color:${Math.abs(dif)>0.004?'#b00':'#0a7d4f'}">${Math.abs(dif)>0.004?'Diferencia de '+fmtM(c,dif):'Cuadrada con el banco'}</b><div class="d">${x.obs?e(x.obs):'Conciliada por '+e(x.usuario||'')}</div></div></div>
+  <table><tr><th>Concepto</th><th class="n">Monto</th></tr>
+    <tr><td>Saldo según libros al ${fechaCorta(x.fechaCorte)}</td><td class="n">${fmtM(c,x.saldoLibros)}</td></tr>
+    <tr><td>(+) Cheques y débitos en circulación (${circ.length})</td><td class="n">${fmtM(c,x.circulacion)}</td></tr>
+    <tr><td>(−) Depósitos en tránsito (${tran.length})</td><td class="n">${fmtM(c,x.transito)}</td></tr>
+    <tr class="tt"><td>Saldo ajustado</td><td class="n">${fmtM(c,x.ajustado)}</td></tr>
+    <tr><td>Saldo según estado de cuenta del banco</td><td class="n">${fmtM(c,x.saldoBanco)}</td></tr>
+    <tr class="tt"><td>Diferencia</td><td class="n">${fmtM(c,dif)}</td></tr></table>
+  ${circ.length?`<h2>Cheques y débitos en circulación</h2><table><tr><th>Fecha</th><th>N°</th><th>Documento</th><th>Beneficiario / concepto</th><th class="n">Monto</th></tr>${fil(circ)}</table>`:''}
+  ${tran.length?`<h2>Depósitos en tránsito</h2><table><tr><th>Fecha</th><th>N°</th><th>Documento</th><th>Concepto</th><th class="n">Monto</th></tr>${fil(tran)}</table>`:''}
+  <div class="firs t3"><div>Elaborado por<br>${e(x.usuario||'')}</div><div>Revisado por</div><div>Aprobado por</div></div>
+  <div class="pie"><span>${e(x.numero)} · ${(x.movs||[]).length} movimientos conciliados en este corte</span><span>Documento interno</span></div></div></body></html>`;
+}
+function imprimirConciliacion(id){ const x=(data.conciliaciones||[]).find(z=>z.id===Number(id)); if(x) imprimirDocumento(documentoConciliacion(x),'carta'); }
+
 /* ---- Estado de cuenta del proveedor ---- */
 function movimientosProveedor(pid){
   const fs=cxpFacturas(pid), uids=new Set(fs.map(f=>f.recUid)), facs=new Set(fs.map(f=>f.facturaProveedor)), mv=[];
