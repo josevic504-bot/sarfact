@@ -988,10 +988,20 @@
   .pd-cod{font:600 11.5px 'JetBrains Mono',Consolas,monospace;white-space:nowrap;color:var(--text2);width:92px;} .pd-cn{color:var(--text);} .pd-det{font-size:10.5px;color:var(--text3);} tr.cr .pd-cn{padding-left:16px;} tr.cr .pd-det{padding-left:16px;}
   .pd-e{font-size:11.5px;color:var(--red);margin-top:6px;} .pd-av{font-size:11.5px;color:var(--gold);margin-top:5px;}
   .pd-info{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin-bottom:10px;} .pd-info div{background:var(--surface2);border-radius:9px;padding:8px 10px;} .pd-info span{display:block;font-size:10.5px;color:var(--text3);text-transform:uppercase;letter-spacing:.4px;} .pd-info b{font-size:13px;}
-  .pd-concv{font-size:13.5px;color:var(--text);margin:4px 0 10px;} .pd-tv td,.pd-tv th{padding:7px 8px;} .pd-tv tfoot td{font-weight:800;border-top:2px solid var(--border);}
+  .pd-concv{font-size:13.5px;color:var(--text);margin:4px 0 10px;} .pd-tv td,.pd-tv th{padding:7px 8px;} .pd-tv tfoot td{font-weight:800;border-top:2px solid var(--border);} .pd-tabla tfoot td{padding:12px 16px;font-size:13px;background:var(--surface2);border-top:2px solid var(--border);}
   .pdm-t td{padding:4px;} .pdm-t input{width:100%;padding:7px 9px;border-radius:7px;border:1px solid var(--border);background:var(--surface2);color:var(--text);font-family:Inter;font-size:12.5px;} .pdm-t input[type=number]{text-align:right;} .pdm-t input.mal{border-color:var(--red);}
   .pdm-wrap{max-height:330px;overflow:auto;} .pdm-pie{display:flex;justify-content:space-between;align-items:center;gap:10px;margin-top:8px;flex-wrap:wrap;} .pdm-tot{display:flex;gap:16px;font-size:13px;color:var(--text2);} .pdm-tot .ok{color:var(--green);font-weight:700;} .pdm-tot .no{color:var(--gold);font-weight:700;}
   @media(max-width:760px){ .pd-props{grid-template-columns:minmax(0,1fr);} .pd-prop{padding:10px;} .pd-ls td{padding:4px 2px;} .pd-info{grid-template-columns:1fr 1fr;} #sec-contabilidad .pd-dk{display:none;} .pd-cod{width:auto;} .pd-ls td.n{width:auto;} .pdm-wrap table{min-width:640px!important;} }
+  .lb-top{display:flex;flex-direction:column;gap:12px;} .lb-top .pd-f{width:100%;} .lb-top .sp{flex:1;} .lb-rap{display:flex;gap:6px;margin-bottom:6px;flex-wrap:wrap;}
+  .lb-seg{display:inline-flex;background:var(--surface2);border:1px solid var(--border);border-radius:10px;padding:3px;gap:3px;flex-wrap:wrap;align-self:flex-start;}
+  .lb-seg button{border:0;background:transparent;color:var(--text2);font:600 12.5px Inter;padding:7px 14px;border-radius:8px;cursor:pointer;} .lb-seg button.on{background:var(--accent);color:#fff;}
+  .lb-tabla td.n,.lb-tabla th.n{text-align:right;white-space:nowrap;font-variant-numeric:tabular-nums;} .lb-tabla tfoot td{font-weight:800;border-top:2px solid var(--border);background:var(--surface2);padding:12px 16px;font-size:13px;}
+  .lb-tabla tr.lb-g td{font-weight:700;color:var(--text);} #sec-contabilidad .lb-tabla tr.lb-n1 td{background:var(--surface2);text-transform:uppercase;letter-spacing:.3px;} .lb-tabla tr.lb-det:hover td{background:var(--surface2);}
+  .lb-tabla td.neg,.lb-mres b.neg{color:var(--red);} .lb-diario tr.lb-ph td{background:var(--surface2);font-weight:600;color:var(--text);border-top:2px solid var(--border);} .lb-diario tr.cr .pd-cn{padding-left:16px;}
+  .lb-codm,.lb-sm{display:none;} .lb-nota{font-size:11.5px;color:var(--text3);margin:8px 2px 14px;} .lb-mbar select{flex:1;max-width:460px;} .lb-cinfo{font-size:12px;color:var(--text3);}
+  .lb-mhead{display:flex;justify-content:space-between;align-items:center;gap:16px;flex-wrap:wrap;} .lb-mhead h3{font-size:16px;margin:4px 0 6px;}
+  .lb-mres{display:grid;grid-template-columns:repeat(4,auto);gap:8px;} .lb-mres div{background:var(--surface2);border-radius:9px;padding:8px 12px;text-align:right;} .lb-mres span{display:block;font-size:10.5px;color:var(--text3);text-transform:uppercase;letter-spacing:.4px;} .lb-mres b{font-size:14px;font-variant-numeric:tabular-nums;}
+  @media(max-width:760px){ #sec-contabilidad .lb-dk{display:none;} #sec-contabilidad .lb-sm{display:table-cell;} .lb-codm{display:block;font:600 10.5px 'JetBrains Mono',Consolas,monospace;color:var(--text3);margin-bottom:1px;} .lb-tabla{--lbi:5px;} .lb-tabla .pd-conc{font-size:12px;} .lb-mres{grid-template-columns:1fr 1fr;width:100%;} .lb-seg{width:100%;} .lb-seg button{flex:1;padding:7px 6px;} .lb-mbar select{max-width:none;min-width:0;} }
   .cc-mask{display:flex;gap:6px;flex-wrap:wrap;margin:8px 0;} .cc-mask span{font:600 13px 'JetBrains Mono',Consolas,monospace;background:var(--surface2);border:1px solid var(--border);border-radius:6px;padding:5px 9px;}
   @media(max-width:760px){ #sec-contabilidad .cc-dk{display:none;} .cc-codm{display:block;font-size:11px;color:var(--text3);padding-left:calc(var(--ind) * 8px);} #sec-contabilidad td{--paso:8px;} body #sec-contabilidad .table-wrap td{white-space:normal;} body #sec-contabilidad .table-wrap table{width:100%!important;min-width:0!important;}
     body #sec-contabilidad .table-wrap td,body #sec-contabilidad .table-wrap th{padding:8px 6px;} }
@@ -1407,6 +1417,7 @@ html[data-theme=light] .marca-molina .logo-m.claro{display:block}
     <div class="tab-row" id="cc-tabs">
       <div class="tab" data-t="par" onclick="ccTab('par',this)">Partidas</div>
       <div class="tab" data-t="pend" onclick="ccTab('pend',this)">Por contabilizar <span class="pd-badge" id="pd-badge"></span></div>
+      <div class="tab" data-t="lib" onclick="ccTab('lib',this)">Libros</div>
       <div class="tab" data-t="cat" onclick="ccTab('cat',this)">Catálogo de cuentas</div>
       <div class="tab" data-t="enl" onclick="ccTab('enl',this)">Enlaces contables</div>
       <div class="tab" data-t="conf" onclick="ccTab('conf',this)">Configuración</div>
@@ -5877,6 +5888,7 @@ function renderContabilidad(){
     :(tab==='par'||tab==='pend')&&puede('conta.partidas')?'<button class="btn btn-primary" onclick="abrirPartida()">+ Partida manual</button>':'';
   const prop=cat.some(c=>c.movimiento)?(window.__pdProp=pdPropuestas(pdEstado().agrupar)):(window.__pdProp=[]);
   const bd=document.getElementById('pd-badge'); if(bd){ bd.textContent=prop.length?String(prop.length):''; bd.style.display=prop.length?'':'none'; }
+  if(tab==='lib'){ document.getElementById('cc-cards').innerHTML=lbCards(); body.innerHTML=lbVista(); return; }
   if(tab==='par'||tab==='pend'){ document.getElementById('cc-cards').innerHTML=pdCards(prop); body.innerHTML=tab==='par'?pdVistaLista():pdVistaPendientes(prop); return; }
   const det=cat.filter(c=>c.movimiento), inac=cat.filter(c=>c.activa===false), niveles=cat.reduce((m,c)=>Math.max(m,Number(c.nivel)||c.codigo.split('.').length),0);
   const porTipo=Object.keys(CC_TIPOS).map(t=>cat.filter(c=>c.tipo===t).length);
@@ -6639,6 +6651,160 @@ async function guardarPartida(){
   if(err){ toast('No se guardó: '+err,'error'); return; }
   closeModal('modal-pd'); pdEstado().mes=fecha.slice(0,7); ccTab('par');
   const x=(data.partidas||[]).find(z=>z.id===doc.id); toast('Partida '+((x&&x.numero)||'')+' registrada');
+}
+
+/* =====================================================================
+   CONTABILIDAD · libros: diario, mayor y balanza de comprobación
+   Se calculan de las partidas vigentes (las anuladas no cuentan).
+   ===================================================================== */
+const LB_VISTAS={balanza:'Balanza de comprobación',mayor:'Libro mayor',diario:'Libro diario'};
+function lbEstado(){ const h=hoyISO(); return window.__lb||(window.__lb={vista:'balanza',desde:h.slice(0,8)+'01',hasta:h,cuenta:'',nivel:0,todas:false,lim:80}); }
+function lbVigentes(){ return (data.partidas||[]).filter(p=>p.estado!=='anulada').sort((a,b)=>String(a.fecha).localeCompare(String(b.fecha))||(Number(a.seq)||0)-(Number(b.seq)||0)); }
+function lbRango(){ const st=lbEstado(); return 'Del '+fechaCorta(st.desde||'')+' al '+fechaCorta(st.hasta||hoyISO()); }
+/** Por cuenta: movimiento antes del período (ad, ah) y dentro (d, h). */
+function lbMovs(){
+  const st=lbEstado(), m=new Map(), g=k=>{ let s=m.get(k); if(!s){ s={ad:0,ah:0,d:0,h:0,nombre:''}; m.set(k,s); } return s; };
+  lbVigentes().forEach(p=>{ if(st.hasta&&p.fecha>st.hasta) return; const ant=st.desde&&p.fecha<st.desde;
+    (p.lineas||[]).forEach(x=>{ const s=g(x.cuenta); s.nombre=s.nombre||x.nombre; if(ant){ s.ad+=Number(x.debe)||0; s.ah+=Number(x.haber)||0; } else { s.d+=Number(x.debe)||0; s.h+=Number(x.haber)||0; } }); });
+  return m;
+}
+function lbNat(c){ return (c&&c.naturaleza)||(c&&CC_NAT[c.tipo])||'deudora'; }
+/** Filas de la balanza: cuentas de detalle y sus grupos sumados. */
+function lbBalanza(){
+  const mv=lbMovs(), cat=catalogo(), filas=[], usadas=new Set();
+  const suma=pref=>{ const t={ad:0,ah:0,d:0,h:0}; mv.forEach((s,k)=>{ if(k===pref||k.startsWith(pref+'.')){ t.ad+=s.ad; t.ah+=s.ah; t.d+=s.d; t.h+=s.h; } }); return t; };
+  cat.forEach(c=>{ const s=c.movimiento?(mv.get(c.codigo)||{ad:0,ah:0,d:0,h:0}):suma(c.codigo); if(c.movimiento) usadas.add(c.codigo);
+    filas.push({codigo:c.codigo,nombre:c.nombre,nivel:c.codigo.split('.').length,det:!!c.movimiento,c,...lbCalc(s)}); });
+  mv.forEach((s,k)=>{ if(!usadas.has(k)&&!ccPorCodigo(k)) filas.push({codigo:k,nombre:(s.nombre||'')+' (ya no está en el catálogo)',nivel:k.split('.').length,det:true,huerfana:true,...lbCalc(s)}); });
+  return filas;
+}
+function lbCalc(s){ const ant=r2c(s.ad-s.ah), d=r2c(s.d), h=r2c(s.h), fin=r2c(ant+d-h); return {ant,d,h,fin,mov:Math.abs(ant)>0.004||d>0.004||h>0.004}; }
+const lbSaldoTxt=v=>Math.abs(v)<0.005?'—':pdN(Math.abs(v))+(v<0?' A':' D');
+
+function lbCards(){
+  const f=lbBalanza().filter(x=>x.det), d=r2c(f.reduce((s,x)=>s+x.d,0)), h=r2c(f.reduce((s,x)=>s+x.h,0));
+  const sd=r2c(f.reduce((s,x)=>s+Math.max(0,x.fin),0)), sa=r2c(f.reduce((s,x)=>s+Math.max(0,-x.fin),0)), n=f.filter(x=>x.d>0||x.h>0).length;
+  const np=lbVigentes().filter(p=>(!lbEstado().desde||p.fecha>=lbEstado().desde)&&(!lbEstado().hasta||p.fecha<=lbEstado().hasta)).length, ok=Math.abs(d-h)<0.01&&Math.abs(sd-sa)<0.01;
+  return `<div class="card c-blue"><div class="card-label">Partidas del período</div><div class="card-value">${np}</div><div class="card-delta">${escH(lbRango())}</div></div>
+    <div class="card c-teal"><div class="card-label">Movimiento debe = haber</div><div class="card-value" style="font-size:21px">L ${pdN(d)}</div><div class="card-delta">${n} cuenta${n===1?'':'s'} con movimiento</div></div>
+    <div class="card c-purple"><div class="card-label">Saldos deudores = acreedores</div><div class="card-value" style="font-size:21px">L ${pdN(sd)}</div><div class="card-delta">Al ${fechaCorta(lbEstado().hasta||hoyISO())}</div></div>
+    <div class="card ${ok?'c-green':'c-red'}"><div class="card-label">Comprobación</div><div class="card-value" style="font-size:21px">${ok?'✓ Cuadra':'No cuadra'}</div><div class="card-delta">${ok?'Débitos y créditos iguales':'Diferencia L '+pdN(Math.abs(d-h)||Math.abs(sd-sa))}</div></div>`;
+}
+function lbBarra(){
+  const st=lbEstado(), v=st.vista;
+  return `<div class="bk-box lb-top"><div class="lb-seg">${Object.keys(LB_VISTAS).map(k=>`<button class="${v===k?'on':''}" onclick="lbEstado().vista='${k}';lbEstado().lim=80;renderContabilidad()">${LB_VISTAS[k]}</button>`).join('')}</div>
+    <div class="pd-f"><div class="form-group"><label>Desde</label><input type="date" value="${escAttr(st.desde)}" onchange="lbEstado().desde=this.value;renderContabilidad()"></div>
+      <div class="form-group"><label>Hasta</label><input type="date" value="${escAttr(st.hasta)}" onchange="lbEstado().hasta=this.value;renderContabilidad()"></div>
+      <div class="lb-rap">${[['Este mes',0],['Mes anterior',1],['Este año',2]].map(([t,i])=>`<button class="btn btn-ghost btn-xs" onclick="lbPeriodo(${i})">${t}</button>`).join('')}</div>
+      <span class="sp"></span><div style="display:flex;gap:8px"><button class="btn btn-ghost btn-sm" onclick="lbExcel()">Excel</button><button class="btn btn-ghost btn-sm" onclick="lbImprimir()">Imprimir</button></div></div></div>`;
+}
+function lbPeriodo(i){ const st=lbEstado(), h=hoyISO(), y=Number(h.slice(0,4)), m=Number(h.slice(5,7));
+  if(i===0){ st.desde=h.slice(0,8)+'01'; st.hasta=h; }
+  else if(i===1){ const py=m===1?y-1:y, pm=m===1?12:m-1, ult=new Date(py,pm,0).getDate(); st.desde=py+'-'+String(pm).padStart(2,'0')+'-01'; st.hasta=py+'-'+String(pm).padStart(2,'0')+'-'+String(ult).padStart(2,'0'); }
+  else { st.desde=y+'-01-01'; st.hasta=h; }
+  renderContabilidad(); }
+function lbVista(){
+  if(!(data.partidas||[]).some(p=>p.estado!=='anulada')) return lbBarra()+`<div class="bk-box" style="text-align:center;padding:30px 20px"><div style="font-size:30px">📚</div><h3 style="font-size:16px;margin:8px 0 6px">Los libros se arman con las partidas</h3>
+    <p style="margin:0 auto 14px;max-width:480px">Contabiliza lo pendiente o registra una partida manual y aquí verás el libro diario, el mayor de cada cuenta y la balanza de comprobación.</p><button class="btn btn-primary" onclick="ccTab('pend')">Ver lo pendiente</button></div>`;
+  const v=lbEstado().vista;
+  return lbBarra()+(v==='diario'?lbVistaDiario():v==='mayor'?lbVistaMayor():lbVistaBalanza());
+}
+
+/* ---- Balanza ---- */
+function lbVistaBalanza(){
+  const st=lbEstado(), todas=lbBalanza(), max=todas.reduce((m,x)=>Math.max(m,x.nivel),0);
+  const l=todas.filter(x=>(st.todas||x.mov)&&(!st.nivel||x.nivel<=st.nivel)), det=todas.filter(x=>x.det);
+  const T=k=>r2c(det.reduce((s,x)=>s+x[k],0)), sd=r2c(det.reduce((s,x)=>s+Math.max(0,x.fin),0)), sa=r2c(det.reduce((s,x)=>s+Math.max(0,-x.fin),0));
+  return `<div class="bk-barra"><select onchange="lbEstado().nivel=Number(this.value);renderContabilidad()"><option value="0">Todos los niveles</option>${Array.from({length:max},(_,i)=>`<option value="${i+1}"${st.nivel===i+1?' selected':''}>Hasta nivel ${i+1}</option>`).join('')}</select>
+      <label class="etq-chk"><input type="checkbox" ${st.todas?'checked':''} onchange="lbEstado().todas=this.checked;renderContabilidad()"> Mostrar cuentas sin movimiento</label></div>
+    <div class="table-wrap"><table class="lb-tabla"><thead><tr><th class="lb-dk">Código</th><th>Cuenta</th><th class="n lb-dk">Saldo anterior</th><th class="n">Debe</th><th class="n">Haber</th><th class="n lb-dk">Saldo deudor</th><th class="n lb-dk">Saldo acreedor</th><th class="n lb-sm">Saldo</th></tr></thead><tbody>
+    ${l.map(x=>`<tr class="${x.det?'lb-det':'lb-g lb-n'+x.nivel}"${x.det?` onclick="lbVerMayor('${escAttr(x.codigo)}')" style="cursor:pointer" title="Ver el mayor de esta cuenta"`:''}>
+      <td class="pd-cod lb-dk" style="padding-left:${6+(x.nivel-1)*8}px">${escH(x.codigo)}</td><td><div style="padding-left:calc(${x.nivel-1} * var(--lbi,10px))"><span class="lb-codm">${escH(x.codigo)}</span>${escH(x.nombre)}</div></td>
+      <td class="n lb-dk">${lbSaldoTxt(x.ant)}</td><td class="n">${x.d>0.004?pdN(x.d):''}</td><td class="n">${x.h>0.004?pdN(x.h):''}</td>
+      <td class="n lb-dk">${x.fin>0.004?pdN(x.fin):''}</td><td class="n lb-dk">${x.fin<-0.004?pdN(-x.fin):''}</td><td class="n lb-sm">${lbSaldoTxt(x.fin)}</td></tr>`).join('')||'<tr><td colspan="8" style="text-align:center;padding:24px;color:var(--text3)">Sin movimiento en el período</td></tr>'}
+    </tbody><tfoot><tr><td class="lb-dk"></td><td>Sumas iguales</td><td class="n lb-dk"></td><td class="n">${pdN(T('d'))}</td><td class="n">${pdN(T('h'))}</td><td class="n lb-dk">${pdN(sd)}</td><td class="n lb-dk">${pdN(sa)}</td><td class="n lb-sm">${Math.abs(sd-sa)<0.01?'✓':'≠'}</td></tr></tfoot></table></div>
+    <p class="lb-nota">Los grupos suman a sus subcuentas; las sumas de abajo cuentan solo las cuentas de detalle. Toca una cuenta para ver su mayor. «D» deudor, «A» acreedor.</p>`;
+}
+
+/* ---- Mayor ---- */
+function lbCuentasConMov(){ const mv=lbMovs(); return catalogo().filter(c=>c.movimiento&&mv.has(c.codigo)); }
+function lbVerMayor(cod){ const st=lbEstado(); st.vista='mayor'; st.cuenta=cod; ccTab('lib'); }
+function lbMayorDe(cod){
+  const st=lbEstado(), c=ccPorCodigo(cod), nat=lbNat(c); let ini=0; const movs=[];
+  lbVigentes().forEach(p=>{ if(st.hasta&&p.fecha>st.hasta) return; (p.lineas||[]).filter(x=>x.cuenta===cod).forEach(x=>{ const v=(Number(x.debe)||0)-(Number(x.haber)||0);
+    if(st.desde&&p.fecha<st.desde) ini+=v; else movs.push({p,x,d:Number(x.debe)||0,h:Number(x.haber)||0}); }); });
+  const sg=nat==='acreedora'?-1:1; let s=r2c(ini*sg); movs.forEach(m=>{ s=r2c(s+(m.d-m.h)*sg); m.saldo=s; });
+  return {c,nat,cod,ini:r2c(ini*sg),movs,fin:s,d:r2c(movs.reduce((a,m)=>a+m.d,0)),h:r2c(movs.reduce((a,m)=>a+m.h,0))};
+}
+function lbVistaMayor(){
+  const st=lbEstado(), ctas=lbCuentasConMov();
+  if(!st.cuenta||!ccPorCodigo(st.cuenta)) st.cuenta=(ctas.find(c=>c.codigo.startsWith('1.1.01'))||ctas[0]||{}).codigo||'';
+  if(!st.cuenta) return '<div class="bk-box" style="text-align:center;padding:26px;color:var(--text3)">Ninguna cuenta tiene movimiento hasta esa fecha.</div>';
+  const M=lbMayorDe(st.cuenta), i=ctas.findIndex(c=>c.codigo===st.cuenta), sal=v=>(v<0?'(':'')+pdN(Math.abs(v))+(v<0?')':'');
+  const sel=ctas.some(c=>c.codigo===st.cuenta)?ctas:[M.c].concat(ctas);
+  return `<div class="bk-barra lb-mbar"><button class="btn btn-ghost btn-sm" ${i>0?'':'disabled'} onclick="lbEstado().cuenta='${escAttr((ctas[i-1]||{}).codigo||'')}';renderContabilidad()" title="Cuenta anterior">‹</button>
+      <select onchange="lbEstado().cuenta=this.value;renderContabilidad()">${sel.map(c=>`<option value="${escAttr(c.codigo)}"${c.codigo===st.cuenta?' selected':''}>${escH(c.codigo)} · ${escH(c.nombre)}</option>`).join('')}</select>
+      <button class="btn btn-ghost btn-sm" ${i>=0&&i<ctas.length-1?'':'disabled'} onclick="lbEstado().cuenta='${escAttr((ctas[i+1]||{}).codigo||'')}';renderContabilidad()" title="Cuenta siguiente">›</button>
+      <span class="lb-cinfo">${ctas.length} cuenta${ctas.length===1?'':'s'} con movimiento</span><span class="sp"></span><button class="btn btn-ghost btn-sm" onclick="window.__lbTodas=true;lbImprimir()">Imprimir todas las cuentas</button></div>
+    <div class="bk-box lb-mhead"><div><span class="cc-cod">${escH(M.cod)}</span><h3>${escH(M.c.nombre)}</h3><span class="cc-t ${M.c.tipo}">${CC_TIPOS[M.c.tipo]||M.c.tipo}</span> <span class="pd-sub">Naturaleza ${M.nat}</span></div>
+      <div class="lb-mres"><div><span>Saldo inicial</span><b>${sal(M.ini)}</b></div><div><span>Debe</span><b>${pdN(M.d)}</b></div><div><span>Haber</span><b>${pdN(M.h)}</b></div><div><span>Saldo final</span><b class="${M.fin<0?'neg':''}">${sal(M.fin)}</b></div></div></div>
+    <div class="table-wrap"><table class="lb-tabla"><thead><tr><th>Fecha</th><th class="lb-dk">Partida</th><th>Concepto</th><th class="n lb-dk">Debe</th><th class="n lb-dk">Haber</th><th class="n lb-sm">Mov.</th><th class="n">Saldo</th></tr></thead><tbody>
+      <tr class="lb-g"><td style="white-space:nowrap">${fechaCorta(st.desde)||'Inicio'}</td><td class="lb-dk"></td><td>Saldo inicial</td><td class="lb-dk"></td><td class="lb-dk"></td><td class="lb-sm"></td><td class="n">${sal(M.ini)}</td></tr>
+      ${M.movs.map(m=>`<tr onclick="verPartida(${m.p.id})" style="cursor:pointer"><td style="white-space:nowrap">${fechaCorta(m.p.fecha)}<span class="lb-codm">${escH(m.p.numero)}</span></td><td class="lb-dk"><span class="cc-cod">${escH(m.p.numero)}</span></td>
+        <td><div class="pd-conc">${escH(m.p.concepto)}</div>${m.x.detalle?`<div class="pd-det">${escH(m.x.detalle)}</div>`:''}</td><td class="n lb-dk">${m.d>0?pdN(m.d):''}</td><td class="n lb-dk">${m.h>0?pdN(m.h):''}</td>
+        <td class="n lb-sm">${m.d>0?pdN(m.d)+' D':pdN(m.h)+' H'}</td><td class="n${m.saldo<0?' neg':''}">${sal(m.saldo)}</td></tr>`).join('')||'<tr><td colspan="7" style="text-align:center;padding:20px;color:var(--text3)">Sin movimientos en el período</td></tr>'}
+    </tbody><tfoot><tr><td></td><td class="lb-dk"></td><td>Saldo final</td><td class="n lb-dk">${pdN(M.d)}</td><td class="n lb-dk">${pdN(M.h)}</td><td class="lb-sm"></td><td class="n">${sal(M.fin)}</td></tr></tfoot></table></div>
+    <p class="lb-nota">El saldo sigue la naturaleza de la cuenta; entre paréntesis si quedó al lado contrario. Toca un movimiento para ver la partida.</p>`;
+}
+
+/* ---- Diario ---- */
+function lbPartidasPeriodo(){ const st=lbEstado(); return lbVigentes().filter(p=>(!st.desde||p.fecha>=st.desde)&&(!st.hasta||p.fecha<=st.hasta)); }
+function lbVistaDiario(){
+  const st=lbEstado(), l=lbPartidasPeriodo(), vis=l.slice(0,st.lim), d=r2c(l.reduce((s,p)=>s+(Number(p.totalDebe)||0),0));
+  return `<div class="table-wrap"><table class="lb-tabla lb-diario"><thead><tr><th class="lb-dk">Fecha</th><th class="lb-dk">Código</th><th>Cuenta</th><th class="n">Debe</th><th class="n">Haber</th></tr></thead><tbody>
+    ${vis.map(p=>`<tr class="lb-ph" onclick="verPartida(${p.id})" style="cursor:pointer"><td class="lb-dk" style="white-space:nowrap">${fechaCorta(p.fecha)}</td><td class="lb-dk"><span class="cc-cod">${escH(p.numero)}</span></td><td colspan="3"><span class="lb-codm">${fechaCorta(p.fecha)} · ${escH(p.numero)}</span>${escH(p.concepto)}</td></tr>
+      ${(p.lineas||[]).map(x=>`<tr class="${x.haber>0?'cr':''}"><td class="lb-dk"></td><td class="pd-cod lb-dk">${escH(x.cuenta)}</td><td><span class="lb-codm">${escH(x.cuenta)}</span><div class="pd-cn">${escH(x.nombre)}</div>${x.detalle?`<div class="pd-det">${escH(x.detalle)}</div>`:''}</td><td class="n">${x.debe>0?pdN(x.debe):''}</td><td class="n">${x.haber>0?pdN(x.haber):''}</td></tr>`).join('')}`).join('')
+      ||'<tr><td colspan="5" style="text-align:center;padding:24px;color:var(--text3)">No hay partidas en el período</td></tr>'}
+    </tbody><tfoot><tr><td class="lb-dk"></td><td class="lb-dk"></td><td>${l.length} partida${l.length===1?'':'s'} · sumas iguales</td><td class="n">${pdN(d)}</td><td class="n">${pdN(d)}</td></tr></tfoot></table></div>
+    ${l.length>vis.length?`<div style="text-align:center;margin:10px 0"><button class="btn btn-ghost btn-sm" onclick="lbEstado().lim+=100;renderContabilidad()">Mostrar ${Math.min(100,l.length-vis.length)} más de ${l.length-vis.length}</button></div>`:''}`;
+}
+
+/* ---- Impresión y Excel ---- */
+function lbDoc(titulo,cuerpo){
+  return `<!DOCTYPE html><html lang="es"><head><meta charset="utf-8"><title>${escH(titulo)}</title><style>${estiloDocCxP()}td,th{font-size:9px;padding:3px 6px}.n{text-align:right;white-space:nowrap}
+    .ph td{background:#eef2f8;font-weight:bold;border-top:1.5px solid #1F3864}.g td{font-weight:bold}.cr td.c{padding-left:18px}.tot td{font-weight:bold;border-top:2px solid #1F3864;background:#f3f5f9}
+    .cta{margin:14px 0 4px;font-size:11px;font-weight:bold;color:#1F3864}.cta span{font-weight:normal;color:#666;font-size:9.5px}.pie{display:flex;justify-content:space-between;margin-top:12px;font-size:9px;color:#777}</style></head><body><div class="q">
+    ${encabezadoDocCxP(titulo.toUpperCase(),'',lbRango())}${cuerpo}<div class="pie"><span>${escH((data.empresa||{}).nombre||'')}</span><span>Impreso el ${fechaCorta(hoyISO())}</span></div></div></body></html>`;
+}
+function lbImprimir(){
+  const v=lbEstado().vista, e=escH;
+  if(v==='diario'){ const l=lbPartidasPeriodo(), d=r2c(l.reduce((s,p)=>s+(Number(p.totalDebe)||0),0));
+    imprimirDocumento(lbDoc('Libro diario',`<table><tr><th>Fecha</th><th>Código</th><th>Cuenta</th><th class="n">Debe</th><th class="n">Haber</th></tr>${l.map(p=>`<tr class="ph"><td>${fechaCorta(p.fecha)}</td><td colspan="4">${e(p.numero)} · ${e(p.concepto)}</td></tr>`+
+      (p.lineas||[]).map(x=>`<tr class="${x.haber>0?'cr':''}"><td></td><td style="font-family:Consolas,monospace">${e(x.cuenta)}</td><td class="c">${e(x.nombre)}</td><td class="n">${x.debe>0?pdN(x.debe):''}</td><td class="n">${x.haber>0?pdN(x.haber):''}</td></tr>`).join('')).join('')}
+      <tr class="tot"><td colspan="3">${l.length} partidas · sumas iguales</td><td class="n">${pdN(d)}</td><td class="n">${pdN(d)}</td></tr></table>`),'carta'); return; }
+  if(v==='mayor'){ const ctas=lbCuentasConMov().map(c=>c.codigo), lista=window.__lbTodas?ctas:[lbEstado().cuenta]; window.__lbTodas=false;
+    const sal=x=>(x<0?'(':'')+pdN(Math.abs(x))+(x<0?')':'');
+    imprimirDocumento(lbDoc('Libro mayor',lista.filter(Boolean).map(cod=>{ const M=lbMayorDe(cod); return `<div class="cta">${e(cod)} · ${e(M.c?M.c.nombre:'')} <span>· naturaleza ${M.nat}</span></div>
+      <table><tr><th>Fecha</th><th>Partida</th><th>Concepto</th><th class="n">Debe</th><th class="n">Haber</th><th class="n">Saldo</th></tr><tr class="g"><td colspan="5">Saldo inicial</td><td class="n">${sal(M.ini)}</td></tr>
+      ${M.movs.map(m=>`<tr><td>${fechaCorta(m.p.fecha)}</td><td>${e(m.p.numero)}</td><td>${e(m.p.concepto)}</td><td class="n">${m.d>0?pdN(m.d):''}</td><td class="n">${m.h>0?pdN(m.h):''}</td><td class="n">${sal(m.saldo)}</td></tr>`).join('')}
+      <tr class="tot"><td colspan="3">Totales y saldo final</td><td class="n">${pdN(M.d)}</td><td class="n">${pdN(M.h)}</td><td class="n">${sal(M.fin)}</td></tr></table>`; }).join('')),'carta'); return; }
+  const st=lbEstado(), f=lbBalanza(), det=f.filter(x=>x.det), l=f.filter(x=>(st.todas||x.mov)&&(!st.nivel||x.nivel<=st.nivel));
+  const T=k=>r2c(det.reduce((s,x)=>s+x[k],0)), sd=r2c(det.reduce((s,x)=>s+Math.max(0,x.fin),0)), sa=r2c(det.reduce((s,x)=>s+Math.max(0,-x.fin),0));
+  imprimirDocumento(lbDoc('Balanza de comprobación',`<table><tr><th>Código</th><th>Cuenta</th><th class="n">Saldo anterior</th><th class="n">Debe</th><th class="n">Haber</th><th class="n">Saldo deudor</th><th class="n">Saldo acreedor</th></tr>
+    ${l.map(x=>`<tr${x.det?'':' class="g"'}><td style="font-family:Consolas,monospace">${e(x.codigo)}</td><td style="padding-left:${6+(x.nivel-1)*8}px">${e(x.nombre)}</td><td class="n">${lbSaldoTxt(x.ant).replace('—','')}</td><td class="n">${x.d>0.004?pdN(x.d):''}</td><td class="n">${x.h>0.004?pdN(x.h):''}</td><td class="n">${x.fin>0.004?pdN(x.fin):''}</td><td class="n">${x.fin<-0.004?pdN(-x.fin):''}</td></tr>`).join('')}
+    <tr class="tot"><td colspan="3">Sumas iguales</td><td class="n">${pdN(T('d'))}</td><td class="n">${pdN(T('h'))}</td><td class="n">${pdN(sd)}</td><td class="n">${pdN(sa)}</td></tr></table>`),'carta');
+}
+function lbExcel(){
+  if(typeof XLSX==='undefined'){ toast('No se pudo cargar Excel','error'); return; }
+  const st=lbEstado(), wb=XLSX.utils.book_new(), add=(n,aoa,cols)=>{ const ws=XLSX.utils.aoa_to_sheet(aoa); ws['!cols']=cols.map(w=>({wch:w})); XLSX.utils.book_append_sheet(wb,ws,n); };
+  const f=lbBalanza().filter(x=>st.todas||x.mov);
+  add('Balanza',[['Código','Cuenta','Clase','Saldo anterior (D+ / A-)','Debe','Haber','Saldo deudor','Saldo acreedor']].concat(f.map(x=>[x.codigo,x.nombre,x.det?'Detalle':'Grupo',x.ant,x.d,x.h,Math.max(0,x.fin),Math.max(0,-x.fin)])),[14,42,9,16,14,14,14,14]);
+  const may=[['Código','Cuenta','Fecha','Partida','Concepto','Debe','Haber','Saldo']];
+  lbCuentasConMov().forEach(c=>{ const M=lbMayorDe(c.codigo); may.push([c.codigo,c.nombre,'','','Saldo inicial','','',M.ini]); M.movs.forEach(m=>may.push([c.codigo,c.nombre,m.p.fecha,m.p.numero,m.p.concepto,m.d,m.h,m.saldo])); });
+  add('Mayor',may,[14,34,11,11,46,13,13,14]);
+  const dia=[['Fecha','Partida','Concepto','Código','Cuenta','Detalle','Debe','Haber']]; lbPartidasPeriodo().forEach(p=>(p.lineas||[]).forEach(x=>dia.push([p.fecha,p.numero,p.concepto,x.cuenta,x.nombre,x.detalle||'',Number(x.debe)||0,Number(x.haber)||0])));
+  add('Diario',dia,[11,11,46,14,34,24,13,13]);
+  XLSX.writeFile(wb,'Libros_'+(st.desde||'inicio')+'_al_'+(st.hasta||hoyISO())+'.xlsx');
 }
 
 /* ---- Estado de cuenta del proveedor ---- */

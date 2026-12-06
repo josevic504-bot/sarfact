@@ -1,4 +1,4 @@
 {
-  "version": "7.27.0",
-  "novedades": "Nuevo: Contabilidad — partidas automáticas desde ventas, cobros, compras, pagos, retenciones, bancos, caja e inventario, más partidas manuales y comprobante de diario."
+  "version": "7.28.0",
+  "novedades": "Nuevo: Contabilidad — libro diario, libro mayor y balanza de comprobación por período, con impresión y Excel."
 }
