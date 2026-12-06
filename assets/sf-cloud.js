@@ -17,7 +17,7 @@
 
   var CFG = window.SF_CONFIG || {};
   var SF = window.SF = {
-    version: '7.29.0',
+    version: '7.30.0',
     token: null,
     sesion: null,
     permisos: [],
@@ -360,6 +360,27 @@
     '.sf-legal a{color:var(--text2,#8ea6cc);text-decoration:underline;}',
     '.sfab-legal{text-align:center;font-size:12px;margin:2px 0 8px;}.sfab-legal a{color:var(--text2,#8ea6cc);}',
     '.sf-link{display:block;width:100%;background:none;border:0;margin-top:12px;font:600 13px inherit;color:#60a5fa;cursor:pointer;text-align:center;padding:4px;}',
+    '.sf-prueba{margin-top:18px;padding:12px 14px;border:1px dashed rgba(59,130,246,.45);border-radius:11px;display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;background:rgba(59,130,246,.06);}',
+    '.sf-prueba span{font-size:12.5px;color:#8ea6cc;}.sf-prueba button{border:0;background:none;color:#60a5fa;font:700 13.5px Inter,system-ui,sans-serif;cursor:pointer;padding:2px 0;}',
+    '.sf-prueba button:hover{text-decoration:underline;}',
+    '.sf-2c{display:grid;grid-template-columns:1fr 1fr;gap:12px;}@media(max-width:480px){.sf-2c{grid-template-columns:1fr;gap:0;}}',
+    '.sf-ayuda{display:block;font-size:11.5px;color:#7f92b8;margin-top:6px;line-height:1.45;}.sf-ayuda b{color:#dce8ff;font-family:Inter,monospace;}.sf-ayuda.mal{color:#fda4af;}',
+    '.sf-trampa{position:absolute;left:-9999px;width:1px;height:1px;overflow:hidden;}',
+    '#sf-acceso .sf-acepta{display:flex;gap:9px;align-items:flex-start;font:400 12.5px/1.45 Inter,system-ui,sans-serif;text-transform:none;letter-spacing:0;color:#8ea6cc;margin:2px 0 16px;cursor:pointer;}',
+    '#sf-acceso .sf-acepta input{width:16px;height:16px;flex:none;margin:1px 0 0;accent-color:#3b82f6;}#sf-acceso .sf-acepta a{color:#93c5fd;}',
+    '#sf-acceso a.sf-link{text-decoration:none;font:600 13px Inter,system-ui,sans-serif;line-height:1.45;}#sf-acceso a.sf-link:hover{text-decoration:underline;}',
+    '.sf-nota-prueba{font-size:11.5px;color:#7f92b8;margin:12px 0 0;line-height:1.5;text-align:center;}',
+    '.sf-bien-ico{font-size:38px;line-height:1;margin-bottom:10px;}',
+    '.sf-datos{display:grid;gap:0;border:1px solid #1e2f52;border-radius:12px;overflow:hidden;margin:4px 0 14px;}',
+    '.sf-datos div{display:flex;justify-content:space-between;gap:10px;padding:11px 14px;border-top:1px solid #1e2f52;font-size:13px;}.sf-datos div:first-child{border-top:0;}',
+    '.sf-datos span{color:#7f92b8;}.sf-datos b{color:#dce8ff;font-family:Inter,monospace;text-align:right;}',
+    '.sf-enlace{margin-bottom:18px;}.sf-enlace span{display:block;font-size:11px;font-weight:700;letter-spacing:.6px;text-transform:uppercase;color:#8ea6cc;margin-bottom:6px;}',
+    '.sf-enlace div{display:flex;gap:8px;align-items:center;}.sf-enlace code{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;background:#060c1a;border:1px solid #1e2f52;border-radius:9px;padding:10px 12px;font-size:12px;color:#93c5fd;}',
+    '.sf-enlace button{border:1px solid #24365e;background:#111d35;color:#dce8ff;border-radius:9px;padding:10px 12px;font:700 12.5px Inter,system-ui,sans-serif;cursor:pointer;white-space:nowrap;}',
+    '.sf-aviso-prueba{display:flex;align-items:center;gap:12px;flex-wrap:wrap;margin:0 0 16px;padding:10px 14px;border-radius:12px;background:rgba(245,158,11,.1);border:1px solid rgba(245,158,11,.32);font-family:Inter,system-ui,sans-serif;}',
+    '.sf-aviso-prueba div{flex:1;min-width:200px;font-size:13px;color:var(--text2,#8ea6cc);}.sf-aviso-prueba b{color:#fbbf24;}',
+    '.sf-aviso-prueba a{font:700 12.5px Inter,system-ui,sans-serif;color:#fff;background:#16a34a;border-radius:9px;padding:8px 12px;text-decoration:none;white-space:nowrap;}',
+    '.sf-aviso-prueba button{border:0;background:none;color:var(--text3,#5a6f96);font-size:18px;cursor:pointer;line-height:1;padding:0 4px;}',
     '.sf-ok{background:rgba(16,185,129,.1);border:1px solid rgba(16,185,129,.3);color:#6ee7b7;border-radius:10px;padding:12px 14px;font-size:13px;line-height:1.5;margin-bottom:14px;}',
     '.sf-sol{border:1px solid rgba(245,158,11,.35);background:rgba(245,158,11,.08);border-radius:12px;padding:12px 14px;margin-bottom:16px;}',
     '.sf-sol h4{margin:0 0 8px;font-size:14px;color:#fbbf24;}',
@@ -477,6 +498,7 @@
             '<input id="sf-pass" type="password" autocomplete="current-password" placeholder="••••••••"></div>' +
           '<button class="sf-btn" id="sf-entrar">Entrar</button>' +
           '<button type="button" class="sf-link" id="sf-olvide">¿Olvidaste tu contraseña?</button>' +
+          '<div class="sf-prueba"><span>¿Todavía no usas SarFact-VM?</span><button type="button" id="sf-prueba">Prueba gratis 15 días →</button></div>' +
           '<p class="sf-legal">Al entrar aceptas los <a href="legal.html#terminos" target="_blank" rel="noopener">Términos de uso</a> ' +
             'y la <a href="legal.html#privacidad" target="_blank" rel="noopener">Política de privacidad</a>.</p>' +
           '<div class="sf-pie">' + esc(CFG.SUBMARCA || '') +
@@ -489,6 +511,9 @@
 
     $('#sf-entrar').addEventListener('click', intentarEntrar);
     $('#sf-olvide').addEventListener('click', vistaSolicitarClave);
+    $('#sf-prueba').addEventListener('click', vistaRegistro);
+    var qs = new URLSearchParams(location.search);
+    if (qs.has('prueba') || /prueba/.test(location.hash)) { setTimeout(vistaRegistro, 0); return; }
     ['sf-empresa', 'sf-usuario', 'sf-pass'].forEach(function (id) {
       $('#' + id).addEventListener('keydown', function (e) { if (e.key === 'Enter') intentarEntrar(); });
     });
@@ -562,6 +587,85 @@
         btn.disabled = false; btn.textContent = 'Entrar';
         errorAcceso('No se pudo contactar al servidor. Revisa tu conexión. (' + e.message + ')');
       });
+  }
+
+  /* Prueba gratis: la persona crea su empresa y entra como administrador */
+  function vistaRegistro() {
+    var f = $('#sf-acceso .sf-form'); if (!f) return;
+    var abierto = Date.now(), codigoTocado = false, tSug = null;
+    f.innerHTML =
+      '<h2>Prueba gratis 15 días</h2>' +
+      '<p class="sf-sub">Crea la cuenta de tu negocio en un minuto. Sin tarjeta y sin compromiso.</p>' +
+      '<div class="sf-error" id="sf-error"></div>' +
+      '<div class="sf-campo"><label for="sf-g-negocio">Nombre del negocio *</label><input id="sf-g-negocio" maxlength="120" autocomplete="organization" placeholder="Ej.: Ferretería El Roble"></div>' +
+      '<div class="sf-campo"><label for="sf-g-contacto">Tu nombre *</label><input id="sf-g-contacto" maxlength="80" autocomplete="name" placeholder="Nombre y apellido"></div>' +
+      '<div class="sf-2c"><div class="sf-campo"><label for="sf-g-wa">WhatsApp *</label><input id="sf-g-wa" inputmode="tel" autocomplete="tel" maxlength="14" placeholder="9999-9999"></div>' +
+        '<div class="sf-campo"><label for="sf-g-correo">Correo</label><input id="sf-g-correo" type="email" autocomplete="email" maxlength="120" placeholder="Opcional"></div></div>' +
+      '<div class="sf-campo"><label for="sf-g-codigo">Código de tu empresa</label><input id="sf-g-codigo" maxlength="30" spellcheck="false" autocapitalize="characters" style="text-transform:uppercase" placeholder="Se arma con el nombre del negocio">' +
+        '<small class="sf-ayuda" id="sf-g-cod-ayuda">Lo usarás para entrar, junto con el usuario <b>admin</b>.</small></div>' +
+      '<div class="sf-2c"><div class="sf-campo"><label for="sf-g-pass">Contraseña *</label><input id="sf-g-pass" type="password" autocomplete="new-password" placeholder="Mínimo 8 caracteres"></div>' +
+        '<div class="sf-campo"><label for="sf-g-pass2">Repítela *</label><input id="sf-g-pass2" type="password" autocomplete="new-password" placeholder="••••••••"></div></div>' +
+      '<div class="sf-trampa" aria-hidden="true"><label>Sitio web<input id="sf-g-web" tabindex="-1" autocomplete="off"></label></div>' +
+      '<label class="sf-acepta"><input type="checkbox" id="sf-g-acepta"> <span>Acepto los <a href="legal.html#terminos" target="_blank" rel="noopener">Términos de uso</a> y la <a href="legal.html#privacidad" target="_blank" rel="noopener">Política de privacidad</a>.</span></label>' +
+      '<button class="sf-btn" id="sf-g-crear">Crear mi cuenta de prueba</button>' +
+      '<p class="sf-nota-prueba">Durante la prueba emites <b>recibos internos</b> (sin valor fiscal). Cuando tengas tu CAI del SAR lo registras en Mi Empresa.</p>' +
+      '<button type="button" class="sf-link" id="sf-g-volver">← Ya tengo cuenta: entrar</button>';
+    $('#sf-g-volver').addEventListener('click', function () { history.replaceState(null, '', location.pathname); location.reload(); });
+    var ayuda = function (txt, mal) { var a = $('#sf-g-cod-ayuda'); a.innerHTML = txt; a.className = 'sf-ayuda' + (mal ? ' mal' : ''); };
+    var sugerir = function () {
+      clearTimeout(tSug);
+      tSug = setTimeout(function () {
+        var cod = $('#sf-g-codigo').value.trim().toUpperCase(), neg = $('#sf-g-negocio').value.trim();
+        SF.api('sugerirCodigo', codigoTocado && cod ? { codigo: cod } : { nombre: neg }).then(function (r) {
+          if (!r || !r.ok) return;
+          if (!codigoTocado && r.codigo) $('#sf-g-codigo').value = r.codigo;
+          if (!r.codigo) ayuda('Lo usarás para entrar, junto con el usuario <b>admin</b>.');
+          else if (r.libre) ayuda('✓ <b>' + esc(r.codigo) + '</b> está disponible. Lo usarás para entrar, con el usuario <b>admin</b>.');
+          else ayuda(esc(r.motivo || 'Ese código no está disponible.'), true);
+        }).catch(function () {});
+      }, 450);
+    };
+    $('#sf-g-negocio').addEventListener('input', function () { if (!codigoTocado) sugerir(); });
+    $('#sf-g-codigo').addEventListener('input', function () { codigoTocado = !!this.value.trim(); this.value = this.value.toUpperCase().replace(/[^A-Z0-9-]/g, ''); sugerir(); });
+    $('#sf-g-wa').addEventListener('input', function () { var d = this.value.replace(/\D/g, '').slice(0, 8); this.value = d.length > 4 ? d.slice(0, 4) + '-' + d.slice(4) : d; });
+    $('#sf-g-crear').addEventListener('click', function () {
+      var b = this, g = function (id) { return $('#sf-g-' + id).value.trim(); };
+      var datos = { negocio: g('negocio'), contacto: g('contacto'), whatsapp: g('wa'), correo: g('correo'), codigo: g('codigo').toUpperCase(),
+                    password: $('#sf-g-pass').value, web: $('#sf-g-web').value, acepta: $('#sf-g-acepta').checked, t: Date.now() - abierto, agente: navigator.userAgent };
+      var e = datos.negocio.length < 3 ? 'Escribe el nombre de tu negocio.' : datos.contacto.length < 3 ? 'Escribe tu nombre.'
+        : !/^[2-9]\d{7}$/.test(datos.whatsapp.replace(/\D/g, '')) ? 'Escribe tu número de WhatsApp (8 dígitos).'
+        : datos.correo && !/^[^@\s]+@[^@\s]+\.[^@\s]{2,}$/.test(datos.correo) ? 'Revisa el correo.'
+        : datos.password.length < 8 ? 'La contraseña debe tener al menos 8 caracteres.'
+        : datos.password !== $('#sf-g-pass2').value ? 'Las dos contraseñas no coinciden.'
+        : !datos.acepta ? 'Acepta los términos de uso y la política de privacidad para continuar.' : '';
+      if (e) { errorAcceso(e); return; }
+      $('#sf-error').style.display = 'none'; b.disabled = true; b.textContent = 'Creando tu cuenta…';
+      SF.api('registroPrueba', datos).then(function (r) {
+        if (!r.ok) { b.disabled = false; b.textContent = 'Crear mi cuenta de prueba'; errorAcceso(r.error || 'No se pudo crear la cuenta.'); return; }
+        SF.token = r.token;
+        try { sessionStorage.setItem('sf.token', r.token); localStorage.setItem('sf.empresa', r.codigo); } catch (x) {}
+        vistaBienvenida(r, datos);
+      }).catch(function (x) { b.disabled = false; b.textContent = 'Crear mi cuenta de prueba'; errorAcceso('No se pudo contactar al servidor. Revisa tu conexión. (' + x.message + ')'); });
+    });
+    setTimeout(function () { if (window.innerWidth < 900) f.scrollIntoView({ block: 'start' }); $('#sf-g-negocio').focus({ preventScroll: window.innerWidth < 900 }); }, 80);
+  }
+  function vistaBienvenida(r, datos) {
+    var f = $('#sf-acceso .sf-form'); if (!f) return;
+    var enlace = location.origin + location.pathname + '?empresa=' + encodeURIComponent(r.codigo);
+    var vence = new Date(r.vence + 'T12:00:00').toLocaleDateString('es-HN', { day: 'numeric', month: 'long', year: 'numeric' });
+    var wa = 'https://wa.me/' + String(CFG.SOPORTE_WA || '').replace(/\D/g, '') + '?text=' + encodeURIComponent('Hola, acabo de crear mi prueba de SarFact-VM.\nNegocio: ' + datos.negocio + '\nCódigo: ' + r.codigo + '\n¿Me ayudan a empezar?');
+    setTimeout(function () { if (window.innerWidth < 900) f.scrollIntoView({ block: 'start' }); }, 50);
+    f.innerHTML =
+      '<div class="sf-bien-ico">🎉</div><h2>¡Tu cuenta está lista!</h2>' +
+      '<p class="sf-sub">Tu prueba gratis dura hasta el <b>' + esc(vence) + '</b>. Guarda estos datos para entrar desde cualquier equipo:</p>' +
+      '<div class="sf-datos"><div><span>Código de empresa</span><b>' + esc(r.codigo) + '</b></div><div><span>Usuario</span><b>admin</b></div><div><span>Contraseña</span><b>La que acabas de crear</b></div></div>' +
+      '<div class="sf-enlace"><span>Tu enlace directo</span><div><code id="sf-g-enlace">' + esc(enlace) + '</code><button type="button" id="sf-g-copiar">Copiar</button></div></div>' +
+      '<button class="sf-btn" id="sf-g-entrar">Entrar a mi empresa</button>' +
+      '<a class="sf-link" href="' + esc(wa) + '" target="_blank" rel="noopener">¿Quieres que te ayudemos a empezar? Escríbenos por WhatsApp</a>';
+    $('#sf-g-copiar').addEventListener('click', function () {
+      var b = this; try { navigator.clipboard.writeText(enlace).then(function () { b.textContent = '¡Copiado!'; }); } catch (x) { b.textContent = 'Cópialo a mano'; }
+    });
+    $('#sf-g-entrar').addEventListener('click', function () { this.disabled = true; this.textContent = 'Cargando…'; history.replaceState(null, '', location.pathname + '?empresa=' + encodeURIComponent(r.codigo)); cargarYArrancar(); });
   }
 
   /* «¿Olvidaste tu contraseña?»: el aviso le llega al administrador de la empresa */
@@ -731,6 +835,7 @@
     aviso('Sesión iniciada como ' + SF.sesion.nombre + ' · ' + SF.sesion.rolLabel);
     marcarSolicitudes(SF.solicitudesClave);
     setTimeout(revisarAsistente, 900);
+    avisoPrueba();
     if (SF.solicitudesClave > 0) setTimeout(function () {
       aviso('🔑 ' + (SF.solicitudesClave === 1 ? 'Un usuario pidió' : SF.solicitudesClave + ' usuarios pidieron') +
             ' restablecer su contraseña. Míralo en «Usuarios y roles».', 'warning');
@@ -907,6 +1012,19 @@
     return !e.nombre || !e.direccion || (!sinSar && (!e.rtn || !e.cai || !fiscalDesdeEmpresa(e) || !e.fechaLimite));
   }
   var asistenteVisto = false;
+  /* Empresa en prueba: cuántos días quedan y cómo contratar */
+  function avisoPrueba() {
+    var l = SF.licencia || {}, d = diasHasta(l.vence), main = $('.main');
+    if (l.estado !== 'prueba' || d === null || !main || $('#sf-aviso-prueba')) return;
+    try { if (sessionStorage.getItem('sf.avisoPrueba') === String(d)) return; } catch (e) {}
+    var a = document.createElement('div'); a.id = 'sf-aviso-prueba'; a.className = 'sf-aviso-prueba';
+    a.innerHTML = '<div>Estás usando la <b>prueba gratis</b> · ' + (d <= 0 ? '<b>vence hoy</b>' : 'quedan <b>' + d + ' día' + (d === 1 ? '' : 's') + '</b>') +
+      '. Tus datos se conservan cuando actives tu licencia.</div>' +
+      '<a target="_blank" rel="noopener" href="' + esc(enlaceSoporte('Quiero activar la licencia de mi empresa.')) + '">Activar licencia</a>' +
+      '<button type="button" title="Ocultar" aria-label="Ocultar">×</button>';
+    a.querySelector('button').addEventListener('click', function () { try { sessionStorage.setItem('sf.avisoPrueba', String(d)); } catch (e) {} a.remove(); });
+    main.insertBefore(a, main.firstChild);
+  }
   function revisarAsistente() {
     if (asistenteVisto || !necesitaAsistente()) return;
     try { if (sessionStorage.getItem('sf.asistenteLuego')) return; } catch (e) {}
