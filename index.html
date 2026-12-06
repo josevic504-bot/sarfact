@@ -958,6 +958,18 @@
   .cc-t.activo{background:rgba(59,130,246,.14);color:#60a5fa}.cc-t.pasivo{background:rgba(249,115,22,.14);color:#fb923c}.cc-t.patrimonio{background:rgba(139,92,246,.15);color:#a78bfa}
   .cc-t.ingreso{background:rgba(16,185,129,.14);color:#34d399}.cc-t.costo{background:rgba(234,179,8,.15);color:#facc15}.cc-t.gasto{background:rgba(239,68,68,.14);color:#f87171}
   .cc-clase{font-size:11px;color:var(--text3);white-space:nowrap;} .cc-clase.d{color:var(--green);font-weight:600;}
+  .ce-grid{column-count:2;column-gap:14px;} .ce-grid .bk-box{break-inside:avoid;margin:0 0 14px;display:inline-block;width:100%;}
+  .ce-top{display:flex;justify-content:space-between;align-items:center;gap:14px;flex-wrap:wrap;} .ce-top #ce-resumen{flex:1;min-width:260px;}
+  .ce-prog{font-size:13px;color:var(--text2);} .ce-bar{height:7px;border-radius:5px;background:var(--surface2);overflow:hidden;margin-top:7px;max-width:420px;} .ce-bar i{display:block;height:100%;background:var(--green);}
+  .ce-fila{display:grid;grid-template-columns:1fr minmax(0,1.15fr) 24px;gap:10px;align-items:center;padding:8px 0;border-top:1px solid var(--border);}
+  .ce-fila:first-of-type{border-top:0;} .ce-t b{display:block;font-size:12.5px;font-weight:600;color:var(--text);} .ce-t small{display:block;font-size:11px;color:var(--text3);margin-top:1px;}
+  .ce-fila select{width:100%;min-width:0;padding:7px 9px;border-radius:8px;border:1px solid var(--border);background:var(--surface2);color:var(--text);font-family:Inter;font-size:12px;}
+  .ce-st{width:22px;height:22px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:12px;font-weight:800;}
+  .ce-st.ok{background:rgba(16,185,129,.15);color:var(--green);} .ce-st.falta{background:var(--surface2);color:var(--text3);} .ce-st.mal{background:rgba(239,68,68,.15);color:var(--red);} .ce-st.aviso{background:rgba(234,179,8,.15);color:var(--gold);}
+  .ce-msg{grid-column:2/4;font-size:11px;margin-top:-4px;} .ce-msg.mal{color:var(--red);} .ce-msg.aviso{color:var(--gold);}
+  .ce-sub{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;margin-top:10px;padding:10px 12px;border-radius:9px;background:var(--surface2);font-size:12px;color:var(--text2);}
+  @media(max-width:1100px){ .ce-grid{column-count:1;} }
+  @media(max-width:760px){ .ce-fila{grid-template-columns:1fr 24px;} .ce-fila select{grid-column:1;grid-row:2;} .ce-st{grid-row:1/3;grid-column:2;} .ce-msg{grid-column:1/3;margin-top:0;} }
   .cc-mask{display:flex;gap:6px;flex-wrap:wrap;margin:8px 0;} .cc-mask span{font:600 13px 'JetBrains Mono',Consolas,monospace;background:var(--surface2);border:1px solid var(--border);border-radius:6px;padding:5px 9px;}
   @media(max-width:760px){ #sec-contabilidad .cc-dk{display:none;} .cc-codm{display:block;font-size:11px;color:var(--text3);padding-left:calc(var(--ind) * 8px);} #sec-contabilidad td{--paso:8px;} body #sec-contabilidad .table-wrap td{white-space:normal;} body #sec-contabilidad .table-wrap table{width:100%!important;min-width:0!important;}
     body #sec-contabilidad .table-wrap td,body #sec-contabilidad .table-wrap th{padding:8px 6px;} }
@@ -1372,6 +1384,7 @@ html[data-theme=light] .marca-molina .logo-m.claro{display:block}
     <div class="cards-row" id="cc-cards"></div>
     <div class="tab-row" id="cc-tabs">
       <div class="tab active" data-t="cat" onclick="ccTab('cat',this)">Catálogo de cuentas</div>
+      <div class="tab" data-t="enl" onclick="ccTab('enl',this)">Enlaces contables</div>
       <div class="tab" data-t="conf" onclick="ccTab('conf',this)">Configuración</div>
     </div>
     <div id="cc-body"></div>
@@ -5655,6 +5668,7 @@ const CC_PLANTILLA=`1|ACTIVO|activo
 1.1.01.001|Caja general
 1.1.01.002|Caja chica
 1.1.01.003|Bancos
+1.1.01.004|Valores por depositar (tarjeta, transferencia y cheque)
 1.1.02|Cuentas por cobrar
 1.1.02.001|Clientes
 1.1.02.002|Ventas a plazos por cobrar
@@ -5808,7 +5822,8 @@ function renderContabilidad(){
     <div class="card c-teal"><div class="card-label">De detalle</div><div class="card-value">${det.length}</div><div class="card-delta">Reciben movimientos</div></div>
     <div class="card c-purple"><div class="card-label">De grupo</div><div class="card-value">${cat.length-det.length}</div><div class="card-delta">${niveles?niveles+' nivel'+(niveles===1?'':'es'):'—'}</div></div>
     <div class="card c-gold"><div class="card-label">Estructura del código</div><div class="card-value" style="font-family:'JetBrains Mono',Consolas,monospace;font-size:20px">${ccMascara().map(n=>'0'.repeat(n)).join('.')}</div><div class="card-delta">${inac.length?inac.length+' cuenta'+(inac.length===1?'':'s')+' inactiva'+(inac.length===1?'':'s'):'Todas activas'}</div></div>`;
-  body.innerHTML=(window.__ccTab||'cat')==='conf'?ccVistaConf():ccVistaCatalogo(cat);
+  const tab=window.__ccTab||'cat';
+  body.innerHTML=tab==='conf'?ccVistaConf():tab==='enl'?ceVista():ccVistaCatalogo(cat);
 }
 function ccVistaCatalogo(cat){
   const ed=!(window.SF&&SF.puede)||SF.puede('conta.config');
@@ -6031,6 +6046,144 @@ function documentoCatalogo(){
   <div class="pie"><span>${e((data.empresa||{}).nombre||'')}</span><span>Estructura ${ccMascara().map(n=>'0'.repeat(n)).join('.')}</span></div></div></body></html>`;
 }
 function imprimirCatalogo(){ imprimirDocumento(documentoCatalogo(),'carta'); }
+
+/* =====================================================================
+   CONTABILIDAD · enlaces contables
+   Cada operación del programa se conecta con una cuenta de detalle del catálogo.
+   Se guarda en Mi Empresa como contaEnlaces = { clave: código }.
+   ===================================================================== */
+const CE_GRUPOS={ventas:'Ventas',cobros:'Caja y cobros',impuestos:'Impuestos',compras:'Compras e inventario',bancos:'Bancos',cats:'Categorías de movimientos bancarios',ret:'Retenciones que efectúas',res:'Resultados'};
+const CE_FIJOS=[
+  {g:'ventas',k:'ventas15',t:'Ventas gravadas 15%',tipos:['ingreso'],s:'4.1.01.001'},
+  {g:'ventas',k:'ventas18',t:'Ventas gravadas 18%',tipos:['ingreso'],s:'4.1.01.002'},
+  {g:'ventas',k:'ventasExentas',t:'Ventas exentas y exoneradas',tipos:['ingreso'],s:'4.1.01.003'},
+  {g:'ventas',k:'descuentosVentas',t:'Descuentos sobre ventas',d:'Incluye el descuento de tercera edad',tipos:['ingreso','gasto'],s:'4.1.02.002'},
+  {g:'ventas',k:'devolucionesVentas',t:'Devoluciones sobre ventas',d:'Notas de crédito emitidas',tipos:['ingreso','gasto'],s:'4.1.02.001'},
+  {g:'ventas',k:'costoVentas',t:'Costo de la mercadería vendida',tipos:['costo'],s:'5.1.01.001'},
+  {g:'cobros',k:'caja',t:'Caja',d:'Efectivo de los turnos',tipos:['activo'],s:'1.1.01.001'},
+  {g:'cobros',k:'valoresDepositar',t:'Cobros por acreditar',d:'Tarjeta, transferencia y cheque hasta que el banco los acredita',tipos:['activo'],s:'1.1.01.004'},
+  {g:'cobros',k:'clientes',t:'Clientes',d:'Ventas al crédito',tipos:['activo'],s:'1.1.02.001'},
+  {g:'cobros',k:'ventasPlazos',t:'Ventas a plazos por cobrar',tipos:['activo'],s:'1.1.02.002'},
+  {g:'cobros',k:'interesesPlazos',t:'Intereses y mora de ventas a plazos',tipos:['ingreso'],s:'4.2.01.002'},
+  {g:'cobros',k:'anticiposApartados',t:'Primas y abonos de apartados',d:'Anticipos de clientes hasta que se factura',tipos:['pasivo'],s:'2.1.04.001'},
+  {g:'cobros',k:'penalidades',t:'Penalidades de apartados cancelados',tipos:['ingreso'],s:'4.2.02.001'},
+  {g:'cobros',k:'faltanteCaja',t:'Faltantes de caja',tipos:['gasto'],s:'6.1.02.014'},
+  {g:'cobros',k:'sobranteCaja',t:'Sobrantes de caja',tipos:['ingreso'],s:'4.2.02.002'},
+  {g:'impuestos',k:'isvDebito',t:'ISV débito fiscal',d:'ISV cobrado en las ventas',tipos:['pasivo'],s:'2.1.02.001'},
+  {g:'impuestos',k:'isvCredito',t:'ISV crédito fiscal',d:'ISV pagado en las compras',tipos:['activo'],s:'1.1.04.001'},
+  {g:'impuestos',k:'isvPagar',t:'ISV por pagar',d:'Resultado de la liquidación mensual',tipos:['pasivo'],s:'2.1.02.002'},
+  {g:'compras',k:'inventario',t:'Inventario de mercadería',tipos:['activo'],s:'1.1.03.001'},
+  {g:'compras',k:'proveedores',t:'Proveedores',d:'Compras al crédito',tipos:['pasivo'],s:'2.1.01.001'},
+  {g:'compras',k:'mermas',t:'Mermas y ajustes de salida',tipos:['costo','gasto'],s:'5.1.01.002'},
+  {g:'compras',k:'sobrantesInv',t:'Sobrantes de inventario',d:'Ajustes de entrada',tipos:['ingreso','costo'],s:'4.2.02.002'},
+  {g:'bancos',k:'comisiones',t:'Comisiones bancarias y de POS',tipos:['gasto'],s:'6.2.01.001'},
+  {g:'res',k:'resultadoEjercicio',t:'Utilidad o pérdida del ejercicio',tipos:['patrimonio'],s:'3.3.02.001'},
+  {g:'res',k:'utilidadesAcumuladas',t:'Resultados de ejercicios anteriores',tipos:['patrimonio'],s:'3.3.01.001'}
+];
+const CE_SUG_CAT={ventas:'1.1.01.001',cobros:'1.1.02.001',prestamo_recibido:'2.1.05.001',aporte_socios:'3.1.01.001',intereses:'4.2.01.001',otros_ingresos:'4.2.02.002',
+  pago_proveedores:'2.1.01.001',planilla:'6.1.01.001',alquiler:'6.1.02.001',servicios:'6.1.02.002',impuestos:'6.1.02.011',comisiones:'6.2.01.001',cuota_prestamo:'2.1.05.001',retiro_socios:'3.3.01.001',otros_gastos:'6.1.02.014'};
+/** Todos los enlaces: los fijos y los que dependen de lo que tiene la empresa (bancos, categorías, retenciones). */
+function ceDefiniciones(){
+  const l=CE_FIJOS.slice(), cat=catalogo();
+  ctasBanco(false).forEach(c=>{ const sub=cat.find(x=>x.movimiento&&x.padre==='1.1.01.003'&&x.nombre.toLowerCase().includes(String(c.banco).toLowerCase().split(' ')[0]));
+    l.push({g:'bancos',k:'banco:'+c.id,t:c.banco+' · '+ctaNombre(c),d:(c.tipo==='ahorro'?'Ahorro':'Cheques')+' · '+(c.moneda==='USD'?'dólares':'lempiras')+(c.activa===false?' · inactiva':''),tipos:['activo'],s:sub?sub.codigo:'1.1.01.003'}); });
+  categoriasBanco().forEach(c=>l.push({g:'cats',k:'cat:'+c.id,t:c.nombre,d:c.tipo==='ingreso'?'Entrada al banco':'Salida del banco',tipos:[],s:CE_SUG_CAT[c.id]||(c.tipo==='ingreso'?'4.2.02.002':'6.1.02.014')}));
+  tiposRetencion().forEach(t=>l.push({g:'ret',k:'ret:'+t.id,t:t.nombre,d:t.pct+'% · por pagar al SAR',tipos:['pasivo'],s:/isv|venta/i.test(t.nombre)?'2.1.02.004':'2.1.02.003'}));
+  return l;
+}
+function ceEnlaces(){ try{ const o=JSON.parse((data.empresa||{}).contaEnlaces||'{}'); return o&&typeof o==='object'&&!Array.isArray(o)?o:{}; }catch(e){ return {}; } }
+function ceBorrador(){ return window.__ce||(window.__ce=Object.assign({},ceEnlaces())); }
+/** Estado de un enlace: ok, falta, inválido (no existe / grupo / inactiva) o tipo distinto (aviso). */
+function ceEstadoDe(def,cod){
+  if(!cod) return {e:'falta',txt:'Sin enlazar'};
+  const c=ccPorCodigo(cod);
+  if(!c) return {e:'mal',txt:'La cuenta '+cod+' no existe'};
+  if(!c.movimiento) return {e:'mal',txt:'Es de grupo: elige una de detalle'};
+  if(c.activa===false) return {e:'mal',txt:'Cuenta inactiva'};
+  if(def.tipos.length&&!def.tipos.includes(c.tipo)) return {e:'aviso',txt:'Es de '+(CC_TIPOS[c.tipo]||c.tipo).toLowerCase()+'; se esperaba '+def.tipos.map(t=>(CC_TIPOS[t]||t).toLowerCase()).join(' o ')};
+  return {e:'ok',txt:'Enlazada'};
+}
+function ceOpciones(def,sel){
+  const det=catalogo().filter(c=>c.movimiento&&c.activa!==false), pref=def.tipos.length?det.filter(c=>def.tipos.includes(c.tipo)):det, otras=def.tipos.length?det.filter(c=>!def.tipos.includes(c.tipo)):[];
+  const op=c=>`<option value="${escAttr(c.codigo)}"${c.codigo===sel?' selected':''}>${escH(c.codigo)} · ${escH(c.nombre)}</option>`;
+  const extra=sel&&!det.some(c=>c.codigo===sel)?`<option value="${escAttr(sel)}" selected>${escH(sel)} · (no disponible)</option>`:'';
+  return `<option value="">— Sin enlazar —</option>${extra}`+(def.tipos.length?`<optgroup label="${def.tipos.map(t=>CC_TIPOS[t]).join(' y ')}">${pref.map(op).join('')}</optgroup>${otras.length?`<optgroup label="Otras cuentas">${otras.map(op).join('')}</optgroup>`:''}`:pref.map(op).join(''));
+}
+function ceVista(){
+  const cat=catalogo();
+  if(!cat.some(c=>c.movimiento)) return `<div class="bk-box" style="text-align:center;padding:30px 20px"><div style="font-size:30px">🔗</div><h3 style="font-size:16px;margin:8px 0 6px">Primero arma el catálogo de cuentas</h3>
+    <p style="margin:0 auto 14px;max-width:460px">Los enlaces conectan cada operación del programa con una cuenta de detalle del catálogo.</p><button class="btn btn-primary" onclick="ccTab('cat')">Ir al catálogo</button></div>`;
+  const ed=!(window.SF&&SF.puede)||SF.puede('conta.config'), b=ceBorrador(), defs=ceDefiniciones(), cambios=JSON.stringify(b)!==JSON.stringify(ceEnlaces());
+  const grupos=Object.keys(CE_GRUPOS).map(g=>{ const ds=defs.filter(d=>d.g===g); if(!ds.length&&g!=='bancos') return '';
+    const extra=g==='bancos'&&ed?ceAccionBancos():'';
+    const vacio=g==='bancos'&&!ctasBanco(false).length?'<p style="margin:6px 0 0">Cuando agregues cuentas en Bancos, aparecerán aquí para enlazarlas.</p>':'';
+    return `<div class="bk-box ce-g"><h3>${CE_GRUPOS[g]}</h3>${g==='cats'?'<p>En cada movimiento bancario, el banco va contra la cuenta de su categoría.</p>':''}${g==='ret'?'<p>Lo que retienes a tus proveedores y debes pagar al SAR.</p>':''}
+      ${ds.map(d=>{ const st=ceEstadoDe(d,b[d.k]); return `<div class="ce-fila" data-k="${escAttr(d.k)}"><div class="ce-t"><b>${escH(d.t)}</b>${d.d?`<small>${escH(d.d)}</small>`:''}</div>
+        <select ${ed?'':'disabled'} onchange="ceSet('${escAttr(d.k)}',this.value)">${ceOpciones(d,b[d.k]||'')}</select>
+        <span class="ce-st ${st.e}" title="${escAttr(st.txt)}">${st.e==='ok'?'✓':st.e==='falta'?'—':'!'}</span>
+        ${st.e==='mal'||st.e==='aviso'?`<div class="ce-msg ${st.e}">${escH(st.txt)}</div>`:''}</div>`; }).join('')}${vacio}${extra}</div>`; }).join('');
+  return `<div class="bk-box ce-top"><div id="ce-resumen">${ceResumenHTML(defs,b)}</div>
+      <div style="display:flex;gap:8px;flex-wrap:wrap">${ed?`<button class="btn btn-ghost btn-sm" onclick="ceSugerencias()">Usar sugerencias en lo que falta</button>`:''}<button class="btn btn-ghost btn-sm" onclick="imprimirEnlaces()">Imprimir</button>
+      ${ed?`<button class="btn btn-ghost btn-sm" id="ce-descartar" onclick="window.__ce=null;renderContabilidad()" ${cambios?'':'disabled'}>Descartar cambios</button><button class="btn btn-primary btn-sm" id="ce-guardar" onclick="guardarEnlaces()">Guardar enlaces</button>`:''}</div></div>
+    <div class="ce-grid">${grupos}</div>`;
+}
+function ceResumenHTML(defs,b){
+  const est=defs.map(d=>ceEstadoDe(d,b[d.k]).e), ok=est.filter(e=>e==='ok'||e==='aviso').length, pct=defs.length?Math.round(ok/defs.length*100):0;
+  const mal=est.filter(e=>e==='mal').length, falta=est.filter(e=>e==='falta').length, av=est.filter(e=>e==='aviso').length;
+  return `<div class="ce-prog"><div><b>${ok} de ${defs.length}</b> operaciones enlazadas${falta?` · <span style="color:var(--gold)">${falta} sin enlazar</span>`:''}${mal?` · <span style="color:var(--red)">${mal} con problema</span>`:''}${av?` · <span style="color:var(--gold)">${av} con tipo distinto</span>`:''}</div><div class="ce-bar"><i style="width:${pct}%"></i></div></div>`;
+}
+function ceSet(k,v){
+  const b=ceBorrador(); if(v) b[k]=v; else delete b[k];
+  const defs=ceDefiniciones(), d=defs.find(x=>x.k===k), fila=document.querySelector(`.ce-fila[data-k="${CSS.escape(k)}"]`);
+  if(fila&&d){ const st=ceEstadoDe(d,v), s=fila.querySelector('.ce-st'); s.className='ce-st '+st.e; s.textContent=st.e==='ok'?'✓':st.e==='falta'?'—':'!'; s.title=st.txt;
+    const m=fila.querySelector('.ce-msg'); if(m) m.remove(); if(st.e==='mal'||st.e==='aviso') fila.insertAdjacentHTML('beforeend',`<div class="ce-msg ${st.e}">${escH(st.txt)}</div>`); }
+  document.getElementById('ce-resumen').innerHTML=ceResumenHTML(defs,b);
+  const x=document.getElementById('ce-descartar'); if(x) x.disabled=JSON.stringify(b)===JSON.stringify(ceEnlaces());
+}
+function ceSugerencias(){
+  const b=ceBorrador(); let n=0;
+  ceDefiniciones().forEach(d=>{ if(b[d.k]) return; const c=ccPorCodigo(d.s); if(c&&c.movimiento&&c.activa!==false){ b[d.k]=d.s; n++; } });
+  renderContabilidad(); toast(n?n+' enlace'+(n===1?'':'s')+' sugerido'+(n===1?'':'s')+'. Revisa y pulsa Guardar.':'No hay sugerencias disponibles para lo que falta','info');
+}
+async function guardarEnlaces(){
+  const b=ceBorrador(), defs=ceDefiniciones(), malos=defs.filter(d=>ceEstadoDe(d,b[d.k]).e==='mal');
+  if(malos.length){ toast('Corrige primero: '+malos.slice(0,3).map(d=>d.t).join(', ')+(malos.length>3?'…':''),'error'); return; }
+  const limpio={}; defs.forEach(d=>{ if(b[d.k]) limpio[d.k]=b[d.k]; });
+  const txt=JSON.stringify(limpio); if(txt.length>7900){ toast('Son demasiados enlaces para guardar','error'); return; }
+  const falta=defs.filter(d=>!limpio[d.k]).length;
+  if(falta&&!(await SFD.confirmar(`Quedan ${falta} operación${falta===1?'':'es'} sin enlazar. Puedes guardar así y completarlas después; esas operaciones no generarán partidas hasta que las enlaces.`,{titulo:'Guardar enlaces',si:'Guardar así'}))) return;
+  data.empresa=Object.assign({},data.empresa,{contaEnlaces:txt}); saveData();
+  if(window.SF&&SF.enviarEmpresa){ const r=await SF.enviarEmpresa(); if(r&&r.ok===false) return; }
+  window.__ce=null; renderContabilidad(); toast('Enlaces guardados');
+}
+/* Bancos: una subcuenta contable por cada cuenta bancaria, dentro de 1.1.01.003 */
+function ceAccionBancos(){
+  const ctas=ctasBanco(false), padre=ccPorCodigo('1.1.01.003'); if(!ctas.length||!padre) return '';
+  const faltan=ctas.filter(c=>!ccHijos('1.1.01.003').some(h=>h.nombre.includes(String(c.numero).slice(-4))));
+  if(!faltan.length) return '';
+  return `<div class="ce-sub"><span>¿Prefieres una cuenta contable por cada banco? Se crean dentro de <b>1.1.01.003 ${escH(padre.nombre)}</b> y se enlazan solas.</span><button class="btn btn-ghost btn-sm" onclick="ceSubcuentasBanco()">Crear ${faltan.length} subcuenta${faltan.length===1?'':'s'}</button></div>`;
+}
+async function ceSubcuentasBanco(){
+  const padre=ccPorCodigo('1.1.01.003'); if(!padre) return;
+  const ctas=ctasBanco(false).filter(c=>!ccHijos('1.1.01.003').some(h=>h.nombre.includes(String(c.numero).slice(-4))));
+  if(!(await SFD.confirmar(`Se ${ctas.length===1?'creará una subcuenta':'crearán '+ctas.length+' subcuentas'} dentro de 1.1.01.003 ${padre.nombre}${padre.movimiento?', que pasa a ser cuenta de grupo':''}: ${ctas.map(c=>c.banco+' ··'+String(c.numero).slice(-4)).join(', ')}.`,{titulo:'Subcuentas por banco',si:'Crear'}))) return;
+  const antes=JSON.parse(JSON.stringify(padre));
+  if(padre.movimiento){ padre.movimiento=false; const err=await ccEnviar('cuentasContables',padre.id,antes,false); if(err){ toast('No se pudo: '+err,'error'); return; }
+    const b=ceBorrador(); Object.keys(b).forEach(k=>{ if(b[k]==='1.1.01.003') delete b[k]; }); }
+  let sig=ccSiguiente('1.1.01.003'); const filas=[];
+  ctas.forEach(c=>{ filas.push({codigo:sig,nombre:(c.alias?c.banco+' · '+c.alias:c.banco)+' ··'+String(c.numero).slice(-4)+(c.moneda==='USD'?' (US$)':''),tipo:'activo',naturaleza:'deudora',movimiento:true,_cta:c.id});
+    const p=sig.split('.'), u=p.pop(); sig=p.concat(String(Number(u)+1).padStart(u.length,'0')).join('.'); });
+  await ccAltaBloque(filas,'para los bancos');
+  const b=ceBorrador(); filas.forEach(f=>{ if(ccPorCodigo(f.codigo)) b['banco:'+f._cta]=f.codigo; });
+  ccTab('enl'); toast('Subcuentas creadas y enlazadas. Revisa y pulsa Guardar.','info');
+}
+function imprimirEnlaces(){
+  const e=escH, b=ceBorrador(), defs=ceDefiniciones();
+  const filas=Object.keys(CE_GRUPOS).map(g=>{ const ds=defs.filter(d=>d.g===g); if(!ds.length) return '';
+    return `<tr class="tt"><td colspan="3">${CE_GRUPOS[g]}</td></tr>`+ds.map(d=>{ const c=ccPorCodigo(b[d.k]||''); return `<tr><td>${e(d.t)}${d.d?'<br><span style="color:#777;font-size:8.5px">'+e(d.d)+'</span>':''}</td><td style="font-family:Consolas,monospace">${e(b[d.k]||'—')}</td><td>${c?e(c.nombre):'<span style="color:#b00">Sin enlazar</span>'}</td></tr>`; }).join(''); }).join('');
+  imprimirDocumento(`<!DOCTYPE html><html lang="es"><head><meta charset="utf-8"><title>Enlaces contables</title><style>${estiloDocCxP()}td,th{font-size:9.5px;padding:4px 6px}</style></head><body><div class="q">
+    ${encabezadoDocCxP('ENLACES CONTABLES','','Al <b>'+fechaCorta(hoyISO())+'</b>')}<table><tr><th>Operación</th><th>Código</th><th>Cuenta contable</th></tr>${filas}</table></div></body></html>`,'carta');
+}
 
 /* ---- Estado de cuenta del proveedor ---- */
 function movimientosProveedor(pid){

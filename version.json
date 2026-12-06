@@ -1,4 +1,4 @@
 {
-  "version": "7.25.0",
-  "novedades": "Nuevo: Contabilidad — catálogo de cuentas configurable con plantilla base para Honduras, importación desde Excel y estructura de código ajustable."
+  "version": "7.26.0",
+  "novedades": "Nuevo: Contabilidad — enlaces contables. Cada operación (ventas, caja, impuestos, compras, bancos, categorías y retenciones) se enlaza a su cuenta del catálogo, con sugerencias automáticas y subcuentas por banco."
 }

@@ -17,7 +17,7 @@
 
   var CFG = window.SF_CONFIG || {};
   var SF = window.SF = {
-    version: '7.25.0',
+    version: '7.26.0',
     token: null,
     sesion: null,
     permisos: [],
@@ -1168,6 +1168,9 @@
     abrirImportarCatalogo: 'conta.config',
     confirmarImportarCatalogo:'conta.config',
     guardarMascaraCatalogo:'conta.config',
+    guardarEnlaces:        'conta.config',
+    ceSugerencias:         'conta.config',
+    ceSubcuentasBanco:     'conta.config',
     abrirCuentaBanco:      'banco.config',
     guardarCuentaBanco:    'banco.config',
     guardarCategoriasBanco:'banco.config',
