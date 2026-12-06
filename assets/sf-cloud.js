@@ -17,7 +17,7 @@
 
   var CFG = window.SF_CONFIG || {};
   var SF = window.SF = {
-    version: '7.30.1',
+    version: '7.30.2',
     token: null,
     sesion: null,
     permisos: [],
@@ -254,7 +254,7 @@
     '  linear-gradient(90deg,rgba(59,130,246,.05) 1px,transparent 1px);background-size:56px 56px;',
     '  mask-image:radial-gradient(circle at 50% 40%,#000 0%,transparent 72%);}',
     '.sf-acceso-caja{position:relative;width:100%;max-width:940px;display:grid;',
-    '  grid-template-columns:1.05fr .95fr;gap:0;border:1px solid #1e2f52;border-radius:18px;',
+    '  grid-template-columns:minmax(0,1.05fr) minmax(0,.95fr);gap:0;border:1px solid #1e2f52;border-radius:18px;',
     '  overflow:hidden;background:#0c1424;box-shadow:0 40px 100px rgba(0,0,0,.6);}',
     '.sf-marca{padding:44px 40px;border-right:1px solid #1e2f52;display:flex;flex-direction:column;',
     '  justify-content:space-between;background:linear-gradient(160deg,#0c1424,#0a1120 60%,#111d35);}',
@@ -271,6 +271,7 @@
     '.sf-roles{display:flex;flex-wrap:wrap;gap:7px;margin-top:26px;}',
     '.sf-rol-chip{font-size:10.5px;font-weight:700;padding:4px 9px;border-radius:20px;',
     '  border:1px solid currentColor;opacity:.75;}',
+    '.sf-marca,.sf-form{min-width:0;}.sf-enlace div{min-width:0;}.sf-datos b{overflow-wrap:anywhere;}',
     '.sf-form{padding:44px 40px;display:flex;flex-direction:column;justify-content:center;}',
     '.sf-form h2{font-family:Inter,sans-serif;font-size:21px;font-weight:700;color:#dce8ff;margin:0 0 4px;}',
     '.sf-form .sf-sub{color:#7f92b8;font-size:12.5px;margin:0 0 26px;}',
@@ -392,7 +393,7 @@
     '.sf-clave-tmp{margin:14px 0;padding:16px;border:1px dashed #3b82f6;border-radius:12px;text-align:center;font:700 24px Inter,monospace;letter-spacing:2px;color:#93c5fd;background:rgba(59,130,246,.08);user-select:all;}',
     '.sf-logo-m{display:block;width:170px;max-width:70%;height:auto;margin:6px auto 4px;}',
     '.sf-logo-m.claro{display:none;}html[data-theme=light] .sf-logo-m.oscuro{display:none;}html[data-theme=light] .sf-logo-m.claro{display:block;}',
-    '@media(max-width:820px){.sf-acceso-caja{grid-template-columns:1fr;}.sf-marca{border-right:none;',
+    '@media(max-width:820px){.sf-acceso-caja{grid-template-columns:minmax(0,1fr);}.sf-marca{border-right:none;',
     '  border-bottom:1px solid #1e2f52;padding:30px 26px;}.sf-form{padding:30px 26px;}.sf-marca h1{font-size:32px;}}',
 
     /* — barra de usuario en la barra lateral — */
