@@ -17,7 +17,7 @@
 
   var CFG = window.SF_CONFIG || {};
   var SF = window.SF = {
-    version: '7.26.0',
+    version: '7.27.0',
     token: null,
     sesion: null,
     permisos: [],
@@ -1171,6 +1171,10 @@
     guardarEnlaces:        'conta.config',
     ceSugerencias:         'conta.config',
     ceSubcuentasBanco:     'conta.config',
+    abrirPartida:          'conta.partidas',
+    guardarPartida:        'conta.partidas',
+    anularPartida:         'conta.partidas',
+    contabilizarPendientes:'conta.partidas',
     abrirCuentaBanco:      'banco.config',
     guardarCuentaBanco:    'banco.config',
     guardarCategoriasBanco:'banco.config',
@@ -1621,7 +1625,9 @@
                        'cobros','bruto','comision','origen','origenId','origenNumero','estado','usuario','anuladoPor','anuladoEl','motivoAnulacion'],
     conciliaciones:   ['id','numero','seq','cuentaId','fechaCorte','saldoBanco','saldoLibros','movs','circulacion','transito','ajustado','diferencia','obs','estado',
                        'usuario','anuladaPor','anuladaEl'],
-    cuentasContables: ['id','codigo','nombre','tipo','naturaleza','nivel','padre','movimiento','activa','descripcion','usuario']
+    cuentasContables: ['id','codigo','nombre','tipo','naturaleza','nivel','padre','movimiento','activa','descripcion','usuario'],
+    partidas:         ['id','numero','seq','fecha','periodo','tipo','claves','origen','origenNumero','concepto','lineas','totalDebe','totalHaber','estado','usuario',
+                       'anuladaPor','anuladaEl','motivoAnulacion']
   };
 
   function proyectar(col, doc) {
@@ -2191,6 +2197,8 @@
     ACREDITA_COBROS: ['Acreditó cobros en el banco', 'bancos'], ANULA_MOV_BANCO: ['Anuló un movimiento bancario', 'bancos', 1],
     CREA_CUENTASCONTABLES: ['Agregó una cuenta al catálogo', 'contabilidad'], EDITA_CUENTASCONTABLES: ['Modificó una cuenta del catálogo', 'contabilidad', 1],
     ELIMINA_CUENTASCONTABLES: ['Eliminó una cuenta del catálogo', 'contabilidad', 1],
+    PARTIDA_AUTOMATICA: ['Contabilizó una partida automática', 'contabilidad'], PARTIDA_CONTABLE: ['Registró una partida manual', 'contabilidad'],
+    ANULA_PARTIDA: ['Anuló una partida contable', 'contabilidad', 1],
     CONCILIACION_BANCO: ['Cerró una conciliación bancaria', 'bancos'], ANULA_CONCILIACION: ['Anuló una conciliación bancaria', 'bancos', 1],
     CARGA_DATOS: ['Abrió el programa', 'sistema', 0, 1], CONSULTA_BITACORA: ['Consultó la bitácora', 'sistema', 0, 1], ERROR: ['Error del sistema', 'sistema', 1]
   };

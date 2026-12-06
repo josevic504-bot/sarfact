@@ -970,6 +970,28 @@
   .ce-sub{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;margin-top:10px;padding:10px 12px;border-radius:9px;background:var(--surface2);font-size:12px;color:var(--text2);}
   @media(max-width:1100px){ .ce-grid{column-count:1;} }
   @media(max-width:760px){ .ce-fila{grid-template-columns:1fr 24px;} .ce-fila select{grid-column:1;grid-row:2;} .ce-st{grid-row:1/3;grid-column:2;} .ce-msg{grid-column:1/3;margin-top:0;} }
+  .pd-badge{display:inline-block;min-width:18px;padding:0 5px;margin-left:4px;border-radius:9px;background:var(--gold);color:#1a1205;font-size:10.5px;font-weight:800;line-height:18px;text-align:center;}
+  .pd-o{display:inline-block;font-size:10.5px;font-weight:700;padding:2px 8px;border-radius:20px;white-space:nowrap;background:var(--surface2);color:var(--text2);margin-right:4px;}
+  .pd-o.ventas,.pd-o.cobros,.pd-o.apartados,.pd-o.plazos{background:rgba(16,185,129,.14);color:#34d399}.pd-o.nc,.pd-o.rev{background:rgba(239,68,68,.13);color:#f87171}
+  .pd-o.compras,.pd-o.pagos,.pd-o.ret{background:rgba(249,115,22,.14);color:#fb923c}.pd-o.bancos{background:rgba(59,130,246,.14);color:#60a5fa}.pd-o.caja,.pd-o.inv{background:rgba(234,179,8,.15);color:#facc15}.pd-o.manual{background:rgba(139,92,246,.15);color:#a78bfa}
+  .pd-sub{font-size:11px;color:var(--text3);margin-top:3px;} .pd-conc{font-size:13px;color:var(--text);font-weight:500;} tr.pd-anul td{opacity:.55;} tr.pd-anul .pd-conc{text-decoration:line-through;}
+  .pd-top{display:flex;justify-content:space-between;align-items:flex-end;gap:14px;flex-wrap:wrap;} .pd-f{display:flex;gap:12px;align-items:flex-end;flex-wrap:wrap;} .pd-f .form-group{margin:0;} .pd-f input[type=date]{padding:8px 10px;}
+  .pd-agr{margin-bottom:9px;} .pd-acc{display:flex;align-items:center;gap:14px;flex-wrap:wrap;} .pd-res{font-size:13px;color:var(--text2);}
+  .pd-aviso{font-size:12.5px;color:var(--text2);background:rgba(234,179,8,.1);border:1px solid rgba(234,179,8,.3);border-radius:9px;padding:9px 12px;margin-bottom:12px;} .pd-aviso a{color:var(--accent2);}
+  .pd-chips{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:14px;} .pd-chip{display:flex;align-items:center;gap:7px;background:var(--surface);border:1px solid var(--border);border-radius:10px;padding:7px 10px;cursor:pointer;color:var(--text2);font-family:Inter;font-size:12px;}
+  .pd-chip b{color:var(--text);} .pd-chip i{font-style:normal;color:var(--red);font-size:11px;} .pd-chip.on{border-color:var(--accent);box-shadow:0 0 0 1px var(--accent) inset;} .pd-chip .pd-o{margin:0;}
+  .pd-errs div{font-size:12.5px;color:var(--text2);padding:3px 0;} .pd-errs div span{color:var(--text3);font-size:11.5px;margin-left:4px;} .pd-errs{border-color:rgba(239,68,68,.35);}
+  .pd-props{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(440px,100%),1fr));gap:12px;margin-bottom:12px;}
+  .pd-prop{min-width:0;background:var(--surface);border:1px solid var(--border);border-radius:12px;padding:11px 13px;} .pd-prop.mal{border-color:rgba(239,68,68,.45);}
+  .pd-ph{display:flex;justify-content:space-between;gap:10px;align-items:flex-start;margin-bottom:7px;} .pd-fe{font-size:11.5px;color:var(--text3);margin-right:7px;font-weight:600;} .pd-ph .pd-conc{margin-top:5px;font-size:12.5px;} .pd-tt{white-space:nowrap;font-size:13.5px;}
+  .pd-ls,.pd-tv{width:100%;border-collapse:collapse;} .pd-ls td{padding:4px 4px;border-top:1px solid var(--border);font-size:12px;vertical-align:top;} .pd-ls td.n,.pd-tv td.n{text-align:right;white-space:nowrap;font-variant-numeric:tabular-nums;width:92px;}
+  .pd-cod{font:600 11.5px 'JetBrains Mono',Consolas,monospace;white-space:nowrap;color:var(--text2);width:92px;} .pd-cn{color:var(--text);} .pd-det{font-size:10.5px;color:var(--text3);} tr.cr .pd-cn{padding-left:16px;} tr.cr .pd-det{padding-left:16px;}
+  .pd-e{font-size:11.5px;color:var(--red);margin-top:6px;} .pd-av{font-size:11.5px;color:var(--gold);margin-top:5px;}
+  .pd-info{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin-bottom:10px;} .pd-info div{background:var(--surface2);border-radius:9px;padding:8px 10px;} .pd-info span{display:block;font-size:10.5px;color:var(--text3);text-transform:uppercase;letter-spacing:.4px;} .pd-info b{font-size:13px;}
+  .pd-concv{font-size:13.5px;color:var(--text);margin:4px 0 10px;} .pd-tv td,.pd-tv th{padding:7px 8px;} .pd-tv tfoot td{font-weight:800;border-top:2px solid var(--border);}
+  .pdm-t td{padding:4px;} .pdm-t input{width:100%;padding:7px 9px;border-radius:7px;border:1px solid var(--border);background:var(--surface2);color:var(--text);font-family:Inter;font-size:12.5px;} .pdm-t input[type=number]{text-align:right;} .pdm-t input.mal{border-color:var(--red);}
+  .pdm-wrap{max-height:330px;overflow:auto;} .pdm-pie{display:flex;justify-content:space-between;align-items:center;gap:10px;margin-top:8px;flex-wrap:wrap;} .pdm-tot{display:flex;gap:16px;font-size:13px;color:var(--text2);} .pdm-tot .ok{color:var(--green);font-weight:700;} .pdm-tot .no{color:var(--gold);font-weight:700;}
+  @media(max-width:760px){ .pd-props{grid-template-columns:minmax(0,1fr);} .pd-prop{padding:10px;} .pd-ls td{padding:4px 2px;} .pd-info{grid-template-columns:1fr 1fr;} #sec-contabilidad .pd-dk{display:none;} .pd-cod{width:auto;} .pd-ls td.n{width:auto;} .pdm-wrap table{min-width:640px!important;} }
   .cc-mask{display:flex;gap:6px;flex-wrap:wrap;margin:8px 0;} .cc-mask span{font:600 13px 'JetBrains Mono',Consolas,monospace;background:var(--surface2);border:1px solid var(--border);border-radius:6px;padding:5px 9px;}
   @media(max-width:760px){ #sec-contabilidad .cc-dk{display:none;} .cc-codm{display:block;font-size:11px;color:var(--text3);padding-left:calc(var(--ind) * 8px);} #sec-contabilidad td{--paso:8px;} body #sec-contabilidad .table-wrap td{white-space:normal;} body #sec-contabilidad .table-wrap table{width:100%!important;min-width:0!important;}
     body #sec-contabilidad .table-wrap td,body #sec-contabilidad .table-wrap th{padding:8px 6px;} }
@@ -1378,12 +1400,14 @@ html[data-theme=light] .marca-molina .logo-m.claro{display:block}
   <!-- ===== CONTABILIDAD ===== -->
   <div id="sec-contabilidad" class="section">
     <div class="topbar">
-      <div><div class="page-title">Contabilidad</div><div class="page-sub">Catálogo de cuentas configurable · base para partidas, libros y estados financieros</div></div>
-      <div class="btn-group"><button class="btn btn-ghost" onclick="abrirImportarCatalogo()">Importar Excel</button><button class="btn btn-primary" onclick="abrirCuentaContable()">+ Cuenta</button></div>
+      <div><div class="page-title">Contabilidad</div><div class="page-sub">Partidas automáticas y manuales · catálogo y enlaces configurables</div></div>
+      <div class="btn-group" id="cc-acciones"></div>
     </div>
     <div class="cards-row" id="cc-cards"></div>
     <div class="tab-row" id="cc-tabs">
-      <div class="tab active" data-t="cat" onclick="ccTab('cat',this)">Catálogo de cuentas</div>
+      <div class="tab" data-t="par" onclick="ccTab('par',this)">Partidas</div>
+      <div class="tab" data-t="pend" onclick="ccTab('pend',this)">Por contabilizar <span class="pd-badge" id="pd-badge"></span></div>
+      <div class="tab" data-t="cat" onclick="ccTab('cat',this)">Catálogo de cuentas</div>
       <div class="tab" data-t="enl" onclick="ccTab('enl',this)">Enlaces contables</div>
       <div class="tab" data-t="conf" onclick="ccTab('conf',this)">Configuración</div>
     </div>
@@ -2624,6 +2648,38 @@ html[data-theme=light] .marca-molina .logo-m.claro{display:block}
     <div class="modal-footer">
       <button class="btn btn-ghost" onclick="closeModal('modal-cc')">Cancelar</button>
       <button class="btn btn-primary" id="cc-guardar" onclick="guardarCuentaContable()">Guardar cuenta</button>
+    </div>
+  </div>
+</div>
+
+<!-- ===== MODAL: PARTIDA MANUAL ===== -->
+<div class="modal-overlay" id="modal-pd">
+  <div class="modal" style="width:860px;">
+    <div class="modal-title">Partida manual</div>
+    <div class="ret-mgrid" style="grid-template-columns:170px 1fr 200px">
+      <div class="form-group"><label>Fecha *</label><input type="date" id="pdm-fecha"></div>
+      <div class="form-group"><label>Concepto *</label><input type="text" id="pdm-concepto" maxlength="200" placeholder="Ej.: Depreciación de mobiliario de noviembre"></div>
+      <div class="form-group"><label>Referencia</label><input type="text" id="pdm-ref" maxlength="80" placeholder="Opcional"></div>
+    </div>
+    <datalist id="pd-ctas"></datalist>
+    <div class="table-wrap pdm-wrap"><table class="pdm-t"><thead><tr><th>Cuenta</th><th>Detalle</th><th style="width:120px;text-align:right">Debe</th><th style="width:120px;text-align:right">Haber</th><th style="width:34px"></th></tr></thead><tbody id="pdm-filas"></tbody></table></div>
+    <div class="pdm-pie"><button class="btn btn-ghost btn-sm" onclick="document.getElementById('pdm-filas').insertAdjacentHTML('beforeend',pdFilaHTML());pdmCalc()">+ Línea</button><div id="pdm-tot" class="pdm-tot"></div></div>
+    <div class="modal-footer">
+      <button class="btn btn-ghost" onclick="closeModal('modal-pd')">Cancelar</button>
+      <button class="btn btn-primary" id="pdm-guardar" onclick="guardarPartida()">Registrar partida</button>
+    </div>
+  </div>
+</div>
+
+<!-- ===== MODAL: VER PARTIDA ===== -->
+<div class="modal-overlay" id="modal-pdv">
+  <div class="modal" style="width:760px;">
+    <div class="modal-title" id="pdv-titulo">Partida</div>
+    <div id="pdv-cuerpo"></div>
+    <div class="modal-footer">
+      <button class="btn btn-ghost" id="pdv-anular" style="color:var(--red);margin-right:auto" onclick="anularPartida(window.__pdVer)">Anular</button>
+      <button class="btn btn-ghost" onclick="imprimirPartida()">Imprimir</button>
+      <button class="btn btn-primary" onclick="closeModal('modal-pdv')">Cerrar</button>
     </div>
   </div>
 </div>
@@ -5811,18 +5867,24 @@ function ccSiguiente(padre){
 }
 
 /* ---- Vista ---- */
-function ccTab(t){ window.__ccTab=t; document.querySelectorAll('#cc-tabs .tab').forEach(x=>x.classList.toggle('active',x.dataset.t===t)); renderContabilidad(); }
+function ccTab(t){ window.__ccTab=t; renderContabilidad(); }
 function ccEstado(){ return window.__cc||(window.__cc={q:'',tipo:'',nivel:0}); }
 function renderContabilidad(){
   const body=document.getElementById('cc-body'); if(!body) return;
-  const cat=catalogo(), det=cat.filter(c=>c.movimiento), inac=cat.filter(c=>c.activa===false), niveles=cat.reduce((m,c)=>Math.max(m,Number(c.nivel)||c.codigo.split('.').length),0);
+  const cat=catalogo(), tab=window.__ccTab||(cat.some(c=>c.movimiento)?'par':'cat'), puede=k=>!(window.SF&&SF.puede)||SF.puede(k);
+  document.querySelectorAll('#cc-tabs .tab').forEach(x=>x.classList.toggle('active',x.dataset.t===tab));
+  document.getElementById('cc-acciones').innerHTML=tab==='cat'?(puede('conta.config')?'<button class="btn btn-ghost" onclick="abrirImportarCatalogo()">Importar Excel</button><button class="btn btn-primary" onclick="abrirCuentaContable()">+ Cuenta</button>':'')
+    :(tab==='par'||tab==='pend')&&puede('conta.partidas')?'<button class="btn btn-primary" onclick="abrirPartida()">+ Partida manual</button>':'';
+  const prop=cat.some(c=>c.movimiento)?(window.__pdProp=pdPropuestas(pdEstado().agrupar)):(window.__pdProp=[]);
+  const bd=document.getElementById('pd-badge'); if(bd){ bd.textContent=prop.length?String(prop.length):''; bd.style.display=prop.length?'':'none'; }
+  if(tab==='par'||tab==='pend'){ document.getElementById('cc-cards').innerHTML=pdCards(prop); body.innerHTML=tab==='par'?pdVistaLista():pdVistaPendientes(prop); return; }
+  const det=cat.filter(c=>c.movimiento), inac=cat.filter(c=>c.activa===false), niveles=cat.reduce((m,c)=>Math.max(m,Number(c.nivel)||c.codigo.split('.').length),0);
   const porTipo=Object.keys(CC_TIPOS).map(t=>cat.filter(c=>c.tipo===t).length);
   document.getElementById('cc-cards').innerHTML=`
     <div class="card c-blue"><div class="card-label">Cuentas en el catálogo</div><div class="card-value">${cat.length}</div><div class="card-delta">${Object.keys(CC_TIPOS).map((t,i)=>porTipo[i]?porTipo[i]+' '+CC_TIPOS[t].toLowerCase():'').filter(Boolean).join(' · ')||'Sin cuentas todavía'}</div></div>
     <div class="card c-teal"><div class="card-label">De detalle</div><div class="card-value">${det.length}</div><div class="card-delta">Reciben movimientos</div></div>
     <div class="card c-purple"><div class="card-label">De grupo</div><div class="card-value">${cat.length-det.length}</div><div class="card-delta">${niveles?niveles+' nivel'+(niveles===1?'':'es'):'—'}</div></div>
     <div class="card c-gold"><div class="card-label">Estructura del código</div><div class="card-value" style="font-family:'JetBrains Mono',Consolas,monospace;font-size:20px">${ccMascara().map(n=>'0'.repeat(n)).join('.')}</div><div class="card-delta">${inac.length?inac.length+' cuenta'+(inac.length===1?'':'s')+' inactiva'+(inac.length===1?'':'s'):'Todas activas'}</div></div>`;
-  const tab=window.__ccTab||'cat';
   body.innerHTML=tab==='conf'?ccVistaConf():tab==='enl'?ceVista():ccVistaCatalogo(cat);
 }
 function ccVistaCatalogo(cat){
@@ -6067,6 +6129,7 @@ const CE_FIJOS=[
   {g:'cobros',k:'interesesPlazos',t:'Intereses y mora de ventas a plazos',tipos:['ingreso'],s:'4.2.01.002'},
   {g:'cobros',k:'anticiposApartados',t:'Primas y abonos de apartados',d:'Anticipos de clientes hasta que se factura',tipos:['pasivo'],s:'2.1.04.001'},
   {g:'cobros',k:'penalidades',t:'Penalidades de apartados cancelados',tipos:['ingreso'],s:'4.2.02.001'},
+  {g:'cobros',k:'saldoFavorClientes',t:'Saldos a favor de clientes',d:'Notas de crédito sin devolución de dinero',tipos:['pasivo'],s:'2.1.04.002'},
   {g:'cobros',k:'faltanteCaja',t:'Faltantes de caja',tipos:['gasto'],s:'6.1.02.014'},
   {g:'cobros',k:'sobranteCaja',t:'Sobrantes de caja',tipos:['ingreso'],s:'4.2.02.002'},
   {g:'impuestos',k:'isvDebito',t:'ISV débito fiscal',d:'ISV cobrado en las ventas',tipos:['pasivo'],s:'2.1.02.001'},
@@ -6074,6 +6137,7 @@ const CE_FIJOS=[
   {g:'impuestos',k:'isvPagar',t:'ISV por pagar',d:'Resultado de la liquidación mensual',tipos:['pasivo'],s:'2.1.02.002'},
   {g:'compras',k:'inventario',t:'Inventario de mercadería',tipos:['activo'],s:'1.1.03.001'},
   {g:'compras',k:'proveedores',t:'Proveedores',d:'Compras al crédito',tipos:['pasivo'],s:'2.1.01.001'},
+  {g:'compras',k:'pagosAparte',t:'Compras y pagos hechos «aparte»',d:'Pagados fuera de la caja y de las cuentas bancarias registradas',tipos:['activo','pasivo','patrimonio'],s:'2.1.01.002'},
   {g:'compras',k:'mermas',t:'Mermas y ajustes de salida',tipos:['costo','gasto'],s:'5.1.01.002'},
   {g:'compras',k:'sobrantesInv',t:'Sobrantes de inventario',d:'Ajustes de entrada',tipos:['ingreso','costo'],s:'4.2.02.002'},
   {g:'bancos',k:'comisiones',t:'Comisiones bancarias y de POS',tipos:['gasto'],s:'6.2.01.001'},
@@ -6183,6 +6247,398 @@ function imprimirEnlaces(){
     return `<tr class="tt"><td colspan="3">${CE_GRUPOS[g]}</td></tr>`+ds.map(d=>{ const c=ccPorCodigo(b[d.k]||''); return `<tr><td>${e(d.t)}${d.d?'<br><span style="color:#777;font-size:8.5px">'+e(d.d)+'</span>':''}</td><td style="font-family:Consolas,monospace">${e(b[d.k]||'—')}</td><td>${c?e(c.nombre):'<span style="color:#b00">Sin enlazar</span>'}</td></tr>`; }).join(''); }).join('');
   imprimirDocumento(`<!DOCTYPE html><html lang="es"><head><meta charset="utf-8"><title>Enlaces contables</title><style>${estiloDocCxP()}td,th{font-size:9.5px;padding:4px 6px}</style></head><body><div class="q">
     ${encabezadoDocCxP('ENLACES CONTABLES','','Al <b>'+fechaCorta(hoyISO())+'</b>')}<table><tr><th>Operación</th><th>Código</th><th>Cuenta contable</th></tr>${filas}</table></div></body></html>`,'carta');
+}
+
+/* =====================================================================
+   CONTABILIDAD · partidas (libro diario)
+   Automáticas: se proponen desde los documentos (ventas, cobros, compras,
+   pagos, retenciones, bancos, caja e inventario) con los enlaces contables;
+   se revisan y se contabilizan. Manuales: las escribe el usuario.
+   Cada documento se contabiliza una sola vez (claves). No se editan: se anulan,
+   y lo anulado vuelve a quedar pendiente.
+   ===================================================================== */
+const PD_ORIGEN={ventas:'Ventas',nc:'Notas de crédito',cobros:'Cobros a clientes',apartados:'Apartados',plazos:'Ventas a plazos',compras:'Compras',pagos:'Pagos a proveedores',ret:'Retenciones',bancos:'Bancos',caja:'Diferencias de caja',inv:'Ajustes de inventario',manual:'Manual'};
+const PD_MB_TIPO={deposito:'Depósito',nc:'Nota de crédito',retiro:'Retiro',cheque:'Cheque',transferencia:'Transferencia',nd:'Nota de débito',traspaso:'Traspaso'};
+const PD_MET={efectivo:'Efectivo',tarjeta:'Tarjeta',transferencia:'Transferencia',cheque:'Cheque',apartado:'Abonos del apartado'};
+const pdN=v=>(Number(v)||0).toLocaleString('en-US',{minimumFractionDigits:2,maximumFractionDigits:2});
+function pdDia(ts){ if(!ts) return ''; if(/^\d{4}-\d{2}-\d{2}$/.test(ts)) return ts; const d=new Date(ts); return isNaN(d)?'':d.toLocaleDateString('en-CA',{timeZone:'America/Tegucigalpa'}); }
+function pdFechaArqueo(h){ const m=/^(\d{1,2})\/(\d{1,2})\/(\d{4})/.exec(String(h.fecha||'')); return m?m[3]+'-'+m[2].padStart(2,'0')+'-'+m[1].padStart(2,'0'):pdDia(h.fecha); }
+function pdMetodo(m){ return m==='apartado'?'anticiposApartados':['tarjeta','transferencia','cheque'].includes(m)?'valoresDepositar':'caja'; }
+function pdCosto(prodId,snap){ const v=Number(snap)||0; if(v>0) return v; const p=(data.productos||[]).find(x=>x.id===Number(prodId)); return Number(p&&p.costo)||0; }
+function pdUsadas(){ const m=new Map(); (data.partidas||[]).forEach(p=>{ if(p.estado!=='anulada') (p.claves||[]).forEach(k=>m.set(k,p)); }); return m; }
+function pdNueva(origen,claves,fecha,concepto,ref){
+  const p={origen,claves:[].concat(claves),fecha:fecha||'',concepto,ref:ref||'',l:[],err:[],avisos:[]};
+  p.D=(k,v,det)=>{ v=r2c(Number(v)||0); if(v>0.004) p.l.push({k,d:v,h:0,det:det||''}); else if(v<-0.004) p.l.push({k,d:0,h:-v,det:det||''}); return p; };
+  p.H=(k,v,det)=>{ v=r2c(Number(v)||0); if(v>0.004) p.l.push({k,d:0,h:v,det:det||''}); else if(v<-0.004) p.l.push({k,d:-v,h:0,det:det||''}); return p; };
+  return p;
+}
+/** Propuestas de partida de todo lo que aún no está contabilizado (sin resolver cuentas). */
+function pdCrudo(){
+  const usadas=pdUsadas(), out=[], hecho=k=>usadas.has(k);
+  const nomCli=f=>{ try{ return cliDoc(f).nombre||f.clienteNombre||'Consumidor final'; }catch(e){ return f.clienteNombre||'Consumidor final'; } };
+  // Documento ya contabilizado y anulado después: partida inversa
+  const reverso=(clave,claveA,fecha,origen,concepto,ref,regen)=>{
+    if(!hecho(clave)||hecho(claveA)) return;
+    const pa=usadas.get(clave), p=pdNueva(origen,claveA,fecha||pa.fecha,concepto,ref);
+    if((pa.claves||[]).length===1) (pa.lineas||[]).forEach(x=>p.l.push({cuenta:x.cuenta,d:Number(x.haber)||0,h:Number(x.debe)||0,det:x.detalle||''}));
+    else { const o=regen(); o.l.forEach(x=>p.l.push({k:x.k,cuenta:x.cuenta,d:x.h,h:x.d,det:x.det})); p.err.push(...o.err); }
+    p.rev=true; out.push(p);
+  };
+  // ---- Ventas
+  const cpcFac=new Map((data.cuentasPorCobrar||[]).map(c=>[Number(c.facturaId),c]));
+  const facP=f=>{
+    const cpc=cpcFac.get(Number(f.id)), exCli=!!f.clienteExentoSnap;
+    const p=pdNueva('ventas','F:'+f.id,f.fecha,(f.tipoDoc==='recibo'?'Recibo ':'Factura ')+f.numero+' · '+nomCli(f),f.numero);
+    let g15=0,g18=0,gex=0,desc=0,i15=0,i18=0,costo=0,sinCosto=0;
+    (f.items||[]).forEach(it=>{ const q=Number(it.qty)||0, pu=Number(it.precio)||0, base=Number(it.precioOriginal||it.precio)||0, neto=q*pu, t=parseInt(it.isv)||0;
+      desc+=q*base-neto;
+      if(exCli||t===0) gex+=q*base; else if(t===18){ g18+=q*base; i18+=neto*0.18; } else { g15+=q*base; i15+=neto*0.15; }
+      const c=pdCosto(it.prodId,it.costo); if(c>0) costo+=q*c; else if(q>0) sinCosto++; });
+    g15=r2c(g15); g18=r2c(g18); gex=r2c(gex); desc=r2c(desc); const isv=exCli?0:r2c(i15+i18), total=r2c(g15+g18+gex-desc+isv);
+    p.H('ventas15',g15).H('ventas18',g18).H('ventasExentas',gex,exCli?'Cliente exonerado':'').H('isvDebito',isv).D('descuentosVentas',desc,f.terceraEdad?'Incluye tercera edad':'');
+    if(cpc||f.estado==='credito') p.D('clientes',total,'Al crédito');
+    else { let otros=0;
+      (f.pagos||[]).filter(x=>Number(x.monto)>0&&x.metodo!=='efectivo').forEach(x=>{ const v=r2c(Math.min(Number(x.monto),total-otros)); otros=r2c(otros+v); p.D(pdMetodo(x.metodo),v,PD_MET[x.metodo]||x.metodo); });
+      p.D('caja',r2c(total-otros),'Efectivo'); }
+    if(costo>0) p.D('costoVentas',costo).H('inventario',costo,'Salida de mercadería');
+    if(sinCosto) p.avisos.push(sinCosto+' producto'+(sinCosto===1?'':'s')+' sin costo: no se registra su costo de venta');
+    return p;
+  };
+  (data.facturas||[]).forEach(f=>{
+    if(f.estado==='cancelada') reverso('F:'+f.id,'FA:'+f.id,pdDia(f.anuladaEl)||f.fecha,'ventas','Anulación '+(f.tipoDoc==='recibo'?'del recibo ':'de la factura ')+f.numero,f.numero,()=>facP(f));
+    else if(!hecho('F:'+f.id)) out.push(facP(f));
+  });
+  // ---- Notas de crédito
+  (data.notasCredito||[]).forEach(n=>{
+    const cl='NC:'+n.id, gen=()=>{
+      const p=pdNueva('nc',cl,n.fecha,'Nota de crédito '+n.numero+' · factura '+(n.facturaNumero||'')+' · '+(n.clienteNombre||''),n.numero);
+      const sub=r2c(Number(n.subtotal)||0), isv=r2c((Number(n.isv15)||0)+(Number(n.isv18)||0));
+      p.D('devolucionesVentas',sub).D('isvDebito',isv).H(n.reintegro==='cxc'?'clientes':n.reintegro==='efectivo'?'caja':'saldoFavorClientes',r2c(sub+isv),n.reintegro==='cxc'?'Rebaja del saldo':n.reintegro==='efectivo'?'Devolución en efectivo':'Saldo a favor');
+      if(n.devuelveInventario){ const f=(data.facturas||[]).find(x=>x.id===Number(n.facturaId)); let c=0;
+        (n.items||[]).filter(it=>it.devuelve!==false).forEach(it=>{ const fi=f&&(f.items||[]).find(x=>Number(x.prodId)===Number(it.prodId)); c+=(Number(it.qty)||0)*pdCosto(it.prodId,fi&&fi.costo); });
+        p.D('inventario',c,'Mercadería devuelta').H('costoVentas',c); }
+      return p; };
+    if(n.estado==='anulada') reverso(cl,'NCA:'+n.id,pdDia(n.anuladaEl)||n.fecha,'nc','Anulación de la nota de crédito '+n.numero,n.numero,gen);
+    else if(!hecho(cl)) out.push(gen());
+  });
+  // ---- Cobros de cuentas por cobrar (las cuotas de contratos van con el contrato)
+  (data.cuentasPorCobrar||[]).forEach(c=>(c.abonos||[]).forEach((a,i)=>{
+    if(/nota de cr/i.test(a.metodo||'')||/^RC-\d{6}/.test(String(a.ref||''))) return;
+    const k='C:'+c.id+':'+i, v=r2c(Number(a.monto)||0); if(hecho(k)||!(v>0)) return;
+    out.push(pdNueva('cobros',k,a.fecha||c.fechaEmision,'Cobro · factura '+c.numero+' · '+(c.clienteNombre||'')+(a.ref?' · '+a.ref:''),c.numero).D(pdMetodo(a.metodo),v,PD_MET[a.metodo]||a.metodo).H('clientes',v));
+  }));
+  // ---- Apartados
+  (data.apartados||[]).forEach(a=>{
+    (a.abonos||[]).forEach(b=>{ const k='AB:'+a.id+':'+(b.uid||b.recibo), v=r2c(Number(b.monto)||0); if(hecho(k)||!(v>0)) return;
+      out.push(pdNueva('apartados',k,b.fecha||a.fecha,(b.recibo||'Abono')+' · apartado '+a.numero+' · '+(a.clienteNombre||''),b.recibo||a.numero).D(pdMetodo(b.metodo),v,PD_MET[b.metodo]||b.metodo).H('anticiposApartados',v)); });
+    if(a.estado==='cancelado'&&!hecho('APC:'+a.id)){
+      const pag=r2c((a.abonos||[]).reduce((s,b)=>s+(Number(b.monto)||0),0)), dev=r2c(Math.min(pag,Number(a.devolucion)||0));
+      if(pag>0) out.push(pdNueva('apartados','APC:'+a.id,pdDia(a.canceladoEl)||a.fecha,'Cancelación del apartado '+a.numero+' · '+(a.clienteNombre||''),a.numero)
+        .D('anticiposApartados',pag).H('caja',dev,'Devolución al cliente').H('penalidades',r2c(pag-dev),'Lo que queda a favor del negocio'));
+    }
+  });
+  // ---- Ventas a plazos
+  (data.contratos||[]).forEach(k=>{
+    const cl='K:'+k.id, fin=r2c(Number(k.financiado)||0),
+      gen=()=>pdNueva('plazos',cl,k.fecha,'Contrato '+k.numero+' · factura '+(k.facturaNumero||'')+' · '+(k.clienteNombre||''),k.numero).D('ventasPlazos',fin,k.nCuotas+' cuotas').H('clientes',fin,'El saldo pasa al contrato');
+    if(k.estado==='anulado') reverso(cl,'KA:'+k.id,pdDia(k.anuladoEl)||k.fecha,'plazos','Anulación del contrato '+k.numero,k.numero,gen);
+    else if(!hecho(cl)) out.push(gen());
+    (k.pagos||[]).forEach(pg=>{ const ck='KP:'+k.id+':'+pg.uid, v=r2c(Number(pg.monto)||0); if(hecho(ck)||!(v>0)) return;
+      out.push(pdNueva('plazos',ck,pg.fecha||k.fecha,(pg.recibo||'Pago')+' · contrato '+k.numero+' · '+(k.clienteNombre||''),pg.recibo||k.numero)
+        .D(pdMetodo(pg.metodo),v,PD_MET[pg.metodo]||pg.metodo).H('ventasPlazos',Number(pg.capital)||0,'Capital').H('interesesPlazos',r2c((Number(pg.interes)||0)+(Number(pg.mora)||0)),'Interés y mora')); });
+  });
+  // ---- Compras sin orden
+  (data.compras||[]).forEach(c=>{ const k='CS:'+c.id, v=r2c(Number(c.total)||0); if(hecho(k)||!(v>0)) return;
+    out.push(pdNueva('compras',k,c.fecha,'Compra · '+(c.prodNombre||'')+(c.proveedor?' · '+c.proveedor:''),c.ref||'').D('inventario',v,(Number(c.qty)||0)+' unidades').H(c.pago==='caja'?'caja':'pagosAparte',v,c.pago==='caja'?'Pagado de caja':'Pagado aparte')); });
+  // ---- Recepciones de órdenes de compra
+  const retRec={}; (data.retenciones||[]).filter(r=>r.estado!=='anulada').forEach(r=>(r.lineas||[]).forEach(l=>{ if(l.recUid) retRec[l.recUid]=r2c((retRec[l.recUid]||0)+(Number(l.importe)||0)); }));
+  (data.ordenesCompra||[]).forEach(o=>(o.recepciones||[]).filter(r=>r.seq).forEach(r=>{ const k='R:'+o.id+':'+r.uid; if(hecho(k)) return;
+    const d=desgloseRecepcion(r), base=r2c(d.exento+d.grav15+d.grav18), isv=r2c(d.isv15+d.isv18), tot=r2c(base+isv), ret=r.pago==='credito'?0:Math.min(tot,retRec[r.uid]||0);
+    const p=pdNueva('compras',k,r.fechaFactura||r.fecha,'Factura '+r.facturaProveedor+' · '+(o.proveedorNombre||'')+' · '+o.numero,r.facturaProveedor).D('inventario',base).D('isvCredito',isv);
+    if(r.pago==='credito') p.H('proveedores',tot,'Al crédito');
+    else p.H(r.pago==='caja'?'caja':'pagosAparte',r2c(tot-ret),r.pago==='caja'?'Pagado de caja':'Pagado aparte').H('proveedores',ret,'Retención efectuada');
+    out.push(p); }));
+  // ---- Pagos a proveedores (el cheque o la transferencia que generan en Bancos va aquí)
+  (data.pagosProveedor||[]).forEach(pp=>{
+    const cl='PP:'+pp.id, v=r2c(Number(pp.monto)||0),
+      gen=()=>pdNueva('pagos',cl,pp.fecha,'Pago '+pp.numero+' · '+(pp.proveedorNombre||'')+' · fact. '+(pp.aplicaciones||[]).map(a=>String(a.facturaProveedor).slice(-8)).join(', '),pp.numero)
+        .D('proveedores',v).H(pp.origen==='caja'?'caja':pp.origen==='banco'?'banco:'+pp.cuentaId:'pagosAparte',v,(PD_MET[pp.metodo]||pp.metodo||'')+(pp.ref?' · '+pp.ref:''));
+    if(pp.estado==='anulado') reverso(cl,'PPA:'+pp.id,pdDia(pp.anuladoEl)||pp.fecha,'pagos','Anulación del pago '+pp.numero,pp.numero,gen);
+    else if(!hecho(cl)) out.push(gen());
+  });
+  // ---- Retenciones efectuadas
+  (data.retenciones||[]).forEach(r=>{
+    const cl='RT:'+r.id, gen=()=>{ const p=pdNueva('ret',cl,r.fecha,'Retención '+r.numero+' · '+(r.proveedorNombre||''),r.numero).D('proveedores',Number(r.total)||0);
+      (r.lineas||[]).forEach(l=>p.H('ret:'+l.tipoId,Number(l.importe)||0,'Fact. '+String(l.facturaProveedor||'').slice(-8))); return p; };
+    if(r.estado==='anulada') reverso(cl,'RTA:'+r.id,pdDia(r.anuladaEl)||r.fecha,'ret','Anulación de la retención '+r.numero,r.numero,gen);
+    else if(!hecho(cl)) out.push(gen());
+  });
+  // ---- Bancos
+  (data.movBancos||[]).filter(m=>m.origen!=='pagoProveedor').forEach(m=>{
+    const cl='MB:'+m.id, gen=()=>{
+      const c=(data.cuentasBanco||[]).find(x=>x.id===Number(m.cuentaId)), dest=m.tipo==='traspaso'&&(data.cuentasBanco||[]).find(x=>x.id===Number(m.cuentaDestinoId)), bk='banco:'+m.cuentaId, v=Number(m.monto)||0;
+      const p=pdNueva('bancos',cl,m.fecha,(PD_MB_TIPO[m.tipo]||m.tipo)+(m.chequeNumero?' #'+m.chequeNumero:'')+' · '+(m.beneficiario||m.concepto||m.categoriaNombre||'')+(c?' · '+ctaNombre(c):''),m.numero);
+      if((c&&c.moneda==='USD')||(dest&&dest.moneda==='USD')) p.err.push('Cuenta en dólares: regístralo con una partida manual al tipo de cambio');
+      if(m.origen==='cobros') p.D(bk,v).D('comisiones',Number(m.comision)||0,'Comisión').H('valoresDepositar',Number(m.bruto)||r2c(v+(Number(m.comision)||0)),(m.cobros||[]).length+' cobros acreditados');
+      else if(m.origen==='caja') p.D(bk,v).H('caja',v,'Depósito de caja');
+      else if(m.tipo==='traspaso') p.D('banco:'+m.cuentaDestinoId,v,dest?ctaNombre(dest):'').H(bk,v,c?ctaNombre(c):'');
+      else { if(!m.categoria) p.err.push('El movimiento no tiene categoría');
+        if(['deposito','nc'].includes(m.tipo)) p.D(bk,v,m.ref||'').H('cat:'+m.categoria,v,m.categoriaNombre||''); else p.D('cat:'+m.categoria,v,m.categoriaNombre||'').H(bk,v,m.ref||''); }
+      return p; };
+    if(m.estado==='anulado') reverso(cl,'MBA:'+m.id,pdDia(m.anuladoEl)||m.fecha,'bancos','Anulación '+m.numero+(m.chequeNumero?' · cheque #'+m.chequeNumero:''),m.numero,gen);
+    else if(!hecho(cl)) out.push(gen());
+  });
+  // ---- Diferencias de caja
+  (data.historialArqueos||[]).forEach(h=>{ const k='AQ:'+h.id, d=r2c(Number(h.diferencia)||0); if(hecho(k)||Math.abs(d)<0.01) return;
+    const p=pdNueva('caja',k,pdFechaArqueo(h),(d<0?'Faltante':'Sobrante')+' de caja · turno #'+(h.turno||'')+' · '+(h.cajero||h.usuario||''),'Turno '+(h.turno||''));
+    if(d<0) p.D('faltanteCaja',-d).H('caja',-d); else p.D('caja',d).H('sobranteCaja',d);
+    out.push(p); });
+  // ---- Ajustes de inventario (el inventario inicial va en la partida de apertura)
+  (data.ajustesInventario||[]).forEach(a=>{ const k='AJ:'+a.id; if(hecho(k)||a.motivo==='inicial'||a.tipo==='conteo') return;
+    const v=r2c((Number(a.qty)||0)*pdCosto(a.prodId));
+    const p=pdNueva('inv',k,a.fecha,'Ajuste de '+(a.tipo==='entrada'?'entrada':'salida')+' · '+(a.prodNombre||'')+' · '+((typeof NOMBRE_MOTIVO!=='undefined'&&NOMBRE_MOTIVO[a.motivo])||a.motivo||''),a.prodCodigo||'');
+    if(!(v>0)) p.err.push('El producto no tiene costo registrado');
+    else if(a.tipo==='entrada') p.D('inventario',v,(Number(a.qty)||0)+' unidades').H('sobrantesInv',v); else p.D('mermas',v).H('inventario',v,(Number(a.qty)||0)+' unidades');
+    out.push(p); });
+  return out;
+}
+/** Une las ventas del mismo día en una sola partida. */
+function pdAgrupar(lista){
+  const out=[], dias=new Map();
+  lista.forEach(p=>{ if(p.origen!=='ventas'||p.rev){ out.push(p); return; }
+    let g=dias.get(p.fecha); if(!g){ g=pdNueva('ventas',[],p.fecha,'',''); g.nums=[]; dias.set(p.fecha,g); out.push(g); }
+    g.claves.push(...p.claves); g.l.push(...p.l); g.uno=p.concepto; g.err.push(...p.err); g.avisos.push(...p.avisos); g.nums.push(p.ref); });
+  dias.forEach(g=>{ const ns=g.nums.slice().sort(); g.concepto=ns.length===1?g.uno:'Ventas del '+fechaCorta(g.fecha)+' · '+ns.length+' documento'+(ns.length===1?'':'s')+(ns.length>1?' del '+ns[0]+' al '+ns[ns.length-1]:' '+ns[0]); g.ref=ns.length===1?ns[0]:'';
+    const av={}; g.avisos.forEach(a=>{ const m=/^(\d+) (.*)$/.exec(a); if(m) av[m[2]]=(av[m[2]]||0)+Number(m[1]); else av[a]=0; });
+    g.avisos=Object.keys(av).map(k=>av[k]?av[k]+' '+k:k); });
+  return out;
+}
+/** Convierte enlaces en cuentas, junta líneas iguales y revisa que cuadre. */
+function pdResolver(p,ctx){
+  const m=new Map();
+  p.l.forEach(x=>{ let cod=x.cuenta||'';
+    if(!x.cuenta){ const def=ctx.defs.get(x.k); cod=ctx.en[x.k]||'';
+      const st=def?ceEstadoDe(def,cod):(cod?ceEstadoDe({tipos:[]},cod):{e:'falta'});
+      if(st.e==='falta'||st.e==='mal'){ p.err.push((st.e==='falta'?'Falta enlazar «':'Revisa el enlace «')+(def?def.t:x.k.replace(/^cat:$/,'Sin categoría'))+'»'); cod=''; } }
+    else { const c=ccPorCodigo(cod); if(!c||!c.movimiento||c.activa===false) p.err.push('La cuenta '+cod+' ya no recibe movimientos'); }
+    const key=(cod||'?'+x.k)+'|'+(x.d>0?'D':'H'), y=m.get(key);
+    if(y){ y.debe=r2c(y.debe+x.d); y.haber=r2c(y.haber+x.h); if(x.det&&!y.dets.includes(x.det)) y.dets.push(x.det); }
+    else m.set(key,{cuenta:cod,k:x.k,debe:x.d,haber:x.h,dets:x.det?[x.det]:[]});
+  });
+  const ls=[...m.values()].filter(y=>y.debe>0.004||y.haber>0.004).sort((a,b)=>(b.debe>0)-(a.debe>0)||cmpCodigo(a.cuenta||'9',b.cuenta||'9'));
+  let td=r2c(ls.reduce((s,y)=>s+y.debe,0)), th=r2c(ls.reduce((s,y)=>s+y.haber,0)); const dif=r2c(td-th);
+  if(Math.abs(dif)>0.004&&Math.abs(dif)<=0.05){ const lado=dif>0?'haber':'debe', big=ls.filter(y=>y[lado]>0).sort((a,b)=>b[lado]-a[lado])[0];
+    if(big){ big[lado]=r2c(big[lado]+Math.abs(dif)); td=th=Math.max(td,th); } }
+  else if(Math.abs(dif)>0.05) p.err.push('No cuadra por L '+pdN(Math.abs(dif)));
+  if(!ls.length) p.err.push('No tiene valores');
+  p.lineas=ls.map(y=>{ const c=ccPorCodigo(y.cuenta); return {cuenta:y.cuenta,nombre:c?c.nombre:'',debe:y.debe,haber:y.haber,detalle:y.dets.slice(0,3).join(' · ').slice(0,120)}; });
+  p.totalDebe=r2c(td); p.totalHaber=r2c(th); p.err=[...new Set(p.err)];
+  return p;
+}
+function pdPropuestas(agrupar){
+  const ctx={en:ceEnlaces(),defs:new Map(ceDefiniciones().map(d=>[d.k,d]))};
+  let l=pdCrudo(); if(agrupar) l=pdAgrupar(l);
+  const ord=Object.keys(PD_ORIGEN);
+  return l.map(p=>pdResolver(p,ctx)).sort((a,b)=>String(a.fecha).localeCompare(String(b.fecha))||ord.indexOf(a.origen)-ord.indexOf(b.origen)||String(a.ref).localeCompare(String(b.ref)));
+}
+
+/* ---- Estado y tarjetas ---- */
+function pdEstado(){ const h=hoyISO(); return window.__pd||(window.__pd={mes:h.slice(0,7),q:'',origen:'',estado:'vigentes',desde:h.slice(0,8)+'01',hasta:h,porigen:'',agrupar:true,lim:40}); }
+function pdCards(prop){
+  const st=pdEstado(), mes=(data.partidas||[]).filter(p=>String(p.fecha).slice(0,7)===st.mes), vig=mes.filter(p=>p.estado!=='anulada');
+  const auto=vig.filter(p=>p.tipo==='auto').length, mov=r2c(vig.reduce((s,p)=>s+(Number(p.totalDebe)||0),0)), malas=prop.filter(p=>p.err.length).length;
+  const [y,m]=st.mes.split('-'), nm=(LV_MESES[Number(m)-1]||'')+' '+y;
+  return `<div class="card c-blue"><div class="card-label">Partidas de ${escH(nm.toLowerCase())}</div><div class="card-value">${vig.length}</div><div class="card-delta">${auto} automática${auto===1?'':'s'} · ${vig.length-auto} manual${vig.length-auto===1?'':'es'}</div></div>
+    <div class="card c-teal"><div class="card-label">Movimiento del mes</div><div class="card-value" style="font-size:21px">L ${pdN(mov)}</div><div class="card-delta">Debe igual al haber en cada partida</div></div>
+    <div class="card c-gold" style="cursor:pointer" onclick="ccTab('pend')"><div class="card-label">Por contabilizar</div><div class="card-value">${prop.length}</div><div class="card-delta">${malas?malas+' con algo por corregir':prop.length?'Todo listo para contabilizar':'Al día'}</div></div>
+    <div class="card c-purple"><div class="card-label">Anuladas en el mes</div><div class="card-value">${mes.length-vig.length}</div><div class="card-delta">Lo anulado vuelve a quedar pendiente</div></div>`;
+}
+function pdOrigenChip(o){ return `<span class="pd-o ${o}">${escH(PD_ORIGEN[o]||o)}</span>`; }
+function pdLineasHTML(ls,err){
+  return `<table class="pd-ls"><tbody>${ls.map(x=>`<tr class="${x.haber>0?'cr':''}"><td class="pd-cod">${escH(x.cuenta||'—')}</td><td><div class="pd-cn">${escH(x.nombre||'Sin cuenta')}</div>${x.detalle?`<div class="pd-det">${escH(x.detalle)}</div>`:''}</td><td class="n">${x.debe>0?pdN(x.debe):''}</td><td class="n">${x.haber>0?pdN(x.haber):''}</td></tr>`).join('')}</tbody></table>`;
+}
+
+/* ---- Vista: partidas del mes ---- */
+function pdVistaLista(){
+  const st=pdEstado(), q=st.q.toLowerCase(), ed=!(window.SF&&SF.puede)||SF.puede('conta.partidas');
+  let l=(data.partidas||[]).filter(p=>String(p.fecha).slice(0,7)===st.mes);
+  if(st.estado==='vigentes') l=l.filter(p=>p.estado!=='anulada'); else if(st.estado==='anuladas') l=l.filter(p=>p.estado==='anulada');
+  if(st.origen) l=l.filter(p=>(p.tipo==='manual'?'manual':p.origen)===st.origen);
+  if(q) l=l.filter(p=>(p.numero+' '+p.concepto+' '+(p.origenNumero||'')+' '+(p.lineas||[]).map(x=>x.cuenta+' '+x.nombre+' '+(x.detalle||'')).join(' ')).toLowerCase().includes(q));
+  l.sort((a,b)=>String(a.fecha).localeCompare(String(b.fecha))||(Number(a.seq)||0)-(Number(b.seq)||0));
+  const tot=r2c(l.filter(p=>p.estado!=='anulada').reduce((s,p)=>s+(Number(p.totalDebe)||0),0));
+  const barra=`<div class="bk-barra"><input type="month" value="${escAttr(st.mes)}" onchange="if(this.value){pdEstado().mes=this.value;renderContabilidad()}" style="max-width:170px">
+      <input class="search-input" placeholder="Buscar número, concepto o cuenta…" value="${escAttr(st.q)}" oninput="pdEstado().q=this.value;clearTimeout(window.__pdQ);window.__pdQ=setTimeout(()=>{renderContabilidad();const i=document.querySelector('#cc-body .search-input');if(i){i.focus();i.setSelectionRange(i.value.length,i.value.length);}},250)">
+      <select onchange="pdEstado().origen=this.value;renderContabilidad()"><option value="">Todos los orígenes</option>${Object.keys(PD_ORIGEN).map(o=>`<option value="${o}"${st.origen===o?' selected':''}>${PD_ORIGEN[o]}</option>`).join('')}</select>
+      <select onchange="pdEstado().estado=this.value;renderContabilidad()"><option value="vigentes"${st.estado==='vigentes'?' selected':''}>Vigentes</option><option value="anuladas"${st.estado==='anuladas'?' selected':''}>Anuladas</option><option value="todas"${st.estado==='todas'?' selected':''}>Todas</option></select>
+      <span class="sp"></span><button class="btn btn-ghost btn-sm" onclick="exportarPartidasExcel()">Excel</button></div>`;
+  if(!(data.partidas||[]).length) return barra+`<div class="bk-box" style="text-align:center;padding:30px 20px"><div style="font-size:30px">🧾</div><h3 style="font-size:16px;margin:8px 0 6px">Todavía no hay partidas</h3>
+    <p style="margin:0 auto 14px;max-width:520px">Las ventas, cobros, compras, pagos, retenciones y movimientos bancarios generan sus partidas en <b>Por contabilizar</b>. Ahí las revisas y las contabilizas. Para ajustes, depreciaciones o la partida de apertura usa una partida manual.</p>
+    <div style="display:flex;gap:8px;justify-content:center;flex-wrap:wrap"><button class="btn btn-primary" onclick="ccTab('pend')">Ver lo pendiente</button>${ed?'<button class="btn btn-ghost" onclick="abrirPartida()">Partida manual</button>':''}</div></div>`;
+  return barra+`<div class="table-wrap"><table class="pd-tabla"><thead><tr><th>Partida</th><th>Fecha</th><th>Concepto</th><th style="text-align:right">Debe = Haber</th><th class="pd-dk">Estado</th><th></th></tr></thead><tbody>
+    ${l.length?l.map(p=>`<tr class="${p.estado==='anulada'?'pd-anul':''}" onclick="verPartida(${p.id})" style="cursor:pointer"><td><span class="cc-cod">${escH(p.numero||'…')}</span><div class="pd-sub">${p.tipo==='manual'?'Manual':'Automática'}</div></td>
+      <td style="white-space:nowrap">${fechaCorta(p.fecha)}</td>
+      <td><div class="pd-conc">${escH(p.concepto)}</div><div class="pd-sub">${pdOrigenChip(p.tipo==='manual'?'manual':p.origen)}${(p.claves||[]).length>1?' · '+p.claves.length+' documentos':''} · ${(p.lineas||[]).length} líneas${p.usuario?' · '+escH(p.usuario):''}</div></td>
+      <td style="text-align:right;font-weight:700;white-space:nowrap">${pdN(p.totalDebe)}</td>
+      <td class="pd-dk">${p.estado==='anulada'?'<span class="badge badge-red">Anulada</span>':'<span class="badge badge-green">Vigente</span>'}</td>
+      <td onclick="event.stopPropagation()"><div class="action-row cot-acc"><button class="btn btn-ghost btn-xs ic" title="Imprimir" onclick="imprimirPartida(${p.id})"><svg viewBox="0 0 24 24"><path d="M6 9V3h12v6M6 18H4v-7h16v7h-2M8 14h8v7H8z"/></svg></button>
+        ${ed&&p.estado!=='anulada'?`<button class="btn btn-ghost btn-xs ic" title="Anular" onclick="anularPartida(${p.id})">${ICO_COT.x}</button>`:''}</div></td></tr>`).join('')
+      :'<tr><td colspan="6" style="text-align:center;padding:26px;color:var(--text3)">No hay partidas con ese filtro</td></tr>'}
+    </tbody>${l.length?`<tfoot><tr><td colspan="3" style="text-align:right;font-weight:700">Total del período (vigentes)</td><td style="text-align:right;font-weight:800">${pdN(tot)}</td><td colspan="2"></td></tr></tfoot>`:''}</table></div>`;
+}
+
+/* ---- Vista: por contabilizar ---- */
+function pdFiltroPend(prop){ const st=pdEstado(); return prop.filter(p=>(!st.desde||p.fecha>=st.desde)&&(!st.hasta||p.fecha<=st.hasta)&&(!st.porigen||p.origen===st.porigen)); }
+function pdVistaPendientes(prop){
+  const st=pdEstado(), ed=!(window.SF&&SF.puede)||SF.puede('conta.partidas');
+  if(!catalogo().some(c=>c.movimiento)||!Object.keys(ceEnlaces()).length) return `<div class="bk-box" style="text-align:center;padding:30px 20px"><div style="font-size:30px">🔗</div><h3 style="font-size:16px;margin:8px 0 6px">Primero el catálogo y los enlaces</h3>
+    <p style="margin:0 auto 14px;max-width:480px">Las partidas automáticas usan los enlaces contables para saber qué cuenta lleva cada operación.</p><button class="btn btn-primary" onclick="ccTab(catalogo().some(c=>c.movimiento)?'enl':'cat')">Configurar</button></div>`;
+  const enRango=prop.filter(p=>(!st.desde||p.fecha>=st.desde)&&(!st.hasta||p.fecha<=st.hasta)), l=pdFiltroPend(prop), listas=l.filter(p=>!p.err.length), malas=l.filter(p=>p.err.length);
+  const antes=st.desde?prop.filter(p=>p.fecha<st.desde).length:0, tot=r2c(listas.reduce((s,p)=>s+p.totalDebe,0));
+  const porO={}; enRango.forEach(p=>{ const o=porO[p.origen]||(porO[p.origen]={n:0,t:0,e:0}); o.n++; o.t+=p.totalDebe; if(p.err.length) o.e++; });
+  const errs={}; malas.forEach(p=>p.err.forEach(e=>errs[e]=(errs[e]||0)+1));
+  const chips=Object.keys(PD_ORIGEN).filter(o=>porO[o]).map(o=>`<button class="pd-chip${st.porigen===o?' on':''}" onclick="pdEstado().porigen=pdEstado().porigen==='${o}'?'':'${o}';pdEstado().lim=40;renderContabilidad()">${pdOrigenChip(o)}<b>${porO[o].n}</b><span>L ${pdN(porO[o].t)}</span>${porO[o].e?`<i>${porO[o].e} por corregir</i>`:''}</button>`).join('');
+  const vis=l.slice(0,st.lim);
+  return `<div class="bk-box pd-top"><div class="pd-f">
+      <div class="form-group"><label>Desde</label><input type="date" value="${escAttr(st.desde)}" onchange="pdEstado().desde=this.value;pdEstado().lim=40;renderContabilidad()"></div>
+      <div class="form-group"><label>Hasta</label><input type="date" value="${escAttr(st.hasta)}" max="${hoyISO()}" onchange="pdEstado().hasta=this.value;pdEstado().lim=40;renderContabilidad()"></div>
+      <label class="etq-chk pd-agr"><input type="checkbox" ${st.agrupar?'checked':''} onchange="pdEstado().agrupar=this.checked;renderContabilidad()"> Una partida por día para las ventas</label></div>
+      <div class="pd-acc"><div class="pd-res"><b>${listas.length}</b> lista${listas.length===1?'':'s'} para contabilizar · L ${pdN(tot)}${malas.length?` · <span style="color:var(--red)">${malas.length} por corregir</span>`:''}${st.porigen?` · solo ${escH(PD_ORIGEN[st.porigen])}`:''}</div>
+      ${ed?`<button class="btn btn-primary" id="pd-contab" onclick="contabilizarPendientes()" ${listas.length?'':'disabled'}>Contabilizar ${listas.length||''}</button>`:''}</div></div>
+    ${antes?`<div class="pd-aviso">Hay <b>${antes}</b> partida${antes===1?'':'s'} pendiente${antes===1?'':'s'} de fechas anteriores. <a href="#" onclick="pdEstado().desde='';renderContabilidad();return false">Ver desde el inicio</a></div>`:''}
+    ${chips?`<div class="pd-chips">${chips}</div>`:''}
+    ${Object.keys(errs).length?`<div class="bk-box pd-errs"><h3>Por corregir antes de contabilizar</h3>${Object.keys(errs).map(e=>`<div>• ${escH(e)} <span>${errs[e]} partida${errs[e]===1?'':'s'}</span></div>`).join('')}
+      ${Object.keys(errs).some(e=>/enlace|enlazar/i.test(e))?'<button class="btn btn-ghost btn-sm" style="margin-top:8px" onclick="ccTab(\'enl\')">Ir a enlaces contables</button>':''}</div>`:''}
+    ${l.length?`<div class="pd-props">${vis.map(p=>`<div class="pd-prop${p.err.length?' mal':''}"><div class="pd-ph"><div><span class="pd-fe">${fechaCorta(p.fecha)}</span>${pdOrigenChip(p.origen)}${p.rev?'<span class="pd-o rev">Reverso</span>':''}${p.claves.length>1?`<span class="pd-sub"> · ${p.claves.length} documentos</span>`:''}<div class="pd-conc">${escH(p.concepto)}</div></div><b class="pd-tt">L ${pdN(p.totalDebe)}</b></div>
+        ${pdLineasHTML(p.lineas)}${p.err.map(e=>`<div class="pd-e">⚠ ${escH(e)}</div>`).join('')}${(p.avisos||[]).map(e=>`<div class="pd-av">ℹ ${escH(e)}</div>`).join('')}</div>`).join('')}</div>
+      ${l.length>vis.length?`<div style="text-align:center;margin:6px 0 14px"><button class="btn btn-ghost btn-sm" onclick="pdEstado().lim+=60;renderContabilidad()">Mostrar ${Math.min(60,l.length-vis.length)} más de ${l.length-vis.length}</button></div>`:''}`
+      :`<div class="bk-box" style="text-align:center;padding:26px;color:var(--text3)">${prop.length?'No hay partidas pendientes con ese filtro.':'Todo está contabilizado. 🎉'}</div>`}`;
+}
+async function contabilizarPendientes(){
+  const prop=window.__pdProp||pdPropuestas(pdEstado().agrupar), lista=pdFiltroPend(prop).filter(p=>!p.err.length);
+  if(!lista.length){ toast('No hay partidas listas para contabilizar','info'); return; }
+  const tot=r2c(lista.reduce((s,p)=>s+p.totalDebe,0)), malas=pdFiltroPend(prop).length-lista.length;
+  if(!(await SFD.confirmar(`Se contabilizarán ${lista.length} partida${lista.length===1?'':'s'} por L ${pdN(tot)}.${malas?` ${malas} con algo por corregir se quedan pendientes.`:''} Las partidas no se editan: si una está mal, se anula y su documento vuelve a quedar pendiente.`,{titulo:'Contabilizar partidas',si:'Contabilizar'}))) return;
+  if(!data.partidas) data.partidas=[];
+  const btn=document.getElementById('pd-contab'); if(btn){ btn.disabled=true; btn.textContent='Contabilizando…'; }
+  let base=window.SF&&SF.nuevoId?SF.nuevoId('partidas'):Date.now(), ok=0; const rech=[];
+  for(let i=0;i<lista.length;i+=150){
+    const lote=lista.slice(i,i+150), ids=[];
+    lote.forEach(p=>{ const d={id:base++,numero:'',fecha:p.fecha,periodo:p.fecha.slice(0,7),tipo:'auto',claves:p.claves,origen:p.origen,origenNumero:p.ref,concepto:p.concepto.slice(0,200),
+      lineas:p.lineas.map(x=>({cuenta:x.cuenta,nombre:x.nombre,debe:x.debe,haber:x.haber,detalle:x.detalle})),totalDebe:p.totalDebe,totalHaber:p.totalHaber,estado:'vigente',usuario:''};
+      data.partidas.push(d); ids.push(d.id); });
+    saveData();
+    if(window.SF&&SF.sync){ SF.ultimosRechazos=[]; await SF.sync.enviarYa();
+      const r=(SF.ultimosRechazos||[]).filter(z=>z.op&&ids.includes(Number(z.op.id)));
+      if(r.length){ const s=new Set(r.map(z=>Number(z.op.id))); data.partidas=data.partidas.filter(x=>!s.has(x.id)); saveData(); rech.push(...r); }
+      ok+=ids.length-r.length; } else ok+=ids.length;
+    if(btn) btn.textContent='Contabilizando… '+Math.min(lista.length,i+150)+' de '+lista.length;
+  }
+  window.__pdProp=null; renderContabilidad();
+  if(rech.length) SFD.aviso(`Se contabilizaron ${ok} partida${ok===1?'':'s'}. ${rech.length} no se aceptaron:<br><br>${rech.slice(0,6).map(z=>'• '+escH(z.motivo||'')).join('<br>')}${rech.length>6?'<br>…':''}`,{titulo:'Contabilización parcial',icono:'info'});
+  else toast(ok+' partida'+(ok===1?'':'s')+' contabilizada'+(ok===1?'':'s'));
+}
+
+/* ---- Ver, imprimir y anular ---- */
+function verPartida(id){
+  const p=(data.partidas||[]).find(x=>x.id===id); if(!p) return; window.__pdVer=id;
+  const ed=!(window.SF&&SF.puede)||SF.puede('conta.partidas');
+  document.getElementById('pdv-titulo').innerHTML=`Partida ${escH(p.numero||'')} ${p.estado==='anulada'?'<span class="badge badge-red" style="margin-left:6px">Anulada</span>':''}`;
+  document.getElementById('pdv-cuerpo').innerHTML=`<div class="pd-info"><div><span>Fecha</span><b>${fechaCorta(p.fecha)}</b></div><div><span>Origen</span><b>${p.tipo==='manual'?'Partida manual':escH(PD_ORIGEN[p.origen]||p.origen)}</b></div>
+      <div><span>Documento</span><b>${escH(p.origenNumero||((p.claves||[]).length>1?p.claves.length+' documentos':'—'))}</b></div><div><span>Registró</span><b>${escH(p.usuario||'—')}</b></div></div>
+    <div class="pd-concv">${escH(p.concepto)}</div>
+    <div class="table-wrap"><table class="pd-tv"><thead><tr><th>Código</th><th>Cuenta</th><th style="text-align:right">Debe</th><th style="text-align:right">Haber</th></tr></thead><tbody>
+    ${(p.lineas||[]).map(x=>`<tr class="${x.haber>0?'cr':''}"><td class="pd-cod">${escH(x.cuenta)}</td><td><div class="pd-cn">${escH(x.nombre)}</div>${x.detalle?`<div class="pd-det">${escH(x.detalle)}</div>`:''}</td><td class="n">${x.debe>0?pdN(x.debe):''}</td><td class="n">${x.haber>0?pdN(x.haber):''}</td></tr>`).join('')}
+    </tbody><tfoot><tr><td colspan="2" style="text-align:right">Sumas iguales</td><td class="n">${pdN(p.totalDebe)}</td><td class="n">${pdN(p.totalHaber)}</td></tr></tfoot></table></div>
+    ${p.estado==='anulada'?`<div class="pd-e" style="margin-top:10px">Anulada por ${escH(p.anuladaPor||'')} el ${fechaCorta(pdDia(p.anuladaEl))}: ${escH(p.motivoAnulacion||'')}</div>`:''}`;
+  document.getElementById('pdv-anular').style.display=ed&&p.estado!=='anulada'?'':'none';
+  document.getElementById('modal-pdv').classList.add('open');
+}
+async function anularPartida(id){
+  const p=(data.partidas||[]).find(x=>x.id===id); if(!p||p.estado==='anulada') return;
+  const motivo=await SFD.pedir(`Se anulará la partida ${p.numero} por L ${pdN(p.totalDebe)}.${p.tipo==='auto'?` ${(p.claves||[]).length===1?'Su documento vuelve':'Sus '+p.claves.length+' documentos vuelven'} a quedar pendiente${(p.claves||[]).length===1?'':'s'} de contabilizar.`:''} Escribe el motivo:`,{titulo:'Anular partida',placeholder:'Motivo de la anulación',si:'Anular'});
+  if(motivo===null||motivo===undefined) return;
+  if(!String(motivo).trim()){ toast('Escribe el motivo de la anulación','error'); return; }
+  const antes=JSON.parse(JSON.stringify(p)); Object.assign(p,{estado:'anulada',motivoAnulacion:String(motivo).trim().slice(0,200)});
+  const err=await bkEnviarCambio('partidas',id,antes);
+  closeModal('modal-pdv'); window.__pdProp=null; renderContabilidad();
+  if(err) toast('No se anuló: '+err,'error'); else toast('Partida '+p.numero+' anulada');
+}
+function documentoPartida(p){
+  const e=escH;
+  const filas=(p.lineas||[]).map(x=>`<tr><td style="font-family:Consolas,monospace">${e(x.cuenta)}</td><td${x.haber>0?' style="padding-left:22px"':''}>${e(x.nombre)}${x.detalle?'<br><span style="color:#777;font-size:8.5px">'+e(x.detalle)+'</span>':''}</td><td class="n">${x.debe>0?pdN(x.debe):''}</td><td class="n">${x.haber>0?pdN(x.haber):''}</td></tr>`).join('');
+  return `<!DOCTYPE html><html lang="es"><head><meta charset="utf-8"><title>Partida ${e(p.numero)}</title><style>${estiloDocCxP()}td,th{font-size:10px;padding:5px 7px}.n{text-align:right;white-space:nowrap}
+    .cc{margin:12px 0 10px;padding:9px 11px;border:1px solid #ddd;border-radius:6px;font-size:10.5px}.cc b{display:block;font-size:8.5px;color:#777;text-transform:uppercase;letter-spacing:.5px;margin-bottom:3px}
+    .fir{display:flex;gap:30px;margin-top:46px}.fir div{flex:1;border-top:1px solid #444;padding-top:5px;text-align:center;font-size:9.5px}</style></head><body><div class="q">
+  ${encabezadoDocCxP('COMPROBANTE DE DIARIO',p.numero,'Fecha: <b>'+fechaCorta(p.fecha)+'</b>',(p.tipo==='manual'?'<br>Partida manual':'<br>'+e(PD_ORIGEN[p.origen]||'')+(p.origenNumero?' · '+e(p.origenNumero):''))+(p.estado==='anulada'?'<br><span class="sello">ANULADA</span>':''))}
+  <div class="cc"><b>Concepto</b>${e(p.concepto)}</div>
+  <table><tr><th style="width:90px">Código</th><th>Cuenta</th><th class="n" style="width:95px">Debe</th><th class="n" style="width:95px">Haber</th></tr>${filas}
+  <tr><td colspan="2" style="text-align:right;font-weight:bold">Sumas iguales</td><td class="n"><b>${pdN(p.totalDebe)}</b></td><td class="n"><b>${pdN(p.totalHaber)}</b></td></tr></table>
+  ${p.estado==='anulada'?`<div class="cc" style="border-color:#c33;color:#a00"><b>Anulada</b>${e(p.motivoAnulacion||'')} · ${e(p.anuladaPor||'')}</div>`:''}
+  <div class="fir"><div>Elaborado por<br><b>${e(p.usuario||'')}</b></div><div>Revisado por</div><div>Autorizado por</div></div></div></body></html>`;
+}
+function imprimirPartida(id){ const p=(data.partidas||[]).find(x=>x.id===(id||window.__pdVer)); if(p) imprimirDocumento(documentoPartida(p),'carta'); }
+function exportarPartidasExcel(){
+  if(typeof XLSX==='undefined'){ toast('No se pudo cargar Excel','error'); return; }
+  const st=pdEstado(), l=(data.partidas||[]).filter(p=>String(p.fecha).slice(0,7)===st.mes).sort((a,b)=>String(a.fecha).localeCompare(String(b.fecha))||(a.seq||0)-(b.seq||0));
+  const aoa=[['Partida','Fecha','Concepto','Origen','Documento','Código','Cuenta','Detalle','Debe','Haber','Estado']];
+  l.forEach(p=>(p.lineas||[]).forEach(x=>aoa.push([p.numero,p.fecha,p.concepto,p.tipo==='manual'?'Manual':(PD_ORIGEN[p.origen]||p.origen),p.origenNumero||'',x.cuenta,x.nombre,x.detalle||'',Number(x.debe)||0,Number(x.haber)||0,p.estado==='anulada'?'Anulada':'Vigente'])));
+  const ws=XLSX.utils.aoa_to_sheet(aoa); ws['!cols']=[{wch:11},{wch:11},{wch:46},{wch:16},{wch:20},{wch:13},{wch:34},{wch:26},{wch:13},{wch:13},{wch:9}];
+  const wb=XLSX.utils.book_new(); XLSX.utils.book_append_sheet(wb,ws,'Partidas'); XLSX.writeFile(wb,'Partidas_'+st.mes+'.xlsx');
+}
+
+/* ---- Partida manual ---- */
+function pdCtasDatalist(){ return catalogo().filter(c=>c.movimiento&&c.activa!==false).map(c=>`<option value="${escAttr(c.codigo+' · '+c.nombre)}">`).join(''); }
+function pdFilaHTML(x){ x=x||{};
+  return `<tr><td><input class="pdm-cta" list="pd-ctas" value="${escAttr(x.cuenta?x.cuenta+' · '+((ccPorCodigo(x.cuenta)||{}).nombre||''):'')}" placeholder="Código o nombre" oninput="pdmCalc()"></td>
+    <td><input class="pdm-det" maxlength="120" value="${escAttr(x.detalle||'')}" placeholder="Opcional"></td>
+    <td><input class="pdm-d" type="number" step="0.01" min="0" value="${x.debe||''}" oninput="if(this.value)this.closest('tr').querySelector('.pdm-h').value='';pdmCalc()"></td>
+    <td><input class="pdm-h" type="number" step="0.01" min="0" value="${x.haber||''}" oninput="if(this.value)this.closest('tr').querySelector('.pdm-d').value='';pdmCalc()"></td>
+    <td><button class="btn btn-ghost btn-xs" title="Quitar" onclick="this.closest('tr').remove();pdmCalc()">✕</button></td></tr>`;
+}
+function abrirPartida(){
+  if(!catalogo().some(c=>c.movimiento)){ SFD.aviso('Primero arma el catálogo de cuentas.',{titulo:'Partida manual',icono:'info'}); return; }
+  document.getElementById('pd-ctas').innerHTML=pdCtasDatalist();
+  document.getElementById('pdm-fecha').value=hoyISO(); document.getElementById('pdm-fecha').max=hoyISO();
+  document.getElementById('pdm-concepto').value=''; document.getElementById('pdm-ref').value='';
+  document.getElementById('pdm-filas').innerHTML=pdFilaHTML()+pdFilaHTML();
+  pdmCalc(); document.getElementById('modal-pd').classList.add('open'); setTimeout(()=>document.getElementById('pdm-concepto').focus(),50);
+}
+function pdmCuenta(v){ v=String(v||'').trim(); if(!v) return null; const cod=v.split(' · ')[0].trim();
+  return ccPorCodigo(cod)||catalogo().find(c=>c.movimiento&&c.nombre.toLowerCase()===v.toLowerCase())||null; }
+function pdmLeer(){
+  return [...document.querySelectorAll('#pdm-filas tr')].map(tr=>{ const v=tr.querySelector('.pdm-cta').value, c=pdmCuenta(v);
+    return {txt:v.trim(),c,detalle:tr.querySelector('.pdm-det').value.trim(),debe:r2c(parseFloat(tr.querySelector('.pdm-d').value)||0),haber:r2c(parseFloat(tr.querySelector('.pdm-h').value)||0),tr}; });
+}
+function pdmCalc(){
+  const ls=pdmLeer(); let d=0,h=0;
+  ls.forEach(x=>{ d+=x.debe; h+=x.haber; x.tr.querySelector('.pdm-cta').classList.toggle('mal',!!x.txt&&(!x.c||!x.c.movimiento||x.c.activa===false)); });
+  d=r2c(d); h=r2c(h); const dif=r2c(d-h);
+  document.getElementById('pdm-tot').innerHTML=`<span>Debe <b>${pdN(d)}</b></span><span>Haber <b>${pdN(h)}</b></span><span class="${Math.abs(dif)<0.005&&d>0?'ok':'no'}">${Math.abs(dif)<0.005?(d>0?'✓ Cuadra':'Escribe los valores'):'Diferencia '+pdN(Math.abs(dif))+(dif>0?' (falta haber)':' (falta debe)')}</span>`;
+}
+async function guardarPartida(){
+  const fecha=document.getElementById('pdm-fecha').value, concepto=document.getElementById('pdm-concepto').value.trim(), ref=document.getElementById('pdm-ref').value.trim();
+  if(!fecha||fecha>hoyISO()){ toast('La fecha no es válida','error'); return; }
+  if(!concepto){ toast('Escribe el concepto de la partida','error'); return; }
+  const ls=pdmLeer().filter(x=>x.txt||x.debe||x.haber);
+  for(const x of ls){
+    if(!x.c){ toast('No existe la cuenta «'+x.txt+'»','error'); return; }
+    if(!x.c.movimiento){ toast('La cuenta '+x.c.codigo+' es de grupo: usa una de detalle','error'); return; }
+    if(x.c.activa===false){ toast('La cuenta '+x.c.codigo+' está inactiva','error'); return; }
+    if(!(x.debe>0)&&!(x.haber>0)){ toast('La línea de '+x.c.codigo+' no tiene valor','error'); return; }
+  }
+  if(ls.length<2){ toast('La partida necesita al menos dos líneas','error'); return; }
+  const d=r2c(ls.reduce((s,x)=>s+x.debe,0)), h=r2c(ls.reduce((s,x)=>s+x.haber,0));
+  if(Math.abs(d-h)>0.004){ toast('La partida no cuadra: debe '+pdN(d)+' y haber '+pdN(h),'error'); return; }
+  const doc={id:window.SF&&SF.nuevoId?SF.nuevoId('partidas'):Date.now(),numero:'',fecha,periodo:fecha.slice(0,7),tipo:'manual',claves:[],origen:'manual',origenNumero:ref,concepto,
+    lineas:ls.map(x=>({cuenta:x.c.codigo,nombre:x.c.nombre,debe:x.debe,haber:x.haber,detalle:x.detalle})),totalDebe:d,totalHaber:h,estado:'vigente',usuario:''};
+  if(!data.partidas) data.partidas=[];
+  data.partidas.push(doc);
+  const btn=document.getElementById('pdm-guardar'); btn.disabled=true;
+  const err=await ccEnviar('partidas',doc.id,null,true); btn.disabled=false;
+  if(err){ toast('No se guardó: '+err,'error'); return; }
+  closeModal('modal-pd'); pdEstado().mes=fecha.slice(0,7); ccTab('par');
+  const x=(data.partidas||[]).find(z=>z.id===doc.id); toast('Partida '+((x&&x.numero)||'')+' registrada');
 }
 
 /* ---- Estado de cuenta del proveedor ---- */
@@ -7323,6 +7779,7 @@ function guardarFactura(){
       qty:it.qty,
       precio: (it.precio||0) * (1-(it.desc||0)/100) * factor3,
       precioOriginal: it.precio,
+      costo: Number((data.productos.find(p=>p.id===parseInt(it.prodId))||{}).costo)||0,   // para el costo de ventas en contabilidad
       descPct: it.desc||0,
       isv: (clienteExento || modoInterno()) ? 0 : it.isv,
       isvOriginal: modoInterno() ? 0 : it.isv   // permite separar exonerado (gravable) de exento en la factura

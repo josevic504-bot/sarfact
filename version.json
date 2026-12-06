@@ -1,4 +1,4 @@
 {
-  "version": "7.26.0",
-  "novedades": "Nuevo: Contabilidad — enlaces contables. Cada operación (ventas, caja, impuestos, compras, bancos, categorías y retenciones) se enlaza a su cuenta del catálogo, con sugerencias automáticas y subcuentas por banco."
+  "version": "7.27.0",
+  "novedades": "Nuevo: Contabilidad — partidas automáticas desde ventas, cobros, compras, pagos, retenciones, bancos, caja e inventario, más partidas manuales y comprobante de diario."
 }
