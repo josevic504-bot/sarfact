@@ -1154,7 +1154,7 @@ html[data-theme=light] .marca-molina .logo-m.claro{display:block}
     <div class="nav-item active" onclick="showSection('dashboard',this)"><span class="nav-icon">📊</span> Inicio</div>
     <div class="nav-item" onclick="showSection('facturas',this)"><span class="nav-icon">🧾</span> Facturas</div>
     <div class="nav-item" onclick="showSection('cotizaciones',this)"><span class="nav-icon">📋</span> Cotizaciones</div>
-    <div class="nav-item" onclick="showSection('apartados',this)"><span class="nav-icon">🛍️</span> Apartados</div>
+    <div class="nav-item" onclick="_apFiltroCli=0;showSection('apartados',this)"><span class="nav-icon">🛍️</span> Apartados</div>
     <div class="nav-item" onclick="showSection('notascredito',this)"><span class="nav-icon">📄</span> Notas de crédito</div>
     <div class="nav-item" onclick="showSection('inventario',this)"><span class="nav-icon">📦</span> Inventario</div>
     <div class="nav-item" onclick="showSection('clientes',this)"><span class="nav-icon">👥</span> Clientes</div>
@@ -1296,6 +1296,7 @@ html[data-theme=light] .marca-molina .logo-m.claro{display:block}
         <option value="vencido">Vencidos</option><option value="facturado">Facturados</option><option value="cancelado">Cancelados</option><option value="">Todos</option>
       </select>
     </div>
+    <div id="ap-filtro-cli" style="display:none;margin:-4px 0 10px;"></div>
     <div class="table-wrap"><table>
       <thead><tr><th>Apartado</th><th>Cliente</th><th>Productos</th><th class="n">Abonado / total</th><th class="n">Saldo</th><th>Fecha límite</th><th>Estado</th><th>Acciones</th></tr></thead>
       <tbody id="tabla-ap"></tbody></table></div>
@@ -1558,7 +1559,7 @@ html[data-theme=light] .marca-molina .logo-m.claro{display:block}
       <input class="search-input" id="search-clientes" placeholder="🔍 Buscar por nombre, RTN..." oninput="renderClientes()">
     </div>
     <div class="table-wrap">
-      <table><thead><tr><th>Nombre / Razón Social</th><th>RTN</th><th>Tipo</th><th>Email</th><th>Teléfono</th><th>Ciudad</th><th>Acciones</th></tr></thead>
+      <table><thead><tr><th>Nombre / Razón Social</th><th>RTN</th><th>Tipo</th><th>Email</th><th>Teléfono</th><th>Ciudad</th><th>Apartados</th><th>Acciones</th></tr></thead>
       <tbody id="tabla-clientes"></tbody></table>
     </div>
   </div>
@@ -7082,6 +7083,10 @@ function renderApartados(){
     <div class="card c-teal"><div class="card-label">Abonado este mes</div><div class="card-value">${L(cobradoMes)}</div><div class="card-delta">Primas y abonos</div></div>`;
   let ver=lista.filter(a=>(a.numero+' '+a.clienteNombre+' '+(a.clienteTel||'')+' '+(a.items||[]).map(i=>i.nombre).join(' ')).toLowerCase().includes(q));
   if(fe==='activos') ver=ver.filter(a=>['vigente','vencido','pagado'].includes(estadoApartado(a))); else if(fe) ver=ver.filter(a=>estadoApartado(a)===fe);
+  const fcli=_apFiltroCli?(data.clientes||[]).find(c=>c.id===_apFiltroCli):null, chip=document.getElementById('ap-filtro-cli');
+  if(_apFiltroCli&&!fcli) _apFiltroCli=0;
+  if(fcli) ver=ver.filter(a=>esApartadoDeCliente(a,fcli));
+  if(chip){ chip.style.display=fcli?'block':'none'; chip.innerHTML=fcli?`<span class="badge badge-purple" style="font-size:12px;padding:5px 10px;">Cliente: ${escH(fcli.nombre)} <a href="#" onclick="quitarFiltroApCliente();return false;" title="Ver todos los clientes" style="margin-left:6px;color:inherit;text-decoration:none;font-weight:700;">✕</a></span>`:''; }
   ver.sort((a,b)=>(b.seq||0)-(a.seq||0));
   tb.innerHTML=ver.length?ver.map(a=>{ const e=estadoApartado(a), pag=pagadoApartado(a), sal=Math.max(0,r2c(a.total-pag)), pct=a.total>0?Math.min(100,Math.round(pag/a.total*100)):0, b=EST_AP[e]||[e,'badge-gray'];
     const dias=diasEntre(hoy,a.fechaLimite);
@@ -7099,6 +7104,35 @@ function renderApartados(){
       <button class="btn btn-ghost btn-xs ic" title="Imprimir comprobante" onclick="imprimirApartado(${a.id})">${ICO_COT.imp}</button>
     </div></td></tr>`; }).join('')
     :`<tr><td colspan="8" style="text-align:center;padding:32px;color:var(--text3);">${lista.length?'Ningún apartado coincide con el filtro':'Aún no hay apartados. Toca «+ Nuevo apartado».'}</td></tr>`;
+}
+/* ---- Apartados desde Clientes ---- */
+let _apFiltroCli=0;
+/** El apartado pertenece al cliente: por id; los que se hicieron sin escoger de la lista, por nombre exacto. */
+function esApartadoDeCliente(a,c){
+  if(Number(a.clienteId)) return Number(a.clienteId)===Number(c.id);
+  return String(a.clienteNombre||'').trim().toLowerCase()===String(c.nombre||'').trim().toLowerCase();
+}
+function apartadosDeCliente(c){ return (data.apartados||[]).filter(a=>esApartadoDeCliente(a,c)); }
+function celdaApartadosCliente(c){
+  const todos=apartadosDeCliente(c); if(!todos.length) return '<span style="color:var(--text3);font-size:12px;">—</span>';
+  const act=todos.filter(a=>['vigente','vencido','pagado'].includes(estadoApartado(a)));
+  if(!act.length) return `<a href="#" onclick="verApartadosCliente(${c.id});return false;" style="font-size:12px;color:var(--text3);">${todos.length} anterior${todos.length===1?'':'es'}</a>`;
+  const saldo=act.reduce((s,a)=>s+Math.max(0,r2c(a.total-pagadoApartado(a))),0), venc=act.some(a=>estadoApartado(a)==='vencido'), listo=act.some(a=>estadoApartado(a)==='pagado');
+  return `<a href="#" onclick="verApartadosCliente(${c.id});return false;" style="text-decoration:none;"><span class="badge ${venc?'badge-red':listo?'badge-green':'badge-purple'}">${act.length} activo${act.length===1?'':'s'}</span>
+    <div style="font-size:11px;color:var(--text2);margin-top:2px;">${saldo>0?'Saldo '+L(saldo):'Listo para facturar'}</div></a>`;
+}
+function verApartadosCliente(id){
+  const c=(data.clientes||[]).find(x=>x.id===id); if(!c) return;
+  _apFiltroCli=id; document.getElementById('search-ap').value='';
+  const act=apartadosDeCliente(c).some(a=>['vigente','vencido','pagado'].includes(estadoApartado(a)));
+  document.getElementById('filter-ap').value=act?'activos':'';
+  showSection('apartados',document.querySelector('.nav-item[onclick*="\'apartados\'"]'));
+}
+function quitarFiltroApCliente(){ _apFiltroCli=0; renderApartados(); }
+function abrirApartadoCliente(id){
+  const c=(data.clientes||[]).find(x=>x.id===id); if(!c) return;
+  abrirApartado(); if(!document.getElementById('modal-ap').classList.contains('open')) return;
+  document.getElementById('ap-cli-txt').value=c.nombre; apElegirCliente();
 }
 /* ---- Nuevo apartado ---- */
 let _apItems=[];
@@ -8408,12 +8442,14 @@ function renderClientes(){
       <td style="font-size:12px;">${c.email}</td>
       <td style="font-size:12px;font-family:Inter;">${c.tel}</td>
       <td style="font-size:12px;">${c.ciudad}, ${c.depto}</td>
+      <td>${celdaApartadosCliente(c)}</td>
       <td><div class="action-row">
+        ${puedeApartar()?`<button class="btn btn-ghost btn-xs" title="Nuevo apartado para este cliente" onclick="abrirApartadoCliente(${c.id})">🛍️</button>`:''}
         <button class="btn btn-ghost btn-xs" onclick="editarCliente(${c.id})">✏</button>
         <button class="btn btn-danger btn-xs" onclick="eliminarCliente(${c.id})">✕</button>
       </div></td>
     </tr>
-  `).join(''):`<tr><td colspan="7"><div class="empty-state"><div class="icon">👥</div><p>No hay clientes</p></div></td></tr>`;
+  `).join(''):`<tr><td colspan="8"><div class="empty-state"><div class="icon">👥</div><p>No hay clientes</p></div></td></tr>`;
 }
 function adjustRtnField(tipo){
   const inp = document.getElementById('c-rtn');
