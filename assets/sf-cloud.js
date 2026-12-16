@@ -17,7 +17,7 @@
 
   var CFG = window.SF_CONFIG || {};
   var SF = window.SF = {
-    version: '7.32.0',
+    version: '7.33.0',
     token: null,
     sesion: null,
     permisos: [],
@@ -167,6 +167,7 @@
     ayuda:      '<circle cx="12" cy="12" r="10"/><path d="M9.1 9a3 3 0 0 1 5.8 1c0 2-3 3-3 3"/><path d="M12 17h.01"/>',
     acerca:     '<circle cx="12" cy="12" r="10"/><path d="M12 16v-4"/><path d="M12 8h.01"/>',
     notascredito: '<path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><path d="M14 2v6h6"/><path d="M9 15h6"/>',
+    guias: '<path d="M1 3h15v13H1z"/><path d="M16 8h4l3 3v5h-7z"/><circle cx="5.5" cy="18.5" r="2.5"/><circle cx="18.5" cy="18.5" r="2.5"/>',
     ordenes: '<circle cx="9" cy="20" r="1.5"/><circle cx="18" cy="20" r="1.5"/><path d="M2 3h3l2.7 12.4a2 2 0 0 0 2 1.6h7.7a2 2 0 0 0 2-1.6L21 7H6"/>',
     retenciones: '<rect x="4" y="2" width="16" height="20" rx="2"/><path d="M8 6h8M8 10h2M12 10h2M16 10h0M8 14h2M12 14h2M8 18h2M12 18h4"/>',
     apartados: '<path d="M6 2 3 6v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V6l-3-4Z"/><path d="M3 6h18"/><path d="M16 10a4 4 0 0 1-8 0"/>',
@@ -1332,6 +1333,7 @@
     facturas:  'ver.facturas',
     cotizaciones: 'ver.facturas',
     notascredito: 'ver.facturas',
+    guias: 'ver.facturas',
     plazos: 'ver.cpc',
     ordenes: 'ver.compras',
     proveedores: 'ver.compras',
@@ -1747,7 +1749,7 @@
     facturas:         ['id','numero','fecha','clienteId','estado','metodoPago','refPago','montoPagado',
                        'vencimiento','clienteExentoSnap','terceraEdad','subtotal','isv','total',
                        'usuario','terminal','items','pagos','obs','anuladaPor','anuladaEl','motivoAnulacion',
-                       'clienteNombre','clienteRtn','tipoDoc','exoOrden','exoConstancia','exoSag'],
+                       'clienteNombre','clienteRtn','tipoDoc','exoOrden','exoConstancia','exoSag','saldoFavor','saldoFavorDestino'],
     compras:          ['id','fecha','prodId','prodCodigo','prodNombre','qty','costo','total',
                        'proveedor','ref','obs','pago','usuario'],
     cuentasPorCobrar: ['id','facturaId','numero','clienteId','clienteNombre','clienteRtn','fechaEmision','fechaVencimiento',
@@ -1761,6 +1763,9 @@
     notasCredito:     ['id','numero','fecha','facturaId','facturaNumero','facturaFecha','clienteId','clienteNombre','clienteRtn','motivo','obs',
                        'items','devuelveInventario','reintegro','subtotal','isv15','isv18','exento','total','estado','cai','rangoDesde','rangoHasta',
                        'fechaLimite','usuario','anuladaPor','anuladaEl'],
+    guiasRemision:    ['id','numero','fecha','fechaTraslado','motivo','facturaId','facturaNumero','destinatarioNombre','destinatarioRtn','partida','llegada',
+                       'transportistaNombre','transportistaRtn','vehiculoMarca','vehiculoPlaca','conductorNombre','conductorLicencia','items','obs','estado',
+                       'cai','rangoDesde','rangoHasta','fechaLimite','usuario','anuladaPor','anuladaEl','motivoAnulacion'],
     contratos:        ['id','numero','seq','fecha','facturaId','facturaNumero','facturaFecha','clienteId','clienteNombre','clienteRtn','clienteTel',
                        'clienteDir','items','precioContado','prima','primaMetodo','financiado','tasaMensual','metodo','frecuencia','nCuotas',
                        'primeraCuota','moraPct','diasGracia','cuotas','totalInteres','totalPagar','cuota','pagos','fiador','obs','estado','usuario',
@@ -2003,7 +2008,7 @@
     var mapa = {
       dashboard: 'renderDashboard', facturas: 'renderFacturas', inventario: 'renderInventario',
       clientes: 'renderClientes', reportes: 'renderReportes', cajeros: 'renderCajeros',
-      cpc: 'renderCPC', cotizaciones: 'renderCotizaciones', notascredito: 'renderNotasCredito', plazos: 'renderPlazos', ordenes: 'renderOrdenes', proveedores: 'renderProveedores', retenciones: 'renderRetenciones', cxp: 'renderCxP', apartados: 'renderApartados', bancos: 'renderBancos', contabilidad: 'renderContabilidad'
+      cpc: 'renderCPC', cotizaciones: 'renderCotizaciones', notascredito: 'renderNotasCredito', guias: 'renderGuias', plazos: 'renderPlazos', ordenes: 'renderOrdenes', proveedores: 'renderProveedores', retenciones: 'renderRetenciones', cxp: 'renderCxP', apartados: 'renderApartados', bancos: 'renderBancos', contabilidad: 'renderContabilidad'
     };
     var fn = mapa[id];
     if (fn && typeof window[fn] === 'function') {

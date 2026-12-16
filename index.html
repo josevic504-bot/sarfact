@@ -1178,6 +1178,7 @@ div.fe-it{cursor:default;}
     <div class="nav-item" onclick="showSection('cotizaciones',this)"><span class="nav-icon">📋</span> Cotizaciones</div>
     <div class="nav-item" onclick="_apFiltroCli=0;showSection('apartados',this)"><span class="nav-icon">🛍️</span> Apartados</div>
     <div class="nav-item" onclick="showSection('notascredito',this)"><span class="nav-icon">📄</span> Notas de crédito</div>
+    <div class="nav-item" onclick="showSection('guias',this)"><span class="nav-icon">🚚</span> Guías de remisión</div>
     <div class="nav-item" onclick="showSection('inventario',this)"><span class="nav-icon">📦</span> Inventario</div>
     <div class="nav-item" onclick="showSection('clientes',this)"><span class="nav-icon">👥</span> Clientes</div>
     <div class="nav-item" onclick="showSection('cpc',this)"><span class="nav-icon">💳</span> Cuentas por Cobrar</div>
@@ -1201,6 +1202,9 @@ div.fe-it{cursor:default;}
     </div>
     <button id="btn-theme-toggle" onclick="toggleTheme()" style="margin-top:10px;width:100%;padding:8px 12px;border-radius:8px;border:1px solid var(--border2);background:var(--surface2);color:var(--text2);font-family:Inter;font-size:12px;cursor:pointer;display:flex;align-items:center;justify-content:center;gap:7px;transition:all 0.2s;" onmouseover="this.style.background='var(--surface3)'" onmouseout="this.style.background='var(--surface2)'">
       <span id="theme-icon">☀️</span><span id="theme-label">Modo Claro</span>
+    </button>
+    <button id="btn-instalar-app" onclick="instalarApp()" style="display:none;margin-top:8px;width:100%;padding:8px 12px;border-radius:8px;border:1px solid rgba(59,130,246,.45);background:rgba(59,130,246,.12);color:var(--text);font-family:Inter;font-size:12px;font-weight:600;cursor:pointer;align-items:center;justify-content:center;gap:7px;">
+      <span>⬇️</span><span>Instalar en esta computadora</span>
     </button>
     <div class="marca-molina"><small>Desarrollado por</small>
       <img class="logo-m oscuro" src="assets/marca/molina-blanco.png" alt="Molina Soluciones Digitales">
@@ -1375,6 +1379,22 @@ div.fe-it{cursor:default;}
       <table>
         <thead><tr><th>Comprobante</th><th>Fecha</th><th>Origen</th><th>Cliente</th><th style="text-align:right;">Monto</th><th style="text-align:right;">Usado</th><th style="text-align:right;">Disponible</th></tr></thead>
         <tbody id="tabla-saldos-favor"></tbody>
+      </table>
+    </div>
+  </div>
+
+  <!-- ===== GUÍAS DE REMISIÓN ===== -->
+  <div id="sec-guias" class="section">
+    <div class="topbar">
+      <div><div class="page-title">Guías de remisión</div><div class="page-sub">Respaldan el traslado de mercadería · rango autorizado propio</div></div>
+      <button class="btn btn-primary" onclick="abrirGuiaRemision()">+ Nueva guía</button>
+    </div>
+    <div class="info-box" id="gr-sin-rango" style="display:none;margin-bottom:14px;"></div>
+    <div class="search-bar"><input class="search-input" id="search-gr" placeholder="Buscar por N° de guía, factura, destinatario o placa…" oninput="renderGuias()"></div>
+    <div class="table-wrap">
+      <table>
+        <thead><tr><th>N° guía</th><th>Fecha traslado</th><th>Motivo</th><th>Destinatario</th><th>Llegada</th><th>Vehículo</th><th>Estado</th><th>Acciones</th></tr></thead>
+        <tbody id="tabla-gr"></tbody>
       </table>
     </div>
   </div>
@@ -1910,6 +1930,11 @@ div.fe-it{cursor:default;}
             <div class="form-group fila-fiscal-nc"><label>Rango desde</label><input type="text" id="emp-nc-desde" placeholder="001-001-03-00000001"></div>
             <div class="form-group fila-fiscal-nc"><label>Rango hasta</label><input type="text" id="emp-nc-hasta" placeholder="001-001-03-00000500"></div>
             <div class="form-group fila-fiscal-nc"><label>Fecha límite (notas de crédito)</label><input type="date" id="emp-nc-fecha"></div>
+            <div class="form-group full fila-fiscal-nc"><div class="emp-sub">Guías de remisión <span>· su propio CAI y rango autorizado por el SAR (confirma el tipo de documento con tu contador)</span></div></div>
+            <div class="form-group fila-fiscal-nc"><label>CAI (guías de remisión)</label><input type="text" id="emp-gr-cai" placeholder="XXXXXX-XXXXXX-XXXXXX-XXXXXX-XXXXXX-XX"></div>
+            <div class="form-group fila-fiscal-nc"><label>Rango desde</label><input type="text" id="emp-gr-desde" placeholder="000-001-08-00000001"></div>
+            <div class="form-group fila-fiscal-nc"><label>Rango hasta</label><input type="text" id="emp-gr-hasta" placeholder="000-001-08-00000500"></div>
+            <div class="form-group fila-fiscal-nc"><label>Fecha límite (guías)</label><input type="date" id="emp-gr-fecha"></div>
             <div class="form-group full fila-fiscal-nc"><div class="emp-sub">Comprobantes de retención <span>· su propio CAI y rango autorizado por el SAR</span></div></div>
             <div class="form-group fila-fiscal-nc"><label>CAI de comprobantes de retención</label><input type="text" id="emp-ret-cai" placeholder="A1B2C3-D4E5F6-..."></div>
             <div class="form-group fila-fiscal-nc"><label>Rango desde</label><input type="text" id="emp-ret-desde" placeholder="001-001-05-00000001"></div>
@@ -1923,6 +1948,7 @@ div.fe-it{cursor:default;}
             <div class="form-group fila-fiscal-nc"><label>Siguiente número (con SAR)</label><input type="number" id="emp-anu-siguiente-sar" min="1" step="1" placeholder="1"></div>
             <div class="form-group"><label>Prefijo sin SAR (recibos internos)</label><input type="text" id="emp-anu-prefijo" placeholder="ANU-" maxlength="20"></div>
             <div class="form-group"><label>Siguiente número (sin SAR)</label><input type="number" id="emp-anu-siguiente" min="1" step="1" placeholder="1"></div>
+            <div class="form-group full"><label>Leyenda al pie de la factura <span style="font-weight:400;color:var(--text3)">— opcional, sale impresa debajo de «Original: Cliente · Copia: Emisor». Ej.: «La factura es beneficio de todos, exíjala»</span></label><input type="text" id="emp-leyenda-pie" maxlength="200" placeholder="Opcional"></div>
             <div class="form-group full"><label>Dirección</label><input type="text" id="emp-direccion" placeholder="Colonia, Calle, Ciudad, Departamento"></div>
             <div class="form-group"><label>Teléfono</label><input type="text" id="emp-tel" placeholder="2222-0000"></div>
             <div class="form-group"><label>Email</label><input type="email" id="emp-email" placeholder="empresa@correo.com"></div>
@@ -3237,6 +3263,7 @@ const DEFAULT_DATA = {
   cotizaciones: [],
   ajustesInventario: [],
   notasCredito: [],
+  guiasRemision: [],
   contratos: [],
   proveedores: [],
   ordenesCompra: [],
@@ -3369,6 +3396,7 @@ function showSection(id, el){
   if(id==='facturas')   renderFacturas();
   if(id==='cotizaciones') renderCotizaciones();
   if(id==='notascredito') renderNotasCredito();
+  if(id==='guias') renderGuias();
   if(id==='plazos') renderPlazos();
   if(id==='ordenes') renderOrdenes();
   if(id==='proveedores') renderProveedores();
@@ -3904,6 +3932,166 @@ function imprimirNotaCredito(id){
   const n=(data.notasCredito||[]).find(x=>x.id===id); if(!n) return;
   imprimirDocumento(documentoNotaCredito(n),'carta');
 }
+
+/* ======================= GUÍAS DE REMISIÓN =======================
+   Documento fiscal que respalda el traslado de mercadería. Número del rango autorizado propio,
+   asignado por el servidor. No mueve inventario: la venta o la compra ya lo hicieron.
+   Los motivos y datos siguen el Reglamento de Facturación (Acuerdo 481-2017): confirmarlos con el contador. */
+const MOTIVO_GR={venta:'Venta',compra:'Compra',consignacion:'Consignación',devolucion:'Devolución',traslado:'Traslado entre establecimientos de la empresa',importacion:'Importación',exportacion:'Exportación',reparacion:'Reparación o mantenimiento',otro:'Otro'};
+function rangoGR(){
+  const e=data.empresa||{}, re=/^(\d{3}-\d{3}-\d{2}-)(\d{8})$/;
+  const a=re.exec(String(e.grRangoDesde||'').trim()), b=re.exec(String(e.grRangoHasta||'').trim());
+  if(!a||!b||a[1]!==b[1]) return null;
+  return {prefijo:a[1],desde:+a[2],hasta:+b[2],fechaLimite:e.grFechaLimite||'',cai:e.grCai||''};
+}
+function renderGuias(){
+  const tb=document.getElementById('tabla-gr'); if(!tb) return;
+  const rg=rangoGR(), aviso=document.getElementById('gr-sin-rango');
+  aviso.style.display=rg?'none':''; aviso.innerHTML='Para emitir guías de remisión, registra su <b>CAI y rango autorizado</b> en <b>Mi Empresa</b>.';
+  const q=(document.getElementById('search-gr').value||'').toLowerCase();
+  const l=(data.guiasRemision||[]).filter(g=>!q||[g.numero,g.facturaNumero,g.destinatarioNombre,g.vehiculoPlaca,g.llegada].join(' ').toLowerCase().includes(q));
+  const puede=!(window.SF&&SF.puede)||SF.puede('factura.anular');
+  tb.innerHTML=l.length?l.map(g=>`<tr${g.estado==='anulada'?' style="opacity:.55"':''}><td style="font-family:monospace;font-size:12px;"><b>${escH(g.numero)}</b></td><td>${fechaCorta(g.fechaTraslado)}</td><td style="font-size:12px;">${escH(MOTIVO_GR[g.motivo]||g.motivo)}${g.facturaNumero?'<div style="color:var(--text3);font-size:11px;">Factura '+escH(g.facturaNumero)+'</div>':''}</td>
+    <td>${escH(g.destinatarioNombre)}</td><td style="font-size:12px;">${escH(g.llegada)}</td><td style="font-size:12px;">${escH([g.vehiculoMarca,g.vehiculoPlaca].filter(Boolean).join(' · '))}</td>
+    <td>${g.estado==='anulada'?'<span class="badge badge-red">Anulada</span>':'<span class="badge badge-green">Emitida</span>'}</td>
+    <td style="white-space:nowrap;"><button class="btn btn-ghost btn-xs" onclick="imprimirGuia(${g.id})">Imprimir</button>${puede&&g.estado!=='anulada'&&/^\d{3}-/.test(g.numero||'')?` <button class="btn btn-danger btn-xs" onclick="anularGuia(${g.id})">Anular</button>`:''}</td></tr>`).join('')
+    :'<tr><td colspan="8" style="text-align:center;color:var(--text3);padding:22px;">Todavía no hay guías de remisión.</td></tr>';
+}
+async function abrirGuiaRemision(facturaId){
+  const rg=rangoGR();
+  if(!rg){ await SFD.aviso('Antes de emitir guías de remisión registra su CAI y rango autorizado en Mi Empresa.',{titulo:'Falta el rango de guías de remisión',icono:'info'}); return; }
+  if(rg.fechaLimite && rg.fechaLimite<hoyISO()){ toast('La fecha límite del CAI de guías de remisión ya pasó','error'); return; }
+  const emp=data.empresa||{}, ult=(data.guiasRemision||[]).find(g=>g.estado!=='anulada')||{};
+  const facs=(data.facturas||[]).filter(f=>f.estado!=='cancelada').slice(0,300);
+  let capa=document.getElementById('modal-gr'); if(capa) capa.remove();
+  capa=document.createElement('div'); capa.className='modal-overlay open'; capa.id='modal-gr';
+  const inp=(id,lab,val,ph,extra)=>`<div class="form-group"${extra||''}><label>${lab}</label><input type="text" id="${id}" value="${escAttr(val||'')}" placeholder="${escAttr(ph||'')}"></div>`;
+  capa.innerHTML=`<div class="modal" style="width:900px;max-width:96vw">
+    <div class="modal-title">Nueva guía de remisión</div>
+    <div class="form-grid">
+      <div class="form-group"><label>Motivo del traslado</label><select id="gr-motivo">${Object.entries(MOTIVO_GR).map(([k,v])=>`<option value="${k}">${v}</option>`).join('')}</select></div>
+      <div class="form-group"><label>Factura relacionada (opcional)</label><select id="gr-factura" onchange="grDesdeFactura()"><option value="">— Ninguna —</option>${facs.map(f=>`<option value="${f.id}" ${Number(facturaId)===f.id?'selected':''}>${escH(f.numero)} · ${escH(cliDoc(f).nombre||'')}</option>`).join('')}</select></div>
+      <div class="form-group"><label>Fecha de inicio del traslado</label><input type="date" id="gr-fecha-traslado" value="${hoyISO()}"></div>
+      ${inp('gr-dest-nombre','Destinatario','','Nombre o razón social')}
+      ${inp('gr-dest-rtn','RTN del destinatario','','Opcional')}
+      ${inp('gr-partida','Punto de partida',emp.direccion,'Dirección de salida')}
+      ${inp('gr-llegada','Punto de llegada','','Dirección de entrega')}
+      ${inp('gr-trans-nombre','Transportista',ult.transportistaNombre||emp.nombre,'Nombre o razón social')}
+      ${inp('gr-trans-rtn','RTN del transportista',ult.transportistaRtn||emp.rtn,'')}
+      ${inp('gr-veh-marca','Vehículo (marca)',ult.vehiculoMarca,'Ej.: Isuzu')}
+      ${inp('gr-veh-placa','Placa',ult.vehiculoPlaca,'Ej.: HAA 1234')}
+      ${inp('gr-cond-nombre','Conductor',ult.conductorNombre,'Nombre completo')}
+      ${inp('gr-cond-lic','N° de licencia',ult.conductorLicencia,'')}
+    </div>
+    <div style="display:flex;justify-content:space-between;align-items:center;margin:14px 0 6px;"><b style="font-size:13px;">Mercadería que se traslada</b>
+      <div style="display:flex;gap:8px;"><select id="gr-prod" style="min-width:260px;"><option value="">Agregar producto…</option>${(data.productos||[]).map(p=>`<option value="${p.id}">${escH(p.codigo||'')} · ${escH(p.nombre)}</option>`).join('')}</select><button class="btn btn-ghost btn-sm" onclick="grAgregarProducto()">Agregar</button></div></div>
+    <div class="table-wrap"><table><thead><tr><th>Código</th><th>Descripción</th><th>Unidad</th><th style="text-align:right;">Cantidad</th><th></th></tr></thead><tbody id="gr-items"></tbody></table></div>
+    <div class="form-group" style="margin-top:10px;"><label>Observaciones</label><input type="text" id="gr-obs" maxlength="300" placeholder="Opcional"></div>
+    <div class="modal-footer"><button class="btn btn-ghost" onclick="document.getElementById('modal-gr').remove()">Cancelar</button><button class="btn btn-primary" id="gr-guardar" onclick="guardarGuiaRemision()">Emitir guía</button></div></div>`;
+  document.body.appendChild(capa);
+  window.__grItems=[];
+  if(facturaId) grDesdeFactura(); else grPintarItems();
+}
+function grPintarItems(){
+  const tb=document.getElementById('gr-items'); if(!tb) return;
+  tb.innerHTML=(window.__grItems||[]).length?window.__grItems.map((it,i)=>`<tr><td style="font-size:12px;">${escH(it.codigo||'')}</td><td>${escH(it.nombre)}</td><td style="font-size:12px;">${escH(it.unidad||'')}</td>
+    <td style="text-align:right;"><input type="number" min="0" step="any" value="${it.qty}" style="width:90px;text-align:right" oninput="window.__grItems[${i}].qty=parseFloat(this.value)||0"></td>
+    <td><button class="btn btn-danger btn-xs" onclick="window.__grItems.splice(${i},1);grPintarItems()">✕</button></td></tr>`).join('')
+    :'<tr><td colspan="5" style="text-align:center;color:var(--text3);padding:14px;">Elige una factura o agrega productos.</td></tr>';
+}
+function grAgregarProducto(){
+  const id=parseInt(document.getElementById('gr-prod').value); const p=(data.productos||[]).find(x=>x.id===id); if(!p) return;
+  const ya=window.__grItems.find(x=>x.prodId===id); if(ya) ya.qty+=1; else window.__grItems.push({prodId:id,codigo:p.codigo||'',nombre:p.nombre,unidad:p.unidad||'',qty:1});
+  document.getElementById('gr-prod').value=''; grPintarItems();
+}
+function grDesdeFactura(){
+  const f=(data.facturas||[]).find(x=>x.id===parseInt(document.getElementById('gr-factura').value)); if(!f){ return; }
+  const cli=cliDoc(f);
+  document.getElementById('gr-motivo').value='venta';
+  document.getElementById('gr-dest-nombre').value=cli.nombre&&cli.nombre!=='Consumidor Final'?cli.nombre:(f.clienteNombre||'');
+  document.getElementById('gr-dest-rtn').value=cli.rtn&&cli.rtn!=='—'?cli.rtn:'';
+  if(cli.dir||cli.ciudad) document.getElementById('gr-llegada').value=[cli.dir,cli.ciudad,cli.depto].filter(Boolean).join(', ');
+  window.__grItems=(f.items||[]).map(it=>{ const p=getProducto(parseInt(it.prodId))||{}; return {prodId:parseInt(it.prodId),codigo:p.codigo||'',nombre:p.nombre||it.nombre||'Producto',unidad:p.unidad||'',qty:Number(it.qty)||0}; });
+  grPintarItems();
+}
+async function guardarGuiaRemision(){
+  const v=id=>((document.getElementById(id)||{}).value||'').trim();
+  const items=(window.__grItems||[]).filter(it=>it.qty>0).map(it=>({prodId:it.prodId,codigo:it.codigo,nombre:it.nombre,unidad:it.unidad,qty:Math.round(it.qty*1000)/1000}));
+  const g={fechaTraslado:v('gr-fecha-traslado'),motivo:v('gr-motivo'),destinatarioNombre:v('gr-dest-nombre'),destinatarioRtn:v('gr-dest-rtn'),partida:v('gr-partida'),llegada:v('gr-llegada'),
+    transportistaNombre:v('gr-trans-nombre'),transportistaRtn:v('gr-trans-rtn'),vehiculoMarca:v('gr-veh-marca'),vehiculoPlaca:v('gr-veh-placa').toUpperCase(),conductorNombre:v('gr-cond-nombre'),conductorLicencia:v('gr-cond-lic'),obs:v('gr-obs'),items};
+  const falta=[['destinatarioNombre','el destinatario'],['partida','el punto de partida'],['llegada','el punto de llegada'],['transportistaNombre','el transportista'],['vehiculoPlaca','la placa'],['conductorNombre','el conductor'],['fechaTraslado','la fecha del traslado']].find(([k])=>!g[k]);
+  if(falta){ toast('Escribe '+falta[1],'error'); return; }
+  if(g.destinatarioRtn && !/^\d{13,14}$/.test(g.destinatarioRtn)){ toast('El RTN del destinatario debe tener 13 o 14 dígitos','error'); return; }
+  if(!items.length){ toast('Agrega la mercadería que se traslada','error'); return; }
+  const f=(data.facturas||[]).find(x=>x.id===parseInt(v('gr-factura')));
+  if(!(await SFD.confirmar('Se emitirá la guía de remisión. El número lo asigna el servidor del rango autorizado y no se puede modificar después.',{titulo:'Emitir guía de remisión',si:'Emitir'}))) return;
+  const btn=document.getElementById('gr-guardar'); btn.disabled=true; btn.textContent='Emitiendo…';
+  if(!data.guiasRemision) data.guiasRemision=[];
+  const id=(window.SF&&SF.nuevoId)?SF.nuevoId('guiasRemision'):Date.now();
+  data.guiasRemision.unshift(Object.assign({id,numero:'(pendiente)',fecha:hoyISO(),facturaId:f?f.id:0,facturaNumero:f?f.numero:'',estado:'emitida'},g));
+  saveData();
+  if(window.SF && SF.sync){
+    SF.ultimosRechazos=[];
+    for(let i=0;i<40;i++){
+      await SF.sync.enviarYa();
+      const x=data.guiasRemision.find(n=>n.id===id);
+      if(!x||x.numero!=='(pendiente)') break;
+      if((SF.ultimosRechazos||[]).some(z=>z.op&&Number(z.op.id)===id)) break;
+      await new Promise(z=>setTimeout(z,300));
+    }
+  }
+  btn.disabled=false; btn.textContent='Emitir guía';
+  const gr=data.guiasRemision.find(n=>n.id===id);
+  if(!gr || !/^\d{3}-\d{3}-\d{2}-\d{8}$/.test(gr.numero||'')){
+    data.guiasRemision=data.guiasRemision.filter(n=>n.id!==id); saveData();
+    toast('No se emitió la guía. Revisa el mensaje del servidor o tu conexión e inténtalo de nuevo.','error'); return;
+  }
+  document.getElementById('modal-gr').remove();
+  if(document.getElementById('sec-guias').classList.contains('active')) renderGuias();
+  toast('Guía de remisión emitida: '+gr.numero);
+  if(await SFD.confirmar('¿Quieres imprimir la guía ahora? Debe acompañar la mercadería durante el traslado.',{titulo:'Guía '+gr.numero,si:'Imprimir',no:'Después'})) imprimirGuia(gr.id);
+}
+async function anularGuia(id){
+  const g=(data.guiasRemision||[]).find(x=>x.id===id); if(!g||g.estado==='anulada') return;
+  const motivo=await SFD.pedir('La guía queda en el historial como anulada y su número no se vuelve a usar.',{titulo:'Anular guía '+g.numero,label:'Motivo de la anulación',requerido:true,si:'Anular guía'});
+  if(!motivo||!String(motivo).trim()) return;
+  g.estado='anulada'; g.motivoAnulacion=String(motivo).trim().slice(0,200); saveData(); renderGuias(); toast('Guía '+g.numero+' anulada');
+}
+function documentoGuia(g){
+  const emp=data.empresa||{}, t=x=>String(x==null?'':x).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;');
+  const filas=(g.items||[]).map(it=>`<tr><td class="n">${it.qty}</td><td>${t(it.unidad||'')}</td><td>${t(it.codigo||'')}</td><td>${t(it.nombre||'')}</td></tr>`).join('');
+  const caja=(k,v)=>v?`<div><span>${k}</span><b>${t(v)}</b></div>`:'';
+  return `<!DOCTYPE html><html lang="es"><head><meta charset="utf-8"><title>Guía de remisión ${t(g.numero)}</title><style>
+  @page{size:letter;margin:12mm}html,body{margin:0;background:#fff}*{box-sizing:border-box;-webkit-print-color-adjust:exact;print-color-adjust:exact}
+  .q{font:11.5px/1.45 Arial,Helvetica,sans-serif;color:#111;max-width:190mm;margin:0 auto}
+  .top{display:flex;justify-content:space-between;gap:18px;align-items:flex-start;margin-bottom:12px}.cab{display:flex;gap:12px}.cab img{max-height:70px;max-width:110px;object-fit:contain}
+  h1{font-size:18px;margin:0 0 2px}.tit{border:1.5px solid #111;border-radius:6px;padding:8px 14px;text-align:center;min-width:230px}
+  .tit .t{display:block;font-weight:bold;font-size:16px;letter-spacing:1.5px}.tit .num{font:bold 13px "Courier New",monospace;margin:3px 0 5px}
+  .fis{font-size:10.5px;border:1px solid #999;border-radius:6px;padding:6px 10px;margin-bottom:10px;display:flex;flex-wrap:wrap;gap:4px 22px}
+  .box{display:flex;flex-wrap:wrap;gap:8px 28px;border:1px solid #999;border-radius:6px;padding:8px 10px;margin-bottom:10px}
+  .box span{display:block;color:#555;font-size:9.5px;text-transform:uppercase;letter-spacing:.4px}.box h3{flex-basis:100%;margin:0;font-size:11px;text-transform:uppercase;letter-spacing:.6px}
+  table.it{width:100%;border-collapse:collapse}table.it th{background:#eee;text-align:left;padding:6px 8px;font-size:10px;text-transform:uppercase;border-bottom:1.5px solid #111}
+  table.it td{padding:6px 8px;border-bottom:1px solid #ddd}table.it .n{text-align:right;white-space:nowrap;width:70px}
+  .firmas{display:flex;justify-content:space-around;margin-top:46px;font-size:10.5px}.firmas div{border-top:1px solid #111;padding-top:4px;width:200px;text-align:center}
+  .sello{display:inline-block;margin-top:5px;font-weight:bold;border:2px solid #b00;color:#b00;padding:2px 8px;letter-spacing:1px}
+  .pie{margin-top:16px;border-top:1px solid #999;padding-top:6px;font-size:10px;color:#444;display:flex;justify-content:space-between}
+  </style></head><body><div class="q">
+  <div class="top"><div class="cab">${emp.logo?`<img src="${emp.logo}" alt="">`:''}<div><h1>${t(emp.nombre||'')}</h1>${emp.nombreComercial&&emp.nombreComercial!==emp.nombre?`<b>${t(emp.nombreComercial)}</b><br>`:''}
+    RTN: <b>${t(emp.rtn||'—')}</b><br>${t(emp.direccion||'')}<br>${[emp.tel?'Tel. '+t(emp.tel):'',t(emp.email||'')].filter(Boolean).join(' · ')}</div></div>
+    <div class="tit"><span class="t">GUÍA DE REMISIÓN</span><div class="num">N° ${t(g.numero)}</div>Fecha de emisión: <b>${fechaCorta(g.fecha)}</b>${g.estado==='anulada'?'<br><span class="sello">ANULADA</span>':''}</div></div>
+  <div class="fis"><span>CAI: <b>${t(g.cai||'—')}</b></span><span>Rango autorizado: <b>${t(g.rangoDesde||'')} al ${t(g.rangoHasta||'')}</b></span><span>Fecha límite de emisión: <b>${fechaCorta(g.fechaLimite)}</b></span></div>
+  <div class="box"><h3>Traslado</h3>${caja('Motivo',MOTIVO_GR[g.motivo]||g.motivo)}${caja('Fecha de inicio del traslado',fechaCorta(g.fechaTraslado))}${caja('Factura relacionada',g.facturaNumero)}
+    ${caja('Punto de partida',g.partida)}${caja('Punto de llegada',g.llegada)}</div>
+  <div class="box"><h3>Destinatario</h3>${caja('Nombre o razón social',g.destinatarioNombre)}${caja('RTN',g.destinatarioRtn)}</div>
+  <div class="box"><h3>Transporte</h3>${caja('Transportista',g.transportistaNombre)}${caja('RTN del transportista',g.transportistaRtn)}${caja('Vehículo',g.vehiculoMarca)}${caja('Placa',g.vehiculoPlaca)}
+    ${caja('Conductor',g.conductorNombre)}${caja('N° de licencia',g.conductorLicencia)}</div>
+  <table class="it"><thead><tr><th class="n">Cantidad</th><th>Unidad</th><th>Código</th><th>Descripción de la mercadería</th></tr></thead><tbody>${filas}</tbody></table>
+  ${g.obs?`<p style="margin-top:10px;"><b>Observaciones:</b> ${t(g.obs)}</p>`:''}
+  <div class="firmas"><div>Entregado por</div><div>Transportista / conductor</div><div>Recibido por</div></div>
+  <div class="pie"><span>ORIGINAL: Destinatario · COPIA: Emisor</span><span>Emitido por ${t(g.usuario||'')}</span></div>
+  </div></body></html>`;
+}
+function imprimirGuia(id){ const g=(data.guiasRemision||[]).find(x=>x.id===id); if(g) imprimirDocumento(documentoGuia(g),'carta'); }
 
 /* ======================= VENTAS A PLAZOS ======================= */
 const FREC_PLAZO={mensual:{txt:'Mensual',ppa:12,cuota:'mensual'},quincenal:{txt:'Quincenal',ppa:24,cuota:'quincenal'},semanal:{txt:'Semanal',ppa:52,cuota:'semanal'}};
@@ -8567,7 +8755,7 @@ function verFactura(id){
       ${(()=>{const cambio=Math.max(0,(f.montoPagado||0)-tot);return cambio>0?`<div style="margin-top:6px;font-size:12px;color:var(--green);">Cambio: ${L(cambio)}</div>`:''})()}
     </div>`:''}
     <div style="margin-top:12px;padding:8px 12px;background:var(--surface2);border-radius:7px;font-size:10px;color:var(--text3);text-align:center;font-family:Inter;">
-      ${esRecibo?'Comprobante interno — no es factura y no es válido para crédito fiscal':'Original: Cliente · Copia: Emisor'}
+      ${esRecibo?'Comprobante interno — no es factura y no es válido para crédito fiscal':'Original: Cliente · Copia: Emisor'+(emp.leyendaPie?'<br>'+escH(emp.leyendaPie):'')}
     </div>
   `;
   document.getElementById('ver-factura-content').innerHTML=ticketHTML;
@@ -10234,7 +10422,7 @@ function cargarCamposEmpresa(){
   [['emp-ap-prima','apartadoPrima'],['emp-ap-dias','apartadoDias'],['emp-ap-penalidad','apartadoPenalidad']].forEach(([i,k])=>{ const el=document.getElementById(i); if(el) el.value=e[k]??''; });
   { const el=document.getElementById('emp-ap-condiciones'); if(el) el.value=e.apartadoCondiciones||COND_APARTADO_DEF; }
   { const nc=document.getElementById('emp-nombre-comercial'); if(nc) nc.value=e.nombreComercial||''; }
-  [['emp-nc-cai','ncCai'],['emp-nc-desde','ncRangoDesde'],['emp-nc-hasta','ncRangoHasta'],['emp-nc-fecha','ncFechaLimite'],['emp-ret-cai','retCai'],['emp-ret-desde','retRangoDesde'],['emp-ret-hasta','retRangoHasta'],['emp-ret-fecha','retFechaLimite'],['emp-anu-prefijo','anuPrefijo'],['emp-anu-siguiente','anuSiguiente'],['emp-anu-prefijo-sar','anuPrefijoSar'],['emp-anu-siguiente-sar','anuSiguienteSar']].forEach(([i,k])=>{ const el=document.getElementById(i); if(el) el.value=e[k]||''; });
+  [['emp-nc-cai','ncCai'],['emp-nc-desde','ncRangoDesde'],['emp-nc-hasta','ncRangoHasta'],['emp-nc-fecha','ncFechaLimite'],['emp-ret-cai','retCai'],['emp-ret-desde','retRangoDesde'],['emp-ret-hasta','retRangoHasta'],['emp-ret-fecha','retFechaLimite'],['emp-anu-prefijo','anuPrefijo'],['emp-anu-siguiente','anuSiguiente'],['emp-anu-prefijo-sar','anuPrefijoSar'],['emp-anu-siguiente-sar','anuSiguienteSar'],['emp-leyenda-pie','leyendaPie'],['emp-gr-cai','grCai'],['emp-gr-desde','grRangoDesde'],['emp-gr-hasta','grRangoHasta'],['emp-gr-fecha','grFechaLimite']].forEach(([i,k])=>{ const el=document.getElementById(i); if(el) el.value=e[k]||''; });
   pintarTiposRet(tiposRetencion());
   const modo=(e.modoFacturacion==='interno')?'interno':'sar';
   document.querySelectorAll('input[name="emp-modo"]').forEach(r=>{ r.checked = r.value===modo; });
@@ -10439,6 +10627,8 @@ function guardarEmpresa(){
   const reNC=/^\d{3}-\d{3}-\d{2}-\d{8}$/;
   const rtD=((document.getElementById('emp-ret-desde')||{}).value||'').trim(), rtH=((document.getElementById('emp-ret-hasta')||{}).value||'').trim();
   if((rtD||rtH) && (!reNC.test(rtD)||!reNC.test(rtH)||rtD.slice(0,11)!==rtH.slice(0,11))){ toast('El rango de retenciones debe tener el formato 000-000-00-00000000 y el mismo prefijo en ambos','error'); return; }
+  const grD=((document.getElementById('emp-gr-desde')||{}).value||'').trim(), grH=((document.getElementById('emp-gr-hasta')||{}).value||'').trim();
+  if((grD||grH) && (!reNC.test(grD)||!reNC.test(grH)||grD.slice(0,11)!==grH.slice(0,11))){ toast('El rango de guías de remisión debe tener el formato 000-000-00-00000000 y el mismo prefijo en ambos','error'); return; }
   const tiposRet=document.getElementById('emp-ret-tipos')?leerTiposRet():tiposRetencion();
   const anuP=((document.getElementById('emp-anu-prefijo')||{}).value||'').trim().toUpperCase(), anuS=((document.getElementById('emp-anu-siguiente')||{}).value||'').trim();
   if(anuP && !/^[A-Z0-9-]{1,20}$/.test(anuP)){ toast('El prefijo de anulación solo admite letras, números y guiones (ej.: ANU-)','error'); return; }
@@ -10451,7 +10641,8 @@ function guardarEmpresa(){
     ncCai:((document.getElementById('emp-nc-cai')||{}).value||'').trim(), ncRangoDesde:ncD.trim(), ncRangoHasta:ncH.trim(),
     ncFechaLimite:(document.getElementById('emp-nc-fecha')||{}).value||'',
     retCai:((document.getElementById('emp-ret-cai')||{}).value||'').trim(), retRangoDesde:rtD, retRangoHasta:rtH, retFechaLimite:(document.getElementById('emp-ret-fecha')||{}).value||'',
-    tiposRetencion:JSON.stringify(tiposRet), anuPrefijo:anuP, anuSiguiente:anuS?String(parseInt(anuS)):'', anuPrefijoSar:anuPS, anuSiguienteSar:anuSS?String(parseInt(anuSS)):'' });
+    tiposRetencion:JSON.stringify(tiposRet), anuPrefijo:anuP, anuSiguiente:anuS?String(parseInt(anuS)):'', anuPrefijoSar:anuPS, anuSiguienteSar:anuSS?String(parseInt(anuSS)):'', leyendaPie:((document.getElementById('emp-leyenda-pie')||{}).value||'').trim().slice(0,200),
+    grCai:((document.getElementById('emp-gr-cai')||{}).value||'').trim(), grRangoDesde:grD, grRangoHasta:grH, grFechaLimite:(document.getElementById('emp-gr-fecha')||{}).value||'' });
   Object.assign(data.empresa, leerFE());
   data.empresa=Object.assign(data.empresa, {
     nombre:document.getElementById('emp-nombre').value,
@@ -10485,6 +10676,21 @@ function guardarEmpresa(){
 // ============================================================
 // TEMA — Claro / Oscuro
 // ============================================================
+/* ===== Instalar como aplicación (PWA): ícono propio en el escritorio y ventana sin barra del navegador ===== */
+let __promptInstalar=null;
+function appInstalada(){ return (window.matchMedia&&matchMedia('(display-mode: standalone)').matches) || navigator.standalone===true; }
+function mostrarBotonInstalar(){ const b=document.getElementById('btn-instalar-app'); if(b) b.style.display=appInstalada()?'none':'flex'; }
+window.addEventListener('beforeinstallprompt',e=>{ e.preventDefault(); __promptInstalar=e; mostrarBotonInstalar(); });
+window.addEventListener('appinstalled',()=>{ __promptInstalar=null; mostrarBotonInstalar(); toast('SarFact-VM quedó instalado en esta computadora'); });
+if(document.readyState==='loading') document.addEventListener('DOMContentLoaded',mostrarBotonInstalar); else setTimeout(mostrarBotonInstalar,0);
+async function instalarApp(){
+  if(__promptInstalar){ __promptInstalar.prompt(); try{ await __promptInstalar.userChoice; }catch(e){} __promptInstalar=null; return; }
+  const ua=navigator.userAgent, ios=/iPhone|iPad|iPod/.test(ua), safari=/Safari/.test(ua)&&!/Chrome|Edg|CriOS/.test(ua);
+  const pasos = ios ? 'En el iPhone o iPad: toca el botón Compartir de Safari y elige «Agregar a inicio».'
+    : safari ? 'En Safari (Mac): menú Archivo → Agregar al Dock.'
+    : 'En Chrome o Edge: abre el menú ⋮ (arriba a la derecha) y elige «Instalar SarFact-VM» o «Aplicaciones → Instalar este sitio como aplicación». Si no aparece, ya está instalado o el navegador no lo permite.';
+  await SFD.aviso(pasos+' Queda un ícono en el escritorio y el programa abre en su propia ventana. Tus datos siguen en la nube como siempre.',{titulo:'Instalar en esta computadora',icono:'info'});
+}
 function toggleTheme(){
   const isLight = document.documentElement.getAttribute('data-theme')==='light';
   const next = isLight ? 'dark' : 'light';
@@ -10625,7 +10831,7 @@ function htmlFacturaImpresa(f, formato){
       <div><span>Rango autorizado</span><b>${t(emp.rangoDesde||'—')} al ${t(emp.rangoHasta||'—')}</b></div>
       <div><span>Fecha límite de emisión</span><b>${fechaLim}</b></div></div>`;
   const pie = esRecibo ? 'Comprobante interno — no es factura y no es válido para crédito fiscal.'
-                       : 'Original: Cliente &nbsp;·&nbsp; Copia: Emisor';
+                       : 'Original: Cliente &nbsp;·&nbsp; Copia: Emisor'+(emp.leyendaPie?'<br>'+t(emp.leyendaPie):'');
   const css = formato==='ticket' ? `
     .sf-imp{width:74mm;font:11px/1.35 Arial,Helvetica,sans-serif;color:#000}
     .sf-imp .cab{text-align:center}.sf-imp .cab img{max-height:56px;max-width:60mm;margin-bottom:4px}
@@ -11960,6 +12166,7 @@ async function borrarTodoConPin(){
     cotizaciones:[],
     ajustesInventario:[],
     notasCredito:[],
+    guiasRemision:[],
     seguridad:{ pin: getPIN(), adminPass: getAdminPass() }
   };
 

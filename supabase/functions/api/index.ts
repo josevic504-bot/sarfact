@@ -34,6 +34,9 @@ const COLECCIONES: Record<string, string[]> = {
   notasCredito: ['id','numero','fecha','facturaId','facturaNumero','facturaFecha','clienteId','clienteNombre','clienteRtn','motivo','obs',
                  'items','devuelveInventario','reintegro','subtotal','isv15','isv18','exento','total','estado','cai','rangoDesde','rangoHasta',
                  'fechaLimite','usuario','anuladaPor','anuladaEl'],
+  guiasRemision: ['id','numero','fecha','fechaTraslado','motivo','facturaId','facturaNumero','destinatarioNombre','destinatarioRtn','partida','llegada',
+                  'transportistaNombre','transportistaRtn','vehiculoMarca','vehiculoPlaca','conductorNombre','conductorLicencia','items','obs','estado',
+                  'cai','rangoDesde','rangoHasta','fechaLimite','usuario','anuladaPor','anuladaEl','motivoAnulacion'],
   contratos: ['id','numero','seq','fecha','facturaId','facturaNumero','facturaFecha','clienteId','clienteNombre','clienteRtn','clienteTel',
               'clienteDir','items','precioContado','prima','primaMetodo','financiado','tasaMensual','metodo','frecuencia','nCuotas',
               'primeraCuota','moraPct','diasGracia','cuotas','totalInteres','totalPagar','cuota','pagos','fiador','obs','estado','usuario',
@@ -442,6 +445,7 @@ function permisoDeOperacion(col: string, op: string, previo: P | null, doc: P) {
     case 'cotizaciones': return 'factura.crear';
     case 'ajustesInventario': return previo ? 'datos.borrar' : 'producto.editar';   // un ajuste no se edita: se hace otro
     case 'notasCredito': return 'factura.anular';
+    case 'guiasRemision': return previo ? 'factura.anular' : 'factura.crear';
     case 'contratos':
       if (previo && previo.estado !== 'anulado' && doc.estado === 'anulado') return 'factura.anular';
       return 'cpc.abonar';
@@ -478,6 +482,7 @@ function resumenDoc(col: string, d: P) {
   if (col === 'ajustesInventario') return (d.prodNombre || '') + ' · ' + (d.tipo === 'entrada' ? '+' : '-') + (d.qty || 0) + ' · ' + (d.motivo || '') + ' · stock ' + (d.stockAntes ?? '') + '→' + (d.stockDespues ?? '');
   if (col === 'historialArqueos') return 'Turno ' + (d.turno || '') + ' · dif L ' + (d.diferencia || 0);
   if (col === 'notasCredito') return (d.numero || '') + ' · factura ' + (d.facturaNumero || '') + ' · ' + (d.estado || '') + ' · L ' + (d.total || 0);
+  if (col === 'guiasRemision') return (d.numero || '') + ' · ' + (d.motivo || '') + ' · ' + (d.destinatarioNombre || '') + ' · placa ' + (d.vehiculoPlaca || '') + ' · ' + (d.estado || '');
   if (col === 'retenciones') return (d.numero || '') + ' · ' + (d.proveedorNombre || '') + ' · ' + [...new Set((d.lineas || []).map((l: P) => l.facturaProveedor))].join(', ') + ' · L ' + (d.total || 0) + ' · ' + (d.estado || '');
   if (col === 'pagosProveedor') return (d.numero || '') + ' · ' + (d.proveedorNombre || '') + ' · L ' + (d.monto || 0) + ' · ' + (d.metodo || '') + (d.ref ? ' ' + d.ref : '') + ' · ' + (d.aplicaciones || []).map((a: P) => a.facturaProveedor + ' L ' + a.monto).join(', ') + ' · ' + (d.estado || '');
   if (col === 'apartados') return (d.numero || '') + ' · ' + (d.clienteNombre || '') + ' · total L ' + (d.total || 0) + ' · abonado L ' + r2c((d.abonos || []).reduce((x: number, a: P) => x + n(a.monto), 0)) + ' · vence ' + (d.fechaLimite || '') + ' · ' + (d.estado || '');
@@ -605,6 +610,20 @@ async function accionSync(p: P, s: Sesion) {
             if (previo.estado === 'facturada') { doc.estado = 'facturada'; doc.facturaId = previo.facturaId; doc.facturaNumero = previo.facturaNumero; }
             if (previo.estado !== 'anulada' && doc.estado === 'anulada') { doc.anuladaPor = s.usuario; doc.anuladaEl = new Date().toISOString(); }
             else { doc.anuladaPor = previo.anuladaPor ?? ''; doc.anuladaEl = previo.anuladaEl ?? ''; }
+          }
+        }
+        // Guías de remisión: número de su rango autorizado asignado aquí; emitida no se cambia, solo se anula con motivo
+        if (col === 'guiasRemision' && !borrar) {
+          if (previo) {
+            const anular = previo.estado !== 'anulada' && doc.estado === 'anulada', motivo = String(doc.motivoAnulacion || '').trim().slice(0, 200);
+            Object.keys(doc).forEach(k => delete doc[k]); Object.assign(doc, previo, { id });
+            if (anular) {
+              if (!motivo) { rechazadas.push({ op: { col, id }, motivo: 'Escribe el motivo de la anulación.' }); continue; }
+              Object.assign(doc, { estado: 'anulada', anuladaPor: s.usuario, anuladaEl: new Date().toISOString(), motivoAnulacion: motivo });
+            }
+          } else {
+            const motivo = await validarGuia(tx, s, e.datos || {}, doc);
+            if (motivo) { rechazadas.push({ op: { col, id }, motivo }); continue; }
           }
         }
         // Notas de crédito: número del rango 03 asignado aquí, siempre sobre una factura emitida y sin pasarse de lo facturado
@@ -764,6 +783,8 @@ async function accionSync(p: P, s: Sesion) {
         }
         if (!borrar && !previo && col === 'ajustesInventario') accionB = 'AJUSTE_INVENTARIO';
         if (!borrar && !previo && col === 'notasCredito') accionB = 'EMITE_NOTA_CREDITO';
+        if (!borrar && !previo && col === 'guiasRemision') accionB = 'EMITE_GUIA';
+        if (!borrar && previo && col === 'guiasRemision' && previo.estado !== 'anulada' && doc.estado === 'anulada') accionB = 'ANULA_GUIA';
         if (!borrar && !previo && col === 'contratos') accionB = 'CONTRATO_PLAZOS';
         if (!borrar && previo && col === 'contratos' && previo.estado !== 'anulado' && doc.estado === 'anulado') accionB = 'ANULA_CONTRATO';
         if (pagosNuevos.length) {
@@ -808,7 +829,7 @@ async function accionSync(p: P, s: Sesion) {
 
 const r2 = (v: number) => Math.round(v * 100) / 100;
 /** Campo de fecha de cada colección para el cierre de período. */
-const FECHA_DOC: Record<string, string> = { facturas: 'fecha', compras: 'fecha', notasCredito: 'fecha', retenciones: 'fecha', pagosProveedor: 'fecha',
+const FECHA_DOC: Record<string, string> = { facturas: 'fecha', compras: 'fecha', notasCredito: 'fecha', guiasRemision: 'fecha', retenciones: 'fecha', pagosProveedor: 'fecha',
   movBancos: 'fecha', partidas: 'fecha', ajustesInventario: 'fecha', cuentasPorCobrar: 'fecha', conciliaciones: 'fechaCorte' };
 /** Revisa una factura antes de guardarla: líneas válidas, totales calculados aquí y, si es nueva, un número fiscal reservado y no repetido.
  *  Una factura ya emitida solo cambia de estado y pagos: sus líneas y totales se conservan. */
@@ -908,6 +929,42 @@ async function siguienteAnulacion(tx: any, s: Sesion, datos: P): Promise<{ numer
                               and doc->>'anulacionNumero' like ${pref + '%'}`;
   const seq = Math.max(n(m) + 1, Math.round(n(sar ? datos.anuSiguienteSar : datos.anuSiguiente)) || 1);
   return { numero: pref + pad8(seq), seq };
+}
+const MOTIVOS_GUIA = ['venta', 'compra', 'consignacion', 'devolucion', 'traslado', 'importacion', 'exportacion', 'reparacion', 'otro'];
+/** Revisa y completa una guía de remisión nueva: datos del traslado completos y número del rango autorizado. */
+async function validarGuia(tx: any, s: Sesion, datos: P, doc: P): Promise<string> {
+  const re = /^(\d{3}-\d{3}-\d{2}-)(\d{8})$/;
+  const a = re.exec(String(datos.grRangoDesde || '').trim()), b = re.exec(String(datos.grRangoHasta || '').trim());
+  if (!a || !b || a[1] !== b[1]) return 'Registra el CAI y el rango de guías de remisión en Mi Empresa antes de emitir una.';
+  const limite = String(datos.grFechaLimite || '');
+  if (/^\d{4}-\d{2}-\d{2}$/.test(limite) && hoy() > limite) return 'La fecha límite del CAI de guías de remisión (' + limite + ') ya pasó.';
+  const txt = (k: string, max = 200) => { doc[k] = String(doc[k] ?? '').trim().slice(0, max); return doc[k]; };
+  for (const [k, nom] of [['destinatarioNombre', 'el destinatario'], ['partida', 'el punto de partida'], ['llegada', 'el punto de llegada'],
+                          ['transportistaNombre', 'el transportista'], ['vehiculoPlaca', 'la placa'], ['conductorNombre', 'el conductor']])
+    if (!txt(k)) return 'Falta ' + nom + ' en la guía de remisión.';
+  for (const k of ['destinatarioRtn', 'transportistaRtn', 'vehiculoMarca', 'conductorLicencia']) txt(k, 60);
+  txt('obs', 300);
+  if (doc.destinatarioRtn && !/^\d{13,14}$/.test(doc.destinatarioRtn)) return 'El RTN del destinatario no es válido.';
+  if (!MOTIVOS_GUIA.includes(String(doc.motivo))) return 'Motivo de traslado no válido.';
+  if (!fechaOk(String(doc.fechaTraslado || ''))) return 'La fecha del traslado no es válida.';
+  const items = Array.isArray(doc.items) ? doc.items : [];
+  if (!items.length || items.length > 300) return 'La guía no tiene mercadería o tiene demasiadas líneas.';
+  doc.items = items.map((it: P) => ({ prodId: n(it?.prodId), codigo: String(it?.codigo || '').slice(0, 40), nombre: String(it?.nombre || '').slice(0, 200), unidad: String(it?.unidad || '').slice(0, 30), qty: n(it?.qty) }));
+  if (doc.items.some((it: P) => !(it.qty > 0) || !it.nombre)) return 'Cantidad o descripción no válida en la guía.';
+  if (n(doc.facturaId)) {
+    const [fx] = await tx`select doc from public.documentos where empresa_id = ${s.empresaId} and col = 'facturas' and id = ${n(doc.facturaId)} and not deleted`;
+    if (!fx) return 'La factura de la guía no existe.';
+    if (fx.doc.estado === 'cancelada') return 'La factura ' + fx.doc.numero + ' está anulada.';
+    doc.facturaNumero = fx.doc.numero;
+  } else { doc.facturaId = 0; doc.facturaNumero = ''; }
+  const [{ m }] = await tx`select coalesce(max(right(doc->>'numero', 8)::bigint), 0)::bigint as m from public.documentos
+                            where empresa_id = ${s.empresaId} and col = 'guiasRemision' and doc->>'numero' like ${a[1] + '%'}`;
+  const num = Math.max(n(m) + 1, Number(a[2])), hasta = Number(b[2]);
+  if (num > hasta) return 'El rango autorizado de guías de remisión se agotó (' + datos.grRangoHasta + ').';
+  Object.assign(doc, { numero: a[1] + pad8(num), fecha: hoy(), estado: 'emitida', usuario: s.usuario,
+    cai: String(datos.grCai || ''), rangoDesde: datos.grRangoDesde, rangoHasta: datos.grRangoHasta, fechaLimite: limite,
+    anuladaPor: '', anuladaEl: '', motivoAnulacion: '' });
+  return '';
 }
 /** Revisa y completa una nota de crédito nueva. Devuelve el motivo del rechazo o '' si está bien. */
 async function validarNotaCredito(tx: any, s: Sesion, datos: P, doc: P): Promise<string> {

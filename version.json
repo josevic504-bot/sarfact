@@ -1,4 +1,4 @@
 {
-  "version": "7.32.0",
-  "novedades": "Las facturas ya no se pueden borrar: solo se anulan, con motivo y su propio número de anulación. Con facturación SAR usa el formato 000-001-XX-00000001; sin SAR, ANU-00000001. Se configura en Mi Empresa."
+  "version": "7.33.0",
+  "novedades": "Saldo a favor: al anular una factura pagada el cliente conserva su dinero como saldo a favor y lo usa para pagar otra compra. Guías de remisión con su propio rango del SAR. Carga de productos desde Excel, toma física de inventario, precio mayorista por cliente y recordatorio de cobro por WhatsApp. Cierre de período contable y partida de cierre. Trabajo sin conexión más seguro, recordatorio de respaldo semanal, alertas de apartados y botón para instalar el programa en la computadora."
 }
