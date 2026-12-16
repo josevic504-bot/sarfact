@@ -1125,6 +1125,28 @@ html[data-theme=light] .marca-molina .logo-m.claro{display:block}
 #f-scan{border:1px dashed var(--accent)!important;background:var(--accent-glow,rgba(59,130,246,.08))!important;}
 .modo-fact{border:1px solid var(--border);background:var(--surface2);border-radius:12px;padding:14px 16px;margin-bottom:16px;}
 .modo-tit{font-size:11px;font-weight:800;text-transform:uppercase;letter-spacing:1px;color:var(--accent);margin-bottom:10px;}
+.fe-caja{border:1px solid var(--border);background:var(--surface);border-radius:12px;padding:18px;margin-bottom:14px;}
+.fe-caja p{font-size:13px;color:var(--text2);line-height:1.6;margin:4px 0 0;}
+.fe-estado{border-left:4px solid var(--accent);}
+.fe-tit{font-size:15px;font-weight:800;color:var(--text);}
+.fe-cab{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;}
+.fe-cuenta{font-size:13px;font-weight:700;color:var(--text2);}
+.fe-barra{height:8px;border-radius:8px;background:var(--surface2);overflow:hidden;margin:12px 0 6px;}.fe-barra i{display:block;height:100%;background:var(--green);border-radius:8px;transition:width .3s;}
+.fe-pasos{list-style:none;margin:16px 0 0;padding:0;display:grid;grid-template-columns:repeat(3,1fr);gap:10px;}
+.fe-pasos li{border-top:3px solid var(--border);padding-top:9px;}.fe-pasos li.ok{border-color:var(--green);}
+.fe-pasos b{display:block;font-size:13px;color:var(--text);}.fe-pasos small{font-size:12px;color:var(--text2);}
+.fe-it{display:flex!important;gap:12px;align-items:flex-start;padding:12px 0;border-bottom:1px solid var(--border);text-transform:none!important;letter-spacing:0!important;cursor:pointer;margin:0!important;}
+.fe-it input{width:18px!important;height:18px;flex:none;margin:1px 0 0!important;accent-color:var(--green);}
+.fe-it .fe-m{width:18px;height:18px;flex:none;margin-top:1px;border-radius:50%;font-size:11px;font-weight:800;color:#fff;display:flex;align-items:center;justify-content:center;background:var(--green);}
+.fe-it .fe-m.no{background:var(--gold);}
+.fe-it span{flex:1;min-width:0;}.fe-it b{display:block;font-size:13.5px;font-weight:600;color:var(--text);}.fe-it small{display:block;font-size:12px;color:var(--text2);line-height:1.45;margin-top:2px;font-weight:400;}
+div.fe-it{cursor:default;}
+.fe-campos{margin-top:16px;}
+.fe-nota{font-size:12.5px;color:var(--text2);line-height:1.55;margin-top:10px;}
+.fe-chip{font-size:12px;font-weight:700;color:var(--text2);background:var(--surface2);border-radius:20px;padding:5px 12px;}
+.fe-cerrada .fe-tit,.fe-fila{opacity:.75;}
+.fe-fila{display:flex;justify-content:space-between;gap:10px;font-size:13px;color:var(--text2);padding:10px 0;border-bottom:1px solid var(--border);}.fe-fila:last-child{border:0;padding-bottom:0;}.fe-fila b{color:var(--text);}
+@media(max-width:700px){.fe-pasos{grid-template-columns:1fr;}}
 .modo-ops{display:grid;grid-template-columns:1fr 1fr;gap:10px;}
 .modo-op{display:flex!important;gap:10px;align-items:flex-start;border:1px solid var(--border);background:var(--surface);border-radius:10px;padding:12px;cursor:pointer;text-transform:none!important;letter-spacing:0!important;font-size:13px!important;margin:0!important;color:var(--text)!important;}
 .modo-op input{width:auto!important;flex:none;margin:3px 0 0!important;padding:0!important;accent-color:var(--accent);}
@@ -1826,6 +1848,7 @@ html[data-theme=light] .marca-molina .logo-m.claro{display:block}
       <!-- TABS -->
       <div class="tab-row">
         <div class="tab active" onclick="switchAdminTab('tab-admin-empresa',this)">🏢 Datos de Empresa</div>
+        <div class="tab" onclick="switchAdminTab('tab-admin-fe',this)">⚡ Factura electrónica</div>
         <div class="tab" onclick="switchAdminTab('tab-admin-cajeros',this)">🔑 Cajeros & Turnos</div>
         <div class="tab" onclick="switchAdminTab('tab-admin-seguridad',this)">🛡 Seguridad</div>
       </div>
@@ -1909,6 +1932,43 @@ html[data-theme=light] .marca-molina .logo-m.claro{display:block}
             <div style="font-size:10px;color:var(--accent);font-weight:700;text-transform:uppercase;letter-spacing:1.5px;margin-bottom:8px;">Vista previa de encabezado de factura</div>
             <div id="preview-encabezado" style="font-size:12px;color:var(--text2);font-family:Inter;line-height:1.9;"></div>
           </div>
+        </div>
+      </div>
+
+      <!-- TAB: FACTURA ELECTRÓNICA (Acuerdo 739-2026) -->
+      <div id="tab-admin-fe" class="tab-panel">
+        <div class="fe-caja fe-estado">
+          <div class="fe-tit">Todavía no es obligatoria</div>
+          <p>Sigue facturando con tu CAI como siempre. Aquí dejas listo tu negocio para cuando el SAR te pida el cambio.</p>
+          <ol class="fe-pasos">
+            <li class="ok"><b>Reglamento publicado</b><small>Acuerdo 739-2026 · 7 dic 2026</small></li>
+            <li><b>Reglas técnicas del SAR</b><small>Pendiente de publicar</small></li>
+            <li><b>Fecha para tu negocio</b><small id="fe-paso-fecha">El SAR no la ha anunciado</small></li>
+          </ol>
+        </div>
+
+        <div class="fe-caja">
+          <div class="fe-cab"><div class="fe-tit">¿Está listo tu negocio?</div><div class="fe-cuenta" id="fe-cuenta"></div></div>
+          <div class="fe-barra"><i id="fe-barra"></i></div>
+          <div id="fe-auto"></div>
+          <label class="fe-it"><input type="checkbox" id="fe-rtn-ok"><span><b>Mis datos están al día en el RTN</b><small>La dirección, el teléfono y el correo que tiene el SAR son los actuales.</small></span></label>
+          <label class="fe-it"><input type="checkbox" id="fe-solvente"><span><b>No tengo declaraciones ni pagos pendientes</b><small>Es requisito para emitir facturas electrónicas.</small></span></label>
+          <label class="fe-it"><input type="checkbox" id="fe-internet"><span><b>Tengo internet permanente en el negocio</b><small>Cada factura se envía al SAR en un máximo de 24 horas.</small></span></label>
+          <div class="form-grid-3 fe-campos">
+            <div class="form-group"><label>Firma electrónica avanzada</label>
+              <select id="fe-firma"><option value="">Todavía no la tengo</option><option value="tramite">En trámite</option><option value="si">Ya la tengo</option></select></div>
+            <div class="form-group" id="fe-vence-g"><label>La firma vence el</label><input type="date" id="fe-firma-vence"></div>
+            <div class="form-group"><label>Fecha en que me toca</label><input type="date" id="fe-fecha"></div>
+          </div>
+          <div class="fe-nota" id="fe-nota-fecha"></div>
+        </div>
+
+        <div class="fe-caja fe-cerrada">
+          <div class="fe-cab"><div class="fe-tit">Conexión con el SAR</div><div class="fe-chip">🔒 Aún no disponible</div></div>
+          <p>Se activará cuando el SAR publique sus reglas técnicas. Por ahora no te pedimos tu firma ni su contraseña.</p>
+          <div class="fe-fila"><span>Ambiente</span><b>Pruebas</b></div>
+          <div class="fe-fila"><span>Envío automático de facturas</span><b>Apagado</b></div>
+          <div class="fe-fila"><span>Código CAEE en la factura</span><b>Apagado</b></div>
         </div>
       </div>
 
@@ -9954,18 +10014,19 @@ function cerrarAdminPanel(){
 
 function cargarCamposEmpresa(){
   const e=data.empresa;
-  document.getElementById('emp-nombre').value=e.nombre;
-  document.getElementById('emp-rtn').value=e.rtn;
-  document.getElementById('emp-cai').value=e.cai;
-  document.getElementById('emp-rango-desde').value=e.rangoDesde;
-  document.getElementById('emp-rango-hasta').value=e.rangoHasta;
-  document.getElementById('emp-fecha-limite').value=e.fechaLimite;
-  document.getElementById('emp-direccion').value=e.direccion;
-  document.getElementById('emp-tel').value=e.tel;
-  document.getElementById('emp-email').value=e.email;
-  document.getElementById('emp-regimen').value=e.regimen;
-  document.getElementById('emp-actividad').value=e.actividad;
-  document.getElementById('emp-giro').value=e.giro;
+  const tx=v=>(v==null||v==='undefined')?'':v;   // empresa nueva: campo sin dato = vacío (no la palabra «undefined»)
+  document.getElementById('emp-nombre').value=tx(e.nombre);
+  document.getElementById('emp-rtn').value=tx(e.rtn);
+  document.getElementById('emp-cai').value=tx(e.cai);
+  document.getElementById('emp-rango-desde').value=tx(e.rangoDesde);
+  document.getElementById('emp-rango-hasta').value=tx(e.rangoHasta);
+  document.getElementById('emp-fecha-limite').value=tx(e.fechaLimite);
+  document.getElementById('emp-direccion').value=tx(e.direccion);
+  document.getElementById('emp-tel').value=tx(e.tel);
+  document.getElementById('emp-email').value=tx(e.email);
+  document.getElementById('emp-regimen').value=tx(e.regimen);
+  document.getElementById('emp-actividad').value=tx(e.actividad);
+  document.getElementById('emp-giro').value=tx(e.giro);
   [['emp-pz-tasa','plazoTasa'],['emp-pz-mora','plazoMora'],['emp-pz-gracia','plazoGracia']].forEach(([i,k])=>{ const el=document.getElementById(i); if(el) el.value=e[k]??''; });
   { const el=document.getElementById('emp-pz-clausulas'); if(el) el.value=e.contratoClausulas||CLAUSULAS_PLAZO_DEF; }
   [['emp-ap-prima','apartadoPrima'],['emp-ap-dias','apartadoDias'],['emp-ap-penalidad','apartadoPenalidad']].forEach(([i,k])=>{ const el=document.getElementById(i); if(el) el.value=e[k]??''; });
@@ -9981,8 +10042,47 @@ function cargarCamposEmpresa(){
     el.removeEventListener('input',updatePreviewEncabezado);
     el.addEventListener('input',updatePreviewEncabezado);
   });
+  cargarFE();
   renderCajerosEmpresa();
 }
+
+// ── Preparación para la factura electrónica (Acuerdo 739-2026). Solo datos de preparación:
+// aquí NO se guarda la firma ni su contraseña (data.empresa llega a todos los usuarios de la empresa).
+const FE_CHK=[['fe-rtn-ok','feRtnOk'],['fe-solvente','feSolvente'],['fe-internet','feInternet']];
+const FE_VAL=[['fe-firma','feFirma'],['fe-firma-vence','feFirmaVence'],['fe-fecha','feFecha']];
+function cargarFE(){
+  const e=data.empresa||{};
+  FE_CHK.forEach(([i,k])=>{ const el=document.getElementById(i); el.checked=e[k]==='1'; el.onchange=pintarFE; });
+  FE_VAL.forEach(([i,k])=>{ const el=document.getElementById(i); el.value=e[k]||''; el.onchange=pintarFE; });
+  pintarFE();
+}
+function leerFE(){
+  const o={};
+  FE_CHK.forEach(([i,k])=>{ o[k]=document.getElementById(i).checked?'1':''; });
+  FE_VAL.forEach(([i,k])=>{ o[k]=document.getElementById(i).value||''; });
+  if(o.feFirma!=='si') o.feFirmaVence='';
+  return o;
+}
+function pintarFE(){
+  const v=id=>String((document.getElementById(id)||{}).value||'').trim(), o=leerFE(), hoy=fechaLocalFE();
+  const falta=[['emp-direccion','la dirección'],['emp-tel','el teléfono'],['emp-email','el correo']].filter(x=>!v(x[0])).map(x=>x[1]);
+  const firmaOk=o.feFirma==='si' && (!o.feFirmaVence||o.feFirmaVence>=hoy);
+  const autos=[
+    [/^\d{14}$/.test(v('emp-rtn').replace(/[\s-]/g,'')),'RTN de la empresa','Completo, con 14 números.','Revísalo en Datos de Empresa: debe tener 14 números.'],
+    [!falta.length,'Dirección, teléfono y correo','Completos en SarFact-VM.','Falta '+falta.join(', ')+' en Datos de Empresa.'],
+    [firmaOk,'Firma electrónica avanzada','Anotada como vigente.',o.feFirma==='si'?'La firma ya venció: hay que renovarla.':o.feFirma==='tramite'?'En trámite. Cámbiala aquí abajo cuando la tengas.':'Cada factura irá firmada por tu negocio. Pregunta en el SAR cómo obtenerla.']];
+  document.getElementById('fe-auto').innerHTML=autos.map(a=>`<div class="fe-it"><i class="fe-m${a[0]?'':' no'}" style="font-style:normal">${a[0]?'✓':'!'}</i><span><b>${a[1]}</b><small>${a[0]?a[2]:a[3]}</small></span></div>`).join('');
+  const n=autos.filter(a=>a[0]).length+FE_CHK.filter(x=>o[x[1]]).length, t=autos.length+FE_CHK.length;
+  document.getElementById('fe-cuenta').textContent=n===t?'✓ Todo listo':n+' de '+t+' listos';
+  document.getElementById('fe-barra').style.width=(n/t*100)+'%';
+  document.getElementById('fe-vence-g').style.display=o.feFirma==='si'?'':'none';
+  const f=o.feFecha, ft=f?f.split('-').reverse().join('/'):'';
+  document.getElementById('fe-paso-fecha').textContent=f?ft:'El SAR no la ha anunciado';
+  document.getElementById('fe-nota-fecha').innerHTML=f
+    ?`Desde el <b>${ft}</b> ya no podrás usar las facturas con CAI que te queden del rango. Pide rangos pequeños antes de esa fecha.`
+    :'Deja la fecha vacía hasta que el SAR anuncie cuándo le toca a tu negocio.';
+}
+function fechaLocalFE(){ const d=new Date(); return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0'); }
 
 function renderCajerosEmpresa(){
   const tbody=document.getElementById('tabla-cajeros-empresa');
@@ -10021,6 +10121,7 @@ function switchAdminTab(tabId, el){
   document.getElementById(tabId).classList.add('active');
   el.classList.add('active');
   if(tabId==='tab-admin-cajeros') renderCajerosEmpresa();
+  if(tabId==='tab-admin-fe') pintarFE();
 }
 
 function togglePassVis(inputId, iconEl){
@@ -10143,6 +10244,7 @@ function guardarEmpresa(){
     ncFechaLimite:(document.getElementById('emp-nc-fecha')||{}).value||'',
     retCai:((document.getElementById('emp-ret-cai')||{}).value||'').trim(), retRangoDesde:rtD, retRangoHasta:rtH, retFechaLimite:(document.getElementById('emp-ret-fecha')||{}).value||'',
     tiposRetencion:JSON.stringify(tiposRet) });
+  Object.assign(data.empresa, leerFE());
   data.empresa=Object.assign(data.empresa, {
     nombre:document.getElementById('emp-nombre').value,
     rtn:document.getElementById('emp-rtn').value,

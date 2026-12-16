@@ -1,4 +1,4 @@
 {
-  "version": "7.30.3",
-  "novedades": "Clientes muestra los apartados de cada cliente (activos y saldo) con acceso directo, y permite crear un apartado desde la ficha del cliente."
+  "version": "7.31.0",
+  "novedades": "Nueva pestaña «Factura electrónica» en Mi Empresa: mira en qué va el SAR y prepara tu negocio. Todavía no es obligatoria: sigue facturando con tu CAI."
 }
