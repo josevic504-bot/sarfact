@@ -824,6 +824,7 @@
                        SF.puede('cliente.crear') || SF.puede('arqueo.abrir') ||
                        SF.puede('empresa.editar'));
     SF.sync.iniciarLinea();
+    setTimeout(function () { SF.sync.enviarPendientesGuardados(); }, 1500);
     construirBarraUsuario();
     construirSeccionesExtra();
     construirSoporte();
@@ -837,10 +838,26 @@
     marcarSolicitudes(SF.solicitudesClave);
     setTimeout(revisarAsistente, 900);
     avisoPrueba();
+    setTimeout(recordarRespaldo, 4000);
     if (SF.solicitudesClave > 0) setTimeout(function () {
       aviso('🔑 ' + (SF.solicitudesClave === 1 ? 'Un usuario pidió' : SF.solicitudesClave + ' usuarios pidieron') +
             ' restablecer su contraseña. Míralo en «Usuarios y roles».', 'warning');
     }, 1800);
+  }
+
+  /** Respaldo semanal: al administrador se le ofrece descargarlo si pasaron 7 días desde el último. */
+  function recordarRespaldo() {
+    if (!SF.puede('datos.backup') || !SF.puede('empresa.editar')) return;
+    var ult = (window.data && data.empresa && data.empresa.ultimoRespaldo) || '';
+    var dias = ult ? Math.floor((Date.now() - new Date(ult).getTime()) / 86400000) : null;
+    if (dias !== null && dias < 7) return;
+    try { if (sessionStorage.getItem('sf.respaldoPospuesto')) return; } catch (e) {}
+    SFD.confirmar((dias === null ? 'Todavía no has descargado ningún respaldo.' : 'Tu último respaldo fue hace ' + dias + ' días.') +
+      ' Tus datos están en la nube, pero tener una copia en esta computadora protege tu negocio. ¿Lo descargas ahora?',
+      { titulo: 'Respaldo semanal', si: 'Descargar respaldo', no: 'Más tarde' }).then(function (si) {
+      if (si) { window.exportarBackup(); if (data.empresa) data.empresa.ultimoRespaldo = new Date().toISOString(); }
+      else { try { sessionStorage.setItem('sf.respaldoPospuesto', '1'); } catch (e) {} }
+    });
   }
 
   /* ======================================================================
@@ -1674,7 +1691,23 @@
     $('#sf-btn-clave').addEventListener('click', modalCambiarClave);
   }
 
+  var offlineDesde = 0;
+  function bandaSinConexion(mostrar) {
+    var b = document.getElementById('sf-banda-offline');
+    if (!mostrar) { if (b) b.remove(); return; }
+    if (b) return;
+    b = document.createElement('div');
+    b.id = 'sf-banda-offline';
+    b.setAttribute('role', 'status');
+    b.style.cssText = 'position:fixed;top:0;left:0;right:0;z-index:9999;background:#b45309;color:#fff;font:600 13px/1.4 Inter,system-ui,sans-serif;padding:8px 16px;text-align:center;box-shadow:0 2px 8px rgba(0,0,0,.3)';
+    b.textContent = '⚠ Sin conexión. Lo que registres queda guardado en este equipo y se envía al volver el internet. Para emitir facturas nuevas se necesita conexión.';
+    document.body.appendChild(b);
+  }
   SF.estadoConexion = function (estado, texto) {
+    if (estado === 'offline') {
+      if (!offlineDesde) offlineDesde = Date.now();
+      setTimeout(function () { if (offlineDesde && Date.now() - offlineDesde >= 4000) bandaSinConexion(true); }, 4500);
+    } else if (estado === 'ok') { offlineDesde = 0; bandaSinConexion(false); }
     var el = document.getElementById('sf-conexion');
     if (!el) return;
     el.className = 'sf-conexion ' + estado;
@@ -1777,6 +1810,20 @@
   function firma(col, doc) { return JSON.stringify(proyectar(col, doc)); }
 
   var linea = {};      // firma conocida por el servidor: {coleccion: {id: firma}}
+
+  /* Cambios pendientes guardados en este equipo: si se cae el internet y se cierra el navegador,
+     lo nuevo (facturas, clientes, abonos…) no se pierde y se envía al volver a entrar. */
+  function clavePendientes() { return 'sf.pend.' + (SF.sesion ? SF.sesion.empresa + '.' + SF.sesion.usuario : ''); }
+  function guardarPendientes(ops) {
+    try {
+      var utiles = (ops || []).filter(function (o) {
+        return o.op === 'upsert' && (!linea[o.col] || !linea[o.col][o.doc.id] || (o.col === 'productos' && o.doc.stockBase !== undefined));
+      });
+      if (utiles.length) localStorage.setItem(clavePendientes(), JSON.stringify({ el: new Date().toISOString(), ops: utiles }));
+      else localStorage.removeItem(clavePendientes());
+    } catch (e) {}
+  }
+  function limpiarPendientes() { try { localStorage.removeItem(clavePendientes()); } catch (e) {} }
   var sucio = false;
   var enviando = false;
   var temporizador = null;
@@ -1835,6 +1882,7 @@
       if (!ops.length && !sucio && !mandarTurno) return Promise.resolve();
 
       enviando = true;
+      guardarPendientes(ops);
       SF.estadoConexion('sync');
 
       return SF.api('sync', {
@@ -1849,6 +1897,7 @@
           return;
         }
         sucio = false;
+        limpiarPendientes();
         // Confirmar lo aplicado en la línea base
         (r.aplicadas || []).forEach(function (a) {
           var doc = ((window.data && data[a.col]) || []).filter(function (d) { return d.id === a.id; })[0];
@@ -1906,6 +1955,26 @@
       if (hubo) SF.refrescarVista();
     },
 
+    /** Al entrar: envía lo que quedó guardado en este equipo sin llegar al servidor. */
+    enviarPendientesGuardados: function () {
+      var g = null;
+      try { g = JSON.parse(localStorage.getItem(clavePendientes()) || 'null'); } catch (e) {}
+      if (!g || !Array.isArray(g.ops) || !g.ops.length || SF.soloLectura) return;
+      var existe = function (o) { return ((window.data && data[o.col]) || []).some(function (d) { return Number(d.id) === Number(o.doc.id); }); };
+      var nuevos = g.ops.filter(function (o) { return o.col !== 'productos' && !existe(o); });
+      // El stock solo se reenvía si sus ventas tampoco llegaron (así no se descuenta dos veces)
+      var ops = nuevos.length ? nuevos.concat(g.ops.filter(function (o) { return o.col === 'productos'; })) : [];
+      if (!ops.length) { limpiarPendientes(); return; }
+      SF.api('sync', { ops: ops, rev: SF.rev }).then(function (r) {
+        if (!r.ok) return;
+        limpiarPendientes();
+        SF.sync.fusionar(r);
+        var n = (r.aplicadas || []).length;
+        if (n) aviso('📤 Se enviaron ' + n + ' cambio' + (n === 1 ? '' : 's') + ' que habían quedado guardados en este equipo sin conexión.', 'warning');
+        (r.rechazadas || []).forEach(function (x) { aviso('⚠ El servidor rechazó un cambio pendiente: ' + x.motivo, 'error'); });
+      }).catch(function () {});
+    },
+
     arrancarPoll: function () {
       if (pollTimer) clearInterval(pollTimer);
       pollTimer = setInterval(function () {
@@ -1915,6 +1984,7 @@
 
       window.addEventListener('beforeunload', function () {
         if (SF.sync.construirOps().length) {
+          guardarPendientes(SF.sync.construirOps());
           try {
             navigator.sendBeacon(CFG.API_URL, new Blob([JSON.stringify({
               accion: 'sync', token: SF.token, rev: SF.rev, ops: SF.sync.construirOps()

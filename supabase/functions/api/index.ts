@@ -1854,6 +1854,7 @@ async function accionRespaldo(_p: P, s: Sesion) {
   dump.generadoEl = new Date().toISOString();
   dump.generadoPor = s.usuario;
   await bitacora(sql, s, s.empresaId, 'RESPALDO_DESCARGADO', 'sistema');
+  await sql`update public.empresas set datos = datos || jsonb_build_object('ultimoRespaldo', ${new Date().toISOString()}::text) where id = ${s.empresaId}`;
   return { ok: true, respaldo: dump };
 }
 
