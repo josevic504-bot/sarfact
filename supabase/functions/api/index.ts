@@ -21,7 +21,7 @@ const COLECCIONES: Record<string, string[]> = {
   clientes: ['id','nombre','rtn','tipo','exento','email','tel','ciudad','depto','dir'],
   facturas: ['id','numero','fecha','clienteId','estado','metodoPago','refPago','montoPagado','vencimiento','clienteExentoSnap',
              'terceraEdad','subtotal','isv','total','usuario','terminal','items','pagos','obs','anuladaPor','anuladaEl','motivoAnulacion',
-             'clienteNombre','clienteRtn','tipoDoc','exoOrden','exoConstancia','exoSag'],
+             'clienteNombre','clienteRtn','tipoDoc','exoOrden','exoConstancia','exoSag','anulacionNumero','anulacionSeq'],
   compras: ['id','fecha','prodId','prodCodigo','prodNombre','qty','costo','total','proveedor','ref','obs','pago','usuario'],
   cuentasPorCobrar: ['id','facturaId','numero','clienteId','clienteNombre','clienteRtn','fechaEmision','fechaVencimiento','totalOriginal','saldo','abonos',
                      'contratoId','contratoNumero'],
@@ -518,6 +518,12 @@ async function accionSync(p: P, s: Sesion) {
         const previo: P | null = prev.length && !prev[0].deleted ? prev[0].doc : null;
         const borrar = o.op === 'delete';
         if (borrar && !previo) { aplicadas.push({ col, id, op: 'delete' }); continue; }
+        // Una factura emitida no se borra nunca: solo se anula (queda en la numeración fiscal)
+        if (borrar && col === 'facturas') {
+          rechazadas.push({ op: { col, id }, motivo: 'Las facturas no se pueden borrar: anúlala con un motivo.' });
+          await bitacora(tx, s, s.empresaId, 'RECHAZO_BORRAR_FACTURA', col, id, String(previo!.numero || ''));
+          continue;
+        }
 
         if (borrar && col === 'cuentasContables') {
           const [hijo] = await tx`select doc->>'codigo' as c from public.documentos where empresa_id = ${s.empresaId} and col = 'cuentasContables' and not deleted
@@ -537,11 +543,29 @@ async function accionSync(p: P, s: Sesion) {
 
         // Sellos de auditoría: el servidor decide quién emitió y quién anuló
         if (col === 'facturas') {
-          if (!previo) { doc.usuario = s.usuario; doc.terminal = s.terminal; doc.tipoDoc = String(doc.numero || '').startsWith('REC-') ? 'recibo' : 'factura'; }
-          else {
+          if (!previo) {
+            doc.usuario = s.usuario; doc.terminal = s.terminal; doc.tipoDoc = String(doc.numero || '').startsWith('REC-') ? 'recibo' : 'factura';
+            delete doc.anulacionNumero; delete doc.anulacionSeq;
+            // Emitida y anulada antes de sincronizar (poca conexión): se guarda igual, con su número de anulación
+            if (doc.estado === 'cancelada') {
+              const an = await siguienteAnulacion(tx, s, e.datos || {});
+              Object.assign(doc, { motivoAnulacion: String(doc.motivoAnulacion || '').trim().slice(0, 200) || 'Sin motivo (anulada antes de sincronizar)',
+                                   anulacionNumero: an.numero, anulacionSeq: an.seq, anuladaPor: s.usuario, anuladaEl: new Date().toISOString() });
+            } else delete doc.motivoAnulacion;
+          } else {
             doc.usuario = previo.usuario; doc.terminal = previo.terminal;
-            if (previo.estado !== 'cancelada' && doc.estado === 'cancelada') { doc.anuladaPor = s.usuario; doc.anuladaEl = new Date().toISOString(); }
-            else { doc.anuladaPor = previo.anuladaPor ?? doc.anuladaPor; doc.anuladaEl = previo.anuladaEl ?? doc.anuladaEl; }
+            if (previo.estado === 'cancelada' && doc.estado !== 'cancelada') {
+              rechazadas.push({ op: { col, id }, motivo: 'La factura ' + (previo.numero || '') + ' está anulada: no se puede reactivar.' }); continue;
+            }
+            if (previo.estado !== 'cancelada' && doc.estado === 'cancelada') {
+              const motivo = String(doc.motivoAnulacion || '').trim().slice(0, 200);
+              if (!motivo) { rechazadas.push({ op: { col, id }, motivo: 'Escribe el motivo de la anulación.' }); continue; }
+              const an = await siguienteAnulacion(tx, s, e.datos || {});
+              Object.assign(doc, { motivoAnulacion: motivo, anulacionNumero: an.numero, anulacionSeq: an.seq, anuladaPor: s.usuario, anuladaEl: new Date().toISOString() });
+            } else {
+              doc.anuladaPor = previo.anuladaPor ?? doc.anuladaPor; doc.anuladaEl = previo.anuladaEl ?? doc.anuladaEl;
+              doc.motivoAnulacion = previo.motivoAnulacion ?? ''; doc.anulacionNumero = previo.anulacionNumero ?? ''; doc.anulacionSeq = previo.anulacionSeq ?? 0;
+            }
             if (previo.numero) doc.numero = previo.numero;   // el número fiscal no se cambia después de emitido
             doc.tipoDoc = previo.tipoDoc || 'factura';
           }
@@ -697,7 +721,7 @@ async function accionSync(p: P, s: Sesion) {
         let accionB = (borrar ? 'ELIMINA_' : (previo ? 'EDITA_' : 'CREA_')) + col.toUpperCase();
         let detalleB = resumenDoc(col, guardar);
         if (!borrar && previo) {
-          if (col === 'facturas' && permiso === 'factura.anular') accionB = 'ANULA_FACTURA';
+          if (col === 'facturas' && permiso === 'factura.anular') { accionB = 'ANULA_FACTURA'; detalleB += ' · ' + (doc.anulacionNumero || '') + ' · motivo: ' + (doc.motivoAnulacion || ''); }
           else if (col === 'facturas' && permiso === 'factura.cobrar') accionB = 'COBRA_FACTURA';
           else if (col === 'productos' && permiso === 'factura.crear') accionB = 'STOCK_PRODUCTO';
           else if (col === 'cuentasPorCobrar') accionB = 'ABONO_CXC';
@@ -756,6 +780,18 @@ async function accionSync(p: P, s: Sesion) {
 }
 
 const r2 = (v: number) => Math.round(v * 100) / 100;
+/** Siguiente número de anulación de factura, con su propio correlativo.
+ *  Sin SAR (modo interno): ANU-00000001 (prefijo editable). Con SAR: formato 000-001-XX-00000001 con el prefijo de Mi Empresa. */
+async function siguienteAnulacion(tx: any, s: Sesion, datos: P): Promise<{ numero: string; seq: number }> {
+  const sar = datos.modoFacturacion !== 'interno';
+  const pSar = String(datos.anuPrefijoSar || '').trim(), pInt = String(datos.anuPrefijo || '').trim().toUpperCase();
+  const pref = sar && /^\d{3}-\d{3}-\d{2}-$/.test(pSar) ? pSar : (/^[A-Z0-9-]{1,20}$/.test(pInt) ? pInt : 'ANU-');
+  const [{ m }] = await tx`select coalesce(max((doc->>'anulacionSeq')::bigint), 0)::bigint as m from public.documentos
+                            where empresa_id = ${s.empresaId} and col = 'facturas' and (doc->>'anulacionSeq') ~ '^[0-9]+$'
+                              and doc->>'anulacionNumero' like ${pref + '%'}`;
+  const seq = Math.max(n(m) + 1, Math.round(n(sar ? datos.anuSiguienteSar : datos.anuSiguiente)) || 1);
+  return { numero: pref + pad8(seq), seq };
+}
 /** Revisa y completa una nota de crédito nueva. Devuelve el motivo del rechazo o '' si está bien. */
 async function validarNotaCredito(tx: any, s: Sesion, datos: P, doc: P): Promise<string> {
   const re = /^(\d{3}-\d{3}-\d{2}-)(\d{8})$/;

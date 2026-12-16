@@ -1,4 +1,4 @@
 {
-  "version": "7.31.0",
-  "novedades": "Nueva pestaña «Factura electrónica» en Mi Empresa: mira en qué va el SAR y prepara tu negocio. Todavía no es obligatoria: sigue facturando con tu CAI."
+  "version": "7.32.0",
+  "novedades": "Las facturas ya no se pueden borrar: solo se anulan, con motivo y su propio número de anulación. Con facturación SAR usa el formato 000-001-XX-00000001; sin SAR, ANU-00000001. Se configura en Mi Empresa."
 }

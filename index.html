@@ -1905,6 +1905,11 @@ div.fe-it{cursor:default;}
             <div class="form-group full fila-fiscal-nc"><label>Tipos de retención <span style="font-weight:400;color:var(--text3)">— el % se calcula sobre el valor antes de impuestos; la base legal sale en el comprobante. Confírmalos con tu contador.</span></label>
               <div id="emp-ret-tipos"></div>
               <div style="display:flex;gap:8px;margin-top:8px;flex-wrap:wrap"><button type="button" class="btn btn-ghost btn-sm" onclick="agregarTipoRet()">+ Agregar tipo</button><button type="button" class="btn btn-ghost btn-sm" onclick="tiposRetSugeridos()">Cargar tipos comunes</button></div></div>
+            <div class="form-group full"><div class="emp-sub">Anulaciones de factura <span>· las facturas no se borran: se anulan con motivo y reciben su propio número</span></div></div>
+            <div class="form-group fila-fiscal-nc"><label>Prefijo con SAR</label><input type="text" id="emp-anu-prefijo-sar" placeholder="001-001-09-" maxlength="11"></div>
+            <div class="form-group fila-fiscal-nc"><label>Siguiente número (con SAR)</label><input type="number" id="emp-anu-siguiente-sar" min="1" step="1" placeholder="1"></div>
+            <div class="form-group"><label>Prefijo sin SAR (recibos internos)</label><input type="text" id="emp-anu-prefijo" placeholder="ANU-" maxlength="20"></div>
+            <div class="form-group"><label>Siguiente número (sin SAR)</label><input type="number" id="emp-anu-siguiente" min="1" step="1" placeholder="1"></div>
             <div class="form-group full"><label>Dirección</label><input type="text" id="emp-direccion" placeholder="Colonia, Calle, Ciudad, Departamento"></div>
             <div class="form-group"><label>Teléfono</label><input type="text" id="emp-tel" placeholder="2222-0000"></div>
             <div class="form-group"><label>Email</label><input type="email" id="emp-email" placeholder="empresa@correo.com"></div>
@@ -3601,8 +3606,7 @@ function renderFacturas(){
       <td><div class="action-row">
         <button class="btn btn-ghost btn-xs" onclick="verFactura(${f.id})">Ver</button>
         ${isCrédito?`<button class="btn btn-green btn-xs" onclick="pagarFactura(${f.id})">Pagar</button>`:''}
-        <button class="btn btn-danger btn-xs" onclick="eliminarFacturaPIN(${f.id})">Eliminar</button>
-        <button class="btn btn-ghost btn-xs" onclick="anularFactura(${f.id})">Anular</button>
+        ${f.estado!=='cancelada'?`<button class="btn btn-danger btn-xs" onclick="anularFactura(${f.id})">Anular</button>`:(f.anulacionNumero?`<span style="font-family:Inter;font-size:10px;color:var(--text3);">${escH(f.anulacionNumero)}</span>`:'')}
       </div></td>
     </tr>`;
   }).join(''):`<tr><td colspan="9"><div class="empty-state"><div class="icon">🧾</div><p>No hay facturas registradas</p></div></td></tr>`;
@@ -8221,11 +8225,14 @@ async function anularFactura(id){
   const pin=!getPIN()?'':await SFD.pedir('Escribe tu PIN de seguridad para anular esta factura.',{titulo:'Anular factura',tipo:'password',placeholder:'PIN',si:'Continuar'});
   if(pin===null) return;
   if(pin!==getPIN()){ toast('❌ PIN incorrecto. Factura NO anulada.','error'); return; }
-  if(!await SFD.confirmar('El stock de los productos será restituido. La factura queda en el historial como anulada.',{titulo:'¿Anular esta factura?',si:'Anular factura',peligro:true})) return;
   const f=data.facturas.find(f=>f.id===id);
   if(!f) return;
+  if(f.estado==='cancelada'){ toast('Esta factura ya está anulada'+(f.anulacionNumero?' ('+f.anulacionNumero+')':''),'info'); return; }
+  const motivo=await SFD.pedir('El stock se restituye y la factura queda en el historial como anulada, con su número de anulación. Las facturas no se borran.',{titulo:'Anular factura '+f.numero,label:'Motivo de la anulación',placeholder:'Ej.: error en el nombre del cliente',requerido:true,si:'Anular factura'});
+  if(!motivo || !String(motivo).trim()) return;
   const eraP=f.estado==='pagada';
   f.estado='cancelada';
+  f.motivoAnulacion=String(motivo).trim().slice(0,200);
   // Restituir stock
   f.items.forEach(it=>{
     const p=data.productos.find(p=>p.id===parseInt(it.prodId));
@@ -8247,20 +8254,8 @@ async function anularFactura(id){
   renderFacturas();
 }
 
-async function eliminarFacturaPIN(id){
-  const pin=!getPIN()?'':await SFD.pedir('Escribe tu PIN de seguridad para eliminar esta factura.',{titulo:'Eliminar factura',tipo:'password',placeholder:'PIN',si:'Continuar'});
-  if(pin===null) return; // Cancelado
-  if(pin!==getPIN()){
-    toast('❌ PIN incorrecto. Factura NO eliminada.','error');
-    return;
-  }
-  if(!await SFD.confirmar('Esta acción no se puede deshacer.',{titulo:'¿Eliminar la factura definitivamente?',si:'Eliminar',peligro:true})) return;
-  data.facturas=data.facturas.filter(f=>f.id!==id);
-  saveData();
-  renderFacturas();
-  renderDashboard();
-  toast('Factura eliminada permanentemente','error');
-}
+// Las facturas emitidas no se borran: solo se anulan (con motivo y número de anulación).
+function eliminarFacturaPIN(id){ toast('Las facturas no se pueden borrar. Usa «Anular».','info'); }
 
 function verFactura(id){
   window.__facturaVista=id; setTimeout(()=>{ ajustarVistaNC(id); ajustarVistaPlazo(id); },0);
@@ -8300,6 +8295,7 @@ function verFactura(id){
         CAI: ${emp.cai}<br>
         Rango: ${emp.rangoDesde} — ${emp.rangoHasta} &nbsp;|&nbsp; Fecha límite emisión: ${emp.fechaLimite}
       </div>`}
+      ${f.estado==='cancelada'?`<div style="background:rgba(239,68,68,.08);border:1px solid rgba(239,68,68,.35);border-radius:8px;padding:8px 12px;font-size:12px;color:var(--text2);margin-bottom:10px;"><b style="color:var(--red,#ef4444);">ANULADA${f.anulacionNumero?' · '+escH(f.anulacionNumero):''}</b>${f.anuladaPor?' · por '+escH(f.anuladaPor):''}${f.anuladaEl?' · '+escH(String(f.anuladaEl).slice(0,10)):''}${f.motivoAnulacion?'<br>Motivo: '+escH(f.motivoAnulacion):''}</div>`:''}
       <!-- N° Factura / Fecha / Estado — bajo el CAI -->
       <div style="display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:8px;padding:10px 14px;background:var(--surface3);border-radius:8px;border:1px solid var(--border);">
         <div style="display:flex;align-items:center;gap:6px;">
@@ -8312,6 +8308,7 @@ function verFactura(id){
         </div>
         <div style="display:flex;align-items:center;gap:8px;">
           ${estadoBadge(f.estado)}
+          ${f.estado==='cancelada'&&f.anulacionNumero?`<span class="badge badge-red" title="${escH(f.motivoAnulacion||'')}">${escH(f.anulacionNumero)}</span>`:''}
           ${tiene3edad?'<span class="badge badge-yellow">👴 3ª Edad 25%</span>':''}
         </div>
       </div>
@@ -10032,7 +10029,7 @@ function cargarCamposEmpresa(){
   [['emp-ap-prima','apartadoPrima'],['emp-ap-dias','apartadoDias'],['emp-ap-penalidad','apartadoPenalidad']].forEach(([i,k])=>{ const el=document.getElementById(i); if(el) el.value=e[k]??''; });
   { const el=document.getElementById('emp-ap-condiciones'); if(el) el.value=e.apartadoCondiciones||COND_APARTADO_DEF; }
   { const nc=document.getElementById('emp-nombre-comercial'); if(nc) nc.value=e.nombreComercial||''; }
-  [['emp-nc-cai','ncCai'],['emp-nc-desde','ncRangoDesde'],['emp-nc-hasta','ncRangoHasta'],['emp-nc-fecha','ncFechaLimite'],['emp-ret-cai','retCai'],['emp-ret-desde','retRangoDesde'],['emp-ret-hasta','retRangoHasta'],['emp-ret-fecha','retFechaLimite']].forEach(([i,k])=>{ const el=document.getElementById(i); if(el) el.value=e[k]||''; });
+  [['emp-nc-cai','ncCai'],['emp-nc-desde','ncRangoDesde'],['emp-nc-hasta','ncRangoHasta'],['emp-nc-fecha','ncFechaLimite'],['emp-ret-cai','retCai'],['emp-ret-desde','retRangoDesde'],['emp-ret-hasta','retRangoHasta'],['emp-ret-fecha','retFechaLimite'],['emp-anu-prefijo','anuPrefijo'],['emp-anu-siguiente','anuSiguiente'],['emp-anu-prefijo-sar','anuPrefijoSar'],['emp-anu-siguiente-sar','anuSiguienteSar']].forEach(([i,k])=>{ const el=document.getElementById(i); if(el) el.value=e[k]||''; });
   pintarTiposRet(tiposRetencion());
   const modo=(e.modoFacturacion==='interno')?'interno':'sar';
   document.querySelectorAll('input[name="emp-modo"]').forEach(r=>{ r.checked = r.value===modo; });
@@ -10238,12 +10235,18 @@ function guardarEmpresa(){
   const rtD=((document.getElementById('emp-ret-desde')||{}).value||'').trim(), rtH=((document.getElementById('emp-ret-hasta')||{}).value||'').trim();
   if((rtD||rtH) && (!reNC.test(rtD)||!reNC.test(rtH)||rtD.slice(0,11)!==rtH.slice(0,11))){ toast('El rango de retenciones debe tener el formato 000-000-00-00000000 y el mismo prefijo en ambos','error'); return; }
   const tiposRet=document.getElementById('emp-ret-tipos')?leerTiposRet():tiposRetencion();
+  const anuP=((document.getElementById('emp-anu-prefijo')||{}).value||'').trim().toUpperCase(), anuS=((document.getElementById('emp-anu-siguiente')||{}).value||'').trim();
+  if(anuP && !/^[A-Z0-9-]{1,20}$/.test(anuP)){ toast('El prefijo de anulación solo admite letras, números y guiones (ej.: ANU-)','error'); return; }
+  if(anuS && !(parseInt(anuS)>=1)){ toast('El siguiente número de anulación debe ser 1 o mayor','error'); return; }
+  const anuPS=((document.getElementById('emp-anu-prefijo-sar')||{}).value||'').trim(), anuSS=((document.getElementById('emp-anu-siguiente-sar')||{}).value||'').trim();
+  if(anuPS && !/^\d{3}-\d{3}-\d{2}-$/.test(anuPS)){ toast('El prefijo de anulación con SAR debe tener el formato 000-000-00- (ej.: 001-001-09-)','error'); return; }
+  if(anuSS && !(parseInt(anuSS)>=1)){ toast('El siguiente número de anulación con SAR debe ser 1 o mayor','error'); return; }
   if((ncD||ncH) && (!reNC.test(ncD.trim())||!reNC.test(ncH.trim())||ncD.trim().slice(0,11)!==ncH.trim().slice(0,11))){ toast('El rango de notas de crédito debe tener el formato 000-000-03-00000000 y el mismo prefijo en ambos','error'); return; }
   data.empresa=Object.assign({}, data.empresa, {
     ncCai:((document.getElementById('emp-nc-cai')||{}).value||'').trim(), ncRangoDesde:ncD.trim(), ncRangoHasta:ncH.trim(),
     ncFechaLimite:(document.getElementById('emp-nc-fecha')||{}).value||'',
     retCai:((document.getElementById('emp-ret-cai')||{}).value||'').trim(), retRangoDesde:rtD, retRangoHasta:rtH, retFechaLimite:(document.getElementById('emp-ret-fecha')||{}).value||'',
-    tiposRetencion:JSON.stringify(tiposRet) });
+    tiposRetencion:JSON.stringify(tiposRet), anuPrefijo:anuP, anuSiguiente:anuS?String(parseInt(anuS)):'', anuPrefijoSar:anuPS, anuSiguienteSar:anuSS?String(parseInt(anuSS)):'' });
   Object.assign(data.empresa, leerFE());
   data.empresa=Object.assign(data.empresa, {
     nombre:document.getElementById('emp-nombre').value,
