@@ -1368,6 +1368,15 @@ div.fe-it{cursor:default;}
         <tbody id="tabla-nc"></tbody>
       </table>
     </div>
+    <h3 style="margin:22px 0 4px;font-size:15px;">🎟️ Saldos a favor de clientes</h3>
+    <div style="font-size:12px;color:var(--text3);margin-bottom:10px;">Salen de facturas pagadas que se anularon y de notas de crédito «sin devolución de dinero». El cliente los usa como pago: al cobrar una factura elige «Saldo a favor» y el comprobante.</div>
+    <div style="margin-bottom:10px;"><label style="font-size:12px;color:var(--text2);display:inline-flex;gap:6px;align-items:center;text-transform:none;letter-spacing:0;font-weight:500;margin:0;cursor:pointer;"><input type="checkbox" id="sf-ver-usados" onchange="renderSaldosFavor()" style="width:auto;margin:0;"> Mostrar también los ya usados</label></div>
+    <div class="table-wrap">
+      <table>
+        <thead><tr><th>Comprobante</th><th>Fecha</th><th>Origen</th><th>Cliente</th><th style="text-align:right;">Monto</th><th style="text-align:right;">Usado</th><th style="text-align:right;">Disponible</th></tr></thead>
+        <tbody id="tabla-saldos-favor"></tbody>
+      </table>
+    </div>
   </div>
 
   <!-- ===== ÓRDENES DE COMPRA ===== -->
@@ -3807,14 +3816,24 @@ async function guardarNotaCredito(){
   if(window.__ncVolverVista) verFactura(nc.facturaId);
   if(document.getElementById('sec-notascredito').classList.contains('active')) renderNotasCredito();
   toast('Nota de crédito emitida: '+nc.numero);
+  if(nc.reintegro==='ninguno') await SFD.aviso(`El cliente tiene un saldo a favor de ${L(nc.total)} con la nota ${nc.numero}. Para usarlo, al cobrar otra factura elige «Saldo a favor» como forma de pago.`,{titulo:'Saldo a favor creado',icono:'info'});
   if(await SFD.confirmar('¿Quieres imprimir la nota de crédito ahora?',{titulo:'Nota de crédito '+nc.numero,si:'Imprimir',no:'Después'})) imprimirNotaCredito(nc.id);
 }
 async function anularNotaCredito(id){
   const n=(data.notasCredito||[]).find(x=>x.id===id); if(!n||n.estado==='anulada') return;
+  if(n.reintegro==='ninguno' && usoSaldoFavor(n.numero)>0.004){ toast('El saldo a favor de esta nota ya se usó como pago ('+L(usoSaldoFavor(n.numero))+'): no se puede anular','error'); return; }
   if(!(await SFD.confirmar(`¿Anular la nota de crédito ${n.numero}? Su número queda usado y la anulación queda en la bitácora. Si devolvió productos o dinero, esos movimientos debes revertirlos aparte.`,{titulo:'Anular nota de crédito',si:'Anular',peligro:true}))) return;
   n.estado='anulada'; saveData(); renderNotasCredito(); toast('Nota de crédito '+n.numero+' anulada');
 }
+function renderSaldosFavor(){
+  const tb=document.getElementById('tabla-saldos-favor'); if(!tb) return;
+  const todos=(document.getElementById('sf-ver-usados')||{}).checked, q=((document.getElementById('search-nc')||{}).value||'').toLowerCase();
+  const l=saldosFavor().filter(x=>(todos||x.disp>0.004) && (!q || (x.ref+' '+x.clienteNombre+' '+x.tipo).toLowerCase().includes(q))).sort((a,b)=>String(b.fecha).localeCompare(String(a.fecha)));
+  tb.innerHTML=l.length?l.map(x=>`<tr><td style="font-family:monospace;font-size:12px;"><b>${escAttr(x.ref)}</b></td><td>${fechaCorta(x.fecha)}</td><td style="font-size:12px;">${escAttr(x.tipo)}</td><td>${escAttr(x.clienteNombre)}</td><td style="text-align:right;">${L(x.monto)}</td><td style="text-align:right;color:var(--text3);">${x.usado?L(x.usado):'—'}</td><td style="text-align:right;"><b style="color:${x.disp>0.004?'var(--green)':'var(--text3)'}">${L(x.disp)}</b></td></tr>`).join('')
+    :'<tr><td colspan="7" style="text-align:center;color:var(--text3);padding:18px;">No hay saldos a favor'+(todos?'':' disponibles')+'</td></tr>';
+}
 function renderNotasCredito(){
+  setTimeout(renderSaldosFavor,0);
   const tb=document.getElementById('tabla-nc'); if(!tb) return;
   const lista=data.notasCredito||[], mes=hoyISO().slice(0,7), q=(document.getElementById('search-nc').value||'').toLowerCase();
   const delMes=lista.filter(n=>n.estado!=='anulada' && String(n.fecha).startsWith(mes));
@@ -6403,11 +6422,11 @@ function imprimirEnlaces(){
    ===================================================================== */
 const PD_ORIGEN={ventas:'Ventas',nc:'Notas de crédito',cobros:'Cobros a clientes',apartados:'Apartados',plazos:'Ventas a plazos',compras:'Compras',pagos:'Pagos a proveedores',ret:'Retenciones',bancos:'Bancos',caja:'Diferencias de caja',inv:'Ajustes de inventario',manual:'Manual'};
 const PD_MB_TIPO={deposito:'Depósito',nc:'Nota de crédito',retiro:'Retiro',cheque:'Cheque',transferencia:'Transferencia',nd:'Nota de débito',traspaso:'Traspaso'};
-const PD_MET={efectivo:'Efectivo',tarjeta:'Tarjeta',transferencia:'Transferencia',cheque:'Cheque',apartado:'Abonos del apartado'};
+const PD_MET={efectivo:'Efectivo',tarjeta:'Tarjeta',transferencia:'Transferencia',cheque:'Cheque',apartado:'Abonos del apartado',saldofavor:'Saldo a favor'};
 const pdN=v=>(Number(v)||0).toLocaleString('en-US',{minimumFractionDigits:2,maximumFractionDigits:2});
 function pdDia(ts){ if(!ts) return ''; if(/^\d{4}-\d{2}-\d{2}$/.test(ts)) return ts; const d=new Date(ts); return isNaN(d)?'':d.toLocaleDateString('en-CA',{timeZone:'America/Tegucigalpa'}); }
 function pdFechaArqueo(h){ const m=/^(\d{1,2})\/(\d{1,2})\/(\d{4})/.exec(String(h.fecha||'')); return m?m[3]+'-'+m[2].padStart(2,'0')+'-'+m[1].padStart(2,'0'):pdDia(h.fecha); }
-function pdMetodo(m){ return m==='apartado'?'anticiposApartados':['tarjeta','transferencia','cheque'].includes(m)?'valoresDepositar':'caja'; }
+function pdMetodo(m){ return m==='apartado'?'anticiposApartados':m==='saldofavor'?'saldoFavorClientes':['tarjeta','transferencia','cheque'].includes(m)?'valoresDepositar':'caja'; }
 function pdCosto(prodId,snap){ const v=Number(snap)||0; if(v>0) return v; const p=(data.productos||[]).find(x=>x.id===Number(prodId)); return Number(p&&p.costo)||0; }
 function pdUsadas(){ const m=new Map(); (data.partidas||[]).forEach(p=>{ if(p.estado!=='anulada') (p.claves||[]).forEach(k=>m.set(k,p)); }); return m; }
 function pdNueva(origen,claves,fecha,concepto,ref){
@@ -6449,6 +6468,14 @@ function pdCrudo(){
     return p;
   };
   (data.facturas||[]).forEach(f=>{
+    // Anulación con saldo a favor: lo pagado no sale de la caja, pasa a deberse al cliente
+    if(f.estado==='cancelada' && Number(f.saldoFavor)>0.004 && hecho('F:'+f.id) && !hecho('SF:'+f.id)){
+      const v=r2c(Number(f.saldoFavor)), cpc=cpcFac.get(Number(f.id));
+      const p=pdNueva('ventas','SF:'+f.id,pdDia(f.anuladaEl)||f.fecha,'Saldo a favor '+(f.anulacionNumero||'')+' · anulación de la factura '+f.numero+' · '+nomCli(f),f.anulacionNumero||f.numero);
+      if(cpc||!(f.pagos||[]).length) p.D(cpc?'clientes':'caja',v,cpc?'Abonos recibidos':'Efectivo');
+      else { let resto=v; (f.pagos||[]).filter(x=>Number(x.monto)>0).forEach((x,i,a)=>{ const m=i===a.length-1?resto:r2c(Math.min(resto,Number(x.monto))); resto=r2c(resto-m); p.D(pdMetodo(x.metodo),m,PD_MET[x.metodo]||x.metodo); }); }
+      p.H('saldoFavorClientes',v,'Saldo a favor del cliente'); out.push(p);
+    }
     if(f.estado==='cancelada') reverso('F:'+f.id,'FA:'+f.id,pdDia(f.anuladaEl)||f.fecha,'ventas','Anulación '+(f.tipoDoc==='recibo'?'del recibo ':'de la factura ')+f.numero,f.numero,()=>facP(f));
     else if(!hecho('F:'+f.id)) out.push(facP(f));
   });
@@ -8046,13 +8073,15 @@ function agregarFilaPago(metodoDefault='efectivo'){
   fila.id=`mp-fila-${id}`;
   fila.style.cssText='display:flex;gap:8px;align-items:center;margin-bottom:8px;';
   fila.innerHTML=`
-    <select onchange="calcPagosMultiples()" style="flex:1;background:var(--surface);border:1px solid var(--border);border-radius:7px;padding:8px 10px;color:var(--text);font-family:Inter;font-size:13px;outline:none;">
+    <select onchange="cambioMetodoFila(this)" style="flex:1;background:var(--surface);border:1px solid var(--border);border-radius:7px;padding:8px 10px;color:var(--text);font-family:Inter;font-size:13px;outline:none;">
       <option value="efectivo"   ${metodoDefault==='efectivo'?'selected':''}>💵 Efectivo</option>
       <option value="tarjeta"    ${metodoDefault==='tarjeta'?'selected':''}>💳 Tarjeta</option>
       <option value="transferencia" ${metodoDefault==='transferencia'?'selected':''}>🏦 Transferencia</option>
       <option value="cheque"     ${metodoDefault==='cheque'?'selected':''}>📄 Cheque</option>
       ${window._apOrigen?`<option value="apartado" ${metodoDefault==='apartado'?'selected':''}>🛍️ Abonos del apartado</option>`:''}
+      <option value="saldofavor" ${metodoDefault==='saldofavor'?'selected':''}>🎟️ Saldo a favor</option>
     </select>
+    <select class="mp-ref" style="display:none;flex:1.4;background:var(--surface);border:1px solid var(--border);border-radius:7px;padding:8px 10px;color:var(--text);font-family:Inter;font-size:12px;outline:none;" onchange="elegirSaldoFavorFila(this)"></select>
     <input type="number" placeholder="0.00" step="0.01" min="0"
       style="width:130px;font-family:Inter;text-align:right;"
       oninput="calcPagosMultiples()">
@@ -8060,6 +8089,30 @@ function agregarFilaPago(metodoDefault='efectivo'){
   `;
   filas.appendChild(fila);
   fila.querySelector('input').focus();
+  calcPagosMultiples();
+}
+
+/** Saldos a favor que se pueden usar en la factura que se está haciendo (del mismo cliente, o sin cliente asignado). */
+function saldosFavorParaFactura(){
+  const cli=parseInt((document.getElementById('f-cliente')||{}).value)||0;
+  return saldosFavor().filter(x=>x.disp>0.004 && (!x.clienteId || !cli || x.clienteId===cli));
+}
+function cambioMetodoFila(sel){
+  const fila=sel.parentElement, ref=fila.querySelector('.mp-ref');
+  if(sel.value==='saldofavor'){
+    const lista=saldosFavorParaFactura();
+    if(!lista.length){ toast('No hay saldos a favor disponibles'+((parseInt((document.getElementById('f-cliente')||{}).value)||0)?' para este cliente':''),'error'); sel.value='efectivo'; ref.style.display='none'; calcPagosMultiples(); return; }
+    ref.innerHTML='<option value="">Elige el comprobante…</option>'+lista.map(x=>`<option value="${escAttr(x.ref)}">${escAttr(x.ref)} · ${escAttr(x.clienteNombre)} · disp. ${L(x.disp)}</option>`).join('');
+    ref.style.display='';
+  } else { ref.style.display='none'; ref.value=''; }
+  calcPagosMultiples();
+}
+function elegirSaldoFavorFila(ref){
+  const x=saldosFavor().find(z=>z.ref===ref.value); const inp=ref.parentElement.querySelector('input'); if(!x||!inp) return;
+  const tot=parseFloat((document.getElementById('inv-total')?.textContent||'0').replace('L ','').replace(/,/g,''))||0;
+  let otros=0; [...document.getElementById('mp-filas').children].forEach(fl=>{ const i=fl.querySelector('input'); if(i!==inp) otros+=parseFloat(i.value)||0; });
+  inp.value=Math.max(0,Math.min(x.disp,tot-otros)).toFixed(2);
+  if(x.clienteId && !(parseInt((document.getElementById('f-cliente')||{}).value)||0)) toast('Este saldo a favor es de '+x.clienteNombre+': elige ese cliente en la factura','info');
   calcPagosMultiples();
 }
 
@@ -8222,9 +8275,19 @@ function guardarFactura(){
       [...filas.children].forEach(fila=>{
         const metodo=fila.querySelector('select')?.value;
         const monto=parseFloat(fila.querySelector('input')?.value)||0;
-        if(metodo&&monto>0) pagos.push({metodo,monto});
+        if(metodo==='saldofavor'){ const ref=fila.querySelector('.mp-ref')?.value||''; if(monto>0) pagos.push({metodo,monto:Math.round(monto*100)/100,ref}); }
+        else if(metodo&&monto>0) pagos.push({metodo,monto});
       });
     }
+  }
+  // Saldo a favor: comprobante elegido, del mismo cliente y sin pasar de lo disponible
+  const usoSF={};
+  for(const pg of pagos.filter(x=>x.metodo==='saldofavor')){
+    if(!pg.ref){ toast('⚠ Elige el comprobante del saldo a favor','error'); return; }
+    const x=saldosFavor().find(z=>z.ref===pg.ref); usoSF[pg.ref]=(usoSF[pg.ref]||0)+pg.monto;
+    if(!x){ toast('⚠ El comprobante '+pg.ref+' no tiene saldo a favor','error'); return; }
+    if(usoSF[pg.ref]>x.disp+0.004){ toast('⚠ El comprobante '+pg.ref+' solo tiene '+L(x.disp)+' disponible','error'); return; }
+    if(x.clienteId && x.clienteId!==cliId){ toast('⚠ El saldo a favor '+pg.ref+' es de '+x.clienteNombre+': elige ese cliente en la factura','error'); return; }
   }
   const metodoPago = pagos.length===1 ? pagos[0].metodo : pagos.length>1 ? 'multipago' : '';
   const montoPagado = pagos.reduce((s,p)=>s+p.monto,0);
@@ -8270,7 +8333,7 @@ function guardarFactura(){
   if(f.estado==='pagada'){
     // Registrar un movimiento por cada método de pago
     if(pagos.length>0){
-      pagos.filter(pg=>pg.metodo!=='apartado').forEach(pg=>{   // lo abonado al apartado ya entró a la caja
+      pagos.filter(pg=>pg.metodo!=='apartado'&&pg.metodo!=='saldofavor').forEach(pg=>{   // lo abonado al apartado ya entró a la caja; el saldo a favor no es dinero nuevo
         data.arqueoActual.movimientos.push({
           id:data.arqueoActual.nextMovId++,
           hora:new Date().toLocaleTimeString('es-HN'),
@@ -8326,6 +8389,31 @@ function guardarFactura(){
   toast('✅ '+(f.tipoDoc==='recibo'?'Recibo guardado: ':'Factura guardada: ')+f.numero+(f.estado==='credito'?' — Registrado en Cuentas por Cobrar':''));
 }
 
+/* ===== Saldos a favor: anulación de factura pagada y nota de crédito sin devolución de dinero =====
+   El número de la anulación (o de la nota de crédito) es el comprobante que el cliente presenta para pagar después. */
+function usoSaldoFavor(ref, excluirFacturaId){
+  let u=0; (data.facturas||[]).forEach(f=>{ if(excluirFacturaId!=null && f.id===excluirFacturaId) return;
+    (f.pagos||[]).forEach(p=>{ if(p.metodo==='saldofavor' && String(p.ref||'')===String(ref)) u+=Number(p.monto)||0; }); });
+  return Math.round(u*100)/100;
+}
+function saldosFavor(){
+  const out=[], nom=x=>{ try{ return cliDoc(x).nombre||x.clienteNombre||'Consumidor final'; }catch(e){ return x.clienteNombre||'Consumidor final'; } };
+  (data.facturas||[]).forEach(f=>{ if(f.estado==='cancelada' && Number(f.saldoFavor)>0.004 && f.anulacionNumero)
+    out.push({ref:f.anulacionNumero,tipo:'Anulación de factura '+f.numero,fecha:String(f.anuladaEl||f.fecha||'').slice(0,10),clienteId:Number(f.clienteId)||0,clienteNombre:nom(f),monto:Number(f.saldoFavor)}); });
+  (data.notasCredito||[]).forEach(n=>{ if(n.estado!=='anulada' && n.reintegro==='ninguno' && /^\d{3}-/.test(String(n.numero||'')))
+    out.push({ref:n.numero,tipo:'Nota de crédito (factura '+(n.facturaNumero||'')+')',fecha:n.fecha,clienteId:Number(n.clienteId)||0,clienteNombre:n.clienteNombre||'',monto:Number(n.total)||0}); });
+  out.forEach(x=>{ x.usado=usoSaldoFavor(x.ref); x.disp=Math.max(0,Math.round((x.monto-x.usado)*100)/100); });
+  return out;
+}
+/** Lo que el cliente ya pagó de una factura (dinero recibido menos lo devuelto o dejado a favor con notas de crédito). */
+function pagadoFactura(f){
+  const cpc=(data.cuentasPorCobrar||[]).find(c=>Number(c.facturaId)===Number(f.id));
+  let pag=0;
+  if(f.estado==='pagada') pag=totalFactura(f);
+  else if(cpc) pag=(cpc.abonos||[]).filter(a=>!/nota de cr|anulaci/i.test(a.metodo||'')).reduce((s,a)=>s+(Number(a.monto)||0),0);
+  ncDeFactura(f.id).filter(n=>n.reintegro==='efectivo'||n.reintegro==='ninguno').forEach(n=>pag-=Number(n.total)||0);
+  return Math.max(0,Math.round(pag*100)/100);
+}
 async function anularFactura(id){
   const pin=!getPIN()?'':await SFD.pedir('Escribe tu PIN de seguridad para anular esta factura.',{titulo:'Anular factura',tipo:'password',placeholder:'PIN',si:'Continuar'});
   if(pin===null) return;
@@ -8333,30 +8421,38 @@ async function anularFactura(id){
   const f=data.facturas.find(f=>f.id===id);
   if(!f) return;
   if(f.estado==='cancelada'){ toast('Esta factura ya está anulada'+(f.anulacionNumero?' ('+f.anulacionNumero+')':''),'info'); return; }
+  const pagado=pagadoFactura(f), cpc=(data.cuentasPorCobrar||[]).find(c=>Number(c.facturaId)===Number(f.id));
+  let destino='';
+  if(pagado>0.004){
+    const ops=[{v:'favor',t:'Dejar saldo a favor del cliente',d:'Se crea una nota por '+L(pagado)+' que el cliente usa como pago en otra compra'}];
+    if(f.estado==='pagada') ops.push({v:'efectivo',t:'Devolver el dinero en efectivo',d:'Sale '+L(pagado)+' de la caja del turno'});
+    destino=await SFD.elegir('El cliente ya pagó '+L(pagado)+' de esta factura. ¿Qué se hace con ese dinero?',ops,{titulo:'Anular factura '+f.numero});
+    if(destino===null) return;
+    if(destino==='efectivo' && !turnoAbierto()){ toast('Para devolver efectivo debes tener un turno de caja abierto','error'); return; }
+  }
   const motivo=await SFD.pedir('El stock se restituye y la factura queda en el historial como anulada, con su número de anulación. Las facturas no se borran.',{titulo:'Anular factura '+f.numero,label:'Motivo de la anulación',placeholder:'Ej.: error en el nombre del cliente',requerido:true,si:'Anular factura'});
   if(!motivo || !String(motivo).trim()) return;
-  const eraP=f.estado==='pagada';
   f.estado='cancelada';
   f.motivoAnulacion=String(motivo).trim().slice(0,200);
+  f.saldoFavorDestino=destino||'';
+  f.saldoFavor=destino==='favor'?pagado:0;
   // Restituir stock
   f.items.forEach(it=>{
     const p=data.productos.find(p=>p.id===parseInt(it.prodId));
     if(p) p.stock=(p.stock||0)+it.qty;
   });
-  // Si estaba pagada, revertir movimiento del arqueo
-  if(eraP){
-    const idx=data.arqueoActual.movimientos.findIndex(m=>m.ref===f.numero&&m.tipo==='ingreso');
-    if(idx!==-1){
-      data.arqueoActual.movimientos.splice(idx,1);
-      toast('Factura anulada — stock restituido, ingreso revertido del arqueo','error');
-    } else {
-      toast('Factura anulada — stock restituido','error');
-    }
-  } else {
-    toast('Factura anulada — stock restituido','error');
-  }
+  // Al crédito: la cuenta por cobrar se cierra (lo abonado queda a favor del cliente)
+  if(cpc && cpc.saldo>0.004){ if(!cpc.abonos) cpc.abonos=[];
+    cpc.abonos.push({fecha:hoyISO(),monto:cpc.saldo,metodo:'anulación',ref:f.numero,hora:new Date().toLocaleTimeString('es-HN')}); cpc.saldo=0; }
+  if(destino==='efectivo') data.arqueoActual.movimientos.push({id:data.arqueoActual.nextMovId++,hora:new Date().toLocaleTimeString('es-HN'),tipo:'egreso',
+    concepto:`Devolución por anulación de la factura ${f.numero}`,monto:pagado,ref:f.numero,metodoPago:'efectivo',usuario:data.arqueoActual.cajero||'Sistema'});
   saveData();
   renderFacturas();
+  toast('Factura anulada — stock restituido'+(destino==='favor'?' · saldo a favor de '+L(pagado):destino==='efectivo'?' · devolución de '+L(pagado)+' en efectivo':''),'info');
+  // El número de la anulación lo da el servidor: es el comprobante del saldo a favor
+  if(destino==='favor' && window.SF && SF.sync){ for(let i=0;i<20 && !f.anulacionNumero;i++){ await SF.sync.enviarYa(); if(!f.anulacionNumero) await new Promise(z=>setTimeout(z,300)); }
+    const x=data.facturas.find(z=>z.id===id)||f;
+    if(x.anulacionNumero) await SFD.aviso(`El cliente tiene un saldo a favor de ${L(pagado)} con el comprobante ${x.anulacionNumero}. Para usarlo, al cobrar otra factura elige «Saldo a favor» como forma de pago.`,{titulo:'Saldo a favor creado',icono:'info'}); }
 }
 
 // Las facturas emitidas no se borran: solo se anulan (con motivo y número de anulación).
@@ -8400,7 +8496,8 @@ function verFactura(id){
         CAI: ${emp.cai}<br>
         Rango: ${emp.rangoDesde} — ${emp.rangoHasta} &nbsp;|&nbsp; Fecha límite emisión: ${emp.fechaLimite}
       </div>`}
-      ${f.estado==='cancelada'?`<div style="background:rgba(239,68,68,.08);border:1px solid rgba(239,68,68,.35);border-radius:8px;padding:8px 12px;font-size:12px;color:var(--text2);margin-bottom:10px;"><b style="color:var(--red,#ef4444);">ANULADA${f.anulacionNumero?' · '+escH(f.anulacionNumero):''}</b>${f.anuladaPor?' · por '+escH(f.anuladaPor):''}${f.anuladaEl?' · '+escH(String(f.anuladaEl).slice(0,10)):''}${f.motivoAnulacion?'<br>Motivo: '+escH(f.motivoAnulacion):''}</div>`:''}
+      ${f.estado==='cancelada'?`<div style="background:rgba(239,68,68,.08);border:1px solid rgba(239,68,68,.35);border-radius:8px;padding:8px 12px;font-size:12px;color:var(--text2);margin-bottom:10px;"><b style="color:var(--red,#ef4444);">ANULADA${f.anulacionNumero?' · '+escH(f.anulacionNumero):''}</b>${f.anuladaPor?' · por '+escH(f.anuladaPor):''}${f.anuladaEl?' · '+escH(String(f.anuladaEl).slice(0,10)):''}${f.motivoAnulacion?'<br>Motivo: '+escH(f.motivoAnulacion):''}${Number(f.saldoFavor)>0.004?`<br>Saldo a favor del cliente: <b>${L(f.saldoFavor)}</b> · disponible <b>${L(Math.max(0,Number(f.saldoFavor)-usoSaldoFavor(f.anulacionNumero)))}</b>`:f.saldoFavorDestino==='efectivo'?'<br>Lo pagado se devolvió en efectivo':''}</div>`:''}
+      ${(f.pagos||[]).some(x=>x.metodo==='saldofavor')?`<div style="font-size:12px;color:var(--text2);margin-bottom:10px;">🎟️ Pagada con saldo a favor: ${(f.pagos||[]).filter(x=>x.metodo==='saldofavor').map(x=>escH(x.ref)+' ('+L(x.monto)+')').join(' · ')}</div>`:''}
       <!-- N° Factura / Fecha / Estado — bajo el CAI -->
       <div style="display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:8px;padding:10px 14px;background:var(--surface3);border-radius:8px;border:1px solid var(--border);">
         <div style="display:flex;align-items:center;gap:6px;">
@@ -8462,10 +8559,10 @@ function verFactura(id){
       <div style="font-size:10px;color:var(--accent);text-transform:uppercase;letter-spacing:1px;font-weight:700;margin-bottom:8px;">Forma de Pago</div>
       ${(f.pagos&&f.pagos.length>0)?f.pagos.map(pg=>`
         <div style="display:flex;justify-content:space-between;font-size:13px;padding:3px 0;">
-          <span>${{efectivo:'💵 Efectivo',tarjeta:'💳 Tarjeta',transferencia:'🏦 Transferencia',cheque:'📄 Cheque'}[pg.metodo]||pg.metodo}</span>
+          <span>${{efectivo:'💵 Efectivo',tarjeta:'💳 Tarjeta',transferencia:'🏦 Transferencia',cheque:'📄 Cheque',apartado:'🛍️ Abonos de apartado',saldofavor:'🎟️ Saldo a favor'}[pg.metodo]||pg.metodo}${pg.ref?' · '+escH(pg.ref):''}</span>
           <span style="font-family:Inter;font-weight:700;">${L(pg.monto)}</span>
         </div>`).join('')
-      :`<div style="font-size:13px;font-weight:700;">${{efectivo:'💵 Efectivo',tarjeta:'💳 Tarjeta',transferencia:'🏦 Transferencia',cheque:'📄 Cheque',mixto:'🔀 Pago Mixto',apartado:'🛍️ Abonos de apartado'}[f.metodoPago]||f.metodoPago}</div>`}
+      :`<div style="font-size:13px;font-weight:700;">${{efectivo:'💵 Efectivo',tarjeta:'💳 Tarjeta',transferencia:'🏦 Transferencia',cheque:'📄 Cheque',mixto:'🔀 Pago Mixto',apartado:'🛍️ Abonos de apartado',saldofavor:'🎟️ Saldo a favor'}[f.metodoPago]||f.metodoPago}</div>`}
       ${f.refPago?`<div style="margin-top:6px;font-size:11px;color:var(--text3);">Ref: ${f.refPago}</div>`:''}
       ${(()=>{const cambio=Math.max(0,(f.montoPagado||0)-tot);return cambio>0?`<div style="margin-top:6px;font-size:12px;color:var(--green);">Cambio: ${L(cambio)}</div>`:''})()}
     </div>`:''}
@@ -9440,7 +9537,7 @@ function renderFacturasCliente(){
               <td style="${tdS};text-align:right;font-family:Inter;color:var(--yellow);">${L(isvFactura(f))}</td>
               <td style="${tdS};text-align:right;font-family:Inter;font-weight:700;">${L(totalFactura(f))}</td>
               <td style="${tdS}">${estadoBadge(f.estado)}</td>
-              <td style="${tdS};font-size:11px;color:var(--text3);">${f.metodoPago?({efectivo:'💵 Efectivo',tarjeta:'💳 Tarjeta',transferencia:'🏦 Transf.',cheque:'📄 Cheque',mixto:'🔀 Mixto',apartado:'🛍️ Apartado'}[f.metodoPago]||f.metodoPago):'—'}</td>
+              <td style="${tdS};font-size:11px;color:var(--text3);">${f.metodoPago?({efectivo:'💵 Efectivo',tarjeta:'💳 Tarjeta',transferencia:'🏦 Transf.',cheque:'📄 Cheque',mixto:'🔀 Mixto',apartado:'🛍️ Apartado',saldofavor:'🎟️ Saldo a favor'}[f.metodoPago]||f.metodoPago):'—'}</td>
               <td style="${tdS};">
                 <div style="display:flex;gap:4px;align-items:center;">
                   <button class="btn btn-ghost btn-xs" onclick="verFactura(${f.id})">Ver</button>
@@ -9862,7 +9959,7 @@ function renderReporteDia(){
         <td style="${tdStyle}">${cliDoc(f).nombre}</td>
         <td style="${tdStyle};text-align:right;font-family:Inter;font-weight:700;">${L(totalFactura(f))}</td>
         <td style="${tdStyle}">${estadoBadge(f.estado)}</td>
-        <td style="${tdStyle};font-size:11px;color:var(--text3);">${f.metodoPago?({efectivo:'💵 Efectivo',tarjeta:'💳 Tarjeta',transferencia:'🏦 Transf.',cheque:'📄 Cheque',mixto:'🔀 Mixto',apartado:'🛍️ Apartado'}[f.metodoPago]||f.metodoPago):'—'}</td>
+        <td style="${tdStyle};font-size:11px;color:var(--text3);">${f.metodoPago?({efectivo:'💵 Efectivo',tarjeta:'💳 Tarjeta',transferencia:'🏦 Transf.',cheque:'📄 Cheque',mixto:'🔀 Mixto',apartado:'🛍️ Apartado',saldofavor:'🎟️ Saldo a favor'}[f.metodoPago]||f.metodoPago):'—'}</td>
       </tr>`).join('')}</tbody></table></div>`
       :`<div style="color:var(--text3);font-size:13px;padding:16px 0;">Sin facturas este día</div>`}
     </div>

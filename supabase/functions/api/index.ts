@@ -21,7 +21,8 @@ const COLECCIONES: Record<string, string[]> = {
   clientes: ['id','nombre','rtn','tipo','exento','email','tel','ciudad','depto','dir','tipoPrecio'],
   facturas: ['id','numero','fecha','clienteId','estado','metodoPago','refPago','montoPagado','vencimiento','clienteExentoSnap',
              'terceraEdad','subtotal','isv','total','usuario','terminal','items','pagos','obs','anuladaPor','anuladaEl','motivoAnulacion',
-             'clienteNombre','clienteRtn','tipoDoc','exoOrden','exoConstancia','exoSag','anulacionNumero','anulacionSeq'],
+             'clienteNombre','clienteRtn','tipoDoc','exoOrden','exoConstancia','exoSag','anulacionNumero','anulacionSeq',
+             'saldoFavor','saldoFavorDestino'],
   compras: ['id','fecha','prodId','prodCodigo','prodNombre','qty','costo','total','proveedor','ref','obs','pago','usuario'],
   cuentasPorCobrar: ['id','facturaId','numero','clienteId','clienteNombre','clienteRtn','fechaEmision','fechaVencimiento','totalOriginal','saldo','abonos',
                      'contratoId','contratoNumero'],
@@ -567,10 +568,11 @@ async function accionSync(p: P, s: Sesion) {
             delete doc.anulacionNumero; delete doc.anulacionSeq;
             // Emitida y anulada antes de sincronizar (poca conexión): se guarda igual, con su número de anulación
             if (doc.estado === 'cancelada') {
+              await fijarSaldoFavor(tx, s, null, doc, id);
               const an = await siguienteAnulacion(tx, s, e.datos || {});
               Object.assign(doc, { motivoAnulacion: String(doc.motivoAnulacion || '').trim().slice(0, 200) || 'Sin motivo (anulada antes de sincronizar)',
                                    anulacionNumero: an.numero, anulacionSeq: an.seq, anuladaPor: s.usuario, anuladaEl: new Date().toISOString() });
-            } else delete doc.motivoAnulacion;
+            } else { delete doc.motivoAnulacion; delete doc.saldoFavor; delete doc.saldoFavorDestino; }
           } else {
             doc.usuario = previo.usuario; doc.terminal = previo.terminal;
             if (previo.estado === 'cancelada' && doc.estado !== 'cancelada') {
@@ -579,11 +581,14 @@ async function accionSync(p: P, s: Sesion) {
             if (previo.estado !== 'cancelada' && doc.estado === 'cancelada') {
               const motivo = String(doc.motivoAnulacion || '').trim().slice(0, 200);
               if (!motivo) { rechazadas.push({ op: { col, id }, motivo: 'Escribe el motivo de la anulación.' }); continue; }
+              await fijarSaldoFavor(tx, s, previo, doc, id);
               const an = await siguienteAnulacion(tx, s, e.datos || {});
               Object.assign(doc, { motivoAnulacion: motivo, anulacionNumero: an.numero, anulacionSeq: an.seq, anuladaPor: s.usuario, anuladaEl: new Date().toISOString() });
             } else {
               doc.anuladaPor = previo.anuladaPor ?? doc.anuladaPor; doc.anuladaEl = previo.anuladaEl ?? doc.anuladaEl;
               doc.motivoAnulacion = previo.motivoAnulacion ?? ''; doc.anulacionNumero = previo.anulacionNumero ?? ''; doc.anulacionSeq = previo.anulacionSeq ?? 0;
+              if (previo.saldoFavor !== undefined) { doc.saldoFavor = previo.saldoFavor; doc.saldoFavorDestino = previo.saldoFavorDestino ?? ''; }
+              else { delete doc.saldoFavor; delete doc.saldoFavorDestino; }
             }
             if (previo.numero) doc.numero = previo.numero;   // el número fiscal no se cambia después de emitido
             doc.tipoDoc = previo.tipoDoc || 'factura';
@@ -607,6 +612,9 @@ async function accionSync(p: P, s: Sesion) {
           if (previo) {
             const anular = previo.estado !== 'anulada' && doc.estado === 'anulada';
             Object.keys(doc).forEach(k => delete doc[k]); Object.assign(doc, previo, { id });
+            if (anular && previo.reintegro === 'ninguno' && await usoSaldoFavor(tx, s, String(previo.numero || ''), 0) > 0.004) {
+              rechazadas.push({ op: { col, id }, motivo: 'El saldo a favor de la nota ' + previo.numero + ' ya se usó como pago: no se puede anular.' }); continue;
+            }
             if (anular) { doc.estado = 'anulada'; doc.anuladaPor = s.usuario; doc.anuladaEl = new Date().toISOString(); }
           } else {
             const motivo = await validarNotaCredito(tx, s, e.datos || {}, doc);
@@ -820,6 +828,8 @@ async function validarFactura(tx: any, s: Sesion, previo: P | null, doc: P, id: 
     sub += q * pu; isv += q * pu * tasa / 100;
   }
   doc.subtotal = r2(sub); doc.isv = r2(isv); doc.total = r2(sub + isv);
+  const msf = await validarPagosSaldoFavor(tx, s, previo, doc, id);
+  if (msf) return msf;
   if (previo) return '';
   const numero = String(doc.numero || '');
   if (!numero) return 'La factura no tiene número.';
@@ -833,6 +843,60 @@ async function validarFactura(tx: any, s: Sesion, previo: P | null, doc: P, id: 
   return '';
 }
 
+/** Lo ya usado de un saldo a favor (comprobante ref) como pago en facturas, sin contar la factura excluir. */
+async function usoSaldoFavor(tx: any, s: Sesion, ref: string, excluir: number): Promise<number> {
+  if (!ref) return 0;
+  const [{ u }] = await tx`select coalesce(sum((p->>'monto')::numeric), 0) as u from public.documentos d, jsonb_array_elements(coalesce(d.doc->'pagos', '[]'::jsonb)) p
+                            where d.empresa_id = ${s.empresaId} and d.col = 'facturas' and not d.deleted and d.id <> ${excluir}
+                              and p->>'metodo' = 'saldofavor' and p->>'ref' = ${ref}`;
+  return r2(n(u));
+}
+/** Pagos con saldo a favor: el comprobante existe, es del mismo cliente y no se pasa de lo disponible. Los pagos ya guardados no cambian. */
+async function validarPagosSaldoFavor(tx: any, s: Sesion, previo: P | null, doc: P, id: number): Promise<string> {
+  const sf = (x: P | null) => (Array.isArray(x?.pagos) ? x!.pagos : []).filter((p: P) => p && p.metodo === 'saldofavor');
+  const nuevos = sf(doc);
+  if (previo) {
+    const antes = JSON.stringify(sf(previo).map((p: P) => [String(p.ref || ''), r2(n(p.monto))]));
+    if (antes === JSON.stringify(nuevos.map((p: P) => [String(p.ref || ''), r2(n(p.monto))]))) return '';
+    if (sf(previo).length) return 'Los pagos con saldo a favor de la factura ' + (doc.numero || '') + ' no se pueden cambiar.';
+  }
+  if (!nuevos.length) return '';
+  if (doc.estado !== 'pagada' && doc.estado !== 'cancelada') return 'El saldo a favor solo se usa en facturas de contado.';
+  const porRef: Record<string, number> = {};
+  for (const p of nuevos) { const m = r2(n(p.monto)); if (!(m > 0)) return 'Monto no válido en el pago con saldo a favor.'; porRef[String(p.ref || '')] = r2((porRef[String(p.ref || '')] || 0) + m); }
+  for (const [ref, monto] of Object.entries(porRef)) {
+    if (!ref) return 'Falta el comprobante del saldo a favor.';
+    let total = 0, cli = 0, hay = false;
+    const [fa] = await tx`select doc from public.documentos where empresa_id = ${s.empresaId} and col = 'facturas' and not deleted
+                           and doc->>'anulacionNumero' = ${ref} and doc->>'estado' = 'cancelada' limit 1`;
+    if (fa) { hay = true; total = n(fa.doc.saldoFavor); cli = n(fa.doc.clienteId); }
+    else {
+      const [nc] = await tx`select doc from public.documentos where empresa_id = ${s.empresaId} and col = 'notasCredito' and not deleted
+                             and doc->>'numero' = ${ref} and doc->>'reintegro' = 'ninguno' and coalesce(doc->>'estado','') <> 'anulada' limit 1`;
+      if (nc) { hay = true; total = n(nc.doc.total); cli = n(nc.doc.clienteId); }
+    }
+    if (!hay || !(total > 0)) return 'El comprobante ' + ref + ' no tiene saldo a favor.';
+    if (cli && cli !== n(doc.clienteId)) return 'El saldo a favor ' + ref + ' es de otro cliente.';
+    const disp = r2(total - await usoSaldoFavor(tx, s, ref, id));
+    if (monto > disp + 0.004) return 'El comprobante ' + ref + ' solo tiene L ' + disp.toFixed(2) + ' disponible.';
+  }
+  return '';
+}
+/** Al anular: lo que el cliente ya había pagado queda a su favor o se le devolvió en efectivo. El monto lo calcula el servidor. */
+async function fijarSaldoFavor(tx: any, s: Sesion, previo: P | null, doc: P, id: number) {
+  const estadoAntes = previo ? String(previo.estado || '') : 'pagada';
+  let pagado = 0;
+  const [cpc] = await tx`select doc from public.documentos where empresa_id = ${s.empresaId} and col = 'cuentasPorCobrar' and not deleted
+                          and (doc->>'facturaId') = ${String(id)} limit 1`;
+  if (cpc) pagado = (cpc.doc.abonos || []).filter((a: P) => !/nota de cr|anulaci/i.test(String(a?.metodo || ''))).reduce((x: number, a: P) => x + n(a?.monto), 0);
+  else if (estadoAntes === 'pagada') pagado = n(doc.total);
+  const ncs = await tx`select doc from public.documentos where empresa_id = ${s.empresaId} and col = 'notasCredito' and not deleted
+                        and (doc->>'facturaId') = ${String(id)} and coalesce(doc->>'estado','') <> 'anulada'`;
+  for (const r of ncs) if (['efectivo', 'ninguno'].includes(String(r.doc.reintegro))) pagado -= n(r.doc.total);
+  pagado = Math.max(0, Math.min(r2(pagado), n(doc.total)));
+  const destino = pagado > 0 ? (doc.saldoFavorDestino === 'efectivo' && !cpc ? 'efectivo' : 'favor') : '';
+  doc.saldoFavorDestino = destino; doc.saldoFavor = destino === 'favor' ? pagado : 0;
+}
 /** Siguiente número de anulación de factura, con su propio correlativo.
  *  Sin SAR (modo interno): ANU-00000001 (prefijo editable). Con SAR: formato 000-001-XX-00000001 con el prefijo de Mi Empresa. */
 async function siguienteAnulacion(tx: any, s: Sesion, datos: P): Promise<{ numero: string; seq: number }> {
