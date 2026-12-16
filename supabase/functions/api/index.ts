@@ -532,6 +532,17 @@ async function accionSync(p: P, s: Sesion) {
         }
         const doc = limpiar(col, docIn);
         doc.id = id;
+        // Período cerrado: no se crean, anulan ni borran documentos con fecha en un mes ya cerrado
+        const cerrado = String(e.datos?.periodoCerradoHasta || '');
+        if (cerrado && FECHA_DOC[col]) {
+          const fNueva = String(doc[FECHA_DOC[col]] || ''), fPrev = previo ? String(previo[FECHA_DOC[col]] || '') : '';
+          const enCerrado = (f: string) => /^\d{4}-\d{2}/.test(f) && f.slice(0, 7) <= cerrado;
+          const anula = previo && ['anulada', 'anulado', 'cancelada'].includes(String(doc.estado)) && previo.estado !== doc.estado;
+          if ((!previo && !borrar && enCerrado(fNueva)) || ((borrar || anula) && enCerrado(fPrev))) {
+            rechazadas.push({ op: { col, id }, motivo: 'El período hasta ' + cerrado + ' está cerrado: no se pueden registrar, anular ni borrar documentos de esas fechas.' });
+            continue;
+          }
+        }
         // Existencias: el navegador manda el stock que vio (stockBase) y el nuevo; aquí se aplica solo la diferencia
         // sobre el stock real, así dos cajas que venden a la vez no se pisan.
         if (col === 'productos' && !borrar && previo && docIn.stockBase !== undefined && docIn.stockBase !== '' && Number.isFinite(Number(docIn.stockBase))) {
@@ -788,6 +799,9 @@ async function accionSync(p: P, s: Sesion) {
 }
 
 const r2 = (v: number) => Math.round(v * 100) / 100;
+/** Campo de fecha de cada colección para el cierre de período. */
+const FECHA_DOC: Record<string, string> = { facturas: 'fecha', compras: 'fecha', notasCredito: 'fecha', retenciones: 'fecha', pagosProveedor: 'fecha',
+  movBancos: 'fecha', partidas: 'fecha', ajustesInventario: 'fecha', cuentasPorCobrar: 'fecha', conciliaciones: 'fechaCorte' };
 /** Revisa una factura antes de guardarla: líneas válidas, totales calculados aquí y, si es nueva, un número fiscal reservado y no repetido.
  *  Una factura ya emitida solo cambia de estado y pagos: sus líneas y totales se conservan. */
 async function validarFactura(tx: any, s: Sesion, previo: P | null, doc: P, id: number): Promise<string> {
@@ -1368,10 +1382,17 @@ async function validarPartida(tx: any, s: Sesion, previo: P | null, doc: P, id: 
     return { motivo: '', accion: 'ANULA_PARTIDA' };
   }
   const fecha = String(doc.fecha || '');
-  if (!fechaOk(fecha) || fecha > hoy()) return no('La fecha de la partida no es válida.');
+  const esCierre = doc.tipo === 'cierre';
+  if (esCierre && (!/^\d{4}-12-31$/.test(fecha) || fecha.slice(0, 4) > hoy().slice(0, 4))) return no('La partida de cierre va con fecha 31 de diciembre de un año que ya empezó.');
+  if (!fechaOk(fecha) || (!esCierre && fecha > hoy())) return no('La fecha de la partida no es válida.');
+  if (esCierre) {
+    const [ya] = await tx`select doc->>'numero' as numero from public.documentos where empresa_id = ${s.empresaId} and col = 'partidas' and not deleted
+                           and doc->>'tipo' = 'cierre' and doc->>'fecha' = ${fecha} and coalesce(doc->>'estado','') <> 'anulada' limit 1`;
+    if (ya) return no('Ese año ya tiene partida de cierre (' + ya.numero + '). Anúlala primero si necesitas rehacerla.');
+  }
   const concepto = String(doc.concepto || '').trim().slice(0, 200);
   if (!concepto) return no('Escribe el concepto de la partida.');
-  const tipo = doc.tipo === 'auto' ? 'auto' : 'manual';
+  const tipo = doc.tipo === 'auto' ? 'auto' : esCierre ? 'cierre' : 'manual';
   const entrada = Array.isArray(docIn.lineas) ? docIn.lineas : [];
   if (entrada.length < 2 || entrada.length > 400) return no('La partida necesita al menos dos líneas (y como máximo 400).');
   const cat = await tx`select doc->>'codigo' as c, doc->>'nombre' as nm, doc->'movimiento' as m, doc->'activa' as a
@@ -1409,7 +1430,7 @@ async function validarPartida(tx: any, s: Sesion, previo: P | null, doc: P, id: 
     origenNumero: String(docIn.origenNumero || '').slice(0, 80), concepto, lineas, totalDebe: td, totalHaber: th,
     estado: 'vigente', usuario: s.usuario, anuladaPor: '', anuladaEl: '', motivoAnulacion: '',
   });
-  return { motivo: '', accion: tipo === 'auto' ? 'PARTIDA_AUTOMATICA' : 'PARTIDA_CONTABLE' };
+  return { motivo: '', accion: tipo === 'auto' ? 'PARTIDA_AUTOMATICA' : tipo === 'cierre' ? 'PARTIDA_CIERRE' : 'PARTIDA_CONTABLE' };
 }
 const METODOS_PAGO_PROV = ['transferencia', 'cheque', 'efectivo', 'tarjeta'];
 /** Revisa y completa un pago a proveedor nuevo. Devuelve el motivo del rechazo o '' si está bien. */
@@ -1694,6 +1715,7 @@ async function guardarDatosEmpresa(emp: P, s: Sesion) {
   const limpio: P = {};
   for (const [k, v] of Object.entries(emp)) {
     if (typeof k !== 'string' || k.length > 40) continue;
+    if (k === 'periodoCerradoHasta' || k === 'periodoCerradoPor' || k === 'periodoCerradoEl') continue;   // solo con cerrarPeriodo
     if (v !== null && typeof v === 'object') continue;
     limpio[k] = typeof v === 'string' ? v.slice(0, k === 'logo' ? 300_000 : k === 'contratoClausulas' ? 6000 : k === 'tiposRetencion' || k === 'categoriasBanco' ? 4000 : k === 'contaEnlaces' ? 8000 : k === 'apartadoCondiciones' ? 3000 : 500) : v;
   }
@@ -1878,6 +1900,20 @@ async function accionPurgar(p: P, s: Sesion) {
   });
 }
 
+/** Cierra (o reabre) la contabilidad hasta un mes: AAAA-MM, o '' para dejar todo abierto. */
+async function accionCerrarPeriodo(p: P, s: Sesion) {
+  const hasta = String(p.hasta || '');
+  if (hasta && !/^\d{4}-(0[1-9]|1[0-2])$/.test(hasta)) return err('DATOS', 'Indica el mes con el formato AAAA-MM.');
+  if (hasta && hasta >= hoy().slice(0, 7)) return err('DATOS', 'Solo se pueden cerrar meses que ya terminaron.');
+  const [e] = await sql`select datos from public.empresas where id = ${s.empresaId}`;
+  const antes = String(e.datos?.periodoCerradoHasta || '');
+  await sql`update public.empresas set datos = datos || jsonb_build_object('periodoCerradoHasta', ${hasta}::text, 'periodoCerradoPor', ${s.usuario}::text,
+              'periodoCerradoEl', ${new Date().toISOString()}::text) where id = ${s.empresaId}`;
+  await bitacora(sql, s, s.empresaId, hasta && (!antes || hasta > antes) ? 'CIERRA_PERIODO' : 'REABRE_PERIODO', 'sistema', '',
+                 'Cerrado hasta: ' + (antes || 'ninguno') + ' → ' + (hasta || 'ninguno'));
+  return { ok: true, periodoCerradoHasta: hasta };
+}
+
 // -------------------------------------------------------------------- rutas
 type Ruta = { publica?: boolean; perm?: string; fn: (p: P, s: Sesion) => Promise<P> };
 const RUTAS: Record<string, Ruta> = {
@@ -1905,6 +1941,7 @@ const RUTAS: Record<string, Ruta> = {
   observacion:         { perm: 'auditoria.observar', fn: accionObservacion },
   respaldo:            { perm: 'datos.backup', fn: accionRespaldo },
   purgar:              { perm: 'datos.borrar', fn: accionPurgar },
+  cerrarPeriodo:       { perm: 'conta.config', fn: accionCerrarPeriodo },
 };
 
 const CORS = {

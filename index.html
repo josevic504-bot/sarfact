@@ -5990,7 +5990,77 @@ function ccVistaConf(){
     <div class="bk-box"><h3>Cómo funciona el catálogo</h3><p style="margin:0;line-height:1.6">• Cada cuenta tiene un código con niveles separados por puntos; la cuenta de arriba (por ejemplo 1.1.01) debe existir antes que sus subcuentas.<br>
     • Las cuentas de <b>grupo</b> solo suman a sus subcuentas; las de <b>detalle</b> son las que recibirán las partidas.<br>
     • El tipo (activo, pasivo, patrimonio, ingresos, costos o gastos) se define en el primer nivel y lo heredan las subcuentas. La naturaleza se puede cambiar para cuentas como la depreciación acumulada.<br>
-    • La plantilla de Honduras es una base sugerida: revísala con tu contador y ajústala a tu negocio.</p></div>`;
+    • La plantilla de Honduras es una base sugerida: revísala con tu contador y ajústala a tu negocio.</p></div>`+ccVistaCierre(ed);
+}
+/* ---- Cierre de período y partida de cierre anual ---- */
+function mesTxt(ym){ if(!ym) return ''; const M=['enero','febrero','marzo','abril','mayo','junio','julio','agosto','septiembre','octubre','noviembre','diciembre']; return M[Number(ym.slice(5,7))-1]+' '+ym.slice(0,4); }
+function ccVistaCierre(ed){
+  const e=data.empresa||{}, cer=e.periodoCerradoHasta||'', h=hoyISO(), y=Number(h.slice(0,4)), m=Number(h.slice(5,7));
+  const ant=(m===1?(y-1)+'-12':y+'-'+String(m-1).padStart(2,'0'));
+  const anios=[...new Set((data.partidas||[]).filter(p=>p.estado!=='anulada').map(p=>String(p.fecha).slice(0,4)))].filter(a=>a&&Number(a)<=y).sort().reverse();
+  const anioSel=window.__ccAnioCierre||anios[0]||String(y);
+  const r=resultadoDelAnio(anioSel), yaCierre=(data.partidas||[]).find(p=>p.tipo==='cierre'&&p.fecha===anioSel+'-12-31'&&p.estado!=='anulada');
+  return `<div class="bk-box"><h3>Cierre de período</h3>
+    <p>Al cerrar un mes ya no se pueden registrar, anular ni borrar facturas, compras, notas de crédito, retenciones, pagos, movimientos de banco ni partidas con fecha de ese mes o anteriores. Así lo que ya declaraste al SAR no cambia.</p>
+    <div style="font-size:14px;margin:10px 0 12px">${cer?`<b>Cerrado hasta ${escH(mesTxt(cer))}</b>${e.periodoCerradoPor?` <span style="color:var(--text3);font-size:12px">· por ${escH(e.periodoCerradoPor)}${e.periodoCerradoEl?' el '+fechaCorta(String(e.periodoCerradoEl).slice(0,10)):''}</span>`:''}`:'<span style="color:var(--text3)">Ningún mes cerrado todavía.</span>'}</div>
+    ${ed?`<div style="display:flex;gap:10px;align-items:end;flex-wrap:wrap"><div class="form-group" style="margin:0"><label>Cerrar hasta el mes</label><input type="month" id="cc-cierre-mes" value="${escAttr(cer&&cer>=ant?cer:ant)}" max="${ant}"></div>
+      <button class="btn btn-primary btn-sm" onclick="cerrarPeriodoContable()">Cerrar período</button>
+      ${cer?`<button class="btn btn-ghost btn-sm" onclick="reabrirPeriodoContable()">Reabrir un mes</button>`:''}</div>`:''}</div>
+  <div class="bk-box"><h3>Partida de cierre del año</h3>
+    <p>Pasa los saldos de ingresos, costos y gastos del año a la cuenta de resultado del ejercicio y los deja en cero para empezar el año nuevo. Revísala con tu contador antes de generarla.</p>
+    <div style="display:flex;gap:10px;align-items:end;flex-wrap:wrap;margin-bottom:12px"><div class="form-group" style="margin:0"><label>Año</label><select onchange="window.__ccAnioCierre=this.value;renderContabilidad()">${(anios.length?anios:[String(y)]).map(a=>`<option${a===anioSel?' selected':''}>${a}</option>`).join('')}</select></div>
+      <div class="form-group" style="margin:0;min-width:240px"><label>Cuenta de resultado del ejercicio</label><input type="text" id="cc-cierre-cta" value="${escAttr(e.ctaResultado||'3.3.02.001')}" placeholder="3.3.02.001"></div></div>
+    <div class="fe-fila"><span>Ingresos del año</span><b>L ${pdN(r.ingresos)}</b></div>
+    <div class="fe-fila"><span>(−) Costos y gastos del año</span><b>L ${pdN(r.costos+r.gastos)}</b></div>
+    <div class="fe-fila" style="font-weight:700"><span>${r.resultado>=0?'Utilidad':'Pérdida'} del ejercicio</span><b style="color:${r.resultado>=0?'var(--green)':'var(--red)'}">L ${pdN(Math.abs(r.resultado))}</b></div>
+    ${yaCierre?`<div style="margin-top:10px;color:var(--text3);font-size:13px">Este año ya tiene su partida de cierre: <b>${escH(yaCierre.numero)}</b>.</div>`:(ed&&r.lineas.length?`<button class="btn btn-primary btn-sm" style="margin-top:12px" onclick="generarPartidaCierre('${anioSel}')">Generar partida de cierre ${anioSel}</button>`:'')}
+  </div>`;
+}
+/** Saldos de las cuentas de resultados (ingresos, costos y gastos) de un año, y las líneas que los dejan en cero. */
+function resultadoDelAnio(anio){
+  const tipoDe=cod=>{ const c=ccPorCodigo(cod); if(c&&c.tipo) return c.tipo; const raiz=ccPorCodigo(String(cod).split('.')[0]); return raiz?raiz.tipo:''; };
+  const s=new Map();
+  (data.partidas||[]).filter(p=>p.estado!=='anulada'&&p.tipo!=='cierre'&&String(p.fecha).slice(0,4)===String(anio)).forEach(p=>(p.lineas||[]).forEach(l=>{
+    const t=tipoDe(l.cuenta); if(!['ingreso','costo','gasto'].includes(t)) return;
+    const x=s.get(l.cuenta)||{cuenta:l.cuenta,nombre:l.nombre,tipo:t,saldo:0}; x.saldo=r2c(x.saldo+(Number(l.debe)||0)-(Number(l.haber)||0)); s.set(l.cuenta,x); }));
+  const filas=[...s.values()].filter(x=>Math.abs(x.saldo)>0.004);
+  const ingresos=r2c(-filas.filter(x=>x.tipo==='ingreso').reduce((a,x)=>a+x.saldo,0)), costos=r2c(filas.filter(x=>x.tipo==='costo').reduce((a,x)=>a+x.saldo,0)), gastos=r2c(filas.filter(x=>x.tipo==='gasto').reduce((a,x)=>a+x.saldo,0));
+  const lineas=filas.map(x=>({cuenta:x.cuenta,nombre:x.nombre,debe:x.saldo<0?r2c(-x.saldo):0,haber:x.saldo>0?r2c(x.saldo):0,detalle:'Cierre '+anio}));
+  return {ingresos,costos,gastos,resultado:r2c(ingresos-costos-gastos),lineas};
+}
+async function generarPartidaCierre(anio){
+  const cta=String((document.getElementById('cc-cierre-cta')||{}).value||'').trim(), c=ccPorCodigo(cta);
+  if(!c||!c.movimiento||c.activa===false){ toast('La cuenta '+(cta||'(vacía)')+' debe existir en el catálogo, ser de detalle y estar activa','error'); return; }
+  const r=resultadoDelAnio(anio); if(!r.lineas.length){ toast('No hay saldos de resultados en '+anio,'info'); return; }
+  const lineas=r.lineas.slice();
+  if(Math.abs(r.resultado)>0.004) lineas.push({cuenta:cta,nombre:c.nombre,debe:r.resultado<0?r2c(-r.resultado):0,haber:r.resultado>0?r2c(r.resultado):0,detalle:(r.resultado>=0?'Utilidad':'Pérdida')+' del ejercicio '+anio});
+  if(!await SFD.confirmar(`Se registrará la partida de cierre al 31/12/${anio} con ${lineas.length} líneas. ${r.resultado>=0?'Utilidad':'Pérdida'} del ejercicio: L ${pdN(Math.abs(r.resultado))}, a la cuenta ${cta}.`,{titulo:'Partida de cierre '+anio,si:'Registrar partida'})) return;
+  data.empresa=Object.assign({},data.empresa,{ctaResultado:cta});
+  const id=window.SF&&SF.nuevoId?SF.nuevoId('partidas'):Date.now();
+  const td=r2c(lineas.reduce((s,x)=>s+x.debe,0));
+  (data.partidas=data.partidas||[]).push({id,numero:'',fecha:anio+'-12-31',periodo:anio+'-12',tipo:'cierre',claves:[],origen:'manual',origenNumero:'CIERRE-'+anio,concepto:'Partida de cierre del ejercicio '+anio,lineas,totalDebe:td,totalHaber:td,estado:'vigente'});
+  const err=await bkEnviarCambio('partidas',id,null);
+  if(err){ data.partidas=data.partidas.filter(p=>p.id!==id); saveData(); toast('No se registró: '+err,'error'); }
+  else toast('Partida de cierre '+anio+' registrada');
+  renderContabilidad();
+}
+async function cerrarPeriodoContable(){
+  const mes=(document.getElementById('cc-cierre-mes')||{}).value||''; if(!/^\d{4}-\d{2}$/.test(mes)){ toast('Elige el mes','error'); return; }
+  if(!await SFD.confirmar(`Desde ahora no se podrán registrar, anular ni borrar documentos con fecha hasta ${mesTxt(mes)}. Solo el administrador puede reabrirlo y queda en la bitácora.`,{titulo:'¿Cerrar hasta '+mesTxt(mes)+'?',si:'Cerrar período'})) return;
+  await enviarCierrePeriodo(mes);
+}
+async function reabrirPeriodoContable(){
+  const e=data.empresa||{}, cer=e.periodoCerradoHasta||''; if(!cer) return;
+  const y=Number(cer.slice(0,4)), m=Number(cer.slice(5,7)), prev=m===1?(y-1)+'-12':y+'-'+String(m-1).padStart(2,'0');
+  if(!await SFD.confirmar(`Se reabrirá ${mesTxt(cer)} (el cierre quedará hasta ${mesTxt(prev)}). Queda registrado en la bitácora.`,{titulo:'¿Reabrir '+mesTxt(cer)+'?',si:'Reabrir',peligro:true})) return;
+  await enviarCierrePeriodo(prev);
+}
+async function enviarCierrePeriodo(hasta){
+  if(!(window.SF&&SF.api)){ data.empresa.periodoCerradoHasta=hasta; renderContabilidad(); return; }
+  const r=await SF.api('cerrarPeriodo',{hasta});
+  if(!r||!r.ok){ toast((r&&r.error)||'No se pudo cambiar el cierre','error'); return; }
+  data.empresa=Object.assign({},data.empresa,{periodoCerradoHasta:r.periodoCerradoHasta,periodoCerradoPor:SF.sesion?SF.sesion.usuario:'',periodoCerradoEl:new Date().toISOString()});
+  toast(r.periodoCerradoHasta?'Período cerrado hasta '+mesTxt(r.periodoCerradoHasta):'Todos los meses quedaron abiertos'); renderContabilidad();
 }
 function ccMaskEjemplo(m){ return m.map((n,i)=>`<span title="Nivel ${i+1}">${'0'.repeat(Math.max(0,n-1))+(i+1)}</span>`).join('<b style="align-self:center;color:var(--text3)">.</b>')+`<span style="background:none;border:0;color:var(--text3);font-family:Inter;font-weight:500">${m.length} niveles</span>`; }
 function ccMaskVista(){ const v=String(document.getElementById('cc-mask').value).split('.').map(x=>parseInt(x)||0); document.getElementById('cc-mask-vista').innerHTML=v.every(x=>x>0&&x<=6)&&v.length<=8?ccMaskEjemplo(v):'<span style="color:var(--red);background:none;border:0;font-family:Inter">Usa números de 1 a 6 separados por puntos, por ejemplo 1.1.2.3</span>'; }

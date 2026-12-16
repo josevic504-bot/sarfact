@@ -2396,6 +2396,8 @@
     CREA_CUENTASCONTABLES: ['Agregó una cuenta al catálogo', 'contabilidad'], EDITA_CUENTASCONTABLES: ['Modificó una cuenta del catálogo', 'contabilidad', 1],
     ELIMINA_CUENTASCONTABLES: ['Eliminó una cuenta del catálogo', 'contabilidad', 1],
     PARTIDA_AUTOMATICA: ['Contabilizó una partida automática', 'contabilidad'], PARTIDA_CONTABLE: ['Registró una partida manual', 'contabilidad'],
+    PARTIDA_CIERRE: ['Registró la partida de cierre del año', 'contabilidad', 1], CIERRA_PERIODO: ['Cerró un período contable', 'contabilidad', 1],
+    REABRE_PERIODO: ['Reabrió un período contable', 'contabilidad', 1], RECHAZO_BORRAR_FACTURA: ['Intentó borrar una factura (rechazado)', 'facturas', 1],
     ANULA_PARTIDA: ['Anuló una partida contable', 'contabilidad', 1],
     CONCILIACION_BANCO: ['Cerró una conciliación bancaria', 'bancos'], ANULA_CONCILIACION: ['Anuló una conciliación bancaria', 'bancos', 1],
     CARGA_DATOS: ['Abrió el programa', 'sistema', 0, 1], CONSULTA_BITACORA: ['Consultó la bitácora', 'sistema', 0, 1], ERROR: ['Error del sistema', 'sistema', 1]
