@@ -1245,6 +1245,7 @@ div.fe-it{cursor:default;}
     <div id="sar-alerts-container"></div>
     <div id="dash-rango" class="rg-card" style="display:none"></div>
     <div class="cards-row" id="dash-cards"></div>
+    <div id="dash-apartados" style="display:none"></div>
     <div style="display:grid;grid-template-columns:1fr 1fr;gap:18px;">
       <div class="table-wrap">
         <div class="table-header"><span class="table-title">Últimas facturas</span></div>
@@ -3577,11 +3578,25 @@ function renderDashboard(){
   document.getElementById('dash-low-stock').innerHTML=lowStock.length?lowStock.map(p=>`
     <tr><td>${p.nombre}</td><td class="stock-low">${p.stock}</td><td>${p.stockMin}</td></tr>
   `).join(''):`<tr><td colspan="3" style="text-align:center;padding:18px;color:var(--text3);">Sin alertas de stock</td></tr>`;
+  try{ renderAlertaApartados(); }catch(e){}
 }
 
 // ============================================================
 // FACTURAS
 // ============================================================
+/** Dashboard: aviso de apartados vencidos o por vencer (7 días), con acceso directo. */
+function renderAlertaApartados(){
+  const box=document.getElementById('dash-apartados'); if(!box) return;
+  if(typeof estadoApartado!=='function'){ box.style.display='none'; return; }
+  const hoy=hoyISO(), act=(data.apartados||[]).filter(a=>['vigente','vencido'].includes(estadoApartado(a)));
+  const venc=act.filter(a=>estadoApartado(a)==='vencido'), prox=act.filter(a=>estadoApartado(a)==='vigente'&&diasEntre(hoy,a.fechaLimite)<=7);
+  const listos=(data.apartados||[]).filter(a=>estadoApartado(a)==='pagado');
+  if(!venc.length&&!prox.length&&!listos.length){ box.style.display='none'; return; }
+  const parte=(n,txt,color)=>n?`<span style="color:${color};font-weight:700;">${n} ${txt}</span>`:'';
+  box.style.cssText='display:flex;align-items:center;gap:14px;flex-wrap:wrap;padding:12px 18px;margin:0 0 18px;background:var(--surface);border:1px solid var(--border);border-left:3px solid var(--gold);border-radius:12px;font-size:13px;color:var(--text2);';
+  box.innerHTML=`<span style="font-size:18px;">🛍️</span><span><b style="color:var(--text);">Apartados:</b> ${[parte(venc.length,venc.length===1?'vencido':'vencidos','var(--red)'),parte(prox.length,'vence'+(prox.length===1?'':'n')+' en 7 días','var(--gold)'),parte(listos.length,listos.length===1?'listo para facturar':'listos para facturar','var(--green)')].filter(Boolean).join(' · ')}</span>
+    <button class="btn btn-ghost btn-xs" style="margin-left:auto" onclick="document.getElementById('filter-ap').value='activos';showSection('apartados',document.querySelector('.nav-item[onclick*=\'apartados\']'))">Ver apartados</button>`;
+}
 function renderFacturas(){
   const q=(document.getElementById('search-facturas').value||'').toLowerCase();
   const est=document.getElementById('filter-estado').value;
@@ -7164,6 +7179,7 @@ function renderApartados(){
     <td><div class="action-row cot-acc">
       ${(e==='vigente'||e==='vencido')&&puedeApartar()?`<button class="btn btn-primary btn-xs" onclick="abrirAbonoApartado(${a.id})">Abonar</button>`:''}
       ${e==='pagado'&&puedeApartar()?`<button class="btn btn-primary btn-xs" onclick="facturarApartado(${a.id})">Facturar</button>`:''}
+      ${a.clienteTel&&e!=='cancelado'&&e!=='facturado'?`<button class="btn btn-ghost btn-xs ic" title="Recordar por WhatsApp" onclick="whatsappApartado(${a.id})">${ICO_COT.wa}</button>`:''}
       <button class="btn btn-ghost btn-xs ic" title="Ver apartado" onclick="verApartado(${a.id})">${ICO_COT.kx}</button>
       <button class="btn btn-ghost btn-xs ic" title="Imprimir comprobante" onclick="imprimirApartado(${a.id})">${ICO_COT.imp}</button>
     </div></td></tr>`; }).join('')
@@ -7182,7 +7198,9 @@ function celdaApartadosCliente(c){
   const act=todos.filter(a=>['vigente','vencido','pagado'].includes(estadoApartado(a)));
   if(!act.length) return `<a href="#" onclick="verApartadosCliente(${c.id});return false;" style="font-size:12px;color:var(--text3);">${todos.length} anterior${todos.length===1?'':'es'}</a>`;
   const saldo=act.reduce((s,a)=>s+Math.max(0,r2c(a.total-pagadoApartado(a))),0), venc=act.some(a=>estadoApartado(a)==='vencido'), listo=act.some(a=>estadoApartado(a)==='pagado');
-  return `<a href="#" onclick="verApartadosCliente(${c.id});return false;" style="text-decoration:none;"><span class="badge ${venc?'badge-red':listo?'badge-green':'badge-purple'}">${act.length} activo${act.length===1?'':'s'}</span>
+  const hoy=hoyISO(), prox=act.filter(a=>estadoApartado(a)==='vigente').map(a=>diasEntre(hoy,a.fechaLimite)).sort((x,y)=>x-y)[0];
+  const etq=venc?'vencido':listo?'listo para facturar':(prox!==undefined&&prox<=7?'vence en '+prox+' día'+(prox===1?'':'s'):'al día');
+  return `<a href="#" onclick="verApartadosCliente(${c.id});return false;" style="text-decoration:none;" title="${act.length} apartado${act.length===1?'':'s'} activo${act.length===1?'':'s'}"><span class="badge ${venc?'badge-red':listo?'badge-green':(prox!==undefined&&prox<=7)?'badge-yellow':'badge-purple'}">${act.length} activo${act.length===1?'':'s'} · ${etq}</span>
     <div style="font-size:11px;color:var(--text2);margin-top:2px;">${saldo>0?'Saldo '+L(saldo):'Listo para facturar'}</div></a>`;
 }
 function verApartadosCliente(id){
