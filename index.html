@@ -1503,7 +1503,10 @@ div.fe-it{cursor:default;}
         <button class="btn btn-primary" onclick="openModal('modal-producto')">+ Nuevo Producto</button>
         <button class="btn btn-gold" onclick="abrirModalCompra()">Registrar Compra</button>
         <button class="btn btn-ghost" onclick="abrirEtiquetas()">Etiquetas</button>
+        <button class="btn btn-ghost" onclick="abrirImportarProductos()">Importar Excel</button>
+        <button class="btn btn-ghost" onclick="abrirTomaFisica()">Toma física</button>
       </div>
+      <input type="file" id="prod-archivo" accept=".xlsx,.xls,.csv" style="display:none" onchange="leerExcelProductos(this)">
     </div>
 
     <div class="tab-row">
@@ -2320,6 +2323,7 @@ div.fe-it{cursor:default;}
       </div>
       <div class="form-group"><label>Costo de Compra (L)</label><input type="number" id="p-costo" placeholder="0.00" step="0.01" oninput="calcMargen()"></div>
       <div class="form-group"><label>Precio de Venta (L)</label><input type="number" id="p-precio" placeholder="0.00" step="0.01" oninput="calcMargen()"></div>
+      <div class="form-group"><label>Precio mayorista (L) <span style="font-weight:400;color:var(--text3)">opcional</span></label><input type="number" id="p-precio-mayor" placeholder="Igual al de venta" step="0.01" min="0"></div>
       <div class="form-group"><label>Tasa ISV</label>
         <select id="p-isv"><option value="15">15% — General</option><option value="18">18% — Bebidas alcohólicas / Tabaco / Telecomunicaciones</option><option value="0">0% — Exento</option></select>
       </div>
@@ -2911,6 +2915,7 @@ div.fe-it{cursor:default;}
         </select>
       </div>
       <div class="form-group full"><label>Dirección</label><input type="text" id="c-dir" placeholder="Colonia, calle, número"></div>
+      <div class="form-group"><label>Precio que se le cobra</label><select id="c-tipo-precio"><option value="">Precio normal</option><option value="mayorista">Precio mayorista</option></select></div>
     </div>
     <div class="modal-footer">
       <button class="btn btn-ghost" onclick="closeModal('modal-cliente');editingCli=null;">Cancelar</button>
@@ -3391,7 +3396,7 @@ function openModal(id){
 
 function initModalProducto(){
   document.getElementById('modal-prod-title').textContent='📦 Nuevo Producto';
-  ['p-nombre','p-codigo','p-barras','p-categoria','p-precio','p-costo','p-stock','p-desc'].forEach(id=>{
+  ['p-nombre','p-codigo','p-barras','p-categoria','p-precio','p-precio-mayor','p-costo','p-stock','p-desc'].forEach(id=>{
     const el=document.getElementById(id); if(el) el.value='';
   });
   document.getElementById('p-stock-min').value='5';
@@ -7918,13 +7923,25 @@ function elegirClienteFactura(){
       : 'Sin cliente: se emite a <strong style="color:var(--text);">Consumidor Final</strong>.';
   }
   syncExonerada();
-  if(antes!==String(hid.value) && document.getElementById('invoice-rows') && typeof invoiceItems!=='undefined') renderInvoiceRows();
+  if(antes!==String(hid.value) && document.getElementById('invoice-rows') && typeof invoiceItems!=='undefined'){ repreciarFactura(); renderInvoiceRows(); }
 }
 
 // ---------- Códigos de barras
 function buscarProductoPorCodigo(c){
   c=String(c||'').trim().toLowerCase(); if(!c) return null;
   return data.productos.find(p=>String(p.barras||'').trim().toLowerCase()===c) || data.productos.find(p=>String(p.codigo||'').trim().toLowerCase()===c) || null;
+}
+/** Precio de un producto para el cliente elegido en la factura: mayorista si el cliente lo tiene y el producto lo define. */
+function precioParaCliente(p){
+  if(!p) return 0;
+  const cid=parseInt((document.getElementById('f-cliente')||{}).value)||0, c=cid?(data.clientes||[]).find(x=>x.id===cid):null;
+  return (c&&c.tipoPrecio==='mayorista'&&Number(p.precioMayor)>0)?Number(p.precioMayor):(parseFloat(p.precio)||0);
+}
+/** Al cambiar de cliente, las líneas con precio de lista pasan al precio que le corresponde (los precios escritos a mano se respetan). */
+function repreciarFactura(){
+  if(typeof invoiceItems==='undefined') return;
+  invoiceItems.forEach(it=>{ const p=data.productos.find(x=>String(x.id)===String(it.prodId)); if(!p) return;
+    const lista=[parseFloat(p.precio)||0, Number(p.precioMayor)||0]; if(lista.includes(Number(it.precio))) it.precio=precioParaCliente(p); });
 }
 function agregarPorCodigo(code){
   const p=buscarProductoPorCodigo(code);
@@ -7933,7 +7950,7 @@ function agregarPorCodigo(code){
   const ex=invoiceItems.find(it=>String(it.prodId)===String(p.id));
   if(ex) ex.qty=(parseFloat(ex.qty)||0)+1;
   else {
-    const nuevo={prodId:String(p.id),qty:1,precio:parseFloat(p.precio)||0,isv,desc:0};
+    const nuevo={prodId:String(p.id),qty:1,precio:precioParaCliente(p),isv,desc:0};
     const vacio=invoiceItems.find(it=>!it.prodId);
     if(vacio) Object.assign(vacio,nuevo); else invoiceItems.push(nuevo);
   }
@@ -7990,7 +8007,7 @@ function invoiceItemChange(i,field,val){
   if(field==='prod'){
     const p=data.productos.find(p=>p.id==val);
     invoiceItems[i].prodId=val;
-    invoiceItems[i].precio=p?parseFloat(p.precio)||0:0;
+    invoiceItems[i].precio=p?precioParaCliente(p):0;
     invoiceItems[i].isv=modoInterno()?0:(p?parseInt(p.isv)||0:15);  // garantizar número entero (sin SAR: sin ISV)
   } else if(field==='qty'){
     invoiceItems[i].qty=parseFloat(val)||1;
@@ -8515,6 +8532,7 @@ function guardarProducto(){
     unidad:document.getElementById('p-unidad').value,
     costo:parseFloat(document.getElementById('p-costo').value)||0,
     precio:parseFloat(document.getElementById('p-precio').value)||0,
+    precioMayor:Math.max(0,parseFloat((document.getElementById('p-precio-mayor')||{}).value)||0),
     isv: isNaN(isv)?15:isv,
     stock: editingProd ? ((data.productos.find(x=>x.id===editingProd)||{}).stock||0) : (parseFloat(document.getElementById('p-stock').value)||0),
     stockMin:parseInt(document.getElementById('p-stock-min').value)||5,
@@ -8543,6 +8561,7 @@ function editarProducto(id){
   document.getElementById('modal-prod-title').textContent='✏ Editar Producto';
   document.getElementById('p-codigo').value  = p.codigo  || '';
   document.getElementById('p-barras').value  = p.barras  || '';
+  { const pm=document.getElementById('p-precio-mayor'); if(pm) pm.value = p.precioMayor>0 ? p.precioMayor : ''; }
   document.getElementById('p-nombre').value  = p.nombre  || '';
   document.getElementById('p-categoria').value = p.categoria || '';
   document.getElementById('p-unidad').value  = p.unidad  || 'Unidad';
@@ -8614,7 +8633,7 @@ function abrirNuevoCliente(){
   editingCli = null;
   document.getElementById('modal-cli-title').textContent = '👤 Nuevo Cliente';
   // Limpiar todos los campos
-  ['c-nombre','c-rtn','c-email','c-tel','c-ciudad','c-dir','c-obs'].forEach(id=>{
+  ['c-nombre','c-rtn','c-email','c-tel','c-ciudad','c-dir','c-obs','c-tipo-precio'].forEach(id=>{
     const el=document.getElementById(id); if(el) el.value='';
   });
   document.getElementById('c-tipo').value  = 'natural';
@@ -8625,7 +8644,7 @@ function abrirNuevoCliente(){
   openModal('modal-cliente');
 }
 async function guardarCliente(){
-  const c={id:editingCli||data.nextCliId,nombre:document.getElementById('c-nombre').value.trim(),rtn:document.getElementById('c-rtn').value.trim(),tipo:document.getElementById('c-tipo').value,exento:document.getElementById('c-exento').value,email:document.getElementById('c-email').value.trim(),tel:document.getElementById('c-tel').value.trim(),ciudad:document.getElementById('c-ciudad').value.trim(),depto:document.getElementById('c-depto').value,dir:document.getElementById('c-dir').value.trim()};
+  const c={id:editingCli||data.nextCliId,nombre:document.getElementById('c-nombre').value.trim(),rtn:document.getElementById('c-rtn').value.trim(),tipo:document.getElementById('c-tipo').value,exento:document.getElementById('c-exento').value,email:document.getElementById('c-email').value.trim(),tel:document.getElementById('c-tel').value.trim(),ciudad:document.getElementById('c-ciudad').value.trim(),depto:document.getElementById('c-depto').value,dir:document.getElementById('c-dir').value.trim(),tipoPrecio:(document.getElementById('c-tipo-precio')||{}).value||''};
   if(!c.nombre){toast('⚠ El nombre del cliente es requerido','error');return;}
   // Validar RTN: 13 dígitos para persona natural, 14 para jurídica (excepto extranjeros)
   if(c.tipo!=='extranjero' && c.rtn && c.rtn.length>0){
@@ -8656,6 +8675,7 @@ function editarCliente(id){
   document.getElementById('c-ciudad').value=c.ciudad;
   document.getElementById('c-depto').value=c.depto;
   document.getElementById('c-dir').value=c.dir;
+  { const tp=document.getElementById('c-tipo-precio'); if(tp) tp.value=c.tipoPrecio||''; }
   openModal('modal-cliente');
 }
 async function eliminarCliente(id){
@@ -10769,6 +10789,90 @@ const MOTIVOS_AJUSTE={
   salida:[['merma','Merma o pérdida'],['danado','Producto dañado'],['vencido','Producto vencido'],['consumo','Consumo interno'],['otro','Otro']]
 };
 const NOMBRE_MOTIVO={inicial:'Inventario inicial',conteo:'Conteo físico',devolucion:'Devolución de cliente',sobrante:'Sobrante encontrado',merma:'Merma o pérdida',danado:'Producto dañado',vencido:'Producto vencido',consumo:'Consumo interno',otro:'Otro'};
+/* ======================= PRODUCTOS DESDE EXCEL ======================= */
+const COLS_PROD=[['codigo','Código'],['barras','Código de barras'],['nombre','Nombre'],['categoria','Categoría'],['unidad','Unidad'],['costo','Costo'],['precio','Precio de venta'],['precioMayor','Precio mayorista'],['isv','ISV %'],['stock','Existencia inicial'],['stockMin','Stock mínimo']];
+const normEnc=s=>String(s||'').normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase().replace(/[^a-z0-9%]/g,'');
+function abrirImportarProductos(){
+  if(typeof XLSX==='undefined'){ toast('No se pudo cargar el lector de Excel. Revisa tu conexión.','error'); return; }
+  SFD.confirmar('Sube un Excel con una fila por producto. Columnas: '+COLS_PROD.map(c=>c[1]).join(', ')+'. Si el código ya existe, se actualizan sus datos (la existencia no cambia: para eso usa la toma física). ¿Quieres primero la plantilla con tus productos actuales?',
+    {titulo:'Importar productos desde Excel',si:'Elegir archivo',no:'Descargar plantilla'}).then(si=>{ if(si) document.getElementById('prod-archivo').click(); else if(si===false) descargarPlantillaProductos(); });
+}
+function descargarPlantillaProductos(){
+  if(typeof XLSX==='undefined'){ toast('No se pudo cargar el lector de Excel','error'); return; }
+  const filas=[COLS_PROD.map(c=>c[1])].concat((data.productos||[]).map(p=>COLS_PROD.map(([k])=>k==='stock'?'':(p[k]===undefined?'':p[k]))));
+  const ws=XLSX.utils.aoa_to_sheet(filas), wb=XLSX.utils.book_new(); XLSX.utils.book_append_sheet(wb,ws,'Productos');
+  XLSX.writeFile(wb,'SarFactVM_Productos.xlsx');
+}
+function leerExcelProductos(inp){
+  const f=inp.files&&inp.files[0]; inp.value=''; if(!f) return;
+  const rd=new FileReader();
+  rd.onload=async e=>{
+    let filas; try{ const wb=XLSX.read(e.target.result,{type:'array'}); filas=XLSX.utils.sheet_to_json(wb.Sheets[wb.SheetNames[0]],{header:1,raw:true,defval:''}); }catch(x){ toast('No se pudo leer el archivo','error'); return; }
+    if(!filas.length){ toast('El archivo está vacío','error'); return; }
+    const enc=filas[0].map(normEnc), alias={codigo:['codigo','cod','sku'],barras:['codigodebarras','barras','codbarras','ean'],nombre:['nombre','producto','descripcion'],categoria:['categoria'],unidad:['unidad','um'],costo:['costo'],precio:['preciodeventa','precio','precioventa'],precioMayor:['preciomayorista','preciomayor','mayorista'],isv:['isv%','isv','impuesto'],stock:['existenciainicial','existencia','stock','cantidad'],stockMin:['stockminimo','minimo']};
+    const col={}; Object.keys(alias).forEach(k=>{ const i=enc.findIndex(h=>alias[k].includes(h)); if(i>=0) col[k]=i; });
+    if(col.nombre===undefined){ toast('Falta la columna «Nombre» en la primera fila','error'); return; }
+    const num=v=>{ const x=parseFloat(String(v).replace(/[L,\s]/g,'')); return isNaN(x)?null:x; };
+    const nuevos=[], cambios=[], errores=[];
+    filas.slice(1).forEach((r,i)=>{
+      const g=k=>col[k]===undefined?'':r[col[k]]; const nombre=String(g('nombre')).trim(); if(!nombre) return;
+      const codigo=String(g('codigo')).trim(), isv=num(g('isv')), precio=num(g('precio'));
+      if(isv!==null && ![0,15,18].includes(isv)){ errores.push('Fila '+(i+2)+': ISV '+isv+'% no válido'); return; }
+      if(precio!==null && precio<0){ errores.push('Fila '+(i+2)+': precio negativo'); return; }
+      const d={nombre,codigo,barras:String(g('barras')).trim(),categoria:String(g('categoria')).trim(),unidad:String(g('unidad')).trim()||'Unidad',costo:num(g('costo')),precio,precioMayor:num(g('precioMayor')),isv,stock:num(g('stock')),stockMin:num(g('stockMin'))};
+      const ya=codigo?(data.productos||[]).find(p=>String(p.codigo||'').trim().toLowerCase()===codigo.toLowerCase()):null;
+      (ya?cambios:nuevos).push({d,ya});
+    });
+    if(!nuevos.length&&!cambios.length){ toast('No se encontró ningún producto en el archivo'+(errores.length?' ('+errores.length+' filas con error)':''),'error'); return; }
+    if(!await SFD.confirmar(`Se crearán ${nuevos.length} producto${nuevos.length===1?'':'s'} y se actualizarán ${cambios.length}.${errores.length?' Se omiten '+errores.length+' filas con error: '+errores.slice(0,3).join('; ')+(errores.length>3?'…':''):''}`,{titulo:'Importar productos',si:'Importar'})) return;
+    nuevos.forEach(({d})=>{
+      const p={id:window.SF&&SF.nuevoId?SF.nuevoId('productos'):data.nextProdId++,codigo:d.codigo,barras:d.barras,nombre:d.nombre,categoria:d.categoria,unidad:d.unidad,costo:d.costo||0,precio:d.precio||0,precioMayor:d.precioMayor||0,isv:d.isv===null?15:d.isv,stock:0,stockMin:d.stockMin===null?5:d.stockMin,desc:''};
+      data.productos.push(p); if(d.stock>0){ registrarAjuste(p,'entrada',d.stock,'inicial','Inventario inicial (importado de Excel)',0); p.stock=d.stock; }
+    });
+    cambios.forEach(({d,ya})=>{ ['barras','categoria','unidad'].forEach(k=>{ if(d[k]) ya[k]=d[k]; }); ya.nombre=d.nombre;
+      ['costo','precio','precioMayor','isv','stockMin'].forEach(k=>{ if(d[k]!==null) ya[k]=d[k]; }); });
+    if(window.SF&&SF.nuevoId) data.nextProdId=SF.nuevoId('productos');
+    saveData(); renderInventario(); toast('✅ Importación lista: '+nuevos.length+' nuevos, '+cambios.length+' actualizados');
+  };
+  rd.readAsArrayBuffer(f);
+}
+
+/* ======================= TOMA FÍSICA DE INVENTARIO ======================= */
+function abrirTomaFisica(){
+  let capa=document.getElementById('modal-toma'); if(capa) capa.remove();
+  capa=document.createElement('div'); capa.className='modal-overlay open'; capa.id='modal-toma';
+  const prods=(data.productos||[]).slice().sort((a,b)=>String(a.categoria||'').localeCompare(String(b.categoria||''))||String(a.nombre).localeCompare(String(b.nombre)));
+  capa.innerHTML=`<div class="modal" style="width:860px;max-width:96vw">
+    <div class="modal-title">Toma física de inventario</div>
+    <p style="font-size:13px;color:var(--text3);margin:0 0 10px">Escribe lo que contaste en el estante. Deja vacío lo que no contaste. Al guardar, cada diferencia queda como un ajuste de inventario con motivo «Toma física».</p>
+    <div style="display:flex;gap:10px;margin-bottom:10px"><input type="text" id="toma-buscar" placeholder="Buscar producto…" oninput="filtrarTomaFisica()" style="flex:1"><button class="btn btn-ghost btn-sm" onclick="descargarConteoExcel()">Hoja para contar (Excel)</button></div>
+    <div class="table-wrap" style="max-height:52vh;overflow:auto"><table><thead><tr><th>Código</th><th>Producto</th><th>Categoría</th><th style="text-align:right">Sistema</th><th style="text-align:right">Contado</th><th style="text-align:right">Diferencia</th></tr></thead>
+    <tbody>${prods.map(p=>`<tr data-q="${escAttr((p.codigo+' '+p.nombre+' '+(p.categoria||'')).toLowerCase())}"><td style="font-size:12px">${escH(p.codigo||'')}</td><td>${escH(p.nombre)}</td><td style="font-size:12px;color:var(--text3)">${escH(p.categoria||'')}</td>
+      <td style="text-align:right">${Number(p.stock)||0}</td><td style="text-align:right"><input type="number" min="0" step="any" data-id="${p.id}" oninput="difTomaFisica(this)" style="width:90px;text-align:right"></td><td class="toma-dif" style="text-align:right;font-weight:700"></td></tr>`).join('')}</tbody></table></div>
+    <div id="toma-resumen" style="font-size:13px;color:var(--text2);margin-top:10px"></div>
+    <div class="modal-footer"><button class="btn btn-ghost" onclick="document.getElementById('modal-toma').remove()">Cancelar</button><button class="btn btn-primary" onclick="guardarTomaFisica()">Guardar ajustes</button></div></div>`;
+  document.body.appendChild(capa);
+}
+function filtrarTomaFisica(){ const q=document.getElementById('toma-buscar').value.toLowerCase(); document.querySelectorAll('#modal-toma tbody tr').forEach(tr=>{ tr.style.display=tr.dataset.q.includes(q)?'':'none'; }); }
+function difTomaFisica(inp){
+  const p=data.productos.find(x=>String(x.id)===inp.dataset.id), td=inp.closest('tr').querySelector('.toma-dif');
+  if(inp.value===''||!p){ td.textContent=''; } else { const d=Math.round((parseFloat(inp.value)-(Number(p.stock)||0))*1000)/1000; td.textContent=d>0?'+'+d:String(d); td.style.color=d>0?'var(--green)':d<0?'var(--red)':'var(--text3)'; }
+  const n=[...document.querySelectorAll('#modal-toma input[data-id]')].filter(i=>i.value!=='').length; document.getElementById('toma-resumen').textContent=n?n+' producto'+(n===1?'':'s')+' contado'+(n===1?'':'s'):'';
+}
+function descargarConteoExcel(){
+  if(typeof XLSX==='undefined'){ toast('No se pudo cargar Excel','error'); return; }
+  const filas=[['Código','Producto','Categoría','Unidad','Contado']].concat((data.productos||[]).map(p=>[p.codigo||'',p.nombre,p.categoria||'',p.unidad||'','']));
+  const wb=XLSX.utils.book_new(); XLSX.utils.book_append_sheet(wb,XLSX.utils.aoa_to_sheet(filas),'Conteo'); XLSX.writeFile(wb,'Toma_fisica_'+hoyISO()+'.xlsx');
+}
+async function guardarTomaFisica(){
+  const cambios=[...document.querySelectorAll('#modal-toma input[data-id]')].filter(i=>i.value!=='').map(i=>{ const p=data.productos.find(x=>String(x.id)===i.dataset.id); const c=Math.max(0,parseFloat(i.value)||0); return p?{p,c,d:Math.round((c-(Number(p.stock)||0))*1000)/1000}:null; }).filter(x=>x&&Math.abs(x.d)>0.0005);
+  if(!cambios.length){ toast('No hay diferencias que ajustar','info'); return; }
+  const sob=cambios.filter(x=>x.d>0).length, fal=cambios.length-sob;
+  if(!await SFD.confirmar(`Se registrarán ${cambios.length} ajuste${cambios.length===1?'':'s'}: ${sob} con sobrante y ${fal} con faltante. Quedan en la bitácora y en el historial de ajustes.`,{titulo:'Guardar toma física',si:'Guardar ajustes'})) return;
+  cambios.forEach(({p,c,d})=>{ registrarAjuste(p,d>0?'entrada':'salida',Math.abs(d),'conteo','Toma física del '+fechaCorta(hoyISO())+': sistema '+(Number(p.stock)||0)+', contado '+c,Number(p.stock)||0); p.stock=c; });
+  saveData(); document.getElementById('modal-toma').remove(); renderInventario(); toast('✅ Toma física guardada: '+cambios.length+' ajustes');
+}
+
 function registrarAjuste(p,tipo,qty,motivo,obs,antes){
   if(!data.ajustesInventario) data.ajustesInventario=[];
   const ahora=new Date();
@@ -11351,6 +11455,7 @@ function renderCPC(){
       <td>
         <div class="btn-group">
           <button class="btn btn-ghost btn-xs" onclick="verDetalleCPC(${c.id})">👁</button>
+          ${c.saldo>0.01&&telCliente(c)?`<button class="btn btn-ghost btn-xs" title="Recordar el pago por WhatsApp" onclick="recordarCobroCPC(${c.id})">💬</button>`:''}
           ${c.saldo>0.01?(c.contratoId&&(data.contratos||[]).some(k=>k.id===c.contratoId&&k.estado!=='anulado')?`<button class="btn btn-primary btn-xs" onclick="abrirCobroCuota(${c.contratoId})">Cobrar cuota</button>`:`<button class="btn btn-primary btn-xs" onclick="abrirAbono(${c.id})">Abonar</button>`):''}
         </div>
       </td>
@@ -11358,6 +11463,16 @@ function renderCPC(){
   }).join(''):`<tr><td colspan="9" style="text-align:center;padding:32px;color:var(--text3);">Sin cuentas por cobrar</td></tr>`;
 }
 
+function telCliente(c){ const cli=c.clienteId?(data.clientes||[]).find(x=>x.id===c.clienteId):null; return cli&&cli.tel?String(cli.tel):''; }
+/** Recordatorio de cobro por WhatsApp con el saldo y el vencimiento de la factura. */
+function recordarCobroCPC(id){
+  const c=(data.cuentasPorCobrar||[]).find(x=>x.id===id); if(!c) return; const emp=data.empresa||{}, cli=cliDoc(c);
+  const venc=String(c.fechaVencimiento||''), hoy=hoyISO();
+  const t=`Hola ${cli.nombre}, le saluda ${emp.nombreComercial||emp.nombre||''}. Le recordamos el saldo pendiente de la factura ${c.numero}: ${L(c.saldo)}`+
+    (venc?(venc<hoy?`, que venció el ${fechaCorta(venc)}.`:venc===hoy?', que vence hoy.':`, con vencimiento el ${fechaCorta(venc)}.`):'.')+' Si ya realizó el pago, por favor ignore este mensaje. ¡Gracias!';
+  let dig=telCliente(c).replace(/\D/g,''); if(dig.length===8) dig='504'+dig;
+  window.open('https://wa.me/'+dig+'?text='+encodeURIComponent(t),'_blank');
+}
 function abrirAbono(cpcId){
   const cpc=data.cuentasPorCobrar.find(c=>c.id===cpcId);
   if(!cpc) return;

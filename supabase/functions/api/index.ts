@@ -17,8 +17,8 @@ const MAX_CUERPO = 3_000_000;      // bytes por petición
 const MAX_DOC = 400_000;           // bytes por documento
 
 const COLECCIONES: Record<string, string[]> = {
-  productos: ['id','codigo','barras','nombre','categoria','costo','precio','isv','stock','stockMin','unidad','desc'],
-  clientes: ['id','nombre','rtn','tipo','exento','email','tel','ciudad','depto','dir'],
+  productos: ['id','codigo','barras','nombre','categoria','costo','precio','precioMayor','isv','stock','stockMin','unidad','desc'],
+  clientes: ['id','nombre','rtn','tipo','exento','email','tel','ciudad','depto','dir','tipoPrecio'],
   facturas: ['id','numero','fecha','clienteId','estado','metodoPago','refPago','montoPagado','vencimiento','clienteExentoSnap',
              'terceraEdad','subtotal','isv','total','usuario','terminal','items','pagos','obs','anuladaPor','anuladaEl','motivoAnulacion',
              'clienteNombre','clienteRtn','tipoDoc','exoOrden','exoConstancia','exoSag','anulacionNumero','anulacionSeq'],
