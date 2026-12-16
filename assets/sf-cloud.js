@@ -1810,7 +1810,14 @@
           if (doc.id === undefined || doc.id === null) return;
           vistos[doc.id] = true;
           var f = firma(col, doc);
-          if (linea[col][doc.id] !== f) ops.push({ col: col, op: 'upsert', doc: proyectar(col, doc) });
+          if (linea[col][doc.id] !== f) {
+            var pd = proyectar(col, doc);
+            // Productos: se manda también el stock que conocía el servidor, para que aplique solo la diferencia
+            if (col === 'productos' && linea[col][doc.id]) {
+              try { var base = JSON.parse(linea[col][doc.id]); pd = Object.assign({}, pd, { stockBase: base.stock }); } catch (e) {}
+            }
+            ops.push({ col: col, op: 'upsert', doc: pd });
+          }
         });
         Object.keys(linea[col]).forEach(function (id) {
           if (!vistos[id]) ops.push({ col: col, op: 'delete', id: Number(id), doc: { id: Number(id) } });

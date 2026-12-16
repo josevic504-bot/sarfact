@@ -532,6 +532,12 @@ async function accionSync(p: P, s: Sesion) {
         }
         const doc = limpiar(col, docIn);
         doc.id = id;
+        // Existencias: el navegador manda el stock que vio (stockBase) y el nuevo; aquí se aplica solo la diferencia
+        // sobre el stock real, así dos cajas que venden a la vez no se pisan.
+        if (col === 'productos' && !borrar && previo && docIn.stockBase !== undefined && docIn.stockBase !== '' && Number.isFinite(Number(docIn.stockBase))) {
+          const delta = n(doc.stock) - Number(docIn.stockBase);
+          doc.stock = Math.round((n(previo.stock) + delta) * 1000) / 1000;
+        }
         // Quien no ve el costo lo recibe en 0: se conserva el costo real guardado
         if (col === 'productos' && !tienePermiso(s.rol, 'producto.costo.ver')) doc.costo = previo ? previo.costo : 0;
         const permiso = permisoDeOperacion(col, borrar ? 'delete' : 'upsert', previo, doc);
@@ -543,6 +549,8 @@ async function accionSync(p: P, s: Sesion) {
 
         // Sellos de auditoría: el servidor decide quién emitió y quién anuló
         if (col === 'facturas') {
+          const motivoF = await validarFactura(tx, s, previo, doc, id);
+          if (motivoF) { rechazadas.push({ op: { col, id }, motivo: motivoF }); continue; }
           if (!previo) {
             doc.usuario = s.usuario; doc.terminal = s.terminal; doc.tipoDoc = String(doc.numero || '').startsWith('REC-') ? 'recibo' : 'factura';
             delete doc.anulacionNumero; delete doc.anulacionSeq;
@@ -780,6 +788,37 @@ async function accionSync(p: P, s: Sesion) {
 }
 
 const r2 = (v: number) => Math.round(v * 100) / 100;
+/** Revisa una factura antes de guardarla: líneas válidas, totales calculados aquí y, si es nueva, un número fiscal reservado y no repetido.
+ *  Una factura ya emitida solo cambia de estado y pagos: sus líneas y totales se conservan. */
+async function validarFactura(tx: any, s: Sesion, previo: P | null, doc: P, id: number): Promise<string> {
+  if (previo) {
+    for (const k of ['fecha', 'clienteId', 'clienteNombre', 'clienteRtn', 'items', 'clienteExentoSnap', 'terceraEdad', 'exoOrden', 'exoConstancia', 'exoSag'])
+      if (previo[k] !== undefined) doc[k] = previo[k];
+  }
+  const items = Array.isArray(doc.items) ? doc.items : [];
+  if (!items.length) return 'La factura no tiene productos.';
+  if (items.length > 300) return 'La factura tiene demasiadas líneas.';
+  let sub = 0, isv = 0;
+  for (const it of items) {
+    const q = Number(it?.qty), pu = Number(it?.precio), tasa = Number(it?.isv || 0);
+    if (!Number.isFinite(q) || q <= 0 || !Number.isFinite(pu) || pu < 0) return 'Cantidades o precios no válidos en la factura ' + (doc.numero || '') + '.';
+    if (![0, 15, 18].includes(tasa)) return 'Tasa de ISV no válida (' + it.isv + '%) en la factura ' + (doc.numero || '') + '.';
+    sub += q * pu; isv += q * pu * tasa / 100;
+  }
+  doc.subtotal = r2(sub); doc.isv = r2(isv); doc.total = r2(sub + isv);
+  if (previo) return '';
+  const numero = String(doc.numero || '');
+  if (!numero) return 'La factura no tiene número.';
+  const [dup] = await tx`select id from public.documentos where empresa_id = ${s.empresaId} and col = 'facturas' and doc->>'numero' = ${numero} and id <> ${id} limit 1`;
+  if (dup) return 'El número ' + numero + ' ya está usado en otra factura.';
+  if (numero.startsWith('REC-')) return '';
+  const [c] = await tx`select estado, factura_id from public.correlativos where empresa_id = ${s.empresaId} and correlativo = ${numero}`;
+  if (!c) return 'El número ' + numero + ' no fue entregado por el servidor: vuelve a abrir la factura para tomar un número válido.';
+  if (c.estado === 'usado' && c.factura_id && n(c.factura_id) !== id) return 'El número ' + numero + ' ya se usó en otra factura.';
+  if (c.estado === 'liberado') return 'El número ' + numero + ' se liberó: vuelve a abrir la factura para tomar un número válido.';
+  return '';
+}
+
 /** Siguiente número de anulación de factura, con su propio correlativo.
  *  Sin SAR (modo interno): ANU-00000001 (prefijo editable). Con SAR: formato 000-001-XX-00000001 con el prefijo de Mi Empresa. */
 async function siguienteAnulacion(tx: any, s: Sesion, datos: P): Promise<{ numero: string; seq: number }> {
