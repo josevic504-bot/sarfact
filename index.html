@@ -1532,6 +1532,7 @@ div.fe-it{cursor:default;}
         <button class="btn btn-primary" onclick="openModal('modal-producto')">+ Nuevo Producto</button>
         <button class="btn btn-gold" onclick="abrirModalCompra()">Registrar Compra</button>
         <button class="btn btn-ghost" onclick="abrirEtiquetas()">Etiquetas</button>
+        <button class="btn btn-ghost" onclick="abrirCambioPrecios()">Cambiar precios</button>
         <button class="btn btn-ghost" onclick="abrirImportarProductos()">Importar Excel</button>
         <button class="btn btn-ghost" onclick="abrirTomaFisica()">Toma física</button>
       </div>
@@ -11195,9 +11196,9 @@ function descargarPlantillaProductos(){
 }
 function leerExcelProductos(inp){
   const f=inp.files&&inp.files[0]; inp.value=''; if(!f) return;
-  const rd=new FileReader();
+  const rd=new FileReader(), esCsv=/\.csv$/i.test(f.name);
   rd.onload=async e=>{
-    let filas; try{ const wb=XLSX.read(e.target.result,{type:'array'}); filas=XLSX.utils.sheet_to_json(wb.Sheets[wb.SheetNames[0]],{header:1,raw:true,defval:''}); }catch(x){ toast('No se pudo leer el archivo','error'); return; }
+    let filas; try{ const wb=XLSX.read(e.target.result,{type:esCsv?'string':'array'}); filas=XLSX.utils.sheet_to_json(wb.Sheets[wb.SheetNames[0]],{header:1,raw:true,defval:''}); }catch(x){ toast('No se pudo leer el archivo','error'); return; }
     if(!filas.length){ toast('El archivo está vacío','error'); return; }
     const enc=filas[0].map(normEnc), alias={codigo:['codigo','cod','sku'],barras:['codigodebarras','barras','codbarras','ean'],nombre:['nombre','producto','descripcion'],categoria:['categoria'],unidad:['unidad','um'],costo:['costo'],precio:['preciodeventa','precio','precioventa'],precioMayor:['preciomayorista','preciomayor','mayorista'],isv:['isv%','isv','impuesto'],stock:['existenciainicial','existencia','stock','cantidad'],stockMin:['stockminimo','minimo']};
     const col={}; Object.keys(alias).forEach(k=>{ const i=enc.findIndex(h=>alias[k].includes(h)); if(i>=0) col[k]=i; });
@@ -11224,8 +11225,130 @@ function leerExcelProductos(inp){
     if(window.SF&&SF.nuevoId) data.nextProdId=SF.nuevoId('productos');
     saveData(); renderInventario(); toast('✅ Importación lista: '+nuevos.length+' nuevos, '+cambios.length+' actualizados');
   };
-  rd.readAsArrayBuffer(f);
+  if(esCsv) rd.readAsText(f); else rd.readAsArrayBuffer(f);
 }
+
+/* ======================= CAMBIO DE PRECIOS (lista general) =======================
+   Por código: se busca el producto, se escribe el costo o el precio nuevo y queda en la lista de cambios.
+   Por archivo: Excel o CSV con Código y Precio (Costo y Precio mayorista opcionales).
+   Nada se guarda hasta tocar «Guardar cambios», después de revisar la lista. */
+let __cp=[];   // [{id, costo, precio, precioMayor}] valores nuevos (null = no cambia)
+function abrirCambioPrecios(){
+  __cp=[];
+  let capa=document.getElementById('modal-cp'); if(capa) capa.remove();
+  capa=document.createElement('div'); capa.className='modal-overlay open'; capa.id='modal-cp';
+  capa.innerHTML=`<div class="modal" style="width:980px;max-width:97vw">
+    <div class="modal-title">Cambiar precios</div>
+    <p style="font-size:13px;color:var(--text3);margin:0 0 12px">Busca por código (o escanéalo), escribe el precio nuevo y presiona Enter. También puedes subir un Excel o CSV con muchos productos. Revisa la lista y toca «Guardar cambios».</p>
+    <div style="display:flex;gap:8px;flex-wrap:wrap;margin-bottom:10px">
+      <input type="text" id="cp-codigo" list="cp-sugerencias" placeholder="Código, código de barras o nombre…" style="flex:1;min-width:240px" onkeydown="if(event.key==='Enter'){event.preventDefault();cpBuscar();}">
+      <datalist id="cp-sugerencias">${(data.productos||[]).slice(0,2000).map(p=>`<option value="${escAttr(p.codigo||p.nombre)}">${escH(p.nombre)}</option>`).join('')}</datalist>
+      <button class="btn btn-ghost" onclick="cpBuscar()">Buscar</button>
+      <button class="btn btn-ghost" onclick="document.getElementById('cp-archivo').click()">📄 Subir archivo</button>
+      <button class="btn btn-ghost" onclick="cpPlantilla()">Descargar plantilla</button>
+      <input type="file" id="cp-archivo" accept=".xlsx,.xls,.csv" style="display:none" onchange="cpLeerArchivo(this)">
+    </div>
+    <div id="cp-editor"></div>
+    <div style="display:flex;justify-content:space-between;align-items:center;margin:14px 0 6px"><b style="font-size:13px" id="cp-titulo">Cambios por guardar</b>
+      <div style="display:flex;gap:6px;align-items:center;font-size:12px;color:var(--text3)">Aplicar a todos: <input type="number" id="cp-pct" step="0.1" placeholder="%" style="width:70px;text-align:right"> <button class="btn btn-ghost btn-xs" onclick="cpPorcentaje()" title="Sube (o baja con número negativo) el precio nuevo de la lista">% al precio</button></div></div>
+    <div class="table-wrap" style="max-height:40vh;overflow:auto"><table><thead><tr><th>Código</th><th>Producto</th><th style="text-align:right">Costo</th><th style="text-align:right">Precio</th><th style="text-align:right">Mayorista</th><th style="text-align:right">Margen</th><th></th></tr></thead><tbody id="cp-lista"></tbody></table></div>
+    <div id="cp-avisos" style="font-size:12px;color:var(--gold,#f59e0b);margin-top:8px"></div>
+    <div class="modal-footer"><button class="btn btn-ghost" onclick="document.getElementById('modal-cp').remove()">Cancelar</button><button class="btn btn-primary" id="cp-guardar" onclick="cpGuardar()">Guardar cambios</button></div></div>`;
+  document.body.appendChild(capa);
+  cpPintar(); setTimeout(()=>{ const i=document.getElementById('cp-codigo'); if(i) i.focus(); },50);
+}
+function cpProducto(q){
+  q=String(q||'').trim().toLowerCase(); if(!q) return null;
+  const ps=data.productos||[];
+  return ps.find(p=>String(p.codigo||'').trim().toLowerCase()===q) || ps.find(p=>String(p.barras||'').trim().toLowerCase()===q)
+      || ps.find(p=>String(p.nombre||'').trim().toLowerCase()===q) || null;
+}
+function cpBuscar(){
+  const inp=document.getElementById('cp-codigo'), p=cpProducto(inp.value), ed=document.getElementById('cp-editor');
+  if(!p){ ed.innerHTML=`<div style="color:var(--red);font-size:13px;padding:6px 0">No hay ningún producto con «${escH(inp.value)}».</div>`; inp.select(); return; }
+  const c=__cp.find(x=>x.id===p.id)||{}, v=(k)=>c[k]!=null?c[k]:(Number(p[k])||0);
+  ed.innerHTML=`<div style="display:grid;grid-template-columns:2fr 1fr 1fr 1fr auto;gap:10px;align-items:end;background:var(--surface2);border:1px solid var(--border);border-radius:10px;padding:12px">
+    <div><div style="font-weight:700">${escH(p.nombre)}</div><div style="font-size:12px;color:var(--text3)">${escH(p.codigo||'')} · actual: costo ${L(p.costo||0)} · precio ${L(p.precio||0)}${Number(p.precioMayor)>0?' · mayorista '+L(p.precioMayor):''}</div></div>
+    <div class="form-group" style="margin:0"><label>Costo nuevo</label><input type="number" id="cp-n-costo" min="0" step="0.01" value="${v('costo')}" onkeydown="if(event.key==='Enter')cpAgregar(${p.id})"></div>
+    <div class="form-group" style="margin:0"><label>Precio nuevo</label><input type="number" id="cp-n-precio" min="0" step="0.01" value="${v('precio')}" onkeydown="if(event.key==='Enter')cpAgregar(${p.id})"></div>
+    <div class="form-group" style="margin:0"><label>Mayorista</label><input type="number" id="cp-n-mayor" min="0" step="0.01" value="${v('precioMayor')||''}" placeholder="—" onkeydown="if(event.key==='Enter')cpAgregar(${p.id})"></div>
+    <button class="btn btn-primary" onclick="cpAgregar(${p.id})">Agregar</button></div>`;
+  setTimeout(()=>{ const i=document.getElementById('cp-n-precio'); i.focus(); i.select(); },30);
+}
+function cpPoner(id,costo,precio,mayor){
+  const p=(data.productos||[]).find(x=>x.id===id); if(!p) return;
+  let c=__cp.find(x=>x.id===id); if(!c){ c={id}; __cp.push(c); }
+  if(costo!=null) c.costo=r2c(costo); if(precio!=null) c.precio=r2c(precio); if(mayor!=null) c.precioMayor=r2c(mayor);
+  ['costo','precio','precioMayor'].forEach(k=>{ if(c[k]!=null && Math.abs(c[k]-(Number(p[k])||0))<0.005) delete c[k]; });
+  if(c.costo==null && c.precio==null && c.precioMayor==null) __cp=__cp.filter(x=>x!==c);
+}
+function cpAgregar(id){
+  const n=k=>{ const s=(document.getElementById(k)||{}).value; return s===''||s==null?null:parseFloat(s); };
+  const co=n('cp-n-costo'), pr=n('cp-n-precio'), my=n('cp-n-mayor');
+  if([co,pr,my].some(x=>x!=null&&(isNaN(x)||x<0))){ toast('Los precios no pueden ser negativos','error'); return; }
+  cpPoner(id,co,pr,my==null?0:my);
+  document.getElementById('cp-editor').innerHTML=''; const inp=document.getElementById('cp-codigo'); inp.value=''; inp.focus();
+  cpPintar();
+}
+function cpPintar(){
+  const tb=document.getElementById('cp-lista'); if(!tb) return;
+  const fl=(antes,nuevo)=>nuevo==null?`<span style="color:var(--text3)">${L(antes)}</span>`:`<span style="color:var(--text3);text-decoration:line-through">${L(antes)}</span> <b>${L(nuevo)}</b>`;
+  const avisos=[];
+  tb.innerHTML=__cp.length?__cp.map((c,i)=>{ const p=data.productos.find(x=>x.id===c.id); const co=c.costo!=null?c.costo:Number(p.costo)||0, pr=c.precio!=null?c.precio:Number(p.precio)||0;
+    const mg=pr>0?((pr-co)/pr*100):0; if(pr<co) avisos.push(p.nombre+' queda con precio menor al costo');
+    return `<tr><td style="font-size:12px">${escH(p.codigo||'')}</td><td>${escH(p.nombre)}</td><td style="text-align:right">${fl(p.costo||0,c.costo)}</td><td style="text-align:right">${fl(p.precio||0,c.precio)}</td><td style="text-align:right">${fl(p.precioMayor||0,c.precioMayor)}</td>
+      <td style="text-align:right;color:${mg<0?'var(--red)':mg<10?'var(--gold,#f59e0b)':'var(--green)'}">${mg.toFixed(1)}%</td><td><button class="btn btn-ghost btn-xs" onclick="cpEditarId(${p.id})" title="Editar">✏</button> <button class="btn btn-danger btn-xs" onclick="__cp.splice(${i},1);cpPintar()">✕</button></td></tr>`; }).join('')
+    :'<tr><td colspan="7" style="text-align:center;color:var(--text3);padding:16px">Todavía no hay cambios.</td></tr>';
+  document.getElementById('cp-titulo').textContent=__cp.length?`Cambios por guardar (${__cp.length})`:'Cambios por guardar';
+  const av=document.getElementById('cp-avisos'); if(av) av.textContent=avisos.length?'⚠ '+avisos.slice(0,4).join(' · ')+(avisos.length>4?' · y '+(avisos.length-4)+' más':''):'';
+  const b=document.getElementById('cp-guardar'); if(b) b.disabled=!__cp.length;
+}
+function cpPorcentaje(){
+  const pct=parseFloat(document.getElementById('cp-pct').value); if(isNaN(pct)||!pct){ toast('Escribe el porcentaje (ej.: 5 o -3)','error'); return; }
+  if(!__cp.length){ toast('Primero agrega productos a la lista (o sube un archivo)','error'); return; }
+  __cp.forEach(c=>{ const p=data.productos.find(x=>x.id===c.id); const base=c.precio!=null?c.precio:Number(p.precio)||0; c.precio=r2c(base*(1+pct/100)); });
+  cpPintar(); toast('Se aplicó '+pct+'% al precio de '+__cp.length+' producto'+(__cp.length===1?'':'s'));
+}
+function cpPlantilla(){
+  if(typeof XLSX==='undefined'){ toast('No se pudo cargar Excel. Revisa tu conexión.','error'); return; }
+  const filas=[['Código','Nombre','Costo','Precio','Precio mayorista']].concat((data.productos||[]).map(p=>[p.codigo||'',p.nombre,Number(p.costo)||0,Number(p.precio)||0,Number(p.precioMayor)||'']));
+  const ws=XLSX.utils.aoa_to_sheet(filas), wb=XLSX.utils.book_new(); XLSX.utils.book_append_sheet(wb,ws,'Precios'); XLSX.writeFile(wb,'SarFactVM_Precios.xlsx');
+}
+function cpLeerArchivo(inp){
+  const f=inp.files&&inp.files[0]; inp.value=''; if(!f) return;
+  if(typeof XLSX==='undefined'){ toast('No se pudo cargar el lector de Excel. Revisa tu conexión.','error'); return; }
+  const rd=new FileReader(), esCsv=/\.csv$/i.test(f.name);
+  rd.onload=e=>{
+    let filas; try{ const wb=XLSX.read(e.target.result,{type:esCsv?'string':'array'}); filas=XLSX.utils.sheet_to_json(wb.Sheets[wb.SheetNames[0]],{header:1,raw:true,defval:''}); }catch(x){ toast('No se pudo leer el archivo','error'); return; }
+    if(filas.length<2){ toast('El archivo no tiene filas','error'); return; }
+    const enc=filas[0].map(normEnc), busca=al=>enc.findIndex(h=>al.includes(h));
+    const iC=busca(['codigo','cod','sku','codigodebarras','barras']), iP=busca(['preciodeventa','precio','precionuevo','precioventa']), iCo=busca(['costo','costonuevo']), iM=busca(['preciomayorista','preciomayor','mayorista']);
+    if(iC<0){ toast('Falta la columna «Código» en la primera fila','error'); return; }
+    if(iP<0&&iCo<0&&iM<0){ toast('Falta la columna «Precio» o «Costo»','error'); return; }
+    const num=v=>{ if(v===''||v==null) return null; const x=parseFloat(String(v).replace(/[L,\s]/g,'')); return isNaN(x)?NaN:x; };
+    let ok=0; const noHay=[], malos=[];
+    filas.slice(1).forEach((r,i)=>{ const cod=String(r[iC]??'').trim(); if(!cod) return;
+      const p=cpProducto(cod); if(!p){ noHay.push(cod); return; }
+      const pr=iP>=0?num(r[iP]):null, co=iCo>=0?num(r[iCo]):null, my=iM>=0?num(r[iM]):null;
+      if([pr,co,my].some(x=>x!=null&&(isNaN(x)||x<0))){ malos.push('fila '+(i+2)); return; }
+      cpPoner(p.id,co,pr,my); ok++; });
+    cpPintar();
+    const msg=[ok+' producto'+(ok===1?'':'s')+' leído'+(ok===1?'':'s')];
+    if(noHay.length) msg.push(noHay.length+' código'+(noHay.length===1?'':'s')+' no existe'+(noHay.length===1?'':'n')+': '+noHay.slice(0,5).join(', ')+(noHay.length>5?'…':''));
+    if(malos.length) msg.push('valores no válidos en '+malos.slice(0,5).join(', '));
+    toast(msg.join(' · '),noHay.length||malos.length?'info':undefined);
+  };
+  if(esCsv) rd.readAsText(f); else rd.readAsArrayBuffer(f);
+}
+async function cpGuardar(){
+  if(!__cp.length) return;
+  const bajos=__cp.filter(c=>{ const p=data.productos.find(x=>x.id===c.id); return (c.precio!=null?c.precio:Number(p.precio)||0) < (c.costo!=null?c.costo:Number(p.costo)||0); }).length;
+  if(!await SFD.confirmar(`Se cambiarán los precios de ${__cp.length} producto${__cp.length===1?'':'s'}.${bajos?' '+bajos+' quedan con precio menor al costo.':''} Las facturas ya emitidas no cambian.`,{titulo:'Guardar cambios de precios',si:'Guardar'})) return;
+  __cp.forEach(c=>{ const p=data.productos.find(x=>x.id===c.id); if(!p) return; ['costo','precio','precioMayor'].forEach(k=>{ if(c[k]!=null) p[k]=c[k]; }); });
+  const n=__cp.length; __cp=[]; saveData(); document.getElementById('modal-cp').remove(); renderInventario();
+  toast('✅ Precios actualizados: '+n+' producto'+(n===1?'':'s'));
+}
+function cpEditarId(id){ const p=(data.productos||[]).find(x=>x.id===id); if(!p) return; document.getElementById('cp-codigo').value=p.codigo||p.nombre; cpBuscar(); }
 
 /* ======================= TOMA FÍSICA DE INVENTARIO ======================= */
 function abrirTomaFisica(){

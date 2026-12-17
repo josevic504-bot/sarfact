@@ -1,4 +1,4 @@
 {
-  "version": "7.34.0",
-  "novedades": "Listas de precios por tipo de cliente: en Clientes → «Listas de precios» creas listas como Distribuidor o Empleado, con descuento sobre el precio normal, ganancia sobre el costo o precios fijos por producto. A cada cliente le asignas su lista y la factura le pone ese precio sola."
+  "version": "7.35.0",
+  "novedades": "Cambiar precios: en Inventario → «Cambiar precios» buscas un producto por código (o lo escaneas) y le cambias el costo o el precio, o subes un Excel/CSV con muchos productos a la vez. Antes de guardar ves el precio anterior, el nuevo y el margen, y puedes aplicar un porcentaje a toda la lista."
 }
