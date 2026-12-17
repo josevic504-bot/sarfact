@@ -17,7 +17,7 @@ const MAX_CUERPO = 3_000_000;      // bytes por petición
 const MAX_DOC = 400_000;           // bytes por documento
 
 const COLECCIONES: Record<string, string[]> = {
-  productos: ['id','codigo','barras','nombre','categoria','costo','precio','precioMayor','isv','stock','stockMin','unidad','desc'],
+  productos: ['id','codigo','barras','nombre','categoria','costo','precio','precioMayor','preciosLista','isv','stock','stockMin','unidad','desc'],
   clientes: ['id','nombre','rtn','tipo','exento','email','tel','ciudad','depto','dir','tipoPrecio'],
   facturas: ['id','numero','fecha','clienteId','estado','metodoPago','refPago','montoPagado','vencimiento','clienteExentoSnap',
              'terceraEdad','subtotal','isv','total','usuario','terminal','items','pagos','obs','anuladaPor','anuladaEl','motivoAnulacion',
@@ -417,7 +417,7 @@ async function accionBootstrap(_p: P, s: Sesion) {
 
 function soloCambioStock(previo: P, doc: P) {
   return COLECCIONES.productos.every(c => c === 'stock' || c === 'id' ||
-    String(previo[c] ?? '') === String(doc[c] ?? ''));
+    JSON.stringify(previo[c] ?? '') === JSON.stringify(doc[c] ?? ''));
 }
 
 function permisoDeOperacion(col: string, op: string, previo: P | null, doc: P) {
@@ -548,6 +548,13 @@ async function accionSync(p: P, s: Sesion) {
             rechazadas.push({ op: { col, id }, motivo: 'El período hasta ' + cerrado + ' está cerrado: no se pueden registrar, anular ni borrar documentos de esas fechas.' });
             continue;
           }
+        }
+        // Precios fijos por lista de precios: solo números positivos con id de lista corto
+        if (col === 'productos' && !borrar && doc.preciosLista !== undefined) {
+          const pl: P = {};
+          if (doc.preciosLista && typeof doc.preciosLista === 'object' && !Array.isArray(doc.preciosLista))
+            for (const [k, v] of Object.entries(doc.preciosLista).slice(0, 30)) if (/^[a-z0-9]{1,20}$/i.test(k) && n(v) > 0) pl[k] = r2(n(v));
+          if (Object.keys(pl).length) doc.preciosLista = pl; else delete doc.preciosLista;
         }
         // Existencias: el navegador manda el stock que vio (stockBase) y el nuevo; aquí se aplica solo la diferencia
         // sobre el stock real, así dos cajas que venden a la vez no se pisan.
@@ -1838,7 +1845,7 @@ async function guardarDatosEmpresa(emp: P, s: Sesion) {
     if (typeof k !== 'string' || k.length > 40) continue;
     if (k === 'periodoCerradoHasta' || k === 'periodoCerradoPor' || k === 'periodoCerradoEl') continue;   // solo con cerrarPeriodo
     if (v !== null && typeof v === 'object') continue;
-    limpio[k] = typeof v === 'string' ? v.slice(0, k === 'logo' ? 300_000 : k === 'contratoClausulas' ? 6000 : k === 'tiposRetencion' || k === 'categoriasBanco' ? 4000 : k === 'contaEnlaces' ? 8000 : k === 'apartadoCondiciones' ? 3000 : 500) : v;
+    limpio[k] = typeof v === 'string' ? v.slice(0, k === 'logo' ? 300_000 : k === 'contratoClausulas' ? 6000 : k === 'tiposRetencion' || k === 'categoriasBanco' || k === 'listasPrecios' ? 4000 : k === 'contaEnlaces' ? 8000 : k === 'apartadoCondiciones' ? 3000 : 500) : v;
   }
   await sql`update public.empresas set datos = datos || ${sql.json(limpio)},
               nombre = coalesce(nullif(${String(limpio.nombre || '')}, ''), nombre) where id = ${s.empresaId}`;

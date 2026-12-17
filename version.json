@@ -1,4 +1,4 @@
 {
-  "version": "7.33.0",
-  "novedades": "Saldo a favor: al anular una factura pagada el cliente conserva su dinero como saldo a favor y lo usa para pagar otra compra. Guías de remisión con su propio rango del SAR. Carga de productos desde Excel, toma física de inventario, precio mayorista por cliente y recordatorio de cobro por WhatsApp. Cierre de período contable y partida de cierre. Trabajo sin conexión más seguro, recordatorio de respaldo semanal, alertas de apartados y botón para instalar el programa en la computadora."
+  "version": "7.34.0",
+  "novedades": "Listas de precios por tipo de cliente: en Clientes → «Listas de precios» creas listas como Distribuidor o Empleado, con descuento sobre el precio normal, ganancia sobre el costo o precios fijos por producto. A cada cliente le asignas su lista y la factura le pone ese precio sola."
 }

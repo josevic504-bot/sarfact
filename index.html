@@ -1608,7 +1608,7 @@ div.fe-it{cursor:default;}
   <div id="sec-clientes" class="section">
     <div class="topbar">
       <div><div class="page-title">Clientes</div><div class="page-sub">Directorio con RTN (Registro Tributario Nacional)</div></div>
-      <button class="btn btn-primary" onclick="abrirNuevoCliente()">+ Nuevo Cliente</button>
+      <div style="display:flex;gap:8px;"><button class="btn btn-ghost" onclick="abrirListasPrecios()">💲 Listas de precios</button><button class="btn btn-primary" onclick="abrirNuevoCliente()">+ Nuevo Cliente</button></div>
     </div>
     <div class="search-bar">
       <input class="search-input" id="search-clientes" placeholder="🔍 Buscar por nombre, RTN..." oninput="renderClientes()">
@@ -2950,7 +2950,7 @@ div.fe-it{cursor:default;}
         </select>
       </div>
       <div class="form-group full"><label>Dirección</label><input type="text" id="c-dir" placeholder="Colonia, calle, número"></div>
-      <div class="form-group"><label>Precio que se le cobra</label><select id="c-tipo-precio"><option value="">Precio normal</option><option value="mayorista">Precio mayorista</option></select></div>
+      <div class="form-group"><label>Lista de precios</label><select id="c-tipo-precio"><option value="">Precio normal</option><option value="mayorista">Mayorista</option></select></div>
     </div>
     <div class="modal-footer">
       <button class="btn btn-ghost" onclick="closeModal('modal-cliente');editingCli=null;">Cancelar</button>
@@ -8150,13 +8150,99 @@ function buscarProductoPorCodigo(c){
 function precioParaCliente(p){
   if(!p) return 0;
   const cid=parseInt((document.getElementById('f-cliente')||{}).value)||0, c=cid?(data.clientes||[]).find(x=>x.id===cid):null;
-  return (c&&c.tipoPrecio==='mayorista'&&Number(p.precioMayor)>0)?Number(p.precioMayor):(parseFloat(p.precio)||0);
+  return precioEnLista(p, c&&c.tipoPrecio||'');
+}
+/* ======================= LISTAS DE PRECIOS POR TIPO DE CLIENTE =======================
+   Cada lista tiene una regla (descuento sobre el precio normal o margen sobre el costo) y, si hace falta,
+   precios fijos por producto. «Mayorista» viene de antes y usa el campo «Precio mayorista» del producto. */
+const REGLA_LP={descuento:'% de descuento sobre el precio normal',margen:'% de ganancia sobre el costo',fijo:'Solo precios fijos por producto'};
+function listasPrecios(){
+  let l=[]; try{ l=JSON.parse((data.empresa||{}).listasPrecios||'[]'); }catch(e){ l=[]; }
+  if(!Array.isArray(l)) l=[];
+  if(!l.some(x=>x.id==='mayorista')) l.unshift({id:'mayorista',nombre:'Mayorista',regla:'fijo',pct:0});
+  return l.filter(x=>x&&x.id&&x.nombre);
+}
+function nombreListaPrecio(id){ if(!id) return 'Precio normal'; const x=listasPrecios().find(l=>l.id===id); return x?x.nombre:'Precio normal'; }
+/** Precio fijo del producto en una lista (0 = no tiene). */
+function precioFijoLista(p,id){ if(!p||!id) return 0; if(id==='mayorista') return Number(p.precioMayor)||0; return Number((p.preciosLista||{})[id])||0; }
+/** Precio de un producto en una lista: el fijo si lo tiene; si no, la regla de la lista; si no, el precio normal. */
+function precioEnLista(p,id){
+  const normal=parseFloat(p&&p.precio)||0; if(!p||!id) return normal;
+  const fijo=precioFijoLista(p,id); if(fijo>0) return fijo;
+  const l=listasPrecios().find(x=>x.id===id); if(!l) return normal;
+  const pct=Number(l.pct)||0, costo=Number(p.costo)||0;
+  if(l.regla==='descuento' && pct>0) return r2c(normal*(1-pct/100));
+  if(l.regla==='margen' && costo>0) return r2c(costo*(1+pct/100));
+  return normal;
+}
+function preciosPosibles(p){ return [parseFloat(p.precio)||0].concat(listasPrecios().map(l=>precioEnLista(p,l.id))); }
+function abrirListasPrecios(){
+  window.__lp=JSON.parse(JSON.stringify(listasPrecios()));
+  window.__lpFijos={}; (data.productos||[]).forEach(p=>{ window.__lpFijos[p.id]={}; window.__lp.forEach(l=>{ const v=precioFijoLista(p,l.id); if(v>0) window.__lpFijos[p.id][l.id]=v; }); });
+  let capa=document.getElementById('modal-lp'); if(capa) capa.remove();
+  capa=document.createElement('div'); capa.className='modal-overlay open'; capa.id='modal-lp';
+  capa.innerHTML=`<div class="modal" style="width:980px;max-width:97vw">
+    <div class="modal-title">Listas de precios</div>
+    <p style="font-size:13px;color:var(--text3);margin:0 0 10px">Crea una lista por cada tipo de cliente (mayorista, distribuidor, empleado…). En la ficha del cliente eliges su lista y la factura le pone ese precio sola. Un precio fijo por producto manda sobre la regla.</p>
+    <div id="lp-listas"></div>
+    <button class="btn btn-ghost btn-sm" style="margin:6px 0 16px" onclick="lpAgregar()">+ Agregar lista</button>
+    <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px;gap:10px;"><b style="font-size:13px;">Precios por producto <span style="font-weight:400;color:var(--text3)">· vacío = se calcula con la regla (en gris)</span></b><input type="text" id="lp-buscar" placeholder="Buscar producto…" oninput="lpPintarProductos()" style="max-width:260px"></div>
+    <div class="table-wrap" style="max-height:44vh;overflow:auto"><table id="lp-tabla"></table></div>
+    <div class="modal-footer"><button class="btn btn-ghost" onclick="document.getElementById('modal-lp').remove()">Cancelar</button><button class="btn btn-primary" onclick="guardarListasPrecios()">Guardar listas</button></div></div>`;
+  document.body.appendChild(capa);
+  lpPintarListas(); lpPintarProductos();
+}
+function lpPintarListas(){
+  const usados=id=>(data.clientes||[]).filter(c=>c.tipoPrecio===id).length;
+  document.getElementById('lp-listas').innerHTML=window.__lp.map((l,i)=>`<div style="display:grid;grid-template-columns:1.2fr 1.6fr 110px 120px;gap:8px;align-items:center;margin-bottom:8px;">
+    <input type="text" value="${escAttr(l.nombre)}" maxlength="40" placeholder="Nombre de la lista" oninput="window.__lp[${i}].nombre=this.value;lpPintarProductos(true)">
+    <select onchange="window.__lp[${i}].regla=this.value;lpPintarListas();lpPintarProductos()">${Object.entries(REGLA_LP).map(([k,v])=>`<option value="${k}" ${l.regla===k?'selected':''}>${v}</option>`).join('')}</select>
+    <input type="number" min="0" max="${l.regla==='descuento'?90:1000}" step="0.01" value="${l.regla==='fijo'?'':(l.pct||0)}" ${l.regla==='fijo'?'disabled placeholder="—"':''} oninput="window.__lp[${i}].pct=parseFloat(this.value)||0;lpPintarProductos()" style="text-align:right" title="Porcentaje">
+    <div style="display:flex;gap:6px;align-items:center;font-size:11px;color:var(--text3);white-space:nowrap;">${usados(l.id)} cliente${usados(l.id)===1?'':'s'}${l.id==='mayorista'?'':` <button class="btn btn-danger btn-xs" onclick="lpQuitar(${i})">✕</button>`}</div></div>`).join('');
+}
+function lpAgregar(){ window.__lp.push({id:'lp'+Date.now().toString(36),nombre:'',regla:'descuento',pct:10}); lpPintarListas(); lpPintarProductos(); const ins=document.querySelectorAll('#lp-listas input[type=text]'); if(ins.length) ins[ins.length-1].focus(); }
+function lpQuitar(i){ const l=window.__lp[i], n=(data.clientes||[]).filter(c=>c.tipoPrecio===l.id).length;
+  if(n){ toast(`La lista «${l.nombre}» la usan ${n} cliente${n===1?'':'s'}: cámbiales la lista primero`,'error'); return; }
+  window.__lp.splice(i,1); lpPintarListas(); lpPintarProductos(); }
+function lpPintarProductos(soloEncabezado){
+  const tb=document.getElementById('lp-tabla'); if(!tb) return;
+  const ls=window.__lp, q=((document.getElementById('lp-buscar')||{}).value||'').toLowerCase();
+  const head=`<thead><tr><th>Producto</th><th style="text-align:right">Costo</th><th style="text-align:right">Precio normal</th>${ls.map(l=>`<th style="text-align:right">${escH(l.nombre||'(sin nombre)')}</th>`).join('')}</tr></thead>`;
+  if(soloEncabezado && tb.tHead){ tb.tHead.outerHTML=head; return; }
+  const tmp=data.empresa.listasPrecios;
+  data.empresa.listasPrecios=JSON.stringify(ls);   // para calcular con las reglas que se están editando
+  const prods=(data.productos||[]).filter(p=>!q||(p.codigo+' '+p.nombre).toLowerCase().includes(q)).slice(0,400);
+  const body=prods.map(p=>`<tr><td>${escH(p.nombre)}<div style="font-size:11px;color:var(--text3)">${escH(p.codigo||'')}</div></td><td style="text-align:right;color:var(--text3)">${L(p.costo||0)}</td><td style="text-align:right">${L(p.precio||0)}</td>
+    ${ls.map(l=>{ const fijo=(window.__lpFijos[p.id]||{})[l.id]; const sim=Object.assign({},p,{precioMayor:0,preciosLista:{}});
+      return `<td style="text-align:right"><input type="number" min="0" step="0.01" value="${fijo>0?fijo:''}" placeholder="${precioEnLista(sim,l.id).toFixed(2)}" data-p="${p.id}" data-l="${l.id}" oninput="lpFijo(this)" style="width:100px;text-align:right"></td>`; }).join('')}</tr>`).join('');
+  data.empresa.listasPrecios=tmp;
+  tb.innerHTML=head+'<tbody>'+(body||`<tr><td colspan="${3+ls.length}" style="text-align:center;color:var(--text3);padding:16px;">No hay productos</td></tr>`)+'</tbody>';
+}
+function lpFijo(inp){ const v=parseFloat(inp.value)||0, m=window.__lpFijos[inp.dataset.p]||(window.__lpFijos[inp.dataset.p]={}); if(v>0) m[inp.dataset.l]=r2c(v); else delete m[inp.dataset.l]; }
+function guardarListasPrecios(){
+  const ls=window.__lp.map(l=>({id:l.id,nombre:String(l.nombre||'').trim().slice(0,40),regla:REGLA_LP[l.regla]?l.regla:'descuento',pct:Math.max(0,Math.min(l.regla==='descuento'?90:1000,Number(l.pct)||0))}));
+  if(ls.some(l=>!l.nombre)){ toast('Escribe el nombre de cada lista','error'); return; }
+  if(new Set(ls.map(l=>l.nombre.toLowerCase())).size!==ls.length){ toast('Hay dos listas con el mismo nombre','error'); return; }
+  const ids=new Set(ls.map(l=>l.id));
+  (data.productos||[]).forEach(p=>{ const m=window.__lpFijos[p.id]||{};
+    p.precioMayor=Number(m.mayorista)||0;
+    const otros={}; Object.keys(m).forEach(k=>{ if(k!=='mayorista' && ids.has(k) && m[k]>0) otros[k]=m[k]; });
+    if(Object.keys(otros).length) p.preciosLista=otros; else delete p.preciosLista; });
+  data.empresa=Object.assign({},data.empresa,{listasPrecios:JSON.stringify(ls)});
+  saveData(); if(window.SF&&SF.enviarEmpresa) SF.enviarEmpresa().catch(()=>{});
+  document.getElementById('modal-lp').remove(); llenarSelectListas(); renderClientes();
+  toast('Listas de precios guardadas');
+}
+function llenarSelectListas(){
+  const sel=document.getElementById('c-tipo-precio'); if(!sel) return; const v=sel.value;
+  sel.innerHTML='<option value="">Precio normal</option>'+listasPrecios().map(l=>`<option value="${escAttr(l.id)}">${escH(l.nombre)}</option>`).join('');
+  sel.value=v;
 }
 /** Al cambiar de cliente, las líneas con precio de lista pasan al precio que le corresponde (los precios escritos a mano se respetan). */
 function repreciarFactura(){
   if(typeof invoiceItems==='undefined') return;
   invoiceItems.forEach(it=>{ const p=data.productos.find(x=>String(x.id)===String(it.prodId)); if(!p) return;
-    const lista=[parseFloat(p.precio)||0, Number(p.precioMayor)||0]; if(lista.includes(Number(it.precio))) it.precio=precioParaCliente(p); });
+    if(preciosPosibles(p).includes(Number(it.precio))) it.precio=precioParaCliente(p); });
 }
 function agregarPorCodigo(code){
   const p=buscarProductoPorCodigo(code);
@@ -8885,7 +8971,7 @@ function renderClientes(){
   let list=data.clientes.filter(c=>c.nombre.toLowerCase().includes(q)||c.rtn.includes(q)||(c.email||'').toLowerCase().includes(q));
   document.getElementById('tabla-clientes').innerHTML=list.length?list.map(c=>`
     <tr>
-      <td>${c.nombre}</td>
+      <td>${c.nombre}${c.tipoPrecio?` <span class="badge badge-blue" title="Lista de precios">💲 ${escH(nombreListaPrecio(c.tipoPrecio))}</span>`:''}</td>
       <td style="font-family:Inter;font-size:11px;">${c.rtn}</td>
       <td><span class="badge ${c.tipo==='juridica'?'badge-blue':c.tipo==='extranjero'?'badge-purple':'badge-teal'}">${c.tipo==='juridica'?'Jurídica':c.tipo==='extranjero'?'Extranjero':'Natural'}</span> ${c.exento==='si'?'<span class="badge badge-yellow">Exento</span>':''}</td>
       <td style="font-size:12px;">${c.email}</td>
@@ -8918,6 +9004,7 @@ function abrirNuevoCliente(){
   editingCli = null;
   document.getElementById('modal-cli-title').textContent = '👤 Nuevo Cliente';
   // Limpiar todos los campos
+  llenarSelectListas();
   ['c-nombre','c-rtn','c-email','c-tel','c-ciudad','c-dir','c-obs','c-tipo-precio'].forEach(id=>{
     const el=document.getElementById(id); if(el) el.value='';
   });
@@ -8960,7 +9047,7 @@ function editarCliente(id){
   document.getElementById('c-ciudad').value=c.ciudad;
   document.getElementById('c-depto').value=c.depto;
   document.getElementById('c-dir').value=c.dir;
-  { const tp=document.getElementById('c-tipo-precio'); if(tp) tp.value=c.tipoPrecio||''; }
+  llenarSelectListas(); { const tp=document.getElementById('c-tipo-precio'); if(tp) tp.value=c.tipoPrecio||''; }
   openModal('modal-cliente');
 }
 async function eliminarCliente(id){
