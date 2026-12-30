@@ -17,7 +17,7 @@
 
   var CFG = window.SF_CONFIG || {};
   var SF = window.SF = {
-    version: '7.35.0',
+    version: '7.36.0',
     token: null,
     sesion: null,
     permisos: [],
@@ -174,6 +174,7 @@
     contabilidad: '<path d="M4 4h16v16H4z"/><path d="M4 9h16M9 4v16"/><path d="M12.5 13h5M12.5 16.5h3"/>',
     bancos: '<path d="M3 21h18"/><path d="M5 21V10M9.5 21V10M14.5 21V10M19 21V10"/><path d="m12 3 9 5H3Z"/>',
     cxp: '<path d="M4 4h12a2 2 0 0 1 2 2v14H6a2 2 0 0 1-2-2Z"/><path d="M18 8h2v12h-2"/><path d="M8 9h6M8 13h6M8 17h3"/>',
+    gastos: '<path d="M20 7H5a2 2 0 0 1 0-4h13v4"/><path d="M3 5v14a2 2 0 0 0 2 2h15a1 1 0 0 0 1-1V8a1 1 0 0 0-1-1"/><path d="M12 10.5v7M9 14.5l3 3 3-3"/>',
     proveedores: '<path d="M1 4h13v12H1z"/><path d="M14 8h4l3 3v5h-7z"/><circle cx="5.5" cy="18.5" r="2"/><circle cx="17.5" cy="18.5" r="2"/>',
     plazos: '<rect x="3" y="4" width="18" height="17" rx="2"/><path d="M3 9h18"/><path d="M8 2v4M16 2v4"/><path d="M7 13h2M11 13h2M15 13h2M7 17h2M11 17h2"/>',
     cotizaciones: '<rect x="8" y="2" width="8" height="4" rx="1"/><path d="M16 4h2a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2h2"/><path d="M9 12h6"/><path d="M9 16h4"/>',
@@ -886,6 +887,8 @@
     ['Emitir una factura', 'Toca <b>+ Factura</b>. Busca el producto por nombre o código, o escanea su código de barras con la pistola o con <b>Cámara</b>. En cliente escribe el nombre o elige uno registrado; si lo dejas vacío sale como <b>Consumidor Final</b>. Elige el estado (pagada o crédito) y guarda. El número de la factura lo asigna el servidor, así no se repite entre cajas.'],
     ['Abrir y cerrar la caja', 'En <b>Arqueo de Caja</b> toca <b>Abrir Turno</b> y escribe el fondo inicial. Al terminar el día cuenta billetes y monedas y toca <b>Cerrar Caja</b>: la diferencia queda registrada en el historial con tu usuario.'],
     ['Ventas al crédito y abonos', 'Al facturar elige el estado <b>Crédito</b> (el cliente debe tener nombre). La venta aparece en <b>Cuentas por Cobrar</b>, donde registras cada abono con <b>Registrar Abono</b> hasta saldarla.'],
+    ['Límite de crédito', 'En <b>Clientes</b> edita la ficha y escribe el <b>Límite de crédito</b> (vacío = sin límite; solo lo cambia el administrador). Al facturar al crédito verás cuánto tiene disponible. Si la venta lo pasa, cobra al contado o pide la contraseña de un administrador: la autorización queda en la bitácora.'],
+    ['Gastos y caja chica', 'En <b>Gastos y caja chica</b> toca <b>Reponer caja chica</b> para definir el fondo y ponerle dinero. Con <b>+ Registrar gasto</b> anotas cada pago, de dónde salió y la foto del recibo. Si tienes factura con RTN, su ISV pasa al libro de compras.'],
     ['Productos y códigos de barras', 'En <b>Inventario</b> toca <b>Nuevo Producto</b>. En «Código de barras» puedes escanear con la pistola o con la cámara del celular. Luego, al facturar, basta con escanear para agregarlo.'],
     ['Datos fiscales (CAI y rango)', 'En <b>Mi Empresa</b> registra el RTN, el CAI, el rango autorizado y la fecha límite de emisión tal como los autorizó el SAR. El sistema avisa cuando la fecha límite se acerca o el rango se está agotando.'],
     ['Facturar sin SAR', 'Si tu negocio aún no emite facturas fiscales, en <b>Mi Empresa</b> elige <b>Sin SAR</b>: el sistema emite recibos internos (REC-) sin CAI ni ISV. No son facturas ni sirven para crédito fiscal.'],
@@ -1298,6 +1301,11 @@
     ampliarApartado:       'factura.anular',
     guardarPagoProveedor:  'compra.crear',
     anularPagoProveedor:   'factura.anular',
+    abrirGasto:            'gasto.crear',
+    guardarGasto:          'gasto.crear',
+    adjuntarReciboGasto:   'gasto.crear',
+    anularGasto:           'gasto.anular',
+    cambiarFondoCajaChica: 'empresa.editar',
     abrirCuentaContable:   'conta.config',
     guardarCuentaContable: 'conta.config',
     eliminarCuentaContable:'conta.config',
@@ -1339,6 +1347,7 @@
     proveedores: 'ver.compras',
     retenciones: 'ver.compras',
     cxp: 'ver.compras',
+    gastos: 'ver.gastos',
     apartados: 'ver.facturas',
     bancos: 'ver.bancos',
     contabilidad: 'ver.contabilidad',
@@ -1745,11 +1754,11 @@
 
   var COLECCIONES = {
     productos:        ['id','codigo','barras','nombre','categoria','costo','precio','precioMayor','preciosLista','isv','stock','stockMin','unidad','desc'],
-    clientes:         ['id','nombre','rtn','tipo','exento','email','tel','ciudad','depto','dir','tipoPrecio'],
+    clientes:         ['id','nombre','rtn','tipo','exento','email','tel','ciudad','depto','dir','tipoPrecio','limiteCredito'],
     facturas:         ['id','numero','fecha','clienteId','estado','metodoPago','refPago','montoPagado',
                        'vencimiento','clienteExentoSnap','terceraEdad','subtotal','isv','total',
                        'usuario','terminal','items','pagos','obs','anuladaPor','anuladaEl','motivoAnulacion',
-                       'clienteNombre','clienteRtn','tipoDoc','exoOrden','exoConstancia','exoSag','saldoFavor','saldoFavorDestino'],
+                       'clienteNombre','clienteRtn','tipoDoc','exoOrden','exoConstancia','exoSag','saldoFavor','saldoFavorDestino','autCredito','creditoAutorizadoPor'],
     compras:          ['id','fecha','prodId','prodCodigo','prodNombre','qty','costo','total',
                        'proveedor','ref','obs','pago','usuario'],
     cuentasPorCobrar: ['id','facturaId','numero','clienteId','clienteNombre','clienteRtn','fechaEmision','fechaVencimiento',
@@ -1786,7 +1795,10 @@
                        'usuario','anuladaPor','anuladaEl'],
     cuentasContables: ['id','codigo','nombre','tipo','naturaleza','nivel','padre','movimiento','activa','descripcion','usuario'],
     partidas:         ['id','numero','seq','fecha','periodo','tipo','claves','origen','origenNumero','concepto','lineas','totalDebe','totalHaber','estado','usuario',
-                       'anuladaPor','anuladaEl','motivoAnulacion']
+                       'anuladaPor','anuladaEl','motivoAnulacion'],
+    gastos:           ['id','numero','seq','tipo','fecha','hora','concepto','categoria','categoriaNombre','monto','origen','metodo','ref','cuentaId','movId','movNumero',
+                       'conFactura','proveedorNombre','proveedorRtn','factura','cai','exento','grav15','grav18','isv15','isv18','creditoFiscal','recibo','obs',
+                       'estado','usuario','anuladoPor','anuladoEl','motivoAnulacion']
   };
 
   function proyectar(col, doc) {
@@ -2008,7 +2020,7 @@
     var mapa = {
       dashboard: 'renderDashboard', facturas: 'renderFacturas', inventario: 'renderInventario',
       clientes: 'renderClientes', reportes: 'renderReportes', cajeros: 'renderCajeros',
-      cpc: 'renderCPC', cotizaciones: 'renderCotizaciones', notascredito: 'renderNotasCredito', guias: 'renderGuias', plazos: 'renderPlazos', ordenes: 'renderOrdenes', proveedores: 'renderProveedores', retenciones: 'renderRetenciones', cxp: 'renderCxP', apartados: 'renderApartados', bancos: 'renderBancos', contabilidad: 'renderContabilidad'
+      cpc: 'renderCPC', cotizaciones: 'renderCotizaciones', notascredito: 'renderNotasCredito', guias: 'renderGuias', plazos: 'renderPlazos', ordenes: 'renderOrdenes', proveedores: 'renderProveedores', retenciones: 'renderRetenciones', cxp: 'renderCxP', gastos: 'renderGastos', apartados: 'renderApartados', bancos: 'renderBancos', contabilidad: 'renderContabilidad'
     };
     var fn = mapa[id];
     if (fn && typeof window[fn] === 'function') {
@@ -2130,7 +2142,7 @@
         '<select id="sf-bit-usuario"><option value="">Todos los usuarios</option></select>' +
         '<select id="sf-bit-cat"><option value="">Todas las acciones</option><option value="alto">Solo importantes</option>' +
           '<option value="ventas">Ventas y cobros</option><option value="inventario">Inventario y precios</option>' +
-          '<option value="bancos">Bancos</option><option value="contabilidad">Contabilidad</option><option value="accesos">Accesos y contraseñas</option><option value="config">Empresa y usuarios</option></select>' +
+          '<option value="bancos">Bancos</option><option value="gastos">Gastos</option><option value="contabilidad">Contabilidad</option><option value="accesos">Accesos y contraseñas</option><option value="config">Empresa y usuarios</option></select>' +
         '<label class="bit-chk"><input type="checkbox" id="sf-bit-tec"> Ver actividad automática</label>' +
       '</div>' +
       '<div class="table-wrap"><table><thead><tr>' +
@@ -2398,6 +2410,10 @@
     CREA_CUENTASBANCO: ['Agregó una cuenta bancaria', 'bancos', 1], EDITA_CUENTASBANCO: ['Modificó una cuenta bancaria', 'bancos', 1],
     MOV_BANCO: ['Registró un movimiento bancario', 'bancos'], CHEQUE_BANCO: ['Emitió un cheque', 'bancos'], TRASPASO_BANCO: ['Traspasó entre cuentas bancarias', 'bancos'],
     ACREDITA_COBROS: ['Acreditó cobros en el banco', 'bancos'], ANULA_MOV_BANCO: ['Anuló un movimiento bancario', 'bancos', 1],
+    REGISTRA_GASTO: ['Registró un gasto', 'gastos'], RECIBO_GASTO: ['Adjuntó el recibo de un gasto', 'gastos'], ANULA_GASTO: ['Anuló un gasto', 'gastos', 1],
+    REPOSICION_CAJA_CHICA: ['Repuso la caja chica', 'gastos'], ANULA_REPOSICION: ['Anuló una reposición de caja chica', 'gastos', 1],
+    LIMITE_CREDITO: ['Cambió el límite de crédito de un cliente', 'config', 1], CREDITO_AUTORIZADO: ['Autorizó una venta sobre el límite de crédito', 'ventas', 1],
+    CREDITO_CLAVE_FALLIDA: ['Clave incorrecta al autorizar un crédito', 'ventas', 1], RECHAZO_LIMITE_CREDITO: ['Factura rechazada por límite de crédito', 'ventas', 1],
     CREA_CUENTASCONTABLES: ['Agregó una cuenta al catálogo', 'contabilidad'], EDITA_CUENTASCONTABLES: ['Modificó una cuenta del catálogo', 'contabilidad', 1],
     ELIMINA_CUENTASCONTABLES: ['Eliminó una cuenta del catálogo', 'contabilidad', 1],
     PARTIDA_AUTOMATICA: ['Contabilizó una partida automática', 'contabilidad'], PARTIDA_CONTABLE: ['Registró una partida manual', 'contabilidad'],
@@ -2419,7 +2435,7 @@
     'factura.editar': 'modificar facturas', 'factura.crear': 'facturar', 'producto.editar': 'modificar productos o ajustar inventario',
     'producto.eliminar': 'eliminar productos', 'producto.crear': 'crear productos', 'cliente.eliminar': 'eliminar clientes',
     'cliente.editar': 'modificar clientes', 'compra.crear': 'registrar compras', 'datos.borrar': 'borrar datos',
-    'empresa.editar': 'modificar la empresa', 'usuario.editar': 'administrar usuarios', 'cpc.abonar': 'registrar abonos', 'arqueo.cerrar': 'cerrar caja' };
+    'empresa.editar': 'modificar la empresa', 'usuario.editar': 'administrar usuarios', 'cpc.abonar': 'registrar abonos', 'arqueo.cerrar': 'cerrar caja', 'gasto.crear': 'registrar gastos', 'gasto.anular': 'anular gastos' };
   var MOTIVO_TXT = { conteo: 'conteo físico', inicial: 'inventario inicial', merma: 'merma', danado: 'producto dañado', vencido: 'producto vencido',
     consumo: 'consumo interno', devolucion: 'devolución de cliente', sobrante: 'sobrante', otro: 'otro' };
   function detalleBit(b) {

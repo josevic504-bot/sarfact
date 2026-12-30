@@ -1,4 +1,4 @@
 {
-  "version": "7.35.0",
-  "novedades": "Cambiar precios: en Inventario → «Cambiar precios» buscas un producto por código (o lo escaneas) y le cambias el costo o el precio, o subes un Excel/CSV con muchos productos a la vez. Antes de guardar ves el precio anterior, el nuevo y el margen, y puedes aplicar un porcentaje a toda la lista."
+  "version": "7.36.0",
+  "novedades": "Límite de crédito: ponle un tope a cada cliente en su ficha; si una venta lo pasa, se cobra al contado o la autoriza un administrador con su contraseña. Gastos y caja chica: registra lo que paga el negocio, de dónde salió el dinero y la foto del recibo; el ISV de las facturas pasa al libro de compras."
 }

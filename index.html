@@ -882,6 +882,23 @@
   .rec-ret input,.rec-pago input{width:auto!important;margin:2px 0 0!important;flex:none;}
   #sec-cxp td.n,#sec-cxp th.n,#rep-tab-ret td.n,#rep-tab-ret th.n{text-align:right;white-space:nowrap;}
   #pp-facturas b{white-space:nowrap;}
+  .cred-av{border:1px solid rgba(245,158,11,.35);background:rgba(245,158,11,.08);border-radius:9px;padding:11px 14px;margin-bottom:10px;font-size:12.5px;line-height:1.55;color:var(--text2);} .cred-av b{color:var(--text);}
+  .cred-av strong{display:block;font-size:13.5px;margin-bottom:2px;color:var(--text);} .cred-av.mal{border-color:rgba(239,68,68,.45);background:rgba(239,68,68,.09);} .cred-av.mal strong,.cred-av.mal b.r{color:var(--red);}
+  .cred-av.ok{border-color:rgba(16,185,129,.4);background:rgba(16,185,129,.08);} .cred-av.ok strong{color:var(--green);}
+  .cred-kpi{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-bottom:10px;} .cred-kpi>div{border:1px solid var(--border);border-radius:9px;padding:9px 12px;background:var(--surface2);min-width:0;}
+  .cred-kpi span{display:block;font-size:10px;font-weight:700;letter-spacing:.8px;text-transform:uppercase;color:var(--text3);} .cred-kpi b{font-size:16px;overflow-wrap:anywhere;}
+  .cred-acc{display:flex;gap:8px;justify-content:flex-end;flex-wrap:wrap;} p.cred-nota{font-size:11.5px;color:var(--text3);text-align:right;margin:6px 0 10px;}
+  #f-guardar:disabled{opacity:.45;cursor:not-allowed;}
+  .cred-celda{min-width:120px;font-size:12px;line-height:1.4;} .cred-celda span{color:var(--text3);font-size:11px;margin-left:4px;} .cred-celda em{display:block;font-style:normal;font-size:11px;color:var(--red);}
+  .cred-celda i{display:block;height:4px;border-radius:3px;background:var(--border);margin-top:4px;overflow:hidden;} .cred-celda u{display:block;height:100%;border-radius:3px;}
+  .ga-sub{font-size:11px;color:var(--text3);} .ga-link{color:var(--accent);cursor:pointer;font-size:11.5px;text-decoration:underline;margin-left:4px;} .ga-con{font-weight:600;} .ga-m{display:none;} .ga-anul{opacity:.55;} .ga-anul .ga-con{text-decoration:line-through;}
+  .ga-rec{border:1px solid var(--border);background:var(--surface2);color:var(--text2);border-radius:7px;padding:5px 9px;font-size:11px;font-weight:600;cursor:pointer;} .ga-rec:hover{border-color:var(--accent);color:var(--accent);}
+  .ga-info:not(:empty){background:var(--surface2);border:1px solid var(--border);border-radius:9px;padding:10px 14px;font-size:13px;margin-bottom:12px;}
+  #modal-gasto .form-grid,#modal-gasto .form-grid-3{margin-bottom:14px;} #modal-gasto .rec-pago{margin-bottom:14px;} #modal-gasto .rec-sub{margin-bottom:6px;}
+  #modal-gasto .ga-chk{display:flex;gap:8px;align-items:center;font-size:13px;font-weight:500;color:var(--text2);text-transform:none;letter-spacing:0;margin:4px 0 10px;cursor:pointer;} #modal-gasto .ga-chk input{width:auto;margin:0;}
+  .ga-recibo{display:flex;gap:10px;align-items:center;margin:6px 0 12px;font-size:12px;color:var(--text3);} .ga-recibo label.btn{margin:0;cursor:pointer;flex:none;}
+  #sec-gastos td.n,#sec-gastos th.n{text-align:right;white-space:nowrap;} #sec-gastos .badge{white-space:nowrap;} #sec-gastos .search-bar{align-items:center;}
+  @media(max-width:760px){ #sec-gastos .ga-dk,#sec-gastos th.n,#sec-gastos td.n{display:none;} body #sec-gastos .table-wrap table{width:100%!important;min-width:0!important;} body #sec-gastos .table-wrap td:nth-child(2){white-space:normal;overflow-wrap:anywhere;} #sec-gastos th,#sec-gastos td{padding-left:9px;padding-right:9px;} .ga-m{display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin-top:6px;font-size:12px;color:var(--text3);} .cred-kpi b{font-size:13.5px;} .cred-kpi>div{padding:8px 9px;} #ga-res{max-width:none!important;} }
   .cxp-m{display:none;} #sec-cxp .badge{white-space:nowrap;}
   .rr-barra label{text-transform:none!important;letter-spacing:0!important;font-weight:500!important;}
   @media(max-width:760px){ .cxp-m{display:block;margin-top:6px;font-size:12px;} .cxp-m .action-row{margin-top:6px;}
@@ -1202,6 +1219,7 @@ div.fe-it{cursor:default;}
     <div class="nav-item" onclick="showSection('ordenes',this)"><span class="nav-icon">🛒</span> Órdenes de compra</div>
     <div class="nav-item" onclick="showSection('proveedores',this)"><span class="nav-icon">🚚</span> Proveedores</div>
     <div class="nav-item" onclick="showSection('cxp',this)"><span class="nav-icon">📒</span> Cuentas por pagar</div>
+    <div class="nav-item" onclick="showSection('gastos',this)"><span class="nav-icon">💵</span> Gastos y caja chica</div>
     <div class="nav-item" onclick="showSection('retenciones',this)"><span class="nav-icon">🧮</span> Retenciones</div>
     <div class="nav-item" onclick="showSection('arqueo',this)"><span class="nav-icon">💰</span> Arqueo de Caja</div>
     <div class="nav-item" onclick="showSection('bancos',this)"><span class="nav-icon">🏦</span> Bancos</div>
@@ -1468,6 +1486,22 @@ div.fe-it{cursor:default;}
     <div class="table-wrap"><table><thead id="cxp-head"></thead><tbody id="tabla-cxp"></tbody></table></div>
   </div>
 
+  <!-- ===== GASTOS Y CAJA CHICA ===== -->
+  <div id="sec-gastos" class="section">
+    <div class="topbar">
+      <div><div class="page-title">Gastos y caja chica</div><div class="page-sub">Lo que el negocio paga aparte de la mercadería, con foto del recibo</div></div>
+      <div class="btn-group"><button class="btn btn-ghost" onclick="abrirGasto('reposicion')">Reponer caja chica</button><button class="btn btn-primary" onclick="abrirGasto()">+ Registrar gasto</button></div>
+    </div>
+    <div class="cards-row" id="ga-cards"></div>
+    <div class="search-bar" style="gap:10px;flex-wrap:wrap">
+      <input class="search-input" id="ga-buscar" placeholder="Buscar concepto, proveedor o número…" oninput="renderGastos()" style="max-width:320px">
+      <input type="month" id="ga-mes" class="cxp-sel" onchange="renderGastos()">
+      <select id="ga-filtro" class="cxp-sel" onchange="renderGastos()"><option value="">Todas las categorías</option></select>
+    </div>
+    <div class="table-wrap"><table><thead><tr><th>Fecha</th><th>Concepto</th><th class="ga-dk">Categoría</th><th class="ga-dk">Pagado de</th><th class="ga-dk">Recibo</th><th class="n">Monto</th><th></th></tr></thead><tbody id="tabla-gastos"></tbody></table></div>
+    <p class="cred-nota" style="text-align:left">Cada gasto queda por contabilizar en Contabilidad y, si se paga de la caja del turno, aparece en el arqueo.</p>
+  </div>
+
   <!-- ===== BANCOS ===== -->
   <div id="sec-bancos" class="section">
     <div class="topbar">
@@ -1630,7 +1664,7 @@ div.fe-it{cursor:default;}
       <input class="search-input" id="search-clientes" placeholder="🔍 Buscar por nombre, RTN..." oninput="renderClientes()">
     </div>
     <div class="table-wrap">
-      <table><thead><tr><th>Nombre / Razón Social</th><th>RTN</th><th>Tipo</th><th>Email</th><th>Teléfono</th><th>Ciudad</th><th>Apartados</th><th>Acciones</th></tr></thead>
+      <table><thead><tr><th>Nombre / Razón Social</th><th>RTN</th><th>Tipo</th><th>Contacto</th><th>Ciudad</th><th>Crédito</th><th>Apartados</th><th>Acciones</th></tr></thead>
       <tbody id="tabla-clientes"></tbody></table>
     </div>
   </div>
@@ -2331,6 +2365,7 @@ div.fe-it{cursor:default;}
         <input type="date" id="f-vencimiento">
       </div>
     </div>
+    <div id="f-credito" class="solo-factura"></div>
     <!-- MÉTODO DE PAGO -->
     <div id="panel-metodo-pago" style="display:none;background:var(--accent-glow);border:1px solid rgba(59,130,246,0.25);border-radius:9px;padding:12px 14px;margin-bottom:12px;">
       <div style="font-size:10px;color:var(--accent);font-weight:800;text-transform:uppercase;letter-spacing:1px;margin-bottom:10px;">💳 Forma de Pago</div>
@@ -2654,6 +2689,70 @@ div.fe-it{cursor:default;}
   </div>
 </div>
 
+<!-- ===== MODAL: GASTO / REPOSICIÓN DE CAJA CHICA ===== -->
+<div class="modal-overlay" id="modal-gasto">
+  <div class="modal" style="width:820px;">
+    <div class="modal-title" id="ga-titulo">Registrar gasto</div>
+    <div id="ga-repo" class="ga-info"></div>
+    <div class="form-grid ga-solo">
+      <div class="form-group"><label>Concepto *</label><input type="text" id="ga-concepto" maxlength="160" placeholder="Ej.: Recibo de energía de diciembre"></div>
+      <div class="form-group"><label>Categoría *</label><select id="ga-cat"></select></div>
+    </div>
+    <div class="form-grid">
+      <div class="form-group"><label>Monto total (L) *</label><input type="number" id="ga-monto" min="0" step="0.01" placeholder="0.00" oninput="calcGasto()"></div>
+      <div class="form-group"><label>Fecha *</label><input type="date" id="ga-fecha"></div>
+    </div>
+    <div class="rec-sub">¿De dónde sale el dinero?</div>
+    <div class="rec-pago">
+      <label id="ga-o-chica"><input type="radio" name="ga-origen" value="cajachica" onchange="calcGasto()"><span>Caja chica<small id="ga-chica-txt"></small></span></label>
+      <label><input type="radio" name="ga-origen" value="turno" onchange="calcGasto()"><span>Caja del turno<small>Baja del arqueo</small></span></label>
+      <label id="ga-o-banco"><input type="radio" name="ga-origen" value="banco" onchange="calcGasto()"><span>Cuenta bancaria<small>Queda en Bancos</small></span></label>
+      <label><input type="radio" name="ga-origen" value="aparte" onchange="calcGasto()"><span>Otra forma<small>Fuera de caja</small></span></label>
+    </div>
+    <div class="form-grid-3" id="ga-banco-g" style="display:none;margin-top:10px">
+      <div class="form-group"><label>Cuenta</label><select id="ga-cuenta" onchange="calcGasto()"></select></div>
+      <div class="form-group"><label>Forma</label><select id="ga-metodo" onchange="calcGasto()"><option value="transferencia">Transferencia</option><option value="cheque">Cheque</option></select></div>
+      <div class="form-group" id="ga-ref-g"><label>Referencia</label><input type="text" id="ga-ref" maxlength="60" placeholder="N° de transferencia"></div>
+    </div>
+    <div class="rec-cols" style="margin-top:12px">
+      <div>
+        <div class="ga-solo">
+          <label class="ga-chk"><input type="checkbox" id="ga-confact" onchange="calcGasto()"> Tengo factura del proveedor (con RTN y CAI)</label>
+          <div id="ga-fact-box" style="display:none">
+            <div class="form-grid">
+              <div class="form-group"><label>Proveedor *</label><input type="text" id="ga-prov" list="ga-provs" maxlength="120" onchange="gaProveedor()"><datalist id="ga-provs"></datalist></div>
+              <div class="form-group"><label>RTN</label><input type="text" id="ga-rtn" maxlength="14" inputmode="numeric" placeholder="14 dígitos"></div>
+              <div class="form-group"><label>N° de factura *</label><input type="text" id="ga-fact" maxlength="40" placeholder="000-001-01-00000000"></div>
+              <div class="form-group"><label>CAI</label><input type="text" id="ga-cai" maxlength="60"></div>
+              <div class="form-group"><label>ISV de la factura</label><select id="ga-tasa" onchange="calcGasto()"><option value="15">15% incluido en el total</option><option value="18">18% incluido en el total</option><option value="0">Exenta, sin ISV</option><option value="mixta">Mixta (varias tasas)</option></select></div>
+            </div>
+            <div class="form-grid" id="ga-mixta" style="display:none">
+              <div class="form-group"><label>Importe gravado 15%</label><input type="number" id="ga-g15" min="0" step="0.01" placeholder="Sin el ISV" oninput="calcGasto()"></div>
+              <div class="form-group"><label>Importe gravado 18%</label><input type="number" id="ga-g18" min="0" step="0.01" placeholder="Sin el ISV" oninput="calcGasto()"></div>
+            </div>
+            <label class="ga-chk"><input type="checkbox" id="ga-credito" checked onchange="calcGasto()"> Sumar el ISV como crédito fiscal en el libro de compras</label>
+            <p class="bk-nota">Si tu contador dice que ese ISV no es acreditable, desmárcalo: todo queda como gasto.</p>
+          </div>
+          <div class="ga-recibo"><label class="btn btn-ghost btn-sm">Adjuntar recibo<input type="file" id="ga-archivo" accept="image/*,application/pdf" onchange="elegirReciboGasto(this)" hidden></label><span id="ga-recibo-txt"></span></div>
+        </div>
+        <div class="form-group"><label>Nota</label><input type="text" id="ga-obs" maxlength="200" placeholder="Opcional"></div>
+      </div>
+      <div id="ga-res" style="min-width:250px;max-width:290px"></div>
+    </div>
+    <div class="modal-footer">
+      <button class="btn btn-ghost" onclick="closeModal('modal-gasto')">Cancelar</button>
+      <button class="btn btn-primary" id="ga-guardar" onclick="guardarGasto()">Guardar</button>
+    </div>
+  </div>
+</div>
+<div class="modal-overlay" id="modal-ga-ver">
+  <div class="modal" style="width:620px;">
+    <div class="modal-title" id="ga-ver-tit">Recibo</div>
+    <img id="ga-ver-img" alt="Recibo del gasto" style="display:block;max-width:100%;max-height:65vh;margin:0 auto;border-radius:8px">
+    <div class="modal-footer"><button class="btn btn-primary" onclick="closeModal('modal-ga-ver')">Cerrar</button></div>
+  </div>
+</div>
+
 <!-- ===== MODAL: CUENTA BANCARIA ===== -->
 <div class="modal-overlay" id="modal-cta">
   <div class="modal" style="width:640px;">
@@ -2967,6 +3066,7 @@ div.fe-it{cursor:default;}
       </div>
       <div class="form-group full"><label>Dirección</label><input type="text" id="c-dir" placeholder="Colonia, calle, número"></div>
       <div class="form-group"><label>Lista de precios</label><select id="c-tipo-precio"><option value="">Precio normal</option><option value="mayorista">Mayorista</option></select></div>
+      <div class="form-group"><label>Límite de crédito (L)</label><input type="number" id="c-limite" min="0" step="0.01" placeholder="Vacío = sin límite"></div>
     </div>
     <div class="modal-footer">
       <button class="btn btn-ghost" onclick="closeModal('modal-cliente');editingCli=null;">Cancelar</button>
@@ -3287,6 +3387,7 @@ const DEFAULT_DATA = {
   pagosProveedor: [],
   apartados: [],
   cuentasBanco: [],
+  gastos: [],
   movBancos: [],
   conciliaciones: [],
   cuentasContables: [],
@@ -3313,6 +3414,7 @@ function loadData(){
       if(!data.pagosProveedor)   data.pagosProveedor=[];
       if(!data.apartados)        data.apartados=[];
       if(!data.cuentasBanco)     data.cuentasBanco=[];
+      if(!data.gastos)           data.gastos=[];
       if(!data.movBancos)        data.movBancos=[];
       if(!data.conciliaciones)   data.conciliaciones=[];
       if(!data.cuentasContables) data.cuentasContables=[];
@@ -3418,6 +3520,7 @@ function showSection(id, el){
   if(id==='proveedores') renderProveedores();
   if(id==='retenciones') renderRetenciones();
   if(id==='cxp') renderCxP();
+  if(id==='gastos') renderGastos();
   if(id==='apartados') renderApartados();
   if(id==='bancos') renderBancos();
   if(id==='contabilidad') renderContabilidad();
@@ -3660,7 +3763,7 @@ function renderFacturas(){
   const est=document.getElementById('filter-estado').value;
   let list=data.facturas.filter(f=>{
     const cli=cliDoc(f).nombre.toLowerCase();
-    return (f.numero.toLowerCase().includes(q)||cli.includes(q)||cliDoc(f).rtn.includes(q))&&(!est||f.estado===est);
+    return (f.numero.toLowerCase().includes(q)||cli.includes(q)||String(cliDoc(f).rtn||'').includes(q))&&(!est||f.estado===est);
   }).sort((a,b)=>b.id-a.id);
 
   document.getElementById('tabla-facturas').innerHTML=list.length?list.map(f=>{
@@ -3687,6 +3790,7 @@ function renderFacturas(){
 
 function initFacturaModal(){
   invoiceItems=[{prodId:'',qty:1,precio:0,isv:modoInterno()?0:15}];
+  _autCred=null; _credServidor=null;
   clienteExento=false; exoManual=false;
   ['f-exo-orden','f-exo-constancia','f-exo-sag'].forEach(id=>{ const el=document.getElementById(id); if(el) el.value=''; });
   syncExonerada();
@@ -3717,7 +3821,7 @@ function initFacturaModal(){
   hid.value=''; txt.value=''; rtnIn.value=''; rtnIn.readOnly=false;
   document.getElementById('f-cliente-lista').innerHTML=data.clientes.map(c=>`<option value="${escAttr(c.nombre+(c.rtn?' — RTN '+c.rtn:''))}"></option>`).join('');
   txt.oninput=elegirClienteFactura;
-  rtnIn.oninput=()=>{ rtnIn.value=rtnIn.value.replace(/\D/g,''); };
+  rtnIn.oninput=()=>{ rtnIn.value=rtnIn.value.replace(/\D/g,''); pintarCreditoFactura(); };
   elegirClienteFactura();
   // Modo de facturación de la empresa
   const interno=modoInterno();
@@ -5534,6 +5638,258 @@ function cobrosBanco(incluirAcreditados){
 }
 
 /* ---- Espera a que el servidor numere un documento nuevo ---- */
+/* =====================================================================
+   LÍMITE DE CRÉDITO · lo que debe cada cliente y el aviso al facturar
+   El servidor confirma el cupo y la clave del administrador; aquí solo se muestra.
+   ===================================================================== */
+let _autCred=null;       // cupo confirmado para la factura abierta {uid,clienteId,monto,por}
+let _credServidor=null;  // deuda que devolvió el servidor cuando es mayor que la que ve esta caja {clienteId,deuda}
+function clienteCredito(id,rtn){
+  if(id) return (data.clientes||[]).find(c=>c.id===Number(id))||null;
+  return rtn?(data.clientes||[]).filter(c=>c.rtn===rtn).sort((a,b)=>(Number(b.limiteCredito)||0)-(Number(a.limiteCredito)||0))[0]||null:null;
+}
+function creditoCliente(cli){
+  if(!cli) return null;
+  const hoy=hoyISO(), es=x=>Number(x.clienteId)===cli.id||(!Number(x.clienteId)&&!!cli.rtn&&x.clienteRtn===cli.rtn);
+  const cpc=(data.cuentasPorCobrar||[]).filter(c=>es(c)&&Number(c.saldo)>0.004), conCuenta=new Set((data.cuentasPorCobrar||[]).map(c=>Number(c.facturaId)));
+  const sueltas=(data.facturas||[]).filter(f=>f.estado==='credito'&&es(f)&&!conCuenta.has(Number(f.id)));
+  const venc=cpc.filter(c=>c.fechaVencimiento&&c.fechaVencimiento<hoy).sort((a,b)=>String(a.fechaVencimiento).localeCompare(String(b.fechaVencimiento)));
+  const deuda=r2c(cpc.reduce((s,c)=>s+Number(c.saldo),0)+sueltas.reduce((s,f)=>s+totalFactura(f),0)), limite=Number(cli.limiteCredito)||0;
+  return {cli,limite,deuda,disponible:r2c(limite-deuda),venc,vencido:r2c(venc.reduce((s,c)=>s+Number(c.saldo),0))};
+}
+function puedeCredito(){ return !(window.SF&&SF.puede)||SF.puede('cliente.credito'); }
+function totalFacturaAbierta(){ return r2c(parseFloat((document.getElementById('inv-total')?.textContent||'0').replace(/[^\d.]/g,''))||0); }
+function creditoFacturaAbierta(){
+  if(window.modoCot||document.getElementById('f-estado').value!=='credito') return null;
+  const c=creditoCliente(clienteCredito(parseInt(document.getElementById('f-cliente').value)||0,document.getElementById('f-cliente-rtn').value.trim())); if(!c) return null;
+  if(_credServidor&&_credServidor.clienteId===c.cli.id&&_credServidor.deuda>c.deuda){ c.deuda=_credServidor.deuda; c.disponible=r2c(c.limite-c.deuda); }
+  c.total=totalFacturaAbierta(); c.queda=r2c(c.deuda+c.total); c.excede=c.limite>0&&c.total>0&&c.queda>c.limite+0.004;
+  c.aut=_autCred&&_autCred.clienteId===c.cli.id&&c.total<=_autCred.monto+0.004?_autCred:null;
+  return c;
+}
+/** Panel de crédito dentro de la factura: límite, disponible y vencido; en rojo si la venta pasa el límite. */
+function pintarCreditoFactura(){
+  const box=document.getElementById('f-credito'), btn=document.getElementById('f-guardar'); if(!box) return;
+  const c=creditoFacturaAbierta(); if(btn) btn.disabled=!!(c&&c.excede&&!c.aut);
+  if(!c||(!c.limite&&!c.deuda)){ box.innerHTML=''; return; }
+  const v=c.venc[0], dias=v?diasEntre(v.fechaVencimiento,hoyISO()):0;
+  const txtVenc=c.venc.length?`${c.excede?'Además tiene':'Tiene'} <b>${c.venc.length} factura${c.venc.length===1?'':'s'} vencida${c.venc.length===1?'':'s'}</b>${c.venc.length===1?'':', la más antigua'} hace ${dias} día${dias===1?'':'s'} (${escH(v.numero)}, ${L(v.saldo)}).`:'';
+  const aviso=c.excede&&c.aut?`<div class="cred-av ok"><strong>Crédito autorizado por ${escH(c.aut.por)}</strong><div>Límite <b>${L(c.limite)}</b> · con esta factura queda en <b>${L(c.queda)}</b>. ${txtVenc}</div></div>`
+    :c.excede?`<div class="cred-av mal"><strong>Este cliente pasa su límite de crédito</strong><div>Límite <b>${L(c.limite)}</b> · Debe <b>${L(c.deuda)}</b> · Esta factura <b>${L(c.total)}</b> → quedaría en <b class="r">${L(c.queda)}</b></div>${txtVenc?`<div>${txtVenc}</div>`:''}</div>`
+    :txtVenc?`<div class="cred-av"><div>${txtVenc}</div></div>`:'';
+  box.innerHTML=aviso+`<div class="cred-kpi">
+      <div><span>Límite</span><b>${c.limite?L(c.limite):'Sin límite'}</b></div>
+      <div><span>${c.limite?'Disponible':'Debe'}</span><b style="color:${!c.limite?'var(--text)':c.disponible<=0?'var(--red)':c.excede?'var(--gold)':'var(--green)'}">${L(c.limite?Math.max(0,c.disponible):c.deuda)}</b></div>
+      <div><span>Vencido</span><b style="color:${c.vencido?'var(--red)':'var(--text3)'}">${L(c.vencido)}</b></div></div>
+    ${c.excede&&!c.aut?`<div class="cred-acc"><button type="button" class="btn btn-ghost btn-sm" onclick="cobrarAlContado()">Cobrar al contado</button><button type="button" class="btn btn-gold btn-sm" id="cred-aut" onclick="autorizarCredito()">${puedeCredito()?'Autorizar esta venta':'Pedir clave de administrador'}</button></div>
+      <p class="cred-nota">Solo un administrador puede autorizar la excepción y queda en la bitácora.</p>`:''}`;
+}
+function cobrarAlContado(){ document.getElementById('f-estado').value='pagada'; toggleMetodoPago('pagada'); }
+async function autorizarCredito(){
+  const c=creditoFacturaAbierta(); if(!c||!c.excede) return;
+  let clave='';
+  if(puedeCredito()){ if(!await SFD.confirmar(`${c.cli.nombre} quedaría debiendo ${L(c.queda)}, por encima de su límite de ${L(c.limite)}. La autorización queda en la bitácora con tu usuario.`,{titulo:'¿Autorizar esta venta al crédito?',si:'Autorizar'})) return; }
+  else { clave=await SFD.pedir(`${c.cli.nombre} quedaría debiendo ${L(c.queda)} con un límite de ${L(c.limite)}. Un administrador debe escribir su contraseña.`,{titulo:'Autorizar crédito',tipo:'password',label:'Contraseña del administrador',si:'Autorizar'}); if(!clave) return; }
+  try{
+    const r=await SF.api('verificarCredito',{clienteId:c.cli.id,rtn:c.cli.rtn||'',monto:c.total,autorizar:true,clave});
+    if(!r.ok){ toast(r.error||'No se pudo autorizar','error'); return; }
+    _autCred={uid:r.uid,clienteId:c.cli.id,monto:c.total,por:r.autorizadoPor||''}; pintarCreditoFactura();
+    toast(r.autorizadoPor?'Venta al crédito autorizada por '+r.autorizadoPor:'Cupo confirmado');
+  }catch(e){ toast('Sin conexión no se puede autorizar el crédito. Cobra al contado o inténtalo de nuevo.','error'); }
+}
+/** Cliente con límite: el servidor confirma el cupo justo antes de guardar (otra caja pudo venderle hace un momento). */
+async function confirmarCupoYGuardar(c){
+  const btn=document.getElementById('f-guardar'); if(btn.dataset.cupo) return;
+  btn.dataset.cupo='1'; btn.disabled=true;
+  let seguir=false;
+  try{
+    const r=await SF.api('verificarCredito',{clienteId:c.cli.id,rtn:c.cli.rtn||'',monto:c.total}), x=creditoFacturaAbierta();
+    if(!r.ok) toast(r.error||'No se pudo confirmar el crédito','error');
+    else if(!document.getElementById('modal-factura').classList.contains('open')||!x||x.cli.id!==c.cli.id||x.total!==c.total) toast('La factura cambió: vuelve a guardarla','info');
+    else if(r.excede){ _credServidor={clienteId:c.cli.id,deuda:r.deuda}; toast('Esta venta pasa el límite de crédito del cliente','error'); }
+    else { _autCred={uid:r.uid||'libre',clienteId:c.cli.id,monto:c.total,por:''}; seguir=true; }
+  }catch(e){ toast('Sin conexión no se puede confirmar el límite de crédito. Cobra al contado o inténtalo de nuevo.','error'); }
+  delete btn.dataset.cupo; pintarCreditoFactura();
+  if(seguir) guardarDocModal();
+}
+/** Celda «Crédito» en la lista de clientes: lo que debe, su límite y cuánto lleva usado. */
+function celdaCreditoCliente(cli){
+  const c=creditoCliente(cli); if(!c.limite&&!c.deuda) return '<span style="color:var(--text3)">—</span>';
+  const pct=c.limite?Math.min(100,Math.round(c.deuda/c.limite*100)):0, col=c.limite&&c.deuda>c.limite+0.004?'var(--red)':pct>=80?'var(--gold)':'var(--green)';
+  return `<div class="cred-celda"><b>${L(c.deuda)}</b>${c.limite?`<span>de ${L(c.limite)}</span><i title="${pct}% usado"><u style="width:${pct}%;background:${col}"></u></i>`:'<span>sin límite</span>'}${c.vencido?`<em>${L(c.vencido)} vencido</em>`:''}</div>`;
+}
+
+/* =====================================================================
+   GASTOS Y CAJA CHICA
+   ===================================================================== */
+const GA_CATS=[['alquiler','Alquiler','6.1.02.001','verde'],['energia','Energía eléctrica','6.1.02.002','azul'],['agua','Agua','6.1.02.003','azul'],['telefono','Teléfono e internet','6.1.02.004','azul'],
+  ['transporte','Combustible y transporte','6.1.02.008','morado'],['oficina','Papelería y útiles','6.1.02.005','azul'],['mantenimiento','Mantenimiento y reparaciones','6.1.02.007','oro'],['publicidad','Publicidad','6.1.02.006','morado'],
+  ['planilla','Sueldos y salarios','6.1.01.001','verde'],['honorarios','Honorarios profesionales','6.1.02.010','verde'],['seguros','Seguros','6.1.02.009','oro'],['tasas','Impuestos municipales y tasas','6.1.02.011','rojo'],['otros','Otros gastos','6.1.02.014','oro']];
+const GA_ORIGEN={cajachica:'Caja chica',turno:'Caja del turno',banco:'Banco',aparte:'Fuera de caja'};
+const GA_COLOR={verde:'badge-green',azul:'badge-blue',morado:'badge-purple',oro:'badge-yellow',rojo:'badge-red'};
+function gaVigentes(){ return (data.gastos||[]).filter(g=>g.estado!=='anulado'&&/^GA-/.test(g.numero||'')); }
+function cajaChicaDisponible(){ return r2c(gaVigentes().reduce((s,g)=>s+(g.tipo==='reposicion'?Number(g.monto):g.origen==='cajachica'?-Number(g.monto):0),0)); }
+function cajaChicaFondo(){ return Math.max(0,Number((data.empresa||{}).cajaChicaFondo)||0); }
+function puedeGasto(p){ return !(window.SF&&SF.puede)||SF.puede(p||'gasto.crear'); }
+function gaPagadoDe(g){ const c=g.origen==='banco'?ctaDe(g.cuentaId):null; return c?escH(c.banco)+'<div class="ga-sub">'+(g.metodo==='cheque'?escH(g.ref||'Cheque'):'Transferencia')+'</div>':escH(GA_ORIGEN[g.origen]||''); }
+function renderGastos(){
+  const sm=document.getElementById('ga-mes'); if(!sm) return;
+  if(!sm.value) sm.value=hoyISO().slice(0,7);
+  const mes=sm.value, [y,m]=mes.split('-').map(Number), ant=m===1?(y-1)+'-12':y+'-'+String(m-1).padStart(2,'0');
+  const vig=gaVigentes().filter(g=>g.tipo!=='reposicion'), delMes=vig.filter(g=>String(g.fecha).slice(0,7)===mes), suma=l=>r2c(l.reduce((s,g)=>s+Number(g.monto),0));
+  const tot=suma(delMes), totAnt=suma(vig.filter(g=>String(g.fecha).slice(0,7)===ant)), dif=totAnt>0?Math.round((tot-totAnt)/totAnt*100):null;
+  const isv=r2c(delMes.filter(g=>g.creditoFiscal).reduce((s,g)=>s+Number(g.isv15)+Number(g.isv18),0)), sin=delMes.filter(g=>!(g.recibo&&g.recibo.uid)), disp=cajaChicaDisponible(), fondo=cajaChicaFondo();
+  document.getElementById('ga-cards').innerHTML=`
+    <div class="card c-blue"><div class="card-label">Gastos de ${LV_MESES[m-1].toLowerCase()}</div><div class="card-value">${L(tot)}</div><div class="card-delta">${dif===null?'Sin gastos en '+LV_MESES[(m+10)%12].toLowerCase():(dif>0?'↑ ':dif<0?'↓ ':'')+Math.abs(dif)+'% vs '+LV_MESES[(m+10)%12].toLowerCase()}</div></div>
+    <div class="card c-green"><div class="card-label">Caja chica disponible</div><div class="card-value" style="color:${fondo&&disp<fondo*0.25?'var(--gold)':'var(--green)'}">${L(disp)}</div><div class="card-delta">${fondo?'Fondo '+L(fondo):'Sin fondo definido'}${puedeGasto()?` · <a class="ga-link" onclick="abrirGasto('reposicion')">reponer</a>`:''}</div></div>
+    <div class="card c-purple"><div class="card-label">ISV con factura</div><div class="card-value">${L(isv)}</div><div class="card-delta">Crédito fiscal al libro de compras</div></div>
+    <div class="card c-gold"><div class="card-label">Sin recibo</div><div class="card-value" style="color:${sin.length?'var(--gold)':'var(--text)'}">${sin.length}</div><div class="card-delta">${sin.length?'Falta la foto o el PDF':'Todos tienen recibo'}</div></div>`;
+  const sf=document.getElementById('ga-filtro'); if(sf.options.length<2) sf.insertAdjacentHTML('beforeend',GA_CATS.map(c=>`<option value="${c[0]}">${c[1]}</option>`).join('')+'<option value="_repo">Reposiciones de caja chica</option><option value="_sin">Sin recibo</option>');
+  const q=(document.getElementById('ga-buscar').value||'').toLowerCase(), fc=document.getElementById('ga-filtro').value;
+  const lista=(data.gastos||[]).filter(g=>String(g.fecha).slice(0,7)===mes&&/^GA-/.test(g.numero||'')&&(!fc||(fc==='_repo'?g.tipo==='reposicion':fc==='_sin'?g.tipo!=='reposicion'&&g.estado!=='anulado'&&!(g.recibo&&g.recibo.uid):g.categoria===fc))
+    &&(g.numero+' '+g.concepto+' '+(g.categoriaNombre||'')+' '+(g.proveedorNombre||'')+' '+(g.factura||'')).toLowerCase().includes(q)).sort((a,b)=>String(b.fecha).localeCompare(String(a.fecha))||(b.seq||0)-(a.seq||0));
+  document.getElementById('tabla-gastos').innerHTML=lista.length?lista.map(g=>{
+    const repo=g.tipo==='reposicion', anul=g.estado==='anulado', cat=GA_CATS.find(c=>c[0]===g.categoria), rec=g.recibo&&g.recibo.uid;
+    const recibo=rec?`<button class="ga-rec" title="Ver recibo" onclick="verReciboGasto(${g.id})">${g.recibo.mime==='application/pdf'?'PDF':'Foto'}</button>`:repo||anul?'<span style="color:var(--text3)">—</span>':`<span class="badge badge-yellow">sin recibo</span>${puedeGasto()?`<a class="ga-link" onclick="adjuntarReciboGasto(${g.id})">adjuntar</a>`:''}`;
+    const badge=repo?'<span class="badge badge-teal">Reposición</span>':`<span class="badge ${GA_COLOR[cat?cat[3]:'oro']}">${escH(g.categoriaNombre||(cat?cat[1]:'Otros'))}</span>`;
+    return `<tr class="${anul?'ga-anul':''}"><td style="white-space:nowrap">${fechaCorta(g.fecha)}<div class="ga-sub">${escH(g.numero)}</div></td>
+      <td><b class="ga-con">${escH(g.concepto)}</b>${g.conFactura?`<div class="ga-sub">${escH(g.proveedorNombre)} · fact. ${escH(g.factura)}</div>`:''}${anul?`<div class="ga-sub" style="color:var(--red)">Anulado: ${escH(g.motivoAnulacion)}</div>`:''}<div class="ga-m"><b style="color:var(--text);font-size:13.5px;width:100%">${repo?'+ ':''}${L(g.monto)}</b>${badge} ${escH(GA_ORIGEN[g.origen]||'')} ${recibo}</div></td>
+      <td class="ga-dk">${badge}</td><td class="ga-dk">${gaPagadoDe(g)}</td><td class="ga-dk">${recibo}</td>
+      <td class="n"><b>${repo?'+ ':''}${L(g.monto)}</b></td>
+      <td><div class="action-row cot-acc">${!anul&&puedeGasto('gasto.anular')?`<button class="btn btn-ghost btn-xs ic" title="Anular" onclick="anularGasto(${g.id})">${ICO_COT.x}</button>`:''}</div></td></tr>`; }).join('')
+    :`<tr><td colspan="7" style="text-align:center;padding:32px;color:var(--text3)">${delMes.length?'Ningún gasto coincide':'Aún no hay gastos en '+LV_MESES[m-1].toLowerCase()+' '+y}</td></tr>`;
+}
+/* ---- Registrar un gasto o reponer la caja chica ---- */
+let _gaRecibo=null;
+function abrirGasto(tipo){
+  const repo=tipo==='reposicion', g=id=>document.getElementById(id), ctas=ctasBanco(true).filter(c=>c.moneda!=='USD'), disp=cajaChicaDisponible(), fondo=cajaChicaFondo();
+  window.__gaTipo=repo?'reposicion':'gasto'; _gaRecibo=null;
+  g('ga-titulo').textContent=repo?'Reponer caja chica':'Registrar gasto';
+  document.querySelectorAll('#modal-gasto .ga-solo').forEach(e=>e.style.display=repo?'none':''); g('ga-repo').style.display=repo?'':'none';
+  g('ga-repo').innerHTML=repo?`<div>En caja chica hay <b>${L(disp)}</b>${fondo?` de un fondo de <b>${L(fondo)}</b>`:''}.${!(window.SF&&SF.puede)||SF.puede('empresa.editar')?` <a class="ga-link" onclick="cambiarFondoCajaChica()">${fondo?'Cambiar fondo':'Definir el fondo'}</a>`:''}</div>`:'';
+  g('ga-cat').innerHTML='<option value="">— Elige —</option>'+GA_CATS.map(c=>`<option value="${c[0]}">${c[1]}</option>`).join('');
+  ['ga-concepto','ga-monto','ga-ref','ga-obs','ga-prov','ga-rtn','ga-fact','ga-cai','ga-g15','ga-g18'].forEach(id=>g(id).value='');
+  if(repo&&fondo>disp) g('ga-monto').value=r2c(fondo-disp).toFixed(2);
+  g('ga-fecha').value=hoyISO(); g('ga-fecha').max=hoyISO(); g('ga-confact').checked=false; g('ga-credito').checked=true; g('ga-tasa').value='15'; g('ga-archivo').value=''; g('ga-metodo').value='transferencia';
+  g('ga-provs').innerHTML=[...new Map([...(data.proveedores||[]).map(p=>[p.nombre,p.rtn||'']),...gaVigentes().filter(x=>x.conFactura).map(x=>[x.proveedorNombre,x.proveedorRtn])]).keys()].map(n=>`<option value="${escAttr(n)}"></option>`).join('');
+  g('ga-cuenta').innerHTML=ctas.map(c=>`<option value="${c.id}">${escH(c.banco)} · ${escH(ctaNombre(c))}</option>`).join('');
+  g('ga-o-banco').style.display=ctas.length?'':'none'; g('ga-o-chica').style.display=repo?'none':'';
+  g('ga-chica-txt').textContent='Disponible '+L(disp);
+  const def=!repo&&disp>0?'cajachica':ctas.length?'banco':turnoAbierto()?'turno':'aparte';
+  document.querySelector(`input[name="ga-origen"][value="${def}"]`).checked=true;
+  pintarReciboGasto(); calcGasto(); g('modal-gasto').classList.add('open');
+}
+function gaProveedor(){
+  const v=document.getElementById('ga-prov').value.trim().toLowerCase(), r=document.getElementById('ga-rtn'); if(r.value) return;
+  const p=(data.proveedores||[]).find(x=>String(x.nombre).toLowerCase()===v&&x.rtn), g=p?null:gaVigentes().find(x=>x.proveedorRtn&&String(x.proveedorNombre).toLowerCase()===v);
+  if(p||g) r.value=p?p.rtn:g.proveedorRtn;
+}
+/** Desglose de la factura a partir del total (ISV incluido). En «mixta» se escriben los importes gravados y el resto es exento. */
+function desgloseGasto(total,tasa,g15,g18){
+  const d={exento:0,grav15:0,grav18:0,isv15:0,isv18:0};
+  if(tasa==='15'){ d.grav15=r2c(total/1.15); d.isv15=r2c(total-d.grav15); }
+  else if(tasa==='18'){ d.grav18=r2c(total/1.18); d.isv18=r2c(total-d.grav18); }
+  else if(tasa==='mixta'){ d.grav15=r2c(g15); d.isv15=r2c(g15*0.15); d.grav18=r2c(g18); d.isv18=r2c(g18*0.18); d.exento=r2c(total-d.grav15-d.isv15-d.grav18-d.isv18); if(d.exento<0&&d.exento>=-0.02) d.exento=0; }
+  else d.exento=r2c(total);
+  return d;
+}
+function calcGasto(){
+  const g=id=>document.getElementById(id), repo=window.__gaTipo==='reposicion', monto=r2c(parseFloat(g('ga-monto').value)||0), origen=(document.querySelector('input[name="ga-origen"]:checked')||{}).value;
+  const conF=!repo&&g('ga-confact').checked, tasa=g('ga-tasa').value, d=desgloseGasto(monto,conF?tasa:'0',parseFloat(g('ga-g15').value)||0,parseFloat(g('ga-g18').value)||0);
+  g('ga-fact-box').style.display=conF?'':'none'; g('ga-mixta').style.display=conF&&tasa==='mixta'?'':'none'; g('ga-banco-g').style.display=origen==='banco'?'':'none';
+  g('ga-ref-g').style.display=origen==='banco'&&g('ga-metodo').value==='transferencia'?'':'none';
+  g('ga-fecha').disabled=origen==='turno'; if(origen==='turno') g('ga-fecha').value=hoyISO();
+  const isv=r2c(d.isv15+d.isv18), cred=conF&&isv>0&&g('ga-credito').checked, cta=origen==='banco'?ctaDe(g('ga-cuenta').value):null, saldo=cta&&cta.saldoInicial!==undefined?saldoCuenta(cta):null, disp=cajaChicaDisponible();
+  const err=origen==='cajachica'&&monto>disp+0.004?`La caja chica solo tiene ${L(disp)}.`:origen==='turno'&&!turnoAbierto()?'No hay un turno de caja abierto.':conF&&d.exento<0?'Lo gravado más el ISV pasa del total.':saldo!==null&&!cta.sobregiro&&monto>saldo+0.004?`La cuenta solo tiene ${L(saldo)}.`:'';
+  const fila=(t,v)=>`<div>${t} <b>${L(v)}</b></div>`;
+  g('ga-res').innerHTML=(err?`<div class="ret-aviso">${err}</div>`:'')+`<div class="oc-tot">${conF?(d.exento>0?fila('Exento',d.exento):'')+(d.grav15?fila('Gravado 15%',d.grav15)+fila('ISV 15%',d.isv15):'')+(d.grav18?fila('Gravado 18%',d.grav18)+fila('ISV 18%',d.isv18):''):''}
+    <div class="t">${repo?'Entra a caja chica':'Total del gasto'} <b>${L(monto)}</b></div></div>
+    <p class="bk-nota">${repo?`La caja chica queda en <b>${L(disp+monto)}</b>. `:origen==='cajachica'?`La caja chica queda en <b>${L(Math.max(0,disp-monto))}</b>. `:''}${origen==='turno'?'Se registra como egreso en el arqueo del turno. ':origen==='banco'?'Se registra solo en Bancos'+(g('ga-metodo').value==='cheque'&&cta?', con el cheque N° <b>'+numCheque(proximoCheque(cta))+'</b>':'')+'. ':''}${cred?'El ISV entra al libro de compras.':''}</p>`;
+  return {repo,monto,origen,conF,d,cred,cta,err};
+}
+async function cambiarFondoCajaChica(){
+  const v=await SFD.pedir('Es el efectivo con el que quieres que empiece la caja chica cada vez que se repone.',{titulo:'Fondo de caja chica',tipo:'number',label:'Monto en lempiras',valor:cajaChicaFondo()||'',si:'Guardar'}); if(v===null) return;
+  const n=r2c(parseFloat(v)||0); if(!(n>=0)) return; const antes=data.empresa.cajaChicaFondo; data.empresa.cajaChicaFondo=n;
+  if(window.SF&&SF.enviarEmpresa){ let r=null; try{ r=await SF.enviarEmpresa(); }catch(e){} if(!r||r.ok===false){ data.empresa.cajaChicaFondo=antes; toast('No se guardó el fondo. Revisa tu conexión.','error'); return; } }
+  renderGastos(); abrirGasto('reposicion');
+}
+/* ---- Recibo: foto reducida en este equipo o PDF ---- */
+function leerArchivoRecibo(file){
+  return new Promise((ok,mal)=>{
+    if(file.type==='application/pdf'){ if(file.size>2*1024*1024) return mal(new Error('El PDF pesa más de 2 MB.')); const r=new FileReader(); r.onload=()=>ok(String(r.result).split(',')[1]||''); r.onerror=()=>mal(new Error('No se pudo leer el archivo.')); r.readAsDataURL(file); return; }
+    if(!/^image\//.test(file.type)) return mal(new Error('Elige una foto o un PDF.'));
+    const img=new Image(), u=URL.createObjectURL(file);
+    img.onload=()=>{ const k=Math.min(1,1400/Math.max(img.width,img.height)), c=document.createElement('canvas'); c.width=Math.max(1,Math.round(img.width*k)); c.height=Math.max(1,Math.round(img.height*k));
+      const x=c.getContext('2d'); x.fillStyle='#fff'; x.fillRect(0,0,c.width,c.height); x.drawImage(img,0,0,c.width,c.height); URL.revokeObjectURL(u); ok(c.toDataURL('image/jpeg',0.72).split(',')[1]); };
+    img.onerror=()=>{ URL.revokeObjectURL(u); mal(new Error('No se pudo leer la foto.')); }; img.src=u;
+  });
+}
+async function subirReciboGasto(file){
+  const datos=await leerArchivoRecibo(file); let r;
+  try{ r=await SF.api('subirRecibo',{datos,nombre:file.name||'recibo'}); }catch(e){ throw new Error('Sin conexión no se puede subir el recibo.'); }
+  if(!r.ok) throw new Error(r.error||'No se pudo subir el recibo.');
+  return r.recibo;
+}
+function pintarReciboGasto(txt){ document.getElementById('ga-recibo-txt').textContent=txt||(_gaRecibo?'Recibo listo: '+(_gaRecibo.nombre||'archivo'):'Foto o PDF. Puedes agregarlo después.'); }
+async function elegirReciboGasto(inp){
+  const f=inp.files&&inp.files[0]; if(!f) return; const b=document.getElementById('ga-guardar'); b.disabled=true; pintarReciboGasto('Subiendo…');
+  try{ _gaRecibo=await subirReciboGasto(f); }catch(e){ inp.value=''; toast(e.message,'error'); }
+  b.disabled=false; pintarReciboGasto();
+}
+function adjuntarReciboGasto(id){
+  const inp=document.createElement('input'); inp.type='file'; inp.accept='image/*,application/pdf';
+  inp.onchange=async()=>{ const f=inp.files[0], g=(data.gastos||[]).find(x=>x.id===id); if(!f||!g) return;
+    try{ toast('Subiendo recibo…','info'); const r=await subirReciboGasto(f), antes=JSON.parse(JSON.stringify(g)); g.recibo=r; const e=await bkEnviarCambio('gastos',id,antes); renderGastos(); toast(e?'No se guardó: '+e:'Recibo agregado a '+g.numero,e?'error':'success'); }
+    catch(e){ toast(e.message,'error'); } };
+  inp.click();
+}
+async function verReciboGasto(id){
+  const g=(data.gastos||[]).find(x=>x.id===id); if(!g||!g.recibo) return;
+  let r; try{ r=await SF.api('verRecibo',{uid:g.recibo.uid}); }catch(e){ toast('Sin conexión no se puede ver el recibo','error'); return; }
+  if(!r.ok){ toast(r.error,'error'); return; }
+  const bin=atob(r.datos), a=new Uint8Array(bin.length); for(let i=0;i<bin.length;i++) a[i]=bin.charCodeAt(i);
+  const blob=new Blob([a],{type:r.mime});
+  if(r.mime==='application/pdf'){ bajarArchivo(blob,'Recibo-'+g.numero+'.pdf'); return; }
+  const im=document.getElementById('ga-ver-img'); if(im.src.startsWith('blob:')) URL.revokeObjectURL(im.src); im.src=URL.createObjectURL(blob);
+  document.getElementById('ga-ver-tit').textContent=g.numero+' · '+g.concepto; document.getElementById('modal-ga-ver').classList.add('open');
+}
+async function guardarGasto(){
+  const g=id=>document.getElementById(id), c=calcGasto(), t=id=>g(id).value.trim();
+  if(!c.repo&&!t('ga-concepto')){ toast('Escribe el concepto del gasto','error'); return; }
+  if(!c.repo&&!t('ga-cat')){ toast('Elige la categoría','error'); return; }
+  if(!(c.monto>0)){ toast('El monto debe ser mayor que cero','error'); return; }
+  if(c.err){ toast(c.err,'error'); return; }
+  if(c.origen==='banco'&&!c.cta){ toast('Elige la cuenta bancaria','error'); return; }
+  const rtn=t('ga-rtn').replace(/\D/g,'');
+  if(c.conF&&(!t('ga-prov')||!t('ga-fact'))){ toast('Escribe el proveedor y el número de la factura','error'); return; }
+  if(c.cred&&!/^\d{14}$/.test(rtn)){ toast('Para el crédito fiscal hace falta el RTN de 14 dígitos del proveedor','error'); return; }
+  const btn=g('ga-guardar'); btn.disabled=true; btn.textContent='Guardando…';
+  const id=(window.SF&&SF.nuevoId)?SF.nuevoId('gastos'):Date.now(), cat=GA_CATS.find(x=>x[0]===t('ga-cat')); if(!data.gastos) data.gastos=[];
+  data.gastos.unshift(Object.assign({id,numero:'(pendiente)',tipo:c.repo?'reposicion':'gasto',fecha:t('ga-fecha'),concepto:c.repo?'':t('ga-concepto'),categoria:c.repo?'':cat[0],categoriaNombre:c.repo?'':cat[1],monto:c.monto,origen:c.origen,
+    metodo:c.origen==='banco'?t('ga-metodo'):'efectivo',ref:c.origen==='banco'?t('ga-ref'):'',cuentaId:c.cta?c.cta.id:0,obs:t('ga-obs'),recibo:c.repo?null:_gaRecibo,estado:'vigente',conFactura:c.conF},
+    c.conF?Object.assign({proveedorNombre:t('ga-prov'),proveedorRtn:rtn,factura:t('ga-fact'),cai:t('ga-cai'),creditoFiscal:c.cred},c.d):{}));
+  saveData();
+  const r=await bkEsperar('gastos',id,x=>/^GA-\d{6}$/.test(x.numero||''));
+  btn.disabled=false; btn.textContent='Guardar';
+  if(!r.doc){ data.gastos=data.gastos.filter(z=>z.id!==id); saveData(); toast('No se registró'+(r.motivo?': '+r.motivo:'. Revisa tu conexión.'),'error'); return; }
+  const x=r.doc;
+  if(x.origen==='turno'&&turnoAbierto()){ data.arqueoActual.movimientos.push({id:data.arqueoActual.nextMovId++,hora:new Date().toLocaleTimeString('es-HN'),tipo:'egreso',concepto:(x.tipo==='reposicion'?'':'Gasto: ')+x.concepto,monto:Number(x.monto),ref:x.numero,metodoPago:'efectivo',usuario:data.arqueoActual.cajero||'Sistema'}); saveData(); }
+  g('ga-mes').value=String(x.fecha).slice(0,7); closeModal('modal-gasto'); renderGastos(); toast((x.tipo==='reposicion'?'Caja chica repuesta: ':'Gasto registrado: ')+x.numero);
+  const mv=x.movId?(data.movBancos||[]).find(z=>z.id===Number(x.movId)):null;
+  if(mv&&mv.tipo==='cheque'&&await SFD.confirmar('Se emitió el cheque N° '+numCheque(mv.chequeNumero)+' por '+L(mv.monto)+'. ¿Imprimir el voucher?',{titulo:'Cheque emitido',si:'Imprimir',no:'Después'})) imprimirMovBanco(mv.id);
+}
+async function anularGasto(id){
+  const g=(data.gastos||[]).find(x=>x.id===id); if(!g||g.estado==='anulado') return;
+  const enTurno=g.origen==='turno'&&turnoAbierto()&&(data.arqueoActual.movimientos||[]).some(m=>m.ref===g.numero&&m.tipo==='egreso');
+  const motivo=await SFD.pedir(`${g.concepto} por ${L(g.monto)}.${g.movId?' El movimiento registrado en Bancos también se anula.':''}${enTurno?' El efectivo vuelve a la caja del turno abierto.':g.origen==='turno'?' El egreso quedó en un turno que ya no está abierto aquí: si el dinero regresó, regístralo como ingreso en el arqueo.':''}`,{titulo:'Anular '+g.numero,label:'Motivo',placeholder:'Ej.: se registró dos veces',si:'Anular'});
+  if(!motivo||!String(motivo).trim()) return;
+  const antes=JSON.parse(JSON.stringify(g)); g.estado='anulado'; g.motivoAnulacion=String(motivo).trim();
+  const err=await bkEnviarCambio('gastos',id,antes);
+  if(err){ renderGastos(); toast('No se anuló: '+err,'error'); return; }
+  if(enTurno){ data.arqueoActual.movimientos.push({id:data.arqueoActual.nextMovId++,hora:new Date().toLocaleTimeString('es-HN'),tipo:'ingreso',concepto:'Reverso del gasto '+g.numero,monto:Number(g.monto),ref:g.numero,metodoPago:'efectivo',usuario:data.arqueoActual.cajero||'Sistema'}); saveData(); }
+  renderGastos(); toast(g.numero+' anulado');
+}
+
 async function bkEsperar(col,id,listo){
   if(window.SF&&SF.sync){ SF.ultimosRechazos=[];
     for(let i=0;i<40;i++){ await SF.sync.enviarYa(); const x=(data[col]||[]).find(z=>z.id===id);
@@ -5629,7 +5985,7 @@ function bkVistaLibro(){
       <td class="n bk-ent bk-dk">${f.ent?fmtM(c,f.ent):''}</td><td class="n bk-sal bk-dk">${f.sal?fmtM(c,f.sal):''}</td><td class="n"><b>${f.anul?'':fmtM(c,f.saldo)}</b></td>
       <td>${f.conc?'<span class="bk-ok" title="Conciliado">✓</span>':''}</td>
       <td class="bk-dk"><div class="action-row cot-acc"><button class="btn btn-ghost btn-xs ic" title="Imprimir comprobante" onclick="imprimirMovBanco(${f.m.id})">${ICO_COT.imp}</button>
-        ${mover&&!f.anul&&!f.conc&&f.m.origen!=='pagoProveedor'&&/^MB-/.test(f.m.numero||'')?`<button class="btn btn-ghost btn-xs ic" title="Anular movimiento" onclick="anularMovBanco(${f.m.id})">${ICO_COT.x}</button>`:''}</div></td></tr>`).join('')
+        ${mover&&!f.anul&&!f.conc&&!['pagoProveedor','gasto'].includes(f.m.origen)&&/^MB-/.test(f.m.numero||'')?`<button class="btn btn-ghost btn-xs ic" title="Anular movimiento" onclick="anularMovBanco(${f.m.id})">${ICO_COT.x}</button>`:''}</div></td></tr>`).join('')
       :`<tr><td colspan="9" style="text-align:center;padding:28px;color:var(--text3)">${r.filas.length?'Ningún movimiento coincide':'Sin movimientos en estas fechas'}</td></tr>`}
     <tr class="bk-ini"><td colspan="2">Saldo final al ${fechaCorta(st.hasta)}<div class="bk-m"><span class="bk-ent">+ ${fmtM(c,r.ent)}</span> · <span class="bk-sal">− ${fmtM(c,r.sal)}</span></div></td><td class="bk-dk"></td><td class="bk-dk"></td><td class="n bk-ent bk-dk">${fmtM(c,r.ent)}</td><td class="n bk-sal bk-dk">${fmtM(c,r.sal)}</td><td class="n">${fmtM(c,r.fin)}</td><td></td><td class="bk-dk"></td></tr>
     </tbody></table></div>`;
@@ -5801,6 +6157,7 @@ async function guardarMovBanco(){
 }
 async function anularMovBanco(id){
   const m=(data.movBancos||[]).find(x=>x.id===id); if(!m||m.estado==='anulado') return;
+  if(m.origen==='gasto'){ SFD.aviso('Este movimiento salió del gasto '+m.origenNumero+'. Para anularlo, anula el gasto en Gastos y caja chica.',{titulo:'Anular desde el gasto',icono:'info'}); return; }
   if(m.origen==='pagoProveedor'){ SFD.aviso('Este movimiento salió del pago '+m.origenNumero+'. Para anularlo, anula el pago en Cuentas por pagar.',{titulo:'Anular desde el pago',icono:'info'}); return; }
   if(movConciliado(m)){ SFD.aviso('El movimiento ya está en una conciliación. Anula primero la conciliación de ese mes.',{titulo:'Movimiento conciliado',icono:'info'}); return; }
   const motivo=await SFD.pedir(`Vas a anular ${m.numero} (${(BK_TIPOS[m.tipo]||{}).t||m.tipo}${m.tipo==='cheque'?' N° '+numCheque(m.chequeNumero):''}) por ${fmtM(ctaDe(m.cuentaId),m.monto)}.${m.origen==='caja'?' El egreso que se registró en la caja no se revierte solo.':''}${m.origen==='cobros'?' Los cobros vuelven a quedar por acreditar.':''} Queda en la bitácora.`,{titulo:'Anular movimiento',label:'Motivo',placeholder:'Ej.: cheque mal llenado',requerido:true,si:'Anular'});
@@ -6481,7 +6838,7 @@ function imprimirCatalogo(){ imprimirDocumento(documentoCatalogo(),'carta'); }
    Cada operación del programa se conecta con una cuenta de detalle del catálogo.
    Se guarda en Mi Empresa como contaEnlaces = { clave: código }.
    ===================================================================== */
-const CE_GRUPOS={ventas:'Ventas',cobros:'Caja y cobros',impuestos:'Impuestos',compras:'Compras e inventario',bancos:'Bancos',cats:'Categorías de movimientos bancarios',ret:'Retenciones que efectúas',res:'Resultados'};
+const CE_GRUPOS={ventas:'Ventas',cobros:'Caja y cobros',impuestos:'Impuestos',compras:'Compras e inventario',bancos:'Bancos',cats:'Categorías de movimientos bancarios',gastos:'Gastos y caja chica',ret:'Retenciones que efectúas',res:'Resultados'};
 const CE_FIJOS=[
   {g:'ventas',k:'ventas15',t:'Ventas gravadas 15%',tipos:['ingreso'],s:'4.1.01.001'},
   {g:'ventas',k:'ventas18',t:'Ventas gravadas 18%',tipos:['ingreso'],s:'4.1.01.002'},
@@ -6519,6 +6876,8 @@ function ceDefiniciones(){
   ctasBanco(false).forEach(c=>{ const sub=cat.find(x=>x.movimiento&&x.padre==='1.1.01.003'&&x.nombre.toLowerCase().includes(String(c.banco).toLowerCase().split(' ')[0]));
     l.push({g:'bancos',k:'banco:'+c.id,t:c.banco+' · '+ctaNombre(c),d:(c.tipo==='ahorro'?'Ahorro':'Cheques')+' · '+(c.moneda==='USD'?'dólares':'lempiras')+(c.activa===false?' · inactiva':''),tipos:['activo'],s:sub?sub.codigo:'1.1.01.003'}); });
   categoriasBanco().forEach(c=>l.push({g:'cats',k:'cat:'+c.id,t:c.nombre,d:c.tipo==='ingreso'?'Entrada al banco':'Salida del banco',tipos:[],s:CE_SUG_CAT[c.id]||(c.tipo==='ingreso'?'4.2.02.002':'6.1.02.014')}));
+  l.push({g:'gastos',k:'cajaChica',t:'Caja chica',d:'Efectivo para gastos menores',tipos:['activo'],s:'1.1.01.002'});
+  GA_CATS.forEach(c=>l.push({g:'gastos',k:'gas:'+c[0],t:c[1],d:'Gasto registrado en Gastos y caja chica',tipos:['gasto'],s:c[2]}));
   tiposRetencion().forEach(t=>l.push({g:'ret',k:'ret:'+t.id,t:t.nombre,d:t.pct+'% · por pagar al SAR',tipos:['pasivo'],s:/isv|venta/i.test(t.nombre)?'2.1.02.004':'2.1.02.003'}));
   return l;
 }
@@ -6624,7 +6983,7 @@ function imprimirEnlaces(){
    Cada documento se contabiliza una sola vez (claves). No se editan: se anulan,
    y lo anulado vuelve a quedar pendiente.
    ===================================================================== */
-const PD_ORIGEN={ventas:'Ventas',nc:'Notas de crédito',cobros:'Cobros a clientes',apartados:'Apartados',plazos:'Ventas a plazos',compras:'Compras',pagos:'Pagos a proveedores',ret:'Retenciones',bancos:'Bancos',caja:'Diferencias de caja',inv:'Ajustes de inventario',manual:'Manual'};
+const PD_ORIGEN={ventas:'Ventas',nc:'Notas de crédito',cobros:'Cobros a clientes',apartados:'Apartados',plazos:'Ventas a plazos',compras:'Compras',pagos:'Pagos a proveedores',ret:'Retenciones',bancos:'Bancos',caja:'Diferencias de caja',inv:'Ajustes de inventario',gastos:'Gastos y caja chica',manual:'Manual'};
 const PD_MB_TIPO={deposito:'Depósito',nc:'Nota de crédito',retiro:'Retiro',cheque:'Cheque',transferencia:'Transferencia',nd:'Nota de débito',traspaso:'Traspaso'};
 const PD_MET={efectivo:'Efectivo',tarjeta:'Tarjeta',transferencia:'Transferencia',cheque:'Cheque',apartado:'Abonos del apartado',saldofavor:'Saldo a favor'};
 const pdN=v=>(Number(v)||0).toLocaleString('en-US',{minimumFractionDigits:2,maximumFractionDigits:2});
@@ -6749,7 +7108,7 @@ function pdCrudo(){
     else if(!hecho(cl)) out.push(gen());
   });
   // ---- Bancos
-  (data.movBancos||[]).filter(m=>m.origen!=='pagoProveedor').forEach(m=>{
+  (data.movBancos||[]).filter(m=>!['pagoProveedor','gasto'].includes(m.origen)).forEach(m=>{
     const cl='MB:'+m.id, gen=()=>{
       const c=(data.cuentasBanco||[]).find(x=>x.id===Number(m.cuentaId)), dest=m.tipo==='traspaso'&&(data.cuentasBanco||[]).find(x=>x.id===Number(m.cuentaDestinoId)), bk='banco:'+m.cuentaId, v=Number(m.monto)||0;
       const p=pdNueva('bancos',cl,m.fecha,(PD_MB_TIPO[m.tipo]||m.tipo)+(m.chequeNumero?' #'+m.chequeNumero:'')+' · '+(m.beneficiario||m.concepto||m.categoriaNombre||'')+(c?' · '+ctaNombre(c):''),m.numero);
@@ -6761,6 +7120,15 @@ function pdCrudo(){
         if(['deposito','nc'].includes(m.tipo)) p.D(bk,v,m.ref||'').H('cat:'+m.categoria,v,m.categoriaNombre||''); else p.D('cat:'+m.categoria,v,m.categoriaNombre||'').H(bk,v,m.ref||''); }
       return p; };
     if(m.estado==='anulado') reverso(cl,'MBA:'+m.id,pdDia(m.anuladoEl)||m.fecha,'bancos','Anulación '+m.numero+(m.chequeNumero?' · cheque #'+m.chequeNumero:''),m.numero,gen);
+    else if(!hecho(cl)) out.push(gen());
+  });
+  // ---- Gastos y caja chica (el cheque o la transferencia que generan en Bancos va aquí)
+  (data.gastos||[]).filter(g=>/^GA-/.test(g.numero||'')).forEach(g=>{
+    const cl='GA:'+g.id, repo=g.tipo==='reposicion', v=r2c(Number(g.monto)||0), isv=g.creditoFiscal?r2c((Number(g.isv15)||0)+(Number(g.isv18)||0)):0;
+    const gen=()=>{ const p=pdNueva('gastos',cl,g.fecha,(repo?'':'Gasto · ')+g.concepto+(g.factura?' · fact. '+g.factura:''),g.numero);
+      if(repo) p.D('cajaChica',v); else p.D('gas:'+g.categoria,r2c(v-isv),g.proveedorNombre||'').D('isvCredito',isv,g.factura?'Fact. '+String(g.factura).slice(-8):'');
+      return p.H(g.origen==='cajachica'?'cajaChica':g.origen==='turno'?'caja':g.origen==='banco'?'banco:'+g.cuentaId:'pagosAparte',v,GA_ORIGEN[g.origen]+(g.ref?' · '+g.ref:'')); };
+    if(g.estado==='anulado') reverso(cl,'GAA:'+g.id,pdDia(g.anuladoEl)||g.fecha,'gastos','Anulación de '+g.numero+' · '+g.concepto,g.numero,gen);
     else if(!hecho(cl)) out.push(gen());
   });
   // ---- Diferencias de caja
@@ -8153,7 +8521,7 @@ function elegirClienteFactura(){
       ? `<strong style="color:var(--text);">${escAttr(txt.value.trim())}</strong> &nbsp;|&nbsp; Cliente no registrado (se guarda solo en esta factura)`
       : 'Sin cliente: se emite a <strong style="color:var(--text);">Consumidor Final</strong>.';
   }
-  syncExonerada();
+  syncExonerada(); pintarCreditoFactura();
   if(antes!==String(hid.value) && document.getElementById('invoice-rows') && typeof invoiceItems!=='undefined'){ repreciarFactura(); renderInvoiceRows(); }
 }
 
@@ -8353,6 +8721,7 @@ function toggleMetodoPago(estado){
     const d=new Date(); d.setDate(d.getDate()+30);
     document.getElementById('f-vencimiento').value=d.toISOString().split('T')[0];
   }
+  pintarCreditoFactura();
 }
 
 let mpFilaId=0;
@@ -8517,6 +8886,7 @@ function calcInvoiceTotals(){
   set('inv-isv18',             L(isv18));
   set('inv-total',             L(total));
   calcPagosMultiples();
+  pintarCreditoFactura();
 }
 
 function guardarFactura(){
@@ -8556,6 +8926,16 @@ function guardarFactura(){
 
   const estado=document.getElementById('f-estado').value;
   const vencimiento = estado==='credito' ? (document.getElementById('f-vencimiento').value||'') : '';
+
+  // Cliente con límite de crédito: el servidor confirma el cupo antes de emitir la factura
+  let cupo=null;
+  if(estado==='credito'){
+    const cr=creditoFacturaAbierta();
+    if(cr && cr.limite>0 && cr.total>0){
+      if(!cr.aut){ if(cr.excede) pintarCreditoFactura(); else confirmarCupoYGuardar(cr); return; }
+      cupo=cr.aut;
+    }
+  }
 
   // Recopilar pagos desde las filas dinámicas
   const pagos=[];
@@ -8611,8 +8991,10 @@ function guardarFactura(){
       isvOriginal: modoInterno() ? 0 : it.isv   // permite separar exonerado (gravable) de exento en la factura
     })),
     obs:document.getElementById('f-obs').value,
-    pagos: pagos   // array de {metodo, monto}
+    pagos: pagos,   // array de {metodo, monto}
+    autCredito: cupo?cupo.uid:'', creditoAutorizadoPor: cupo?cupo.por:''
   };
+  _autCred=null;
 
   // Descontar inventario al emitir
   f.items.forEach(it=>{
@@ -8982,17 +9364,19 @@ async function eliminarProducto(id){
 // ============================================================
 // CLIENTES
 // ============================================================
+/** Dato del cliente para la tabla: sin dato (o el texto «undefined» que guardaban versiones viejas) sale una raya. */
+function txtCli(v){ return v&&v!=='undefined'?escH(v):'<span style="color:var(--text3)">—</span>'; }
 function renderClientes(){
   const q=(document.getElementById('search-clientes').value||'').toLowerCase();
-  let list=data.clientes.filter(c=>c.nombre.toLowerCase().includes(q)||c.rtn.includes(q)||(c.email||'').toLowerCase().includes(q));
+  let list=data.clientes.filter(c=>String(c.nombre||'').toLowerCase().includes(q)||String(c.rtn||'').includes(q)||(c.email||'').toLowerCase().includes(q));
   document.getElementById('tabla-clientes').innerHTML=list.length?list.map(c=>`
     <tr>
-      <td>${c.nombre}${c.tipoPrecio?` <span class="badge badge-blue" title="Lista de precios">💲 ${escH(nombreListaPrecio(c.tipoPrecio))}</span>`:''}</td>
-      <td style="font-family:Inter;font-size:11px;">${c.rtn}</td>
+      <td>${escH(c.nombre)}${c.tipoPrecio?` <span class="badge badge-blue" title="Lista de precios">💲 ${escH(nombreListaPrecio(c.tipoPrecio))}</span>`:''}</td>
+      <td style="font-family:Inter;font-size:11px;">${txtCli(c.rtn)}</td>
       <td><span class="badge ${c.tipo==='juridica'?'badge-blue':c.tipo==='extranjero'?'badge-purple':'badge-teal'}">${c.tipo==='juridica'?'Jurídica':c.tipo==='extranjero'?'Extranjero':'Natural'}</span> ${c.exento==='si'?'<span class="badge badge-yellow">Exento</span>':''}</td>
-      <td style="font-size:12px;">${c.email}</td>
-      <td style="font-size:12px;font-family:Inter;">${c.tel}</td>
-      <td style="font-size:12px;">${c.ciudad}, ${c.depto}</td>
+      <td style="font-size:12px;"><span style="white-space:nowrap">${txtCli(c.tel)}</span>${c.email&&c.email!=='undefined'?'<div class="ga-sub">'+escH(c.email)+'</div>':''}</td>
+      <td style="font-size:12px;">${txtCli([c.ciudad,c.depto].filter(x=>x&&x!=='undefined').join(', '))}</td>
+      <td>${celdaCreditoCliente(c)}</td>
       <td>${celdaApartadosCliente(c)}</td>
       <td><div class="action-row">
         ${puedeApartar()?`<button class="btn btn-ghost btn-xs" title="Nuevo apartado para este cliente" onclick="abrirApartadoCliente(${c.id})">🛍️</button>`:''}
@@ -9028,11 +9412,11 @@ function abrirNuevoCliente(){
   document.getElementById('c-exento').value= 'no';
   const depto = document.getElementById('c-depto');
   if(depto) depto.selectedIndex=0;
-  adjustRtnField('natural');
+  adjustRtnField('natural'); campoLimite(null);
   openModal('modal-cliente');
 }
 async function guardarCliente(){
-  const c={id:editingCli||data.nextCliId,nombre:document.getElementById('c-nombre').value.trim(),rtn:document.getElementById('c-rtn').value.trim(),tipo:document.getElementById('c-tipo').value,exento:document.getElementById('c-exento').value,email:document.getElementById('c-email').value.trim(),tel:document.getElementById('c-tel').value.trim(),ciudad:document.getElementById('c-ciudad').value.trim(),depto:document.getElementById('c-depto').value,dir:document.getElementById('c-dir').value.trim(),tipoPrecio:(document.getElementById('c-tipo-precio')||{}).value||''};
+  const c={id:editingCli||data.nextCliId,nombre:document.getElementById('c-nombre').value.trim(),rtn:document.getElementById('c-rtn').value.trim(),tipo:document.getElementById('c-tipo').value,exento:document.getElementById('c-exento').value,email:document.getElementById('c-email').value.trim(),tel:document.getElementById('c-tel').value.trim(),ciudad:document.getElementById('c-ciudad').value.trim(),depto:document.getElementById('c-depto').value,dir:document.getElementById('c-dir').value.trim(),tipoPrecio:(document.getElementById('c-tipo-precio')||{}).value||'',limiteCredito:Math.max(0,r2c(parseFloat(document.getElementById('c-limite').value)||0))||''};
   if(!c.nombre){toast('⚠ El nombre del cliente es requerido','error');return;}
   // Validar RTN: 13 dígitos para persona natural, 14 para jurídica (excepto extranjeros)
   if(c.tipo!=='extranjero' && c.rtn && c.rtn.length>0){
@@ -9050,20 +9434,22 @@ async function guardarCliente(){
   saveData();
   closeModal('modal-cliente');renderClientes();toast('✅ Cliente guardado');
 }
+function limpioCli(v){ return v===undefined||v===null||v==='undefined'?'':v; }
+function campoLimite(c){ const el=document.getElementById('c-limite'); el.value=Number(c&&c.limiteCredito)>0?Number(c.limiteCredito):''; el.disabled=!puedeCredito(); el.title=el.disabled?'Solo un administrador puede cambiarlo':''; }
 function editarCliente(id){
   editingCli=id;const c=data.clientes.find(x=>x.id===id);
   document.getElementById('modal-cli-title').textContent='✏ Editar Cliente';
-  document.getElementById('c-nombre').value=c.nombre;
+  document.getElementById('c-nombre').value=limpioCli(c.nombre);
   document.getElementById('c-tipo').value=c.tipo;
   adjustRtnField(c.tipo);
-  document.getElementById('c-rtn').value=c.rtn;
+  document.getElementById('c-rtn').value=limpioCli(c.rtn);
   document.getElementById('c-exento').value=c.exento;
-  document.getElementById('c-email').value=c.email;
-  document.getElementById('c-tel').value=c.tel;
-  document.getElementById('c-ciudad').value=c.ciudad;
+  document.getElementById('c-email').value=limpioCli(c.email);
+  document.getElementById('c-tel').value=limpioCli(c.tel);
+  document.getElementById('c-ciudad').value=limpioCli(c.ciudad);
   document.getElementById('c-depto').value=c.depto;
-  document.getElementById('c-dir').value=c.dir;
-  llenarSelectListas(); { const tp=document.getElementById('c-tipo-precio'); if(tp) tp.value=c.tipoPrecio||''; }
+  document.getElementById('c-dir').value=limpioCli(c.dir);
+  llenarSelectListas(); { const tp=document.getElementById('c-tipo-precio'); if(tp) tp.value=c.tipoPrecio||''; } campoLimite(c);
   openModal('modal-cliente');
 }
 async function eliminarCliente(id){
@@ -10080,6 +10466,8 @@ function comprasDelMes(pref){
       const rtn=String(prov.rtn||o.proveedorRtn||'').trim();
       filas.push({fecha:r.fechaFactura||r.fecha,factura:r.facturaProveedor,cai:r.caiProveedor||'',proveedor:prov.nombre||o.proveedorNombre||'',rtn,oc:o.numero,pago:r.pago,d:desgloseRecepcion(r),sinRtn:!/^\d{14}$/.test(rtn.replace(/\D/g,''))});
     }); });
+  gaVigentes().filter(g=>g.creditoFiscal&&String(g.fecha).slice(0,7)===pref).forEach(g=>filas.push({fecha:g.fecha,factura:g.factura,cai:g.cai||'',proveedor:g.proveedorNombre,rtn:g.proveedorRtn,oc:g.numero,pago:'contado',sinRtn:!/^\d{14}$/.test(g.proveedorRtn||''),
+    d:{exento:Number(g.exento)||0,grav15:Number(g.grav15)||0,grav18:Number(g.grav18)||0,isv15:Number(g.isv15)||0,isv18:Number(g.isv18)||0,total:Number(g.monto)||0}}));
   return filas.sort((a,b)=>String(a.fecha).localeCompare(String(b.fecha))||String(a.factura).localeCompare(String(b.factura)));
 }
 function isvVentasMes(mes,anio){
@@ -10091,7 +10479,7 @@ function isvVentasMes(mes,anio){
 function isvComprasMes(mes,anio){ const f=comprasDelMes(anio+'-'+String(mes).padStart(2,'0')); return r2c(f.reduce((s,x)=>s+x.d.isv15+x.d.isv18,0)); }
 /** Saldo a favor que arrastra cada mes, desde el primer mes con movimiento hasta el anterior al elegido. */
 function favorArrastrado(mes,anio){
-  const fechas=[...(data.facturas||[]).map(f=>f.fecha),...(data.ordenesCompra||[]).flatMap(o=>(o.recepciones||[]).map(r=>r.fechaFactura||r.fecha))].filter(Boolean).sort();
+  const fechas=[...(data.facturas||[]).map(f=>f.fecha),...(data.ordenesCompra||[]).flatMap(o=>(o.recepciones||[]).map(r=>r.fechaFactura||r.fecha)),...gaVigentes().filter(g=>g.creditoFiscal).map(g=>g.fecha)].filter(Boolean).sort();
   if(!fechas.length) return 0;
   let y=parseInt(fechas[0].slice(0,4)), m=parseInt(fechas[0].slice(5,7)), favor=0;
   while(y<anio||(y===anio&&m<mes)){ const v=isvVentasMes(m,y).neto, c=isvComprasMes(m,y); favor=Math.max(0,r2c(c+favor-v)); m++; if(m>12){ m=1; y++; } }
@@ -10099,7 +10487,7 @@ function favorArrastrado(mes,anio){
 }
 function datosLibroCompras(){
   const fechas=(data.ordenesCompra||[]).flatMap(o=>(o.recepciones||[]).map(r=>r.fechaFactura||r.fecha));
-  const {mes,anio}=selectoresMes('lc-mes','lc-anio',fechas.concat((data.facturas||[]).map(f=>f.fecha)));
+  const {mes,anio}=selectoresMes('lc-mes','lc-anio',fechas.concat((data.facturas||[]).map(f=>f.fecha),gaVigentes().map(g=>g.fecha)));
   const pref=anio+'-'+String(mes).padStart(2,'0'), filas=comprasDelMes(pref);
   const tot={exento:0,grav15:0,grav18:0,isv15:0,isv18:0,total:0}; filas.forEach(f=>Object.keys(tot).forEach(k=>tot[k]+=f.d[k])); Object.keys(tot).forEach(k=>tot[k]=r2c(tot[k]));
   const ven=isvVentasMes(mes,anio), credito=r2c(tot.isv15+tot.isv18);
@@ -10132,7 +10520,7 @@ function renderLibroCompras(){
         <div class="fila tot"><span>${D.aPagar>0?'ISV a pagar del mes':'Saldo a favor para el próximo mes'}</span><b style="color:${D.aPagar>0?'var(--red)':'var(--green)'}">${L(D.aPagar>0?D.aPagar:D.favorSig)}</b></div>
       </div>
       <div class="lv-caja"><h3>Cómo se arma</h3>
-        <div class="nota">Toma las facturas de proveedores recibidas con orden de compra, según la <b>fecha de la factura</b>, sin importar si se pagaron al contado o al crédito.<br><br>El saldo a favor anterior lo calcula el programa con los meses previos${Math.abs(D.favorAnt-D.favorCalc)>0.004?` (calculado: ${L(D.favorCalc)})`:''}. Si tu última declaración dio otro valor, corrígelo aquí.<br><br>Es un cálculo de apoyo: tu contador confirma los valores y presenta la declaración al SAR.</div>
+        <div class="nota">Toma las facturas de proveedores recibidas con orden de compra y los gastos con factura marcados como crédito fiscal, según la <b>fecha de la factura</b>, sin importar si se pagaron al contado o al crédito.<br><br>El saldo a favor anterior lo calcula el programa con los meses previos${Math.abs(D.favorAnt-D.favorCalc)>0.004?` (calculado: ${L(D.favorCalc)})`:''}. Si tu última declaración dio otro valor, corrígelo aquí.<br><br>Es un cálculo de apoyo: tu contador confirma los valores y presenta la declaración al SAR.</div>
         ${D.otras.length?`<div class="nota" style="color:var(--gold)">Hay ${D.otras.length} compra${D.otras.length===1?'':'s'} registrada${D.otras.length===1?'':'s'} en «Compras» simple sin factura del proveedor: no entran al libro.</div>`:''}
       </div>
     </div>
