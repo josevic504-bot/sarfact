@@ -954,7 +954,11 @@
   .bk-barra select{width:auto;max-width:340px;} .bk-barra input[type=date]{width:auto;}
   .bk-barra label{display:flex!important;align-items:center;gap:6px;text-transform:none!important;letter-spacing:0!important;font-weight:500!important;margin:0!important;font-size:12.5px!important;color:var(--text2);}
   p.bk-nota{margin:6px 0 0;font-size:11.5px;color:var(--text3);line-height:1.45;} p.bk-nota b{color:var(--text);}
-  #pp-res{max-width:330px;flex:0 1 330px;}
+  #pp-res,#abono-res{max-width:330px;flex:0 1 330px;} #abono-res{min-width:280px;}
+  #modal-abono .ab-cab{grid-template-columns:1.6fr 1fr;} #abono-monto{font-size:18px;font-weight:700;} .ab-sub{display:flex;justify-content:space-between;align-items:flex-end;gap:10px;margin:6px 0;} .ab-sub .rec-sub{margin:0;} .ab-sub .rec-sub span{text-transform:none;letter-spacing:0;font-weight:400;} .ab-bot{display:flex;gap:6px;}
+  #abono-facturas b{white-space:nowrap;} #abono-facturas input[type=number]{width:118px;padding:6px 8px;text-align:right;border-radius:6px;border:1px solid var(--border);background:var(--surface2);color:var(--text);font-family:Inter;} #abono-facturas input[type=checkbox]{width:17px;height:17px;}
+  @media(max-width:760px){ #modal-abono .ab-cab{grid-template-columns:1fr;gap:12px;} #modal-abono .oc-lineas table{display:table!important;width:100%!important;} #abono-res{max-width:none;min-width:0;flex:1 1 auto;} .ab-sub{flex-wrap:wrap;} #modal-abono td,#modal-abono th{padding-left:5px;padding-right:5px;} #modal-abono th:first-child,#modal-abono td:first-child{width:26px;}
+    #modal-abono th:nth-child(3),#modal-abono td:nth-child(3),#modal-abono th:nth-child(4),#modal-abono td:nth-child(4),#modal-abono th:nth-child(5),#modal-abono td:nth-child(5),#modal-abono th:nth-child(6),#modal-abono td:nth-child(6){display:none;} #abono-facturas td[colspan]{display:table-cell;} #abono-facturas b{white-space:normal;word-break:break-all;} #abono-facturas input[type=number]{width:96px;} }
   #mb-res b,#acr-res b{white-space:nowrap;}
   .bk-mes{display:flex;flex-direction:column;gap:2px;font-size:18px!important;line-height:1.2;}
   .bk-barra .sp{flex:1;}
@@ -2254,6 +2258,7 @@ div.fe-it{cursor:default;}
     <div class="topbar">
       <div><div class="page-title">Cuentas por Cobrar</div><div class="page-sub">Créditos otorgados a clientes</div></div>
       <div class="btn-group">
+        <button class="btn btn-green" id="cpc-recibir" onclick="abrirAbono()">Recibir pago</button>
         <button class="btn btn-primary" onclick="openModal('modal-factura');setTimeout(()=>{const e=document.getElementById('f-estado');if(e){e.value='credito';toggleMetodoPago('credito');}},50)">+ Venta al Crédito</button>
       </div>
     </div>
@@ -3235,37 +3240,37 @@ div.fe-it{cursor:default;}
 
 <!-- ===== MODAL: ABONO CPC ===== -->
 <div class="modal-overlay" id="modal-abono">
-  <div class="modal" style="width:460px;">
-    <div class="modal-title">Registrar Abono</div>
-    <div id="abono-info" style="background:var(--surface2);border-radius:8px;padding:12px 16px;margin-bottom:16px;font-size:13px;"></div>
-    <div class="form-group" style="margin-bottom:14px;">
-      <label>Monto del abono (L)</label>
-      <input type="number" id="abono-monto" step="0.01" min="0.01" placeholder="0.00" style="font-family:Inter;font-size:18px;" oninput="calcAbonoChange()">
-      <div id="abono-saldo-rest" style="font-size:11px;color:var(--text3);margin-top:4px;"></div>
+  <div class="modal" style="width:880px;">
+    <div class="modal-title">Recibir pago de cliente</div>
+    <div class="rr-grid ab-cab">
+      <div class="form-group"><label>Cliente *</label><select id="abono-cliente" onchange="cambiarClienteAbono()"></select></div>
+      <div class="form-group"><label>Monto recibido (L) *</label><input type="number" id="abono-monto" step="0.01" min="0" placeholder="0.00" oninput="repartirAbono()"></div>
     </div>
-    <div class="form-group" style="margin-bottom:14px;">
-      <label>Método de pago</label>
-      <select id="abono-metodo">
-        <option value="efectivo">💵 Efectivo</option>
-        <option value="tarjeta">💳 Tarjeta</option>
-        <option value="transferencia">🏦 Transferencia</option>
-        <option value="cheque">📄 Cheque</option>
-      </select>
-    </div>
-    <div class="form-group" style="margin-bottom:14px;">
-      <label>Referencia / Nota</label>
-      <input type="text" id="abono-ref" placeholder="N° cheque, referencia bancaria...">
+    <div class="ab-sub"><div class="rec-sub">¿A qué facturas se aplica? <span>— marca las que paga; el monto se reparte de la que vence primero a la última</span></div>
+      <div class="ab-bot"><button type="button" class="btn btn-ghost btn-xs" onclick="marcarTodasAbono(true)">Todas</button><button type="button" class="btn btn-ghost btn-xs" onclick="marcarTodasAbono(false)">Ninguna</button></div></div>
+    <div class="table-wrap oc-lineas" style="max-height:290px"><table>
+      <thead><tr><th style="width:34px"></th><th>Factura</th><th>Vence</th><th class="n">Total</th><th class="n">Abonado</th><th class="n">Saldo</th><th class="n" style="width:130px">Se aplica</th></tr></thead>
+      <tbody id="abono-facturas"></tbody></table></div>
+    <div id="abono-plazos"></div>
+    <div class="rec-cols">
+      <div style="flex:1">
+        <div class="ret-mgrid" style="grid-template-columns:1fr 1fr">
+          <div class="form-group"><label>Forma de pago</label><select id="abono-metodo"><option value="efectivo">Efectivo</option><option value="tarjeta">Tarjeta</option><option value="transferencia">Transferencia</option><option value="cheque">Cheque</option></select></div>
+          <div class="form-group"><label>Referencia / nota</label><input type="text" id="abono-ref" maxlength="80" placeholder="N° de cheque o transferencia"></div>
+        </div>
+      </div>
+      <div id="abono-res"></div>
     </div>
     <div class="modal-footer">
       <button class="btn btn-ghost" onclick="closeModal('modal-abono')">Cancelar</button>
-      <button class="btn btn-primary" onclick="guardarAbono()">Registrar Abono</button>
+      <button class="btn btn-primary" id="abono-guardar" onclick="guardarAbono()">Registrar y emitir recibo</button>
     </div>
   </div>
 </div>
 
 <!-- ===== MODAL: DETALLE CPC ===== -->
 <div class="modal-overlay" id="modal-cpc-detalle">
-  <div class="modal" style="width:560px;max-height:85vh;overflow-y:auto;">
+  <div class="modal" style="width:680px;max-height:85vh;overflow-y:auto;">
     <div class="modal-title">Detalle de Cuenta por Cobrar</div>
     <div id="cpc-detalle-content"></div>
     <div class="modal-footer">
@@ -5628,7 +5633,7 @@ function cobrosBanco(incluirAcreditados){
   (data.facturas||[]).forEach(f=>{ if(f.estado==='cancelada'||f.estado==='credito'||conCpc.has(f.id)) return;
     (f.pagos||[]).forEach((p,i)=>{ if(MET.includes(p.metodo)&&Number(p.monto)>0) out.push({clave:'F:'+f.id+':'+i,fecha:String(f.fecha||'').slice(0,10),doc:'Factura '+(f.numero||''),quien:f.clienteNombre||cliN(f.clienteId)||'Consumidor final',metodo:p.metodo,monto:r2c(p.monto)}); }); });
   (data.cuentasPorCobrar||[]).forEach(c=>(c.abonos||[]).forEach((a,i)=>{ if(MET.includes(a.metodo)&&Number(a.monto)>0&&!/^RC-\d{6}/.test(String(a.ref||'')))
-    out.push({clave:'C:'+c.id+':'+i,fecha:String(a.fecha||'').slice(0,10),doc:'Abono · '+(c.numero||''),quien:c.clienteNombre||cliN(c.clienteId)||'',metodo:a.metodo,monto:r2c(a.monto)}); }));
+    out.push({clave:'C:'+c.id+':'+i,fecha:String(a.fecha||'').slice(0,10),doc:(a.recibo||'Abono')+' · '+(c.numero||''),quien:c.clienteNombre||cliN(c.clienteId)||'',metodo:a.metodo,monto:r2c(a.monto)}); }));
   (data.apartados||[]).forEach(a=>(a.abonos||[]).forEach(b=>{ if(b.recibo&&MET.includes(b.metodo)) out.push({clave:'A:'+a.id+':'+b.uid,fecha:b.fecha,doc:b.recibo+' · '+a.numero,quien:a.clienteNombre,metodo:b.metodo,monto:r2c(b.monto)}); }));
   (data.contratos||[]).forEach(k=>{ (k.pagos||[]).forEach(p=>{ if(p.recibo&&MET.includes(p.metodo)) out.push({clave:'K:'+k.id+':'+p.uid,fecha:p.fecha,doc:p.recibo+' · '+k.numero,quien:k.clienteNombre,metodo:p.metodo,monto:r2c(p.monto)}); });
     if(k.estado!=='anulado'&&Number(k.prima)>0&&MET.includes(k.primaMetodo)&&/^CTR-/.test(k.numero||'')) out.push({clave:'P:'+k.id,fecha:k.fecha,doc:'Prima · '+k.numero,quien:k.clienteNombre,metodo:k.primaMetodo,monto:r2c(k.prima)}); });
@@ -7059,7 +7064,7 @@ function pdCrudo(){
   (data.cuentasPorCobrar||[]).forEach(c=>(c.abonos||[]).forEach((a,i)=>{
     if(/nota de cr/i.test(a.metodo||'')||/^RC-\d{6}/.test(String(a.ref||''))) return;
     const k='C:'+c.id+':'+i, v=r2c(Number(a.monto)||0); if(hecho(k)||!(v>0)) return;
-    out.push(pdNueva('cobros',k,a.fecha||c.fechaEmision,'Cobro · factura '+c.numero+' · '+(c.clienteNombre||'')+(a.ref?' · '+a.ref:''),c.numero).D(pdMetodo(a.metodo),v,PD_MET[a.metodo]||a.metodo).H('clientes',v));
+    out.push(pdNueva('cobros',k,a.fecha||c.fechaEmision,'Cobro · factura '+c.numero+' · '+(c.clienteNombre||'')+(a.recibo?' · '+a.recibo:'')+(a.ref?' · '+a.ref:''),a.recibo||c.numero).D(pdMetodo(a.metodo),v,PD_MET[a.metodo]||a.metodo).H('clientes',v));
   }));
   // ---- Apartados
   (data.apartados||[]).forEach(a=>{
@@ -10183,7 +10188,7 @@ function renderFacturasCliente(){
           <thead><tr><th style="${thS}">Fecha</th><th style="${thS}">Factura</th><th style="${thS};text-align:right">Monto</th><th style="${thS}">Método</th></tr></thead>
           <tbody>${abonosCli.slice(0,8).map(a=>`<tr>
             <td style="${tdS};font-family:Inter;font-size:11px;">${a.fecha}</td>
-            <td style="${tdS};font-size:11px;">${a.factNum}</td>
+            <td style="${tdS};font-size:11px;">${a.factNum}${a.recibo?`<br><a href="#" title="Imprimir recibo" onclick="imprimirReciboCPC('${escAttr(a.recibo)}');return false" style="color:var(--accent)">${escH(a.recibo)}</a>`:''}</td>
             <td style="${tdS};text-align:right;font-family:Inter;color:var(--green);font-weight:700;">${L(a.monto)}</td>
             <td style="${tdS};font-size:11px;">${{efectivo:'💵 Efectivo',tarjeta:'💳 Tarjeta',transferencia:'🏦 Transf.',cheque:'📄 Cheque'}[a.metodo]||a.metodo}</td>
           </tr>`).join('')}</tbody>
@@ -11225,7 +11230,8 @@ async function pagarFactura(id){
   if(!f||(f.estado!=='credito'&&f.estado!=='pendiente')) return;
 
   const metodos={'1':'efectivo','2':'tarjeta','3':'transferencia','4':'cheque'};
-  const opcion=await SFD.elegir('Factura '+f.numero+' · L '+Number(totalFactura(f)).toLocaleString('en-US',{minimumFractionDigits:2,maximumFractionDigits:2}),[
+  const debe=((data.cuentasPorCobrar||[]).find(c=>c.facturaId===id)||{saldo:totalFactura(f)}).saldo;
+  const opcion=await SFD.elegir('Factura '+f.numero+' · L '+Number(debe).toLocaleString('en-US',{minimumFractionDigits:2,maximumFractionDigits:2}),[
     {v:'1',t:'Efectivo'},{v:'2',t:'Tarjeta',d:'Débito o crédito'},{v:'3',t:'Transferencia'},{v:'4',t:'Cheque'}
   ],{titulo:'¿Cómo se recibió el pago?'});
   if(opcion===null) return;
@@ -11233,10 +11239,10 @@ async function pagarFactura(id){
   const label={efectivo:'💵 Efectivo',tarjeta:'💳 Tarjeta',transferencia:'🏦 Transferencia',cheque:'📄 Cheque'}[metodoPago]||metodoPago;
   if(!await SFD.confirmar(`Se registrará el cobro con ${label.replace(/^\S+\s/,'')} en la caja del turno.`,{titulo:`¿Marcar la factura ${f.numero} como pagada?`,si:'Marcar como pagada'})) return;
 
-  const total=totalFactura(f);
+  const cpc=data.cuentasPorCobrar?.find(c=>c.facturaId===id), total=cpc?r2c(cpc.saldo):totalFactura(f);
   f.estado='pagada';
   f.metodoPago=metodoPago;
-  f.pagos=[{metodo:metodoPago, monto:total}];
+  f.pagos=[{metodo:metodoPago, monto:totalFactura(f)}];
   data.arqueoActual.movimientos.push({
     id:data.arqueoActual.nextMovId++,
     hora:new Date().toLocaleTimeString('es-HN'),
@@ -11247,9 +11253,8 @@ async function pagarFactura(id){
     metodoPago,
     usuario:data.arqueoActual.cajero||'Sistema'
   });
-  // Si existía en CPC, registrar como abono total
-  const cpc=data.cuentasPorCobrar?.find(c=>c.facturaId===id);
-  if(cpc){ cpc.abonos=[{fecha:today(),monto:total,metodo:metodoPago,ref:'Pago total',hora:new Date().toLocaleTimeString('es-HN')}]; cpc.saldo=0; }
+  // Si existía en CPC, lo que faltaba entra como último abono (los anteriores y sus recibos se conservan)
+  if(cpc){ cpc.abonos=[...(cpc.abonos||[]),{fecha:hoyISO(),monto:total,metodo:metodoPago,ref:'Pago total',hora:new Date().toLocaleTimeString('es-HN')}]; cpc.saldo=0; }
   saveData();
   renderFacturas();
   renderDashboard();
@@ -12286,7 +12291,6 @@ function turnoAbierto(){
 // ============================================================
 // CUENTAS POR COBRAR
 // ============================================================
-let abonoActivoCPCId = null;
 
 function getCPCEstado(cpc){
   if(cpc.saldo<=0.01) return 'pagado';
@@ -12329,6 +12333,7 @@ function renderCPC(){
     }
   });
 
+  document.getElementById('cpc-recibir').style.display=!(window.SF&&SF.puede)||SF.puede('cpc.abonar')?'':'none';
   const q=(document.getElementById('search-cpc')?.value||'').toLowerCase();
   const fe=document.getElementById('filter-cpc-estado')?.value||'';
   let lista=data.cuentasPorCobrar.map(c=>({...c,_estado:getCPCEstado(c)}));
@@ -12389,72 +12394,138 @@ function recordarCobroCPC(id){
   let dig=telCliente(c).replace(/\D/g,''); if(dig.length===8) dig='504'+dig;
   window.open('https://wa.me/'+dig+'?text='+encodeURIComponent(t),'_blank');
 }
+/* ---- Recibir pago: un recibo (RA-000001) puede cubrir varias facturas del mismo cliente ---- */
+const MET_ABONO={efectivo:'Efectivo',tarjeta:'Tarjeta',transferencia:'Transferencia',cheque:'Cheque'};
+function claveClienteCPC(c){
+  const cli=cliDoc(c), rtn=String(cli.rtn||'').replace(/\D/g,'');
+  if(rtn.length>=13) return 'r'+rtn;
+  if(Number(c.clienteId)>0) return 'c'+c.clienteId;
+  return cli.nombre&&cli.nombre!=='Consumidor Final'?'n'+cli.nombre.trim().toLowerCase():'f'+c.facturaId;
+}
+function cpcEnPlazos(c){ return (data.contratos||[]).some(k=>Number(k.facturaId)===Number(c.facturaId)&&k.estado!=='anulado'); }
+/** Cuentas con saldo de un cliente (o de todos), de la que vence primero a la última. Las ventas a plazos se cobran por cuotas. */
+function cpcPendientes(clave){
+  return (data.cuentasPorCobrar||[]).filter(c=>c.saldo>0.004&&!cpcEnPlazos(c)&&(!clave||claveClienteCPC(c)===clave))
+    .sort((a,b)=>String(a.fechaVencimiento||'').localeCompare(String(b.fechaVencimiento||''))||a.id-b.id);
+}
 function abrirAbono(cpcId){
-  const cpc=data.cuentasPorCobrar.find(c=>c.id===cpcId);
-  if(!cpc) return;
-  abonoActivoCPCId=cpcId;
-  const cli=cliDoc(cpc);
-  document.getElementById('abono-info').innerHTML=`
-    <div style="font-size:12px;color:var(--text3);margin-bottom:4px;">Factura / Cliente</div>
-    <div style="font-weight:700;">${cpc.numero} — ${cli.nombre}</div>
-    <div style="display:flex;gap:20px;margin-top:8px;font-family:Inter;font-size:13px;">
-      <span>Total: <strong>${L(cpc.totalOriginal)}</strong></span>
-      <span>Abonado: <strong style="color:var(--green)">${L(cpc.totalOriginal-cpc.saldo)}</strong></span>
-      <span>Saldo: <strong style="color:var(--red)">${L(cpc.saldo)}</strong></span>
-    </div>`;
-  document.getElementById('abono-monto').value='';
-  document.getElementById('abono-ref').value='';
-  document.getElementById('abono-saldo-rest').textContent='';
+  const cpc=cpcId?(data.cuentasPorCobrar||[]).find(c=>c.id===cpcId):null, grupos=new Map();
+  cpcPendientes().forEach(c=>{ const k=claveClienteCPC(c), g=grupos.get(k)||{nombre:cliDoc(c).nombre,saldo:0,n:0}; g.saldo=r2c(g.saldo+c.saldo); g.n++; grupos.set(k,g); });
+  if(!grupos.size){ SFD.aviso('No hay facturas al crédito con saldo pendiente.',{titulo:'Nada por cobrar',icono:'info'}); return; }
+  const clave=cpc?claveClienteCPC(cpc):'';
+  document.getElementById('abono-cliente').innerHTML='<option value="">— Elige un cliente —</option>'+[...grupos].sort((a,b)=>a[1].nombre.localeCompare(b[1].nombre))
+    .map(([k,g])=>`<option value="${escAttr(k)}"${k===clave?' selected':''}>${escH(g.nombre)} · debe ${L(g.saldo)}${g.n>1?' en '+g.n+' facturas':''}</option>`).join('');
+  document.getElementById('abono-metodo').value='efectivo'; document.getElementById('abono-ref').value='';
+  cambiarClienteAbono(cpc?cpc.id:0);
   openModal('modal-abono');
+  if(cpc) setTimeout(()=>{ const m=document.getElementById('abono-monto'); m.focus(); m.select(); },60);
 }
-
-function calcAbonoChange(){
-  if(!abonoActivoCPCId) return;
-  const cpc=data.cuentasPorCobrar.find(c=>c.id===abonoActivoCPCId);
-  if(!cpc) return;
-  const monto=parseFloat(document.getElementById('abono-monto').value)||0;
-  const rest=cpc.saldo-monto;
-  const el=document.getElementById('abono-saldo-rest');
-  if(monto<=0){ el.textContent=''; return; }
-  if(monto>cpc.saldo){ el.textContent='⚠ Supera el saldo credito'; el.style.color='var(--red)'; return; }
-  el.textContent=`Saldo restante: ${L(rest)}`; el.style.color='var(--text3)';
+function cambiarClienteAbono(soloId){
+  const clave=document.getElementById('abono-cliente').value, cs=clave?cpcPendientes(clave):[], hoy=hoyISO();
+  document.getElementById('abono-facturas').innerHTML=cs.length?cs.map(c=>{ const v=String(c.fechaVencimiento||''), venc=v&&v<hoy, m=soloId?c.id===soloId:cs.length===1;
+    return `<tr><td><input type="checkbox" class="ab-chk" data-id="${c.id}" ${m?'checked':''} onchange="marcarAbono(this)" aria-label="Aplicar a ${escAttr(c.numero)}"></td>
+    <td><b style="font-size:12px">${escH(c.numero)}</b><div style="font-size:11px;color:var(--text3)">del ${fechaCorta(c.fechaEmision)}</div><div class="cxp-m" style="margin-top:2px;font-size:11px;color:${venc?'var(--red)':'var(--text3)'}">${venc?'venció':'vence'} ${fechaCorta(v)}<br>saldo ${L(c.saldo)}</div></td>
+    <td style="font-size:12px;white-space:nowrap">${fechaCorta(v)}${venc?'<div style="font-size:10.5px;color:var(--red)">vencida</div>':''}</td>
+    <td class="n">${L(c.totalOriginal)}</td><td class="n">${c.totalOriginal-c.saldo>0.004?L(c.totalOriginal-c.saldo):'—'}</td><td class="n"><b>${L(c.saldo)}</b></td>
+    <td class="n"><input type="number" class="ab-monto" data-id="${c.id}" data-saldo="${r2c(c.saldo)}" min="0" step="0.01" value="${m?r2c(c.saldo).toFixed(2):''}" oninput="editarFilaAbono(this)" aria-label="Monto para ${escAttr(c.numero)}"></td></tr>`; }).join('')
+    :`<tr><td colspan="7" style="text-align:center;padding:20px;color:var(--text3)">${clave?'Este cliente no tiene facturas pendientes.':'Elige un cliente para ver sus facturas pendientes.'}</td></tr>`;
+  const pz=clave?(data.cuentasPorCobrar||[]).filter(c=>c.saldo>0.004&&cpcEnPlazos(c)&&claveClienteCPC(c)===clave).length:0;
+  document.getElementById('abono-plazos').innerHTML=pz?`<p class="bk-nota">Este cliente también tiene ${pz===1?'una venta a plazos':pz+' ventas a plazos'}: sus cuotas se cobran en Ventas a plazos.</p>`:'';
+  sumarAbono();
 }
-
-function guardarAbono(){
-  if(!abonoActivoCPCId) return;
-  const cpc=data.cuentasPorCobrar.find(c=>c.id===abonoActivoCPCId);
-  if(!cpc){ toast('CPC no encontrada','error'); return; }
-  const monto=parseFloat(document.getElementById('abono-monto').value)||0;
-  const metodo=document.getElementById('abono-metodo').value;
-  const ref=document.getElementById('abono-ref').value.trim();
-  if(monto<=0){ toast('⚠ El monto debe ser mayor a 0','error'); return; }
-  if(monto>cpc.saldo+0.01){ toast('⚠ El monto supera el saldo credito','error'); return; }
-  if(!cpc.abonos) cpc.abonos=[];
-  cpc.abonos.push({fecha:new Date().toISOString().split('T')[0],monto,metodo,ref,hora:new Date().toLocaleTimeString('es-HN')});
-  cpc.saldo=Math.max(0,cpc.saldo-monto);
-  // Registrar en arqueo si es efectivo o tarjeta
-  if(turnoAbierto()){
-    data.arqueoActual.movimientos.push({
-      id:data.arqueoActual.nextMovId++,
-      hora:new Date().toLocaleTimeString('es-HN'),
-      tipo:'ingreso',
-      concepto:`Abono CPC: ${cpc.numero}`,
-      monto,
-      ref:ref||cpc.numero,
-      metodoPago:metodo,
-      usuario:data.arqueoActual.cajero
-    });
-  }
-  // Si saldo=0, marcar factura como pagada
-  if(cpc.saldo<=0.01){
-    const f=data.facturas.find(f=>f.id===cpc.facturaId);
-    if(f){ f.estado='pagada'; f.metodoPago=metodo; }
-  }
-  saveData();
-  closeModal('modal-abono');
-  renderCPC();
-  toast(cpc.saldo<=0.01?'✅ Cuenta liquidada completamente':'✅ Abono registrado');
+const filasAbono=()=>[...document.querySelectorAll('.ab-monto')].map(inp=>({inp,id:Number(inp.dataset.id),saldo:Number(inp.dataset.saldo),chk:document.querySelector(`.ab-chk[data-id="${inp.dataset.id}"]`)}));
+/** El monto recibido se reparte entre las facturas marcadas; si no hay ninguna marcada, se marcan desde la que vence primero. */
+function repartirAbono(){
+  const fs=filasAbono(); let resto=r2c(parseFloat(document.getElementById('abono-monto').value)||0);
+  const ninguna=!fs.some(f=>f.chk.checked);
+  fs.forEach(f=>{ const m=(ninguna||f.chk.checked)?r2c(Math.min(f.saldo,resto)):0; resto=r2c(resto-m); f.inp.value=m>0?m.toFixed(2):''; if(ninguna&&m>0) f.chk.checked=true; });
+  calcAbono();
 }
+/** El monto recibido pasa a ser la suma de lo aplicado. */
+function sumarAbono(){ const t=r2c(filasAbono().reduce((s,f)=>s+(parseFloat(f.inp.value)||0),0)); document.getElementById('abono-monto').value=t>0?t.toFixed(2):''; calcAbono(); }
+function editarFilaAbono(inp){ const c=document.querySelector(`.ab-chk[data-id="${inp.dataset.id}"]`); if(c) c.checked=(parseFloat(inp.value)||0)>0; sumarAbono(); }
+/** Al marcar: usa primero lo que sobra del monto recibido; si no sobra nada, suma el saldo completo de esa factura. */
+function marcarAbono(chk){
+  const inp=document.querySelector(`.ab-monto[data-id="${chk.dataset.id}"]`), c=calcAbono();
+  if(!chk.checked){ inp.value=''; calcAbono(); if(!filasAbono().some(f=>f.chk.checked)) sumarAbono(); return; }
+  if(c.sobra>0.004){ inp.value=Math.min(Number(inp.dataset.saldo),c.sobra).toFixed(2); calcAbono(); }
+  else { inp.value=Number(inp.dataset.saldo).toFixed(2); sumarAbono(); }
+}
+function marcarTodasAbono(si){ filasAbono().forEach(f=>{ f.chk.checked=si; f.inp.value=si?f.saldo.toFixed(2):''; }); sumarAbono(); }
+function calcAbono(){
+  const recibido=r2c(parseFloat(document.getElementById('abono-monto').value)||0), apps=[], err=[];
+  filasAbono().forEach(f=>{ const m=r2c(parseFloat(f.inp.value)||0), c=data.cuentasPorCobrar.find(x=>x.id===f.id); if(!c||!m) return;
+    if(m<0||m>f.saldo+0.004) err.push(c.numero); apps.push({id:c.id,numero:c.numero,monto:m,saldo:f.saldo}); });
+  const tot=r2c(apps.reduce((s,a)=>s+a.monto,0)), sobra=r2c(recibido-tot), debe=r2c(filasAbono().reduce((s,f)=>s+f.saldo,0));
+  document.getElementById('abono-res').innerHTML=(err.length?`<div class="ret-aviso">El monto supera el saldo en: ${err.map(escH).join(', ')}</div>`:'')+
+    (sobra>0.004?`<div class="ret-aviso">Faltan ${L(sobra)} por aplicar: ${recibido>debe+0.004?'el cliente solo debe '+L(debe)+'.':'marca otra factura.'}</div>`:'')+
+    (apps.length?`<div class="oc-tot"><div>Se aplica a ${apps.length} factura${apps.length===1?'':'s'}</div>${apps.map(a=>`<div style="font-size:12px">${escH(a.numero.slice(-8))} · ${a.monto<a.saldo-0.004?'queda '+L(a.saldo-a.monto):'pagada'} <b>${L(a.monto)}</b></div>`).join('')}
+      <div class="t">Total del recibo <b>${L(tot)}</b></div><div style="font-size:12px">Saldo del cliente después <b>${L(Math.max(0,debe-tot))}</b></div></div>`
+      :'<div style="font-size:12.5px;color:var(--text3)">Escribe el monto o marca al menos una factura.</div>');
+  return {apps,tot,err,sobra,recibido};
+}
+async function guardarAbono(){
+  const c=calcAbono();
+  if(!document.getElementById('abono-cliente').value){ toast('Elige el cliente','error'); return; }
+  if(!c.apps.length){ toast('Escribe el monto o marca al menos una factura','error'); return; }
+  if(c.err.length){ toast('El monto supera el saldo de '+c.err.join(', '),'error'); return; }
+  if(Math.abs(c.sobra)>0.004){ toast('Faltan '+L(c.sobra)+' por aplicar a una factura','error'); return; }
+  const metodo=document.getElementById('abono-metodo').value, ref=document.getElementById('abono-ref').value.trim();
+  if(!turnoAbierto() && !(await SFD.confirmar('No tienes un turno de caja abierto: el pago se registrará pero no entrará al arqueo. ¿Continuar?',{titulo:'Sin turno de caja',si:'Continuar'}))) return;
+  if(navigator.onLine===false){ toast('Sin conexión: el número del recibo lo da el servidor. Inténtalo cuando vuelva el internet.','error'); return; }
+  const btn=document.getElementById('abono-guardar'); if(btn.disabled) return; btn.disabled=true; btn.textContent='Registrando…';
+  let r; try{ r=await enviarCobroCPC(c.apps,metodo,ref); } finally { btn.disabled=false; btn.textContent='Registrar y emitir recibo'; }
+  if(!r.recibo){ toast('No se registró el pago'+(r.motivo?': '+r.motivo:'. Revisa tu conexión.'),'error'); cambiarClienteAbono(); return; }
+  const x=reciboCPC(r.recibo);
+  x.aplicaciones.forEach(a=>{ if(a.cpc.saldo<=0.01){ const f=data.facturas.find(z=>z.id===a.cpc.facturaId); if(f){ f.estado='pagada'; f.metodoPago=metodo; } } });
+  if(turnoAbierto()) data.arqueoActual.movimientos.push({id:data.arqueoActual.nextMovId++,hora:new Date().toLocaleTimeString('es-HN'),tipo:'ingreso',
+    concepto:`Abono ${x.recibo} · ${x.cliente.nombre} · ${x.aplicaciones.length===1?'factura '+x.aplicaciones[0].cpc.numero:x.aplicaciones.length+' facturas'}`,monto:x.monto,ref:x.recibo,metodoPago:metodo,usuario:data.arqueoActual.cajero||'Sistema'});
+  saveData(); closeModal('modal-abono'); renderCPC();
+  toast('Recibo '+x.recibo+' registrado');
+  if(await SFD.confirmar(`Se registró el pago de ${L(x.monto)} de ${x.cliente.nombre}. ¿Imprimir el recibo para el cliente?`,{titulo:'Recibo '+x.recibo,si:'Imprimir',no:'Después'})) imprimirReciboCPC(x.recibo);
+}
+/** Manda el pago al servidor, que revisa los saldos y le da su número. Si algo falla no queda aplicado a ninguna factura. */
+async function enviarCobroCPC(apps,metodo,ref){
+  const ids=new Set(apps.map(a=>a.id)), cuenta=id=>data.cuentasPorCobrar.find(c=>c.id===id), espera=ms=>new Promise(z=>setTimeout(z,ms));
+  const pendiente=()=>SF.sync.construirOps().some(o=>o.col==='cuentasPorCobrar'&&ids.has(Number(o.doc.id)));
+  for(let i=0;i<20&&pendiente();i++){ await SF.sync.enviarYa(); if(pendiente()) await espera(300); }   // primero lo que esas cuentas tengan sin enviar
+  if(pendiente()) return {motivo:''};
+  for(const a of apps) if(a.monto>r2c(cuenta(a.id).saldo)+0.004) return {motivo:'el saldo de '+a.numero+' cambió, revisa los montos'};
+  const cobro='ra'+Date.now().toString(36)+Math.random().toString(36).slice(2,8);
+  apps.forEach((a,i)=>{ const c=cuenta(a.id); c.abonos=[...(c.abonos||[]),{uid:cobro+'-'+i,cobro,monto:a.monto,metodo,ref}]; });
+  saveData(); SF.ultimosRechazos=[];
+  const hecho=()=>{ const b=(cuenta(apps[0].id).abonos||[]).find(z=>z.cobro===cobro); return b&&b.recibo||''; };
+  const rechazo=()=>(SF.ultimosRechazos||[]).find(z=>z.op&&z.op.col==='cuentasPorCobrar'&&ids.has(Number(z.op.id)));
+  for(let i=0;i<40&&!hecho()&&!rechazo();i++){ await SF.sync.enviarYa(); if(!hecho()&&!rechazo()) await espera(300); }
+  if(hecho()) return {recibo:hecho()};
+  const motivo=(rechazo()||{}).motivo||'';
+  apps.forEach(a=>{ const c=cuenta(a.id); c.abonos=(c.abonos||[]).filter(z=>z.cobro!==cobro||z.recibo); });
+  saveData(); return {motivo};
+}
+/** Reúne un recibo desde las cuentas que pagó. */
+function reciboCPC(num){
+  const aplicaciones=[]; (data.cuentasPorCobrar||[]).forEach(cpc=>(cpc.abonos||[]).forEach(ab=>{ if(num&&ab.recibo===num) aplicaciones.push({cpc,ab}); }));
+  if(!aplicaciones.length) return null;
+  aplicaciones.sort((a,b)=>String(a.cpc.fechaVencimiento||'').localeCompare(String(b.cpc.fechaVencimiento||''))||a.cpc.id-b.cpc.id);
+  const p=aplicaciones[0].ab;
+  return {recibo:num,fecha:p.fecha,hora:p.hora,metodo:p.metodo,ref:p.ref,usuario:p.usuario,cliente:cliDoc(aplicaciones[0].cpc),aplicaciones,monto:r2c(aplicaciones.reduce((s,a)=>s+a.ab.monto,0))};
+}
+function documentoReciboCPC(x){
+  const e=escH, emp=data.empresa||{}, c=x.cliente, sum=k=>r2c(x.aplicaciones.reduce((s,a)=>s+(Number(a.ab[k])||0),0)), queda=sum('saldoDespues'), varias=x.aplicaciones.length>1;
+  const filas=x.aplicaciones.map(({cpc,ab})=>`<tr><td><b>${e(cpc.numero)}</b></td><td>${fechaCorta(cpc.fechaEmision)}</td><td>${fechaCorta(cpc.fechaVencimiento)}</td><td class="n">${L(ab.saldoAntes)}</td><td class="n"><b>${L(ab.monto)}</b></td><td class="n">${ab.saldoDespues>0.004?L(ab.saldoDespues):'<b>Pagada</b>'}</td></tr>`).join('');
+  return `<!DOCTYPE html><html lang="es"><head><meta charset="utf-8"><title>Recibo ${e(x.recibo)}</title><style>${estiloDocCxP()}</style></head><body><div class="q">
+  ${encabezadoDocCxP('RECIBO DE PAGO',x.recibo,'Fecha: <b>'+fechaCorta(x.fecha)+'</b> '+e(x.hora||''))}
+  <div class="partes"><div class="card"><div class="t">Recibimos de</div><b>${e(c.nombre)}</b><div class="d">${c.rtn&&c.rtn!=='—'?'RTN '+e(c.rtn):''}${c.tel?(c.rtn&&c.rtn!=='—'?' · ':'')+'Tel. '+e(c.tel):''}</div></div>
+    <div class="card"><div class="t">Forma de pago</div><b>${e(MET_ABONO[x.metodo]||x.metodo)}</b><div class="d">${x.ref?'Referencia: '+e(x.ref):'Sin referencia'}</div></div></div>
+  <div class="tot"><div class="l">Recibimos la cantidad de <b>${L(x.monto)}</b> (${numeroALetras(x.monto)}) como ${queda>0.004?'abono a':'pago de'} ${varias?'las facturas detalladas':'la factura detallada'}.</div><div class="v"><span>Total recibido</span><b>${L(x.monto)}</b></div></div>
+  <h2>${varias?'Facturas a las que se aplicó':'Factura a la que se aplicó'}</h2>
+  <table><tr><th>Factura</th><th>Emisión</th><th>Vence</th><th class="n">Saldo anterior</th><th class="n">Abono</th><th class="n">Saldo actual</th></tr>${filas}
+  <tr class="tt"><td colspan="3">Total</td><td class="n">${L(sum('saldoAntes'))}</td><td class="n">${L(x.monto)}</td><td class="n">${L(queda)}</td></tr></table>
+  <div class="fir"><div>Recibido por<br>${e(emp.nombre||'')}</div><div>Cliente<br>${e(c.nombre)}</div></div>
+  <div class="pie"><span>Cobrado por ${e(x.usuario||'—')}</span><span>Comprobante interno de pago · no sustituye a la factura</span></div>
+  </div></body></html>`;
+}
+function imprimirReciboCPC(num){ const x=reciboCPC(num); if(x) imprimirDocumento(documentoReciboCPC(x),'carta'); }
 
 function verDetalleCPC(cpcId){
   const cpc=data.cuentasPorCobrar.find(c=>c.id===cpcId);
@@ -12466,7 +12537,8 @@ function verDetalleCPC(cpcId){
       <td style="padding:7px 10px;font-size:12px;color:var(--text3);">${a.hora}</td>
       <td style="padding:7px 10px;text-align:right;font-family:Inter;font-weight:700;color:var(--green);">${L(a.monto)}</td>
       <td style="padding:7px 10px;font-size:12px;">${{efectivo:'💵 Efectivo',tarjeta:'💳 Tarjeta',transferencia:'🏦 Transferencia',cheque:'📄 Cheque'}[a.metodo]||a.metodo}</td>
-      <td style="padding:7px 10px;font-size:12px;color:var(--text3);">${a.ref||'—'}</td>
+      <td style="padding:7px 10px;font-size:12px;color:var(--text3);">${escH(a.ref||'—')}</td>
+      <td style="padding:7px 10px;font-size:12px;white-space:nowrap;">${a.recibo?`<button class="btn btn-ghost btn-xs" title="Imprimir recibo" onclick="imprimirReciboCPC('${escAttr(a.recibo)}')">🖨 ${escH(a.recibo)}</button>`:'—'}</td>
     </tr>`).join('');
   document.getElementById('cpc-detalle-content').innerHTML=`
     <div style="display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-bottom:16px;">
@@ -12482,14 +12554,15 @@ function verDetalleCPC(cpcId){
       <span>${getCPCBadge(getCPCEstado(cpc))}</span>
     </div>
     <div style="font-size:11px;color:var(--text3);text-transform:uppercase;letter-spacing:1px;margin-bottom:8px;font-weight:700;">Historial de Abonos</div>
-    ${abonos?`<table style="width:100%;border-collapse:collapse;"><thead><tr style="background:var(--surface2);">
+    ${abonos?`<div style="overflow-x:auto"><table style="width:100%;border-collapse:collapse;"><thead><tr style="background:var(--surface2);">
       <th style="padding:7px 10px;text-align:left;font-size:11px;color:var(--text3);">Fecha</th>
       <th style="padding:7px 10px;text-align:left;font-size:11px;color:var(--text3);">Hora</th>
       <th style="padding:7px 10px;text-align:right;font-size:11px;color:var(--text3);">Monto</th>
       <th style="padding:7px 10px;text-align:left;font-size:11px;color:var(--text3);">Método</th>
       <th style="padding:7px 10px;text-align:left;font-size:11px;color:var(--text3);">Referencia</th>
-    </tr></thead><tbody>${abonos}</tbody></table>`:'<div style="text-align:center;padding:20px;color:var(--text3);">Sin abonos registrados</div>'}
-    ${cpc.saldo>0.01?`<div style="margin-top:16px;text-align:right;"><button class="btn btn-primary" onclick="closeModal('modal-cpc-detalle');abrirAbono(${cpc.id});">Registrar Abono</button></div>`:''}`;
+      <th style="padding:7px 10px;text-align:left;font-size:11px;color:var(--text3);">Recibo</th>
+    </tr></thead><tbody>${abonos}</tbody></table></div>`:'<div style="text-align:center;padding:20px;color:var(--text3);">Sin abonos registrados</div>'}
+    ${cpc.saldo>0.01&&!cpcEnPlazos(cpc)?`<div style="margin-top:16px;text-align:right;"><button class="btn btn-primary" onclick="closeModal('modal-cpc-detalle');abrirAbono(${cpc.id});">Registrar Abono</button></div>`:''}`;
   openModal('modal-cpc-detalle');
 }
 

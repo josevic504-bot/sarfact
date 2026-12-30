@@ -1,4 +1,4 @@
 {
-  "version": "7.36.0",
-  "novedades": "Límite de crédito: ponle un tope a cada cliente en su ficha; si una venta lo pasa, se cobra al contado o la autoriza un administrador con su contraseña. Gastos y caja chica: registra lo que paga el negocio, de dónde salió el dinero y la foto del recibo; el ISV de las facturas pasa al libro de compras."
+  "version": "7.37.0",
+  "novedades": "Recibos de abono: al recibir el pago de una venta al crédito sale un recibo numerado para el cliente. Si debe varias facturas, marcas a cuáles se aplica y el monto se reparte solo; un mismo recibo puede cubrir varias."
 }

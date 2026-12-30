@@ -521,6 +521,7 @@ async function accionSync(p: P, s: Sesion) {
     await sql.begin(async (tx: any) => {
       const [e] = await tx`select rev, datos from public.empresas where id = ${s.empresaId} for update`;   // serializa por empresa
       const rev = n(e.rev) + 1;
+      const cobros = await revisarCobros(tx, s, ops, String(e.datos?.periodoCerradoHasta || ''));   // un recibo entra completo o no entra
       for (const o of ops) {
         const col = String(o?.col || '');
         if (!COLECCIONES[col]) { rechazadas.push({ op: { col }, motivo: 'Colección desconocida' }); continue; }
@@ -627,6 +628,13 @@ async function accionSync(p: P, s: Sesion) {
         }
         if (col === 'cuentasPorCobrar' && !previo && sinCredito.has(n(doc.facturaId))) {
           rechazadas.push({ op: { col, id }, motivo: 'La factura ' + (doc.numero || '') + ' no se guardó.' }); continue;
+        }
+        // Abonos con recibo: fecha, saldo y número RA-000001 se ponen aquí; un recibo ya emitido no se cambia ni se borra
+        let recibosNuevos: P[] = [];
+        if (col === 'cuentasPorCobrar' && !borrar) {
+          const r = await aplicarAbonosCpc(tx, s, previo, doc, docIn, id, cobros);
+          if (r.motivo) { rechazadas.push({ op: { col, id }, motivo: r.motivo }); continue; }
+          recibosNuevos = r.nuevos;
         }
         // Límite de crédito: solo el administrador lo cambia. Un navegador con la versión anterior no lo manda: se conserva.
         let cambioLimite = '';
@@ -838,6 +846,7 @@ async function accionSync(p: P, s: Sesion) {
           detalleB = (doc.numero || '') + ' · ' + pagosNuevos.map(x => x.recibo + ' L ' + x.monto.toFixed(2) + ' (capital ' + x.capital.toFixed(2) + ', interés ' + x.interes.toFixed(2) +
             ', mora ' + x.mora.toFixed(2) + (x.moraPerdonada ? ', mora perdonada ' + x.moraPerdonada.toFixed(2) : '') + ')').join(' · ') + (doc.estado === 'cancelado' ? ' · contrato cancelado' : '');
         }
+        if (recibosNuevos.length) detalleB = recibosNuevos.map(x => x.recibo + ' · ' + (doc.numero || '') + ' · abono L ' + n(x.monto).toFixed(2) + ' (' + x.metodo + ')').join(' · ') + ' · saldo L ' + n(doc.saldo).toFixed(2);
         if (!borrar && previo && col === 'notasCredito' && previo.estado !== 'anulada' && doc.estado === 'anulada') accionB = 'ANULA_NOTA_CREDITO';
         if (!borrar && previo && col === 'ordenesCompra' && previo.estado !== 'anulada' && doc.estado === 'anulada') accionB = 'ANULA_ORDEN_COMPRA';
         if (!borrar && previo && col === 'ordenesCompra' && previo.estado !== 'cerrada' && doc.estado === 'cerrada') accionB = 'CIERRA_ORDEN_COMPRA';
@@ -1245,6 +1254,99 @@ async function validarRetencion(tx: any, s: Sesion, datos: P, doc: P): Promise<s
     fechaLimite: lim, estado: 'emitida', usuario: s.usuario, anuladaPor: '', anuladaEl: '',
   });
   return '';
+}
+// ------------------------------------------- abonos a ventas al crédito
+/** Abonos que trae el navegador y no están guardados, comparados con lo que ya tiene el servidor. */
+function abonosNuevosCpc(previo: P | null, docIn: P): { conRecibo: P[]; simples: P[] } {
+  const guardados: P[] = previo?.abonos || [], uids = new Set(guardados.map(a => String(a.uid || '')).filter(Boolean));
+  const firma = (a: P) => [a.fecha, a.hora, n(a.monto), a.metodo, a.ref].join('|');
+  const vistos = new Map<string, number>();
+  for (const a of guardados) if (!a.uid) vistos.set(firma(a), (vistos.get(firma(a)) || 0) + 1);
+  const conRecibo: P[] = [], simples: P[] = [];
+  for (const a of (Array.isArray(docIn.abonos) ? docIn.abonos : [])) {
+    if (!a || typeof a !== 'object') continue;
+    if (typeof a.uid === 'string' && a.uid) { if (!uids.has(a.uid)) conRecibo.push(a); continue; }
+    const k = firma(a), q = vistos.get(k) || 0;
+    if (q > 0) vistos.set(k, q - 1); else simples.push(a);
+  }
+  return { conRecibo, simples };
+}
+/** Motivo por el que una cuenta no puede recibir el abono ('' si puede) y a qué cliente pertenece. */
+async function revisarAbonoCpc(tx: any, s: Sesion, previo: P, a: P): Promise<{ motivo: string; cliente: string }> {
+  const no = (motivo: string) => ({ motivo, cliente: '' }), monto = r2c(n(a.monto)), num = String(previo.numero || '');
+  if (!(monto > 0)) return no('El abono a la factura ' + num + ' debe ser mayor que cero.');
+  if (monto > r2c(n(previo.saldo)) + 0.004) return no('El abono supera el saldo de la factura ' + num + ' (L ' + n(previo.saldo).toFixed(2) + ').');
+  const [k] = await tx`select doc->>'numero' as numero from public.documentos where empresa_id = ${s.empresaId} and col = 'contratos' and not deleted
+                        and doc->>'facturaId' = ${String(previo.facturaId)} and coalesce(doc->>'estado','') <> 'anulado' limit 1`;
+  if (k) return no('La factura ' + num + ' está en el contrato a plazos ' + k.numero + ': cobra la cuota desde Ventas a plazos.');
+  const [f] = await tx`select doc from public.documentos where empresa_id = ${s.empresaId} and col = 'facturas' and id = ${n(previo.facturaId)} and not deleted`;
+  if (f && f.doc.estado === 'cancelada') return no('La factura ' + num + ' está anulada.');
+  const [c] = n(previo.clienteId) > 0 ? await tx`select doc from public.documentos where empresa_id = ${s.empresaId} and col = 'clientes' and id = ${n(previo.clienteId)} and not deleted` : [];
+  const rtn = String((c ? c.doc.rtn : previo.clienteRtn || f?.doc.clienteRtn) || '').replace(/\D/g, '');
+  const nombre = String(previo.clienteNombre || f?.doc.clienteNombre || '').trim().toLowerCase();
+  return { motivo: '', cliente: rtn.length >= 13 ? 'r' + rtn : n(previo.clienteId) > 0 ? 'c' + n(previo.clienteId) : nombre ? 'n' + nombre : 'f' + n(previo.facturaId) };
+}
+/** Antes de guardar: un pago puede cubrir varias facturas con un solo recibo. Si una no lo admite, no se aplica ninguna. */
+async function revisarCobros(tx: any, s: Sesion, ops: P[], cerrado: string): Promise<Map<string, P>> {
+  const cobros = new Map<string, P>();
+  for (const o of ops) {
+    if (o?.col !== 'cuentasPorCobrar' || o.op === 'delete' || !Array.isArray(o.doc?.abonos) || !o.doc.abonos.some((a: P) => a?.uid)) continue;
+    const id = n(o.doc.id || o.id);
+    const [d] = await tx`select doc from public.documentos where empresa_id = ${s.empresaId} and col = 'cuentasPorCobrar' and id = ${id} and not deleted`;
+    const nuevos = abonosNuevosCpc(d ? d.doc : null, o.doc).conRecibo;
+    for (const a of nuevos) {
+      const uid = String(a.cobro || a.uid).slice(0, 40), c = cobros.get(uid) || { motivo: '', cliente: '', cuentas: 0, metodo: '', ref: '', seq: 0 };
+      if (!cobros.has(uid)) {
+        cobros.set(uid, c);
+        c.metodo = METODOS_PAGO.includes(String(a.metodo)) ? String(a.metodo) : 'efectivo'; c.ref = String(a.ref || '').trim().slice(0, 80);
+        const [ya] = await tx`select 1 from public.documentos d, jsonb_array_elements(coalesce(d.doc->'abonos', '[]'::jsonb)) x
+                               where d.empresa_id = ${s.empresaId} and d.col = 'cuentasPorCobrar' and x->>'cobro' = ${uid} limit 1`;
+        if (ya) c.motivo = 'Ese recibo ya se emitió: vuelve a abrir el cobro.';
+        else if (cerrado && hoy().slice(0, 7) <= cerrado) c.motivo = 'El período hasta ' + cerrado + ' está cerrado: no se pueden registrar abonos.';
+      }
+      if (c.motivo) continue;
+      if (!d) { c.motivo = 'La cuenta por cobrar no existe.'; continue; }
+      if (nuevos.length > 1) { c.motivo = 'Solo se admite un abono por factura en cada recibo.'; continue; }
+      if (++c.cuentas > 60) { c.motivo = 'Demasiadas facturas en un solo recibo.'; continue; }
+      const r = await revisarAbonoCpc(tx, s, d.doc, a);
+      if (r.motivo) c.motivo = r.motivo;
+      else if (c.cliente && c.cliente !== r.cliente) c.motivo = 'Las facturas de un recibo deben ser del mismo cliente.';
+      c.cliente = r.cliente;
+    }
+  }
+  return cobros;
+}
+/** Guarda los abonos de una cuenta: parte de lo que tiene el servidor y solo agrega lo nuevo. */
+async function aplicarAbonosCpc(tx: any, s: Sesion, previo: P | null, doc: P, docIn: P, id: number, cobros: Map<string, P>): Promise<{ motivo: string; nuevos: P[] }> {
+  const sinRecibo = ({ uid: _u, cobro: _c, recibo: _r, reciboSeq: _q, ...a }: P) => a;
+  const { conRecibo, simples } = abonosNuevosCpc(previo, docIn);
+  if (!conRecibo.length && !(previo?.abonos || []).some((a: P) => a.recibo)) {
+    if (Array.isArray(doc.abonos)) doc.abonos = doc.abonos.filter((a: P) => a && typeof a === 'object').map(sinRecibo);
+    return { motivo: '', nuevos: [] };
+  }
+  if (!previo) return { motivo: 'La cuenta por cobrar no existe.', nuevos: [] };
+  const contrato = { contratoId: doc.contratoId ?? previo.contratoId, contratoNumero: doc.contratoNumero ?? previo.contratoNumero };
+  Object.keys(doc).forEach(k => delete doc[k]); Object.assign(doc, previo, { id });
+  for (const [k, v] of Object.entries(contrato)) if (v !== undefined) doc[k] = v;
+  doc.abonos = [...(previo.abonos || []), ...simples.map(sinRecibo)];
+  doc.saldo = Math.max(0, r2c(n(previo.saldo) - simples.reduce((x, a) => x + n(a.monto), 0)));
+  const nuevos: P[] = [];
+  for (const a of conRecibo) {
+    const uid = String(a.cobro || a.uid).slice(0, 40), c = cobros.get(uid);
+    if (!c || c.motivo) return { motivo: c?.motivo || 'El recibo no se pudo registrar.', nuevos: [] };
+    const monto = r2c(n(a.monto));
+    if (monto > doc.saldo + 0.004) return { motivo: 'El abono supera el saldo de la factura ' + (doc.numero || '') + '.', nuevos: [] };
+    if (!c.seq) {
+      const [{ m }] = await tx`select coalesce(max((x->>'reciboSeq')::int), 0)::int as m from public.documentos d, jsonb_array_elements(coalesce(d.doc->'abonos', '[]'::jsonb)) x
+                                where d.empresa_id = ${s.empresaId} and d.col = 'cuentasPorCobrar'`;
+      c.seq = n(m) + 1; c.hora = new Date().toLocaleTimeString('es-HN', { timeZone: ZONA });
+    }
+    const saldoAntes = doc.saldo; doc.saldo = Math.max(0, r2c(saldoAntes - monto));
+    const ab = { uid: String(a.uid).slice(0, 40), cobro: uid, reciboSeq: c.seq, recibo: 'RA-' + String(c.seq).padStart(6, '0'), fecha: hoy(), hora: c.hora,
+                 monto, metodo: c.metodo, ref: c.ref, saldoAntes, saldoDespues: doc.saldo, usuario: s.usuario };
+    doc.abonos.push(ab); nuevos.push(ab);
+  }
+  return { motivo: '', nuevos };
 }
 // ------------------------------------------------------------- apartados
 const pctEmp = (v: unknown, def: number, max: number) => { const x = parseFloat(String(v ?? '')); return isNaN(x) ? def : Math.max(0, Math.min(max, x)); };
