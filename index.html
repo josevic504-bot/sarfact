@@ -271,7 +271,8 @@
     line-height:1;
     letter-spacing:-0.5px;
   }
-  .page-sub { font-size:12px; color:var(--text3); margin-top:5px; font-weight:500; }
+  .page-sub { font-size:12px; color:var(--text3); margin-top:7px; font-weight:500; }
+  .topbar .btn-group > select { width:auto; min-width:120px; }
 
   .btn {
     padding:9px 18px;
@@ -1121,6 +1122,10 @@
   .f-rango.bajo{color:var(--yellow);font-weight:600;}
   .f-rango.agotado{color:var(--red);font-weight:700;}
 
+  /* Número y fecha los pone el sistema: se leen, no se escriben */
+  #modal-factura input.dato-fijo { background:transparent; border-color:transparent; box-shadow:none; padding-left:0; color:var(--text); font-weight:700; cursor:default; pointer-events:none; }
+  #modal-factura input.dato-fijo::-webkit-calendar-picker-indicator { display:none; }
+
   /* ── OVERRIDES MODO CLARO ───────────────────────────────── */
   [data-theme="light"] body { background:var(--bg); }
   [data-theme="light"] .sidebar {
@@ -1141,7 +1146,7 @@
   [data-theme="light"] .sar-badge { background:rgba(255,255,255,0.1); color:#a0c0f0; border-color:rgba(255,255,255,0.15); }
   [data-theme="light"] #btn-theme-toggle { background:rgba(255,255,255,0.1)!important; color:#c8d8f8!important; border-color:rgba(255,255,255,0.2)!important; }
   [data-theme="light"] #btn-theme-toggle:hover { background:rgba(255,255,255,0.18)!important; }
-  [data-theme="light"] .topbar { background:var(--surface); border-bottom:1px solid var(--border); box-shadow:0 2px 8px rgba(30,60,120,0.07); }
+  [data-theme="light"] .page-sub { color:var(--text2); }
   [data-theme="light"] .page-title { color:var(--text); }
   [data-theme="light"] input, [data-theme="light"] select, [data-theme="light"] textarea {
     background:var(--surface);
@@ -2346,12 +2351,12 @@ div.fe-it{cursor:default;}
     <div class="form-grid-3" style="margin-bottom:14px;">
       <div class="form-group">
         <label id="f-numero-label">N° Factura (SAR)</label>
-        <input type="text" id="f-numero" readonly>
+        <input type="text" id="f-numero" class="dato-fijo" readonly tabindex="-1">
         <div id="f-rango-info" class="f-rango"></div>
       </div>
       <div class="form-group">
         <label>Fecha Emisión</label>
-        <input type="date" id="f-fecha">
+        <input type="date" id="f-fecha" class="dato-fijo" readonly tabindex="-1">
       </div>
       <div class="form-group" id="f-valida-wrap">
         <label>Válida hasta</label>
@@ -8375,6 +8380,8 @@ function badgeCot(e){
 function ajustarModoCot(){
   const modal=document.getElementById('modal-factura'), cot=!!window.modoCot;
   modal.classList.toggle('modo-cot',cot);
+  // La factura siempre lleva la fecha del día; solo la cotización permite elegirla
+  const fec=document.getElementById('f-fecha'); fec.readOnly=!cot; fec.tabIndex=cot?0:-1; fec.classList.toggle('dato-fijo',!cot);
   const btn=document.getElementById('f-guardar');
   if(!cot){ if(btn) btn.textContent='Guardar factura'; return; }
   const ed=window._cotEditar?(data.cotizaciones||[]).find(c=>c.id===window._cotEditar):null;
@@ -9068,7 +9075,7 @@ function guardarFactura(){
     clienteNombre:cliNombre,
     clienteRtn:cliRtn,
     tipoDoc: modoInterno() ? 'recibo' : 'factura',
-    fecha:document.getElementById('f-fecha').value,
+    fecha:today(),   // siempre el día en que se emite
     estado,
     metodoPago,
     refPago,

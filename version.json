@@ -1,4 +1,4 @@
 {
-  "version": "7.40.0",
-  "novedades": "Registrar Compra es nuevo: busca el proveedor, agrega varios productos en la misma compra, crea productos sin salir y elige pago en efectivo, crédito o transferencia. Si dejas el código de un producto vacío, el sistema le pone uno."
+  "version": "7.40.1",
+  "novedades": "Encabezados más limpios en todas las secciones y menú más discreto. En las facturas, el número y la fecha los pone el sistema y no se pueden cambiar. Para cambiar tu contraseña, toca tu nombre en el menú."
 }

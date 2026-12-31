@@ -17,7 +17,7 @@
 
   var CFG = window.SF_CONFIG || {};
   var SF = window.SF = {
-    version: '7.40.0',
+    version: '7.40.1',
     token: null,
     sesion: null,
     permisos: [],
@@ -403,16 +403,11 @@
     '  border-bottom:1px solid #1e2f52;padding:30px 26px;}.sf-form{padding:30px 26px;}.sf-marca h1{font-size:32px;}}',
 
     /* — barra de usuario en la barra lateral — */
-    '.sf-usuario{border:1px solid var(--border,#1e2f52);background:var(--surface2,#111d35);border-radius:10px;',
-    '  padding:10px 11px;margin-bottom:9px;}',
-    '.sf-usuario-fila{display:flex;align-items:center;gap:9px;}',
-    '.sf-avatar{width:30px;height:30px;border-radius:8px;display:flex;align-items:center;justify-content:center;',
-    '  font-family:Inter,sans-serif;font-weight:800;font-size:12px;color:#060c1a;flex-shrink:0;}',
-    '.sf-usuario-nom{font-size:12px;font-weight:700;color:var(--text,#dce8ff);line-height:1.2;',
-    '  white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}',
-    '.sf-usuario-rol{font-size:10px;font-weight:700;letter-spacing:.4px;margin-top:2px;}',
-    '.sf-usuario-acc{display:flex;gap:6px;margin-top:9px;}',
-    '.sf-usuario-emp{font-size:10px;color:var(--text2,#8ea6cc);margin-top:2px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}',
+    '.sf-usuario{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:2px 4px;margin-bottom:9px;}',
+    '.sf-usuario button{background:none;border:none;padding:5px 0;font:600 12px Inter,sans-serif;color:#b0caf0;cursor:pointer;}',
+    '.sf-usuario button:hover{color:#fff;text-decoration:underline;}',
+    '.sf-usuario-nom{min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}',
+    '.sf-usuario #sf-btn-salir{flex-shrink:0;color:#8ea6cc;}',
     '.sf-mini{flex:1;padding:5px 6px;border-radius:6px;border:1px solid var(--border,#1e2f52);',
     '  background:var(--surface,#0c1424);color:var(--text2,#8ea6cc);font-size:10.5px;font-family:Inter,sans-serif;',
     '  font-weight:600;cursor:pointer;transition:background .16s,color .16s;}',
@@ -898,7 +893,7 @@
     ['Registrar una compra', 'En <b>Inventario</b> toca <b>Registrar Compra</b>. Busca el proveedor, agrega todos los productos de la factura y escribe cantidad y costo de cada uno. Con <b>+ Nuevo producto</b> lo creas sin salir. <b>Efectivo</b> sale de la caja del turno, <b>Crédito</b> queda en Cuentas por pagar y <b>Transferencia</b> se anota en Bancos.'],
     ['Datos fiscales (CAI y rango)', 'En <b>Configuración › Mi Empresa</b> registra el RTN, el CAI, el rango autorizado y la fecha límite de emisión tal como los autorizó el SAR. El sistema avisa cuando la fecha límite se acerca o el rango se está agotando.'],
     ['Facturar sin SAR', 'Si tu negocio aún no emite facturas fiscales, en <b>Configuración › Mi Empresa</b> elige <b>Sin SAR</b>: el sistema emite recibos internos (REC-) sin CAI ni ISV. No son facturas ni sirven para crédito fiscal.'],
-    ['Usuarios y contraseñas', 'El administrador crea usuarios en <b>Configuración › Usuarios y roles</b>. Para cambiar tu contraseña toca <b>Clave</b>, junto a tu nombre. Si alguien la olvida, toca «¿Olvidaste tu contraseña?» en la entrada y el administrador le dará una clave temporal.']
+    ['Usuarios y contraseñas', 'El administrador crea usuarios en <b>Configuración › Usuarios y roles</b>. Para cambiar tu contraseña toca tu nombre, abajo en el menú. Si alguien la olvida, toca «¿Olvidaste tu contraseña?» en la entrada y el administrador le dará una clave temporal.']
   ];
   function abrirAyuda() {
     var v = ventana(
@@ -1683,26 +1678,11 @@
     var pie = $('.sidebar-footer');
     if (!pie) return;
 
-    var iniciales = (SF.sesion.nombre || SF.sesion.usuario).split(/\s+/)
-      .map(function (p) { return p.charAt(0); }).join('').slice(0, 2).toUpperCase();
-
     var caja = document.createElement('div');
     caja.className = 'sf-usuario';
     caja.innerHTML =
-      '<div class="sf-usuario-fila">' +
-        '<div class="sf-avatar" style="background:' + SF.sesion.rolColor + '">' + esc(iniciales) + '</div>' +
-        '<div style="min-width:0;flex:1">' +
-          '<div class="sf-usuario-nom">' + esc(SF.sesion.nombre) + '</div>' +
-          '<div class="sf-usuario-rol" style="color:' + SF.sesion.rolColor + '">' +
-            esc(SF.sesion.rolLabel) + ' · Caja ' + esc(SF.sesion.terminal) + '</div>' +
-          (SF.sesion.empresaNombre ? '<div class="sf-usuario-emp" title="' + esc(SF.sesion.empresa || '') + '">' +
-            esc(SF.sesion.empresaNombre) + '</div>' : '') +
-        '</div>' +
-      '</div>' +
-      '<div class="sf-usuario-acc">' +
-        '<button class="sf-mini" id="sf-btn-clave">Clave</button>' +
-        '<button class="sf-mini" id="sf-btn-salir">Salir</button>' +
-      '</div>';
+      '<button type="button" class="sf-usuario-nom" id="sf-btn-clave" title="Cambiar mi contraseña">' + esc(SF.sesion.nombre) + '</button>' +
+      '<button type="button" id="sf-btn-salir">Salir</button>';
 
     var conexion = document.createElement('div');
     conexion.className = 'sf-conexion ok';
