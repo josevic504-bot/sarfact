@@ -524,7 +524,9 @@ async function accionSync(p: P, s: Sesion) {
   const mover = (items: P[], signo: number) => { for (const it of items || []) { const k = n(it?.prodId); if (k) devolver.set(k, (devolver.get(k) || 0) + signo * n(it.qty)); } };
   // Las existencias van al final: así se sabe qué ventas, compras o ajustes no entraron y su cantidad no se aplica
   const esStock = (o: P) => o?.col === 'productos' && o.op !== 'delete' && o.doc?.stockBase !== undefined;
-  ops.sort((a, b) => Number(esStock(a)) - Number(esStock(b)));
+  // Las compras van después de lo demás: su proveedor o sus productos pueden venir recién creados en este mismo envío
+  const turnoDe = (o: P) => (esStock(o) ? 2 : o?.col === 'compras' ? 1 : 0);
+  ops.sort((a, b) => turnoDe(a) - turnoDe(b));
 
   if (ops.length) {
     await sql.begin(async (tx: any) => {
