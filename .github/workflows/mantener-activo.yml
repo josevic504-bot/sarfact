@@ -1,4 +1,4 @@
-# Mantiene activo el proyecto gratuito de Supabase (se pausa tras 7 días sin uso).
+# Comprueba que el servidor de SarFact responde (vive en el proyecto Supabase de Negocio VM; un proyecto gratuito se pausa tras 7 días sin uso).
 # Hace una consulta inofensiva al servidor dos veces por semana. No usa claves.
 name: Mantener servidor activo
 
@@ -13,7 +13,7 @@ jobs:
     steps:
       - name: Consultar el servidor de SarFact-VM
         run: |
-          r=$(curl -s -m 30 -X POST https://utzrkncfpsgsypcxatsk.supabase.co/functions/v1/api \
+          r=$(curl -s -m 30 -X POST https://qvhtlezxjklhwlnvexje.supabase.co/functions/v1/sarfact \
                 -H 'Content-Type: text/plain' \
                 -d '{"accion":"login","empresa":"PING-SEMANAL","usuario":"ping","password":"ping"}')
           echo "$r"

@@ -10,7 +10,7 @@
 window.SF_CONFIG = {
 
   /* Servidor (Supabase Edge Function) */
-  API_URL: 'https://utzrkncfpsgsypcxatsk.supabase.co/functions/v1/api',
+  API_URL: 'https://qvhtlezxjklhwlnvexje.supabase.co/functions/v1/sarfact',
 
   /* Nombre visible en la pantalla de acceso */
   MARCA: 'SarFact-VM',
