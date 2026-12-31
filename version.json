@@ -1,4 +1,4 @@
 {
-  "version": "7.41.0",
-  "novedades": "Registrar Compra ahora permite hacer la retención de impuestos: eliges el tipo, escribes el CAI de la factura y el comprobante sale con la compra. Además, las ventanas donde escribes ya no se cierran si tocas fuera."
+  "version": "7.42.0",
+  "novedades": "El código de un producto ya no se puede cambiar después de guardarlo ni repetirse en otro producto."
 }

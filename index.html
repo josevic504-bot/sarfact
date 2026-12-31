@@ -2512,7 +2512,7 @@ div.fe-it{cursor:default;}
   <div class="modal">
     <div class="modal-title" id="modal-prod-title">Nuevo Producto</div>
     <div class="form-grid">
-      <div class="form-group"><label>Código</label><input type="text" id="p-codigo" placeholder="Automático si lo dejas vacío"></div>
+      <div class="form-group"><label>Código</label><input type="text" id="p-codigo" maxlength="60" placeholder="Automático si lo dejas vacío" oninput="avisoCodigoProd()"><div class="f-rango" id="p-codigo-ayuda"></div></div>
       <div class="form-group"><label>Código de barras</label><div class="scan-bar" style="margin:0;"><input type="text" id="p-barras" placeholder="Escanea o escríbelo" autocomplete="off" inputmode="numeric"><button type="button" class="btn btn-ghost btn-sm" onclick="escanearEnProducto()" title="Escanear con la cámara">📷</button></div></div>
       <div class="form-group"><label>Nombre</label><input type="text" id="p-nombre" placeholder="Nombre del producto"></div>
       <div class="form-group"><label>Categoría</label><input type="text" id="p-categoria" placeholder="Electrónica, Ropa..."></div>
@@ -3708,6 +3708,7 @@ function initModalProducto(){
   });
   document.getElementById('p-stock-min').value='5';
   document.getElementById('p-stock').readOnly=false;
+  document.getElementById('p-codigo').readOnly=false; avisoCodigoProd();
   document.getElementById('p-stock-lbl').textContent='Stock inicial';
   document.getElementById('p-stock-ayuda').textContent='';
   document.getElementById('p-unidad').value='Unidad';
@@ -9469,6 +9470,13 @@ function codigoProductoAuto(){
   let c; do{ n++; c='PRD-'+String(n).padStart(3,'0'); }while(usados.has(c));
   return c;
 }
+/** Otro producto que ya tiene ese código (sin distinguir mayúsculas), o undefined. */
+function productoConCodigo(codigo,menosId){ const c=String(codigo||'').trim().toUpperCase(); return c?(data.productos||[]).find(x=>x.id!==menosId&&String(x.codigo||'').trim().toUpperCase()===c):undefined; }
+/** El código se escribe una sola vez: con código ya guardado el campo queda bloqueado. */
+function avisoCodigoProd(){
+  const el=document.getElementById('p-codigo'), ay=document.getElementById('p-codigo-ayuda'), otro=el.readOnly?null:productoConCodigo(el.value,editingProd);
+  ay.style.color=otro?'var(--red)':''; ay.textContent=el.readOnly?'El código no se puede cambiar.':otro?'Ese código ya lo tiene «'+otro.nombre+'».':'Una vez guardado no se puede cambiar.';
+}
 function guardarProducto(){
   const isvVal = document.getElementById('p-isv').value;
   const isv = isvVal===''?15 : parseInt(isvVal);
@@ -9489,7 +9497,10 @@ function guardarProducto(){
   };
   if(!p.nombre){toast('⚠ El nombre del producto es requerido','error');return;}
   if(p.barras){ const otro=data.productos.find(x=>x.id!==p.id && String(x.barras||'').trim().toLowerCase()===p.barras.toLowerCase()); if(otro){ toast('⚠ Ese código de barras ya lo tiene «'+otro.nombre+'»','error'); return; } }
-  if(!editingProd && !p.codigo) p.codigo=codigoProductoAuto();
+  const antes=editingProd?data.productos.find(x=>x.id===editingProd):null;
+  if(antes&&String(antes.codigo||'').trim()) p.codigo=antes.codigo;
+  else { const otro=productoConCodigo(p.codigo,p.id); if(otro){ toast('⚠ El código '+p.codigo+' ya lo tiene «'+otro.nombre+'»','error'); document.getElementById('p-codigo').focus(); return; }
+    if(!p.codigo) p.codigo=codigoProductoAuto(); }
   const nuevoEnCompra=!editingProd && enCompra();
   if(editingProd){
     const idx=data.productos.findIndex(x=>x.id===editingProd);
@@ -9512,6 +9523,7 @@ function editarProducto(id){
   if(!p) return;
   document.getElementById('modal-prod-title').textContent='✏ Editar Producto';
   document.getElementById('p-codigo').value  = p.codigo  || '';
+  document.getElementById('p-codigo').readOnly=!!String(p.codigo||'').trim(); avisoCodigoProd();
   document.getElementById('p-barras').value  = p.barras  || '';
   { const pm=document.getElementById('p-precio-mayor'); if(pm) pm.value = p.precioMayor>0 ? p.precioMayor : ''; }
   document.getElementById('p-nombre').value  = p.nombre  || '';
@@ -11771,7 +11783,7 @@ const COLS_PROD=[['codigo','Código'],['barras','Código de barras'],['nombre','
 const normEnc=s=>String(s||'').normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase().replace(/[^a-z0-9%]/g,'');
 function abrirImportarProductos(){
   if(typeof XLSX==='undefined'){ toast('No se pudo cargar el lector de Excel. Revisa tu conexión.','error'); return; }
-  SFD.confirmar('Sube un Excel con una fila por producto. Columnas: '+COLS_PROD.map(c=>c[1]).join(', ')+'. Si el código ya existe, se actualizan sus datos (la existencia no cambia: para eso usa la toma física). ¿Quieres primero la plantilla con tus productos actuales?',
+  SFD.confirmar('Sube un Excel con una fila por producto. Columnas: '+COLS_PROD.map(c=>c[1]).join(', ')+'. Si el código ya existe, se actualizan los datos de ese producto; el código no cambia ni se repite (la existencia no cambia: para eso usa la toma física). ¿Quieres primero la plantilla con tus productos actuales?',
     {titulo:'Importar productos desde Excel',si:'Elegir archivo',no:'Descargar plantilla'}).then(si=>{ if(si) document.getElementById('prod-archivo').click(); else if(si===false) descargarPlantillaProductos(); });
 }
 function descargarPlantillaProductos(){
@@ -11790,18 +11802,20 @@ function leerExcelProductos(inp){
     const col={}; Object.keys(alias).forEach(k=>{ const i=enc.findIndex(h=>alias[k].includes(h)); if(i>=0) col[k]=i; });
     if(col.nombre===undefined){ toast('Falta la columna «Nombre» en la primera fila','error'); return; }
     const num=v=>{ const x=parseFloat(String(v).replace(/[L,\s]/g,'')); return isNaN(x)?null:x; };
-    const nuevos=[], cambios=[], errores=[];
+    const nuevos=[], cambios=[], errores=[], vistos=new Map();
     filas.slice(1).forEach((r,i)=>{
       const g=k=>col[k]===undefined?'':r[col[k]]; const nombre=String(g('nombre')).trim(); if(!nombre) return;
       const codigo=String(g('codigo')).trim(), isv=num(g('isv')), precio=num(g('precio'));
       if(isv!==null && ![0,15,18].includes(isv)){ errores.push('Fila '+(i+2)+': ISV '+isv+'% no válido'); return; }
       if(precio!==null && precio<0){ errores.push('Fila '+(i+2)+': precio negativo'); return; }
+      if(codigo){ const k=codigo.toUpperCase(); if(vistos.has(k)){ errores.push('Fila '+(i+2)+': el código '+codigo+' ya está en la fila '+vistos.get(k)); return; } vistos.set(k,i+2); }
       const d={nombre,codigo,barras:String(g('barras')).trim(),categoria:String(g('categoria')).trim(),unidad:String(g('unidad')).trim()||'Unidad',costo:num(g('costo')),precio,precioMayor:num(g('precioMayor')),isv,stock:num(g('stock')),stockMin:num(g('stockMin'))};
       const ya=codigo?(data.productos||[]).find(p=>String(p.codigo||'').trim().toLowerCase()===codigo.toLowerCase()):null;
       (ya?cambios:nuevos).push({d,ya});
     });
     if(!nuevos.length&&!cambios.length){ toast('No se encontró ningún producto en el archivo'+(errores.length?' ('+errores.length+' filas con error)':''),'error'); return; }
     if(!await SFD.confirmar(`Se crearán ${nuevos.length} producto${nuevos.length===1?'':'s'} y se actualizarán ${cambios.length}.${errores.length?' Se omiten '+errores.length+' filas con error: '+errores.slice(0,3).join('; ')+(errores.length>3?'…':''):''}`,{titulo:'Importar productos',si:'Importar'})) return;
+    nuevos.sort((a,b)=>(a.d.codigo?0:1)-(b.d.codigo?0:1));   // primero los que traen código, para que el automático no tome uno de ellos
     nuevos.forEach(({d})=>{
       const p={id:window.SF&&SF.nuevoId?SF.nuevoId('productos'):data.nextProdId++,codigo:d.codigo||codigoProductoAuto(),barras:d.barras,nombre:d.nombre,categoria:d.categoria,unidad:d.unidad,costo:d.costo||0,precio:d.precio||0,precioMayor:d.precioMayor||0,isv:d.isv===null?15:d.isv,stock:0,stockMin:d.stockMin===null?5:d.stockMin,desc:''};
       data.productos.push(p); if(d.stock>0){ registrarAjuste(p,'entrada',d.stock,'inicial','Inventario inicial (importado de Excel)',0); p.stock=d.stock; }
