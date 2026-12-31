@@ -9417,7 +9417,7 @@ function guardarProducto(){
   const nuevoEnCompra=!editingProd && enCompra();
   if(editingProd){
     const idx=data.productos.findIndex(x=>x.id===editingProd);
-    if(idx>-1) data.productos[idx]=p;
+    if(idx>-1) data.productos[idx]=Object.assign({},data.productos[idx],p);   // conserva lo que la ficha no muestra (precios fijos por lista)
     editingProd=null;
   } else {
     data.productos.push(p);
