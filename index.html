@@ -505,6 +505,11 @@
     padding:20px;
   }
   .modal-overlay.open { display:flex; }
+  #modal-producto { z-index:1010; }   /* se abre encima de la compra */
+  .compra-prod-fila { display:flex; gap:8px; align-items:stretch; }
+  .compra-prod-fila select { flex:1; min-width:0; }
+  .compra-prod-fila .btn { white-space:nowrap; }
+  @media (max-width:520px){ .compra-prod-fila { flex-direction:column; } .compra-prod-fila .btn { justify-content:center; min-height:42px; } }
   .modal {
     background:var(--surface);
     border:1px solid var(--border2);
@@ -2428,7 +2433,7 @@ div.fe-it{cursor:default;}
   <div class="modal">
     <div class="modal-title" id="modal-prod-title">Nuevo Producto</div>
     <div class="form-grid">
-      <div class="form-group"><label>Código</label><input type="text" id="p-codigo" placeholder="PRD-001"></div>
+      <div class="form-group"><label>Código</label><input type="text" id="p-codigo" placeholder="Automático si lo dejas vacío"></div>
       <div class="form-group"><label>Código de barras</label><div class="scan-bar" style="margin:0;"><input type="text" id="p-barras" placeholder="Escanea o escríbelo" autocomplete="off" inputmode="numeric"><button type="button" class="btn btn-ghost btn-sm" onclick="escanearEnProducto()" title="Escanear con la cámara">📷</button></div></div>
       <div class="form-group"><label>Nombre</label><input type="text" id="p-nombre" placeholder="Nombre del producto"></div>
       <div class="form-group"><label>Categoría</label><input type="text" id="p-categoria" placeholder="Electrónica, Ropa..."></div>
@@ -2442,10 +2447,11 @@ div.fe-it{cursor:default;}
         <select id="p-isv"><option value="15">15% — General</option><option value="18">18% — Bebidas alcohólicas / Tabaco / Telecomunicaciones</option><option value="0">0% — Exento</option></select>
       </div>
       <div class="form-group"><label>Margen de Ganancia</label><input type="text" id="p-margen" readonly style="color:var(--green);font-family:Inter;"></div>
-      <div class="form-group"><label id="p-stock-lbl">Stock inicial</label><input type="number" id="p-stock" placeholder="0"><div class="f-rango" id="p-stock-ayuda"></div></div>
+      <div class="form-group" id="p-stock-grupo"><label id="p-stock-lbl">Stock inicial</label><input type="number" id="p-stock" placeholder="0"><div class="f-rango" id="p-stock-ayuda"></div></div>
       <div class="form-group"><label>Stock Mínimo</label><input type="number" id="p-stock-min" placeholder="5"></div>
       <div class="form-group full"><label>Descripción</label><input type="text" id="p-desc" placeholder="Descripción breve"></div>
     </div>
+    <div class="f-rango" id="p-nota-compra" style="display:none;margin-top:10px;">La existencia entra con la compra: escribe la cantidad en la compra al terminar aquí.</div>
     <div class="modal-footer">
       <button class="btn btn-ghost" onclick="closeModal('modal-producto');editingProd=null;">Cancelar</button>
       <button class="btn btn-primary" onclick="guardarProducto()">Guardar Producto</button>
@@ -3108,12 +3114,20 @@ div.fe-it{cursor:default;}
   <div class="modal" style="width:600px;">
     <div class="modal-title">Registrar Compra / Entrada de Stock</div>
 
+    <div class="form-group full" style="margin-bottom:14px;">
+      <label>Proveedor</label>
+      <input type="text" id="compra-proveedor" placeholder="Nombre del proveedor">
+    </div>
+
     <!-- Selector de producto -->
     <div class="form-group full" style="margin-bottom:14px;">
       <label>Producto</label>
-      <select id="compra-prod" onchange="onCompraProdChange()" style="font-size:13px;">
-        <option value="">— Selecciona un producto —</option>
-      </select>
+      <div class="compra-prod-fila">
+        <select id="compra-prod" onchange="onCompraProdChange()" style="font-size:13px;">
+          <option value="">— Selecciona un producto —</option>
+        </select>
+        <button type="button" class="btn btn-primary btn-sm" id="compra-nuevo-prod" onclick="nuevoProductoEnCompra()">+ Nuevo producto</button>
+      </div>
     </div>
 
     <div class="form-grid">
@@ -3130,10 +3144,6 @@ div.fe-it{cursor:default;}
         <input type="text" id="compra-total" readonly style="font-family:Inter;color:var(--gold);font-weight:700;">
       </div>
       <div class="form-group">
-        <label>Proveedor</label>
-        <input type="text" id="compra-proveedor" placeholder="Nombre del proveedor">
-      </div>
-      <div class="form-group">
         <label>N° Factura / Referencia</label>
         <input type="text" id="compra-ref" placeholder="FAC-0001">
       </div>
@@ -3141,7 +3151,7 @@ div.fe-it{cursor:default;}
         <label>Fecha</label>
         <input type="date" id="compra-fecha">
       </div>
-      <div class="form-group full">
+      <div class="form-group">
         <label>Observaciones</label>
         <input type="text" id="compra-obs" placeholder="Notas adicionales...">
       </div>
@@ -3624,8 +3634,17 @@ function initModalProducto(){
   document.getElementById('p-stock').readOnly=false;
   document.getElementById('p-stock-lbl').textContent='Stock inicial';
   document.getElementById('p-stock-ayuda').textContent='';
-  document.getElementById('p-unidad').value='und';
+  document.getElementById('p-unidad').value='Unidad';
   document.getElementById('p-isv').value='15';
+  calcMargen(); verStockEnProducto(!enCompra());
+}
+
+/** ¿La ventana de compra está abierta debajo? */
+function enCompra(){ return document.getElementById('modal-compra').classList.contains('open'); }
+/** Al crear desde una compra no se pide existencia inicial: la suma la propia compra. */
+function verStockEnProducto(si){
+  document.getElementById('p-stock-grupo').style.display=si?'':'none';
+  document.getElementById('p-nota-compra').style.display=si?'none':'';
 }
 
 function initModalMovimiento(){
@@ -9354,6 +9373,13 @@ function calcMargen(){
   const v=parseFloat(document.getElementById('p-precio').value)||0;
   document.getElementById('p-margen').value=c>0&&v>0?((v-c)/c*100).toFixed(1)+'%':'';
 }
+/** Siguiente código libre: PRD-001, PRD-002… */
+function codigoProductoAuto(){
+  const usados=new Set((data.productos||[]).map(p=>String(p.codigo||'').trim().toUpperCase()));
+  let n=0; usados.forEach(c=>{ const m=/^PRD-(\d{1,9})$/.exec(c); if(m) n=Math.max(n,Number(m[1])); });
+  let c; do{ n++; c='PRD-'+String(n).padStart(3,'0'); }while(usados.has(c));
+  return c;
+}
 function guardarProducto(){
   const isvVal = document.getElementById('p-isv').value;
   const isv = isvVal===''?15 : parseInt(isvVal);
@@ -9374,6 +9400,8 @@ function guardarProducto(){
   };
   if(!p.nombre){toast('⚠ El nombre del producto es requerido','error');return;}
   if(p.barras){ const otro=data.productos.find(x=>x.id!==p.id && String(x.barras||'').trim().toLowerCase()===p.barras.toLowerCase()); if(otro){ toast('⚠ Ese código de barras ya lo tiene «'+otro.nombre+'»','error'); return; } }
+  if(!editingProd && !p.codigo) p.codigo=codigoProductoAuto();
+  const nuevoEnCompra=!editingProd && enCompra();
   if(editingProd){
     const idx=data.productos.findIndex(x=>x.id===editingProd);
     if(idx>-1) data.productos[idx]=p;
@@ -9386,7 +9414,8 @@ function guardarProducto(){
   saveData();
   closeModal('modal-producto');
   renderInventario();
-  toast('✅ Producto guardado — ISV '+p.isv+'%');
+  toast('✅ Producto guardado'+(p.codigo?' con código '+p.codigo:'')+' — ISV '+p.isv+'%');
+  if(nuevoEnCompra){ llenarProductosCompra(p.id); onCompraProdChange(); document.getElementById('compra-qty').focus(); }
 }
 function editarProducto(id){
   editingProd=id;
@@ -9402,6 +9431,7 @@ function editarProducto(id){
   document.getElementById('p-costo').value   = p.costo   || 0;
   document.getElementById('p-precio').value  = p.precio  || 0;
   document.getElementById('p-stock').value   = p.stock   || 0;
+  verStockEnProducto(true);
   document.getElementById('p-stock').readOnly=true;
   document.getElementById('p-stock-lbl').textContent='Stock actual';
   document.getElementById('p-stock-ayuda').innerHTML='Para cambiarlo usa <b>Ajustar inventario</b>, así queda en el kardex.';
@@ -11685,7 +11715,7 @@ function leerExcelProductos(inp){
     if(!nuevos.length&&!cambios.length){ toast('No se encontró ningún producto en el archivo'+(errores.length?' ('+errores.length+' filas con error)':''),'error'); return; }
     if(!await SFD.confirmar(`Se crearán ${nuevos.length} producto${nuevos.length===1?'':'s'} y se actualizarán ${cambios.length}.${errores.length?' Se omiten '+errores.length+' filas con error: '+errores.slice(0,3).join('; ')+(errores.length>3?'…':''):''}`,{titulo:'Importar productos',si:'Importar'})) return;
     nuevos.forEach(({d})=>{
-      const p={id:window.SF&&SF.nuevoId?SF.nuevoId('productos'):data.nextProdId++,codigo:d.codigo,barras:d.barras,nombre:d.nombre,categoria:d.categoria,unidad:d.unidad,costo:d.costo||0,precio:d.precio||0,precioMayor:d.precioMayor||0,isv:d.isv===null?15:d.isv,stock:0,stockMin:d.stockMin===null?5:d.stockMin,desc:''};
+      const p={id:window.SF&&SF.nuevoId?SF.nuevoId('productos'):data.nextProdId++,codigo:d.codigo||codigoProductoAuto(),barras:d.barras,nombre:d.nombre,categoria:d.categoria,unidad:d.unidad,costo:d.costo||0,precio:d.precio||0,precioMayor:d.precioMayor||0,isv:d.isv===null?15:d.isv,stock:0,stockMin:d.stockMin===null?5:d.stockMin,desc:''};
       data.productos.push(p); if(d.stock>0){ registrarAjuste(p,'entrada',d.stock,'inicial','Inventario inicial (importado de Excel)',0); p.stock=d.stock; }
     });
     cambios.forEach(({d,ya})=>{ ['barras','categoria','unidad'].forEach(k=>{ if(d[k]) ya[k]=d[k]; }); ya.nombre=d.nombre;
@@ -12629,11 +12659,22 @@ function verDetalleCPC(cpcId){
 // ============================================================
 // MÓDULO DE COMPRAS
 // ============================================================
-function abrirModalCompra(){
-  // Poblar selector de productos
+function llenarProductosCompra(elegido){
   const sel = document.getElementById('compra-prod');
   sel.innerHTML = '<option value="">— Selecciona un producto —</option>' +
-    data.productos.map(p=>`<option value="${p.id}">[${p.codigo}] ${p.nombre} — Stock: ${p.stock} ${p.unidad}</option>`).join('');
+    data.productos.map(p=>`<option value="${p.id}">${p.codigo?'['+escH(p.codigo)+'] ':''}${escH(p.nombre)} — Stock: ${p.stock} ${escH(p.unidad)}</option>`).join('');
+  sel.value = elegido || '';
+}
+/** Crea un producto sin salir de la compra; al guardarlo queda elegido. */
+function nuevoProductoEnCompra(){
+  const costo = document.getElementById('compra-prod').value ? '' : document.getElementById('compra-costo').value;
+  editingProd = null;
+  openModal('modal-producto');
+  if(costo) document.getElementById('p-costo').value = costo;
+  document.getElementById('p-nombre').focus();
+}
+function abrirModalCompra(){
+  llenarProductosCompra();
   // Defaults
   document.getElementById('compra-qty').value = '';
   document.getElementById('compra-costo').value = '';

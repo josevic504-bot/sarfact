@@ -1,4 +1,4 @@
 {
-  "version": "7.39.1",
-  "novedades": "Menú más corto: las opciones están agrupadas en módulos y salen como pestañas arriba de la pantalla. El logo de Molina ya se lee bien en modo claro."
+  "version": "7.40.0",
+  "novedades": "Al registrar una compra, el proveedor va primero y puedes crear un producto nuevo sin salir de la compra. Si dejas el código vacío, el sistema le pone uno."
 }

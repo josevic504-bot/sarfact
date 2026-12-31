@@ -17,7 +17,7 @@
 
   var CFG = window.SF_CONFIG || {};
   var SF = window.SF = {
-    version: '7.39.1',
+    version: '7.40.0',
     token: null,
     sesion: null,
     permisos: [],
@@ -893,7 +893,7 @@
     ['Ventas al crédito y abonos', 'Al facturar elige el estado <b>Crédito</b> (el cliente debe tener nombre). La venta aparece en <b>Clientes y cobros › Cuentas por Cobrar</b>, donde tocas <b>Recibir pago</b> (o <b>Abonar</b> en una factura), escribes el monto y marcas a qué facturas se aplica. Sale un recibo numerado (RA-000001) para el cliente; para reimprimirlo toca el ojo de la factura.'],
     ['Límite de crédito', 'En <b>Clientes y cobros › Clientes</b> edita la ficha y escribe el <b>Límite de crédito</b> (vacío = sin límite; solo lo cambia el administrador). Al facturar al crédito verás cuánto tiene disponible. Si la venta lo pasa, cobra al contado o pide la contraseña de un administrador: la autorización queda en la bitácora.'],
     ['Gastos y caja chica', 'En <b>Caja y bancos › Gastos y caja chica</b> toca <b>Reponer caja chica</b> para definir el fondo y ponerle dinero. Con <b>+ Registrar gasto</b> anotas cada pago, de dónde salió y la foto del recibo. Si tienes factura con RTN, su ISV pasa al libro de compras.'],
-    ['Productos y códigos de barras', 'En <b>Inventario</b> toca <b>Nuevo Producto</b>. En «Código de barras» puedes escanear con la pistola o con la cámara del celular. Luego, al facturar, basta con escanear para agregarlo.'],
+    ['Productos y códigos de barras', 'En <b>Inventario</b> toca <b>Nuevo Producto</b>. En «Código de barras» puedes escanear con la pistola o con la cámara del celular. Luego, al facturar, basta con escanear para agregarlo. Si dejas el código vacío, el sistema le pone uno. También puedes crear el producto desde <b>Registrar Compra</b> con <b>+ Nuevo producto</b>.'],
     ['Datos fiscales (CAI y rango)', 'En <b>Configuración › Mi Empresa</b> registra el RTN, el CAI, el rango autorizado y la fecha límite de emisión tal como los autorizó el SAR. El sistema avisa cuando la fecha límite se acerca o el rango se está agotando.'],
     ['Facturar sin SAR', 'Si tu negocio aún no emite facturas fiscales, en <b>Configuración › Mi Empresa</b> elige <b>Sin SAR</b>: el sistema emite recibos internos (REC-) sin CAI ni ISV. No son facturas ni sirven para crédito fiscal.'],
     ['Usuarios y contraseñas', 'El administrador crea usuarios en <b>Configuración › Usuarios y roles</b>. Para cambiar tu contraseña toca <b>Clave</b>, junto a tu nombre. Si alguien la olvida, toca «¿Olvidaste tu contraseña?» en la entrada y el administrador le dará una clave temporal.']
@@ -1237,6 +1237,7 @@
     editarProducto:        'producto.editar',
     eliminarProducto:      'producto.eliminar',
     abrirModalCompra:      'compra.crear',
+    nuevoProductoEnCompra: 'producto.crear',
     guardarCompra:         'compra.crear',
 
     abrirNuevoCliente:     'cliente.crear',
