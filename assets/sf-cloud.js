@@ -17,7 +17,7 @@
 
   var CFG = window.SF_CONFIG || {};
   var SF = window.SF = {
-    version: '7.37.0',
+    version: '7.38.0',
     token: null,
     sesion: null,
     permisos: [],
@@ -250,12 +250,12 @@
 
   var CSS = [
     '#sf-acceso{position:fixed;inset:0;z-index:9999;background:var(--bg,#060c1a);display:flex;',
-    '  align-items:center;justify-content:center;padding:24px;overflow:auto;font-family:Inter,system-ui,sans-serif;}',
+    '  align-items:flex-start;justify-content:center;padding:24px;overflow:auto;font-family:Inter,system-ui,sans-serif;}',
     '#sf-acceso::before{content:"";position:absolute;inset:0;pointer-events:none;',
     '  background-image:linear-gradient(rgba(59,130,246,.05) 1px,transparent 1px),',
     '  linear-gradient(90deg,rgba(59,130,246,.05) 1px,transparent 1px);background-size:56px 56px;',
     '  mask-image:radial-gradient(circle at 50% 40%,#000 0%,transparent 72%);}',
-    '.sf-acceso-caja{position:relative;width:100%;max-width:940px;display:grid;',
+    '.sf-acceso-caja{position:relative;width:100%;max-width:940px;margin:auto;display:grid;grid-template-rows:1fr auto;',
     '  grid-template-columns:minmax(0,1.05fr) minmax(0,.95fr);gap:0;border:1px solid #1e2f52;border-radius:18px;',
     '  overflow:hidden;background:#0c1424;box-shadow:0 40px 100px rgba(0,0,0,.6);}',
     '.sf-marca{padding:44px 40px;border-right:1px solid #1e2f52;display:flex;flex-direction:column;',
@@ -359,8 +359,12 @@
     '.sf-puntos{list-style:none;margin:0;padding:0;display:grid;gap:9px;}',
     '.sf-puntos li{display:flex;gap:9px;align-items:flex-start;font-size:12.5px;line-height:1.45;color:var(--text2,#8ea6cc);}',
     '.sf-puntos svg{flex-shrink:0;width:16px;height:16px;margin-top:1px;fill:none;stroke:#34d399;stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round;}',
-    '.sf-legal{margin:14px 0 0;text-align:center;font-size:11.5px;line-height:1.5;color:var(--text3,#5a6f96);}',
-    '.sf-legal a{color:var(--text2,#8ea6cc);text-decoration:underline;}',
+    '.sf-form{grid-column:2;grid-row:1 / span 2;}.sf-marca{padding-bottom:26px;}',
+    '.sf-cond{grid-column:1;grid-row:2;min-width:0;padding:20px 40px 26px;border-right:1px solid #1e2f52;border-top:1px solid #1e2f52;background:#0f1a30;}',
+    '.sf-cond h3{margin:0 0 10px;font:700 13.5px Inter,system-ui,sans-serif;color:#dce8ff;}',
+    '.sf-cond ul{margin:0;padding:0 0 0 16px;display:grid;gap:6px;}',
+    '.sf-cond li{font-size:12.5px;line-height:1.45;color:#a3b5d6;}.sf-cond li::marker{color:#f59e0b;}',
+    '.sf-cond p{margin:12px 0 0;font-size:12.5px;line-height:1.6;color:#a3b5d6;}.sf-cond a{color:#93c5fd;text-decoration:underline;}',
     '.sfab-legal{text-align:center;font-size:12px;margin:2px 0 8px;}.sfab-legal a{color:var(--text2,#8ea6cc);}',
     '.sf-link{display:block;width:100%;background:none;border:0;margin-top:12px;font:600 13px inherit;color:#60a5fa;cursor:pointer;text-align:center;padding:4px;}',
     '.sf-prueba{margin-top:18px;padding:12px 14px;border:1px dashed rgba(59,130,246,.45);border-radius:11px;display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;background:rgba(59,130,246,.06);}',
@@ -396,7 +400,8 @@
     '.sf-logo-m{display:block;width:170px;max-width:70%;height:auto;margin:6px auto 4px;}',
     '.sf-logo-m.claro{display:none;}html[data-theme=light] .sf-logo-m.oscuro{display:none;}html[data-theme=light] .sf-logo-m.claro{display:block;}',
     '@media(max-width:820px){.sf-acceso-caja{grid-template-columns:minmax(0,1fr);}.sf-marca{border-right:none;',
-    '  border-bottom:1px solid #1e2f52;padding:30px 26px;}.sf-form{padding:30px 26px;}.sf-marca h1{font-size:32px;}}',
+    '  border-bottom:1px solid #1e2f52;padding:30px 26px;}.sf-form{padding:30px 26px;}.sf-marca h1{font-size:32px;}',
+    '  .sf-acceso-caja{grid-template-rows:none;}.sf-form,.sf-cond{grid-column:1;grid-row:auto;}.sf-cond{border-right:none;padding:22px 26px 26px;}}',
 
     /* — barra de usuario en la barra lateral — */
     '.sf-usuario{border:1px solid var(--border,#1e2f52);background:var(--surface2,#111d35);border-radius:10px;',
@@ -502,13 +507,25 @@
           '<button class="sf-btn" id="sf-entrar">Entrar</button>' +
           '<button type="button" class="sf-link" id="sf-olvide">¿Olvidaste tu contraseña?</button>' +
           '<div class="sf-prueba"><span>¿Todavía no usas SarFact-VM?</span><button type="button" id="sf-prueba">Prueba gratis 15 días →</button></div>' +
-          '<p class="sf-legal">Al entrar aceptas los <a href="legal.html#terminos" target="_blank" rel="noopener">Términos de uso</a> ' +
-            'y la <a href="legal.html#privacidad" target="_blank" rel="noopener">Política de privacidad</a>.</p>' +
           '<div class="sf-pie">' + esc(CFG.SUBMARCA || '') +
             '<img class="sf-logo-m oscuro" src="assets/marca/molina-blanco.png" alt="Molina Soluciones Digitales">' +
             '<img class="sf-logo-m claro" src="assets/marca/molina-color.png" alt="Molina Soluciones Digitales">' +
             'v' + SF.version + '</div>' +
         '</div>' +
+        // Resumen de legal.html: si cambia allá, actualizar también estos puntos
+        '<section class="sf-cond" aria-labelledby="sf-cond-t">' +
+          '<h3 id="sf-cond-t">Condiciones y restricciones de uso</h3>' +
+          '<ul>' +
+            ['La licencia es solo para tu empresa: no se permite copiar, revender ni ceder el programa.',
+             'Tu empresa es la única responsable ante el SAR por las facturas que emite, su CAI y sus impuestos.',
+             'No se permite emitir documentos falsos ni intentar entrar a datos de otras empresas.',
+             'Si la licencia vence, el acceso se bloquea hasta reactivarla; los datos no se borran por ese motivo.'].map(function (t) {
+              return '<li>' + t + '</li>';
+            }).join('') +
+          '</ul>' +
+          '<p>Al entrar aceptas los <a href="legal.html#terminos" target="_blank" rel="noopener">Términos de uso completos</a> ' +
+            'y la <a href="legal.html#privacidad" target="_blank" rel="noopener">Política de privacidad</a>.</p>' +
+        '</section>' +
       '</div>';
     document.body.appendChild(d);
 
