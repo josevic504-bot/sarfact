@@ -17,7 +17,7 @@
 
   var CFG = window.SF_CONFIG || {};
   var SF = window.SF = {
-    version: '7.38.2',
+    version: '7.39.0',
     token: null,
     sesion: null,
     permisos: [],
@@ -186,6 +186,10 @@
       var m = /showSection\('([a-z]+)'/.exec(it.getAttribute('onclick') || '');
       var ic = it.querySelector('.nav-icon');
       if (m && ic && ICONOS_MENU[m[1]]) ic.innerHTML = svgMenu(m[1]);
+    });
+    var MOD = { ventas: 'facturas', clientes: 'clientes', compras: 'ordenes', caja: 'arqueo', conta: 'reportes', config: 'empresa' };
+    Array.prototype.forEach.call(document.querySelectorAll('.nav-grupo'), function (g) {
+      g.querySelector('.nav-mod .nav-icon').innerHTML = svgMenu(MOD[g.getAttribute('data-mod')]);
     });
   }
   SF.iconizarMenu = iconizarMenu;
@@ -843,7 +847,7 @@
     setTimeout(recordarRespaldo, 4000);
     if (SF.solicitudesClave > 0) setTimeout(function () {
       aviso('🔑 ' + (SF.solicitudesClave === 1 ? 'Un usuario pidió' : SF.solicitudesClave + ' usuarios pidieron') +
-            ' restablecer su contraseña. Míralo en «Usuarios y roles».', 'warning');
+            ' restablecer su contraseña. Míralo en «Configuración › Usuarios y roles».', 'warning');
     }, 1800);
   }
 
@@ -884,15 +888,16 @@
     return 'https://wa.me/' + String(CFG.SOPORTE_WA || '').replace(/\D/g, '') + '?text=' + encodeURIComponent(t);
   }
   var AYUDA = [
+    ['Dónde está cada opción', 'El menú tiene pocos módulos y las opciones de cada uno salen como pestañas arriba de la pantalla.<br><b>Ventas:</b> facturas, cotizaciones, apartados, notas de crédito y guías de remisión.<br><b>Clientes y cobros:</b> clientes, cuentas por cobrar y ventas a plazos.<br><b>Compras:</b> órdenes de compra, proveedores, cuentas por pagar y retenciones.<br><b>Caja y bancos:</b> arqueo de caja, gastos y caja chica, y bancos.<br><b>Reportes y contabilidad:</b> reportes y contabilidad.<br><b>Configuración:</b> mi empresa, usuarios y roles, bitácora y respaldo de datos.'],
     ['Emitir una factura', 'Toca <b>+ Factura</b>. Busca el producto por nombre o código, o escanea su código de barras con la pistola o con <b>Cámara</b>. En cliente escribe el nombre o elige uno registrado; si lo dejas vacío sale como <b>Consumidor Final</b>. Elige el estado (pagada o crédito) y guarda. El número de la factura lo asigna el servidor, así no se repite entre cajas.'],
-    ['Abrir y cerrar la caja', 'En <b>Arqueo de Caja</b> toca <b>Abrir Turno</b> y escribe el fondo inicial. Al terminar el día cuenta billetes y monedas y toca <b>Cerrar Caja</b>: la diferencia queda registrada en el historial con tu usuario.'],
-    ['Ventas al crédito y abonos', 'Al facturar elige el estado <b>Crédito</b> (el cliente debe tener nombre). La venta aparece en <b>Cuentas por Cobrar</b>, donde tocas <b>Recibir pago</b> (o <b>Abonar</b> en una factura), escribes el monto y marcas a qué facturas se aplica. Sale un recibo numerado (RA-000001) para el cliente; para reimprimirlo toca el ojo de la factura.'],
-    ['Límite de crédito', 'En <b>Clientes</b> edita la ficha y escribe el <b>Límite de crédito</b> (vacío = sin límite; solo lo cambia el administrador). Al facturar al crédito verás cuánto tiene disponible. Si la venta lo pasa, cobra al contado o pide la contraseña de un administrador: la autorización queda en la bitácora.'],
-    ['Gastos y caja chica', 'En <b>Gastos y caja chica</b> toca <b>Reponer caja chica</b> para definir el fondo y ponerle dinero. Con <b>+ Registrar gasto</b> anotas cada pago, de dónde salió y la foto del recibo. Si tienes factura con RTN, su ISV pasa al libro de compras.'],
+    ['Abrir y cerrar la caja', 'En <b>Caja y bancos › Arqueo de Caja</b> toca <b>Abrir Turno</b> y escribe el fondo inicial. Al terminar el día cuenta billetes y monedas y toca <b>Cerrar Caja</b>: la diferencia queda registrada en el historial con tu usuario.'],
+    ['Ventas al crédito y abonos', 'Al facturar elige el estado <b>Crédito</b> (el cliente debe tener nombre). La venta aparece en <b>Clientes y cobros › Cuentas por Cobrar</b>, donde tocas <b>Recibir pago</b> (o <b>Abonar</b> en una factura), escribes el monto y marcas a qué facturas se aplica. Sale un recibo numerado (RA-000001) para el cliente; para reimprimirlo toca el ojo de la factura.'],
+    ['Límite de crédito', 'En <b>Clientes y cobros › Clientes</b> edita la ficha y escribe el <b>Límite de crédito</b> (vacío = sin límite; solo lo cambia el administrador). Al facturar al crédito verás cuánto tiene disponible. Si la venta lo pasa, cobra al contado o pide la contraseña de un administrador: la autorización queda en la bitácora.'],
+    ['Gastos y caja chica', 'En <b>Caja y bancos › Gastos y caja chica</b> toca <b>Reponer caja chica</b> para definir el fondo y ponerle dinero. Con <b>+ Registrar gasto</b> anotas cada pago, de dónde salió y la foto del recibo. Si tienes factura con RTN, su ISV pasa al libro de compras.'],
     ['Productos y códigos de barras', 'En <b>Inventario</b> toca <b>Nuevo Producto</b>. En «Código de barras» puedes escanear con la pistola o con la cámara del celular. Luego, al facturar, basta con escanear para agregarlo.'],
-    ['Datos fiscales (CAI y rango)', 'En <b>Mi Empresa</b> registra el RTN, el CAI, el rango autorizado y la fecha límite de emisión tal como los autorizó el SAR. El sistema avisa cuando la fecha límite se acerca o el rango se está agotando.'],
-    ['Facturar sin SAR', 'Si tu negocio aún no emite facturas fiscales, en <b>Mi Empresa</b> elige <b>Sin SAR</b>: el sistema emite recibos internos (REC-) sin CAI ni ISV. No son facturas ni sirven para crédito fiscal.'],
-    ['Usuarios y contraseñas', 'El administrador crea usuarios en <b>Usuarios y roles</b>. Para cambiar tu contraseña toca <b>Clave</b>, junto a tu nombre. Si alguien la olvida, toca «¿Olvidaste tu contraseña?» en la entrada y el administrador le dará una clave temporal.']
+    ['Datos fiscales (CAI y rango)', 'En <b>Configuración › Mi Empresa</b> registra el RTN, el CAI, el rango autorizado y la fecha límite de emisión tal como los autorizó el SAR. El sistema avisa cuando la fecha límite se acerca o el rango se está agotando.'],
+    ['Facturar sin SAR', 'Si tu negocio aún no emite facturas fiscales, en <b>Configuración › Mi Empresa</b> elige <b>Sin SAR</b>: el sistema emite recibos internos (REC-) sin CAI ni ISV. No son facturas ni sirven para crédito fiscal.'],
+    ['Usuarios y contraseñas', 'El administrador crea usuarios en <b>Configuración › Usuarios y roles</b>. Para cambiar tu contraseña toca <b>Clave</b>, junto a tu nombre. Si alguien la olvida, toca «¿Olvidaste tu contraseña?» en la entrada y el administrador le dará una clave temporal.']
   ];
   function abrirAyuda() {
     var v = ventana(
@@ -903,8 +908,10 @@
       }).join('') + '</div>' +
       '<div class="sfa-soporte"><div><b>¿No encuentras lo que buscas?</b><small>Escríbenos por WhatsApp y te ayudamos.</small></div>' +
         '<a class="sfd-btn wa" target="_blank" rel="noopener" href="' + esc(enlaceSoporte()) + '">' +
-          '<svg viewBox="0 0 24 24"><path d="M3 21l1.7-5A9 9 0 1 1 8 19.3Z"/><path d="M9 10a3 3 0 0 0 5 3l1.5.7"/></svg> Escribir a soporte</a></div>',
+          '<svg viewBox="0 0 24 24"><path d="M3 21l1.7-5A9 9 0 1 1 8 19.3Z"/><path d="M9 10a3 3 0 0 0 5 3l1.5.7"/></svg> Escribir a soporte</a></div>' +
+      '<div class="sfd-pie"><button type="button" class="sfd-btn sec" data-acerca>Acerca de SarFact-VM y mi licencia</button></div>',
       'ancha');
+    v.el.querySelector('[data-acerca]').addEventListener('click', function () { v.cerrar(); abrirAcerca(); });
     return v;
   }
   function diasHasta(f) {
@@ -938,8 +945,7 @@
   }
   function construirSoporte() {
     var nav = $('.nav'); if (!nav) return;
-    var t = document.createElement('div'); t.className = 'nav-section'; t.textContent = 'Soporte'; nav.appendChild(t);
-    [['ayuda', 'Ayuda', abrirAyuda], ['acerca', 'Acerca de', abrirAcerca]].forEach(function (x) {
+    [['ayuda', 'Ayuda', abrirAyuda]].forEach(function (x) {
       var it = document.createElement('div');
       it.className = 'nav-item sf-nav-soporte';
       it.innerHTML = '<span class="nav-icon">' + svgMenu(x[0]) + '</span> ' + x[1];
@@ -1191,9 +1197,12 @@
     var it = document.querySelector('.nav-item[onclick*="usuarios"]');
     if (!it) return;
     var b = it.querySelector('.sf-nbadge');
-    if (!n) { if (b) b.remove(); return; }
-    if (!b) { b = document.createElement('span'); b.className = 'sf-nbadge'; it.appendChild(b); }
-    b.textContent = n; b.title = 'Solicitudes de contraseña';
+    if (!n) { if (b) b.remove(); }
+    else {
+      if (!b) { b = document.createElement('span'); b.className = 'sf-nbadge'; it.appendChild(b); }
+      b.textContent = n; b.title = 'Solicitudes de contraseña';
+    }
+    if (window.pintarModulos) window.pintarModulos();
   }
 
   /* ======================================================================
@@ -1602,6 +1611,7 @@
       var perm = SECCIONES[m[1]];
       if (perm && !SF.puede(perm)) item.classList.add('sf-oculto');
     });
+    if (window.pintarModulos) window.pintarModulos();
 
     if (SF.sesion && SF.sesion.rol === 'auditor') {
       var badge = document.createElement('div');
@@ -2086,22 +2096,20 @@
     if (!main || !nav) return;
 
     // --- menú ---
-    var titulo = document.createElement('div');
-    titulo.className = 'nav-section';
-    titulo.textContent = 'Control interno';
-    nav.appendChild(titulo);
+    var grupo = $('.nav-grupo[data-mod="config"]') || nav;
+    var respaldo = grupo.querySelector('.nav-item[onclick*="backup"]');
 
     var itUsuarios = document.createElement('div');
     itUsuarios.className = 'nav-item';
     itUsuarios.setAttribute('onclick', "showSection('usuarios',this)");
     itUsuarios.innerHTML = '<span class="nav-icon">' + svgMenu('usuarios') + '</span> Usuarios y roles';
-    nav.appendChild(itUsuarios);
+    grupo.insertBefore(itUsuarios, respaldo);
 
     var itBitacora = document.createElement('div');
     itBitacora.className = 'nav-item';
     itBitacora.setAttribute('onclick', "showSection('bitacora',this)");
     itBitacora.innerHTML = '<span class="nav-icon">' + svgMenu('bitacora') + '</span> Bitácora';
-    nav.appendChild(itBitacora);
+    grupo.insertBefore(itBitacora, respaldo);
 
     // --- sección usuarios ---
     var sec = document.createElement('div');

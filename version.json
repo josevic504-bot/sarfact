@@ -1,4 +1,4 @@
 {
-  "version": "7.38.2",
-  "novedades": "Mejoras internas del servidor. Todo se usa igual que antes."
+  "version": "7.39.0",
+  "novedades": "Menú más corto: las opciones están agrupadas en módulos y salen como pestañas arriba de la pantalla."
 }
