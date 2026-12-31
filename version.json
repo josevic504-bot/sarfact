@@ -1,4 +1,4 @@
 {
-  "version": "7.41.1",
+  "version": "7.42.1",
   "novedades": "Ya puedes importar el catálogo contable, los productos y los precios desde un CSV con tildes, también el que guarda Excel."
 }

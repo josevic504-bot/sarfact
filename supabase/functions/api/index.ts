@@ -524,6 +524,7 @@ async function accionSync(p: P, s: Sesion) {
   const devolver = new Map<number, number>();      // unidades por producto que movió un documento rechazado
   const mover = (items: P[], signo: number) => { for (const it of items || []) { const k = n(it?.prodId); if (k) devolver.set(k, (devolver.get(k) || 0) + signo * n(it.qty)); } };
   // Las existencias van al final: así se sabe qué ventas, compras o ajustes no entraron y su cantidad no se aplica
+  const prodCaidos = new Set<number>();   // productos nuevos que no se guardaron
   const esStock = (o: P) => o?.col === 'productos' && o.op !== 'delete' && o.doc?.stockBase !== undefined;
   // Las compras van después de lo demás: su proveedor o sus productos pueden venir recién creados en este mismo envío
   const turnoDe = (o: P) => (esStock(o) ? 2 : o?.col === 'compras' ? 1 : 0);
@@ -600,6 +601,19 @@ async function accionSync(p: P, s: Sesion) {
           if (doc.preciosLista && typeof doc.preciosLista === 'object' && !Array.isArray(doc.preciosLista))
             for (const [k, v] of Object.entries(doc.preciosLista).slice(0, 30)) if (/^[a-z0-9]{1,20}$/i.test(k) && n(v) > 0) pl[k] = r2(n(v));
           if (Object.keys(pl).length) doc.preciosLista = pl; else delete doc.preciosLista;
+        }
+        // Código de producto: se escribe una sola vez y no se repite en la empresa
+        if (col === 'productos' && !borrar) {
+          const fijo = String(previo?.codigo || '').trim();
+          if (fijo) doc.codigo = previo!.codigo;
+          else if (!previo || String(doc.codigo || '').trim()) {   // uno anterior sin código sigue igual hasta que se edite su ficha
+            const r = await codigoProductoNuevo(tx, s, String(doc.codigo || '').trim().slice(0, 60), id);
+            if (r.motivo) { rechazadas.push({ op: { col, id }, motivo: r.motivo }); if (!previo) prodCaidos.add(id); continue; }
+            doc.codigo = r.codigo;
+          }
+        }
+        if (!borrar && !previo && col === 'ajustesInventario' && prodCaidos.has(n(doc.prodId))) {
+          rechazadas.push({ op: { col, id }, motivo: 'El producto no se guardó.', codigo: 'DEPENDE' }); continue;
         }
         // Existencias: el navegador manda el stock que vio (stockBase) y el nuevo; aquí se aplica solo la diferencia
         // sobre el stock real, así dos cajas que venden a la vez no se pisan.
@@ -1945,6 +1959,18 @@ async function validarPartida(tx: any, s: Sesion, previo: P | null, doc: P, id: 
 }
 const METODOS_PAGO_PROV = ['transferencia', 'cheque', 'efectivo', 'tarjeta'];
 /** Revisa y completa un pago a proveedor nuevo. Devuelve el motivo del rechazo o '' si está bien. */
+/** Código para un producto que aún no tiene. Vacío, o uno automático (PRD-001) que otra caja tomó antes: se da el siguiente libre. */
+async function codigoProductoNuevo(tx: any, s: Sesion, codigo: string, id: number): Promise<{ codigo: string; motivo: string }> {
+  if (codigo) {
+    const [otro] = await tx`select doc->>'nombre' as nombre from sarfact.documentos where empresa_id = ${s.empresaId} and col = 'productos' and not deleted
+                             and id <> ${id} and upper(btrim(coalesce(doc->>'codigo', ''))) = ${codigo.toUpperCase()} limit 1`;
+    if (!otro) return { codigo, motivo: '' };
+    if (!/^PRD-\d{1,9}$/i.test(codigo)) return { codigo, motivo: 'El código ' + codigo + ' ya lo tiene «' + (otro.nombre || 'otro producto') + '».' };
+  }
+  const [{ m }] = await tx`select coalesce(max(substring(upper(btrim(doc->>'codigo')) from '^PRD-([0-9]{1,9})$')::bigint), 0)::bigint as m
+                             from sarfact.documentos where empresa_id = ${s.empresaId} and col = 'productos' and not deleted`;
+  return { codigo: 'PRD-' + String(n(m) + 1).padStart(3, '0'), motivo: '' };
+}
 /** Revisa una compra nueva de uno o varios productos. Ya guardada no cambia. Las de versiones anteriores (un producto, sin items) pasan como venían. */
 async function validarCompra(tx: any, s: Sesion, previo: P | null, doc: P, id: number, empresa: P): Promise<{ motivo: string; mov: P | null; ret?: P | null }> {
   const no = (motivo: string) => ({ motivo, mov: null });
