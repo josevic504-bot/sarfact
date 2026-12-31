@@ -506,10 +506,27 @@
   }
   .modal-overlay.open { display:flex; }
   #modal-producto { z-index:1010; }   /* se abre encima de la compra */
-  .compra-prod-fila { display:flex; gap:8px; align-items:stretch; }
-  .compra-prod-fila select { flex:1; min-width:0; }
-  .compra-prod-fila .btn { white-space:nowrap; }
-  @media (max-width:520px){ .compra-prod-fila { flex-direction:column; } .compra-prod-fila .btn { justify-content:center; min-height:42px; } }
+  #modal-prov { z-index:1010; }
+  .co-busca { position:relative; flex:1; min-width:0; }
+  .co-busca .etq-resbox { max-height:260px; overflow-y:auto; }
+  .co-fila { display:flex; gap:8px; align-items:stretch; }
+  .co-fila .btn { white-space:nowrap; }
+  .co-cab { display:grid; grid-template-columns:2fr 1.2fr 1fr; gap:12px; margin-bottom:14px; }
+  .co-prov-info { font-size:11.5px; color:var(--text3); margin-top:5px; min-height:15px; }
+  #modal-compra .oc-lineas { margin:10px 0; max-height:290px; }
+  #modal-compra .oc-lineas input { width:100px; }
+  #modal-compra .co-cod { white-space:nowrap; color:var(--text2); }
+  #modal-compra .co-codm { display:none; font-size:10.5px; color:var(--text3); }
+  #modal-compra .nc-chk { margin:0 0 12px; }
+  #modal-compra .rec-pago { margin-bottom:10px; }
+  .co-det { display:grid; grid-template-columns:1fr 1fr; gap:12px; }
+  @media (max-width:760px){
+    .co-cab { grid-template-columns:1fr 1fr; } .co-cab>:first-child { grid-column:1/-1; }
+    .co-fila { flex-wrap:wrap; } .co-fila .btn { flex:1 1 100%; justify-content:center; min-height:42px; }
+    #modal-compra .co-dk { display:none; } #modal-compra .co-codm { display:block; }
+    #modal-compra .oc-lineas table { display:table!important; width:100%!important; } #modal-compra .oc-lineas input { width:62px; }
+    #modal-compra .oc-lineas td.co-tot { white-space:nowrap; font-size:11.5px; } .co-det { grid-template-columns:1fr; }
+  }
   .modal {
     background:var(--surface);
     border:1px solid var(--border2);
@@ -1663,8 +1680,10 @@ div.fe-it{cursor:default;}
         <div style="display:flex;gap:10px;align-items:center;">
           <select id="filter-compras-pago" onchange="renderCompras()" style="background:var(--surface);border:1px solid var(--border);border-radius:8px;padding:9px 12px;color:var(--text);font-family:Inter;font-size:13px;outline:none;">
             <option value="">Todos los pagos</option>
-            <option value="caja">💵 Pagado de Caja</option>
-            <option value="independiente">📦 Compra Independiente</option>
+            <option value="caja">Efectivo</option>
+            <option value="credito">Crédito</option>
+            <option value="transferencia">Transferencia</option>
+            <option value="independiente">Independiente (anteriores)</option>
           </select>
           <div id="compras-totales" style="font-size:12px;color:var(--text3);white-space:nowrap;"></div>
         </div>
@@ -2451,7 +2470,7 @@ div.fe-it{cursor:default;}
       <div class="form-group"><label>Stock Mínimo</label><input type="number" id="p-stock-min" placeholder="5"></div>
       <div class="form-group full"><label>Descripción</label><input type="text" id="p-desc" placeholder="Descripción breve"></div>
     </div>
-    <div class="f-rango" id="p-nota-compra" style="display:none;margin-top:10px;">La existencia entra con la compra: escribe la cantidad en la compra al terminar aquí.</div>
+    <div class="f-rango" id="p-nota-compra" style="display:none;margin-top:10px;">La existencia entra con la compra: al guardar, el producto queda en la lista y ahí escribes la cantidad.</div>
     <div class="modal-footer">
       <button class="btn btn-ghost" onclick="closeModal('modal-producto');editingProd=null;">Cancelar</button>
       <button class="btn btn-primary" onclick="guardarProducto()">Guardar Producto</button>
@@ -3111,81 +3130,58 @@ div.fe-it{cursor:default;}
 
 <!-- ===== MODAL: REGISTRAR COMPRA ===== -->
 <div class="modal-overlay" id="modal-compra">
-  <div class="modal" style="width:600px;">
+  <div class="modal" style="width:900px;">
     <div class="modal-title">Registrar Compra / Entrada de Stock</div>
-
-    <div class="form-group full" style="margin-bottom:14px;">
-      <label>Proveedor</label>
-      <input type="text" id="compra-proveedor" placeholder="Nombre del proveedor">
+    <div class="co-cab">
+      <div class="form-group">
+        <label>Proveedor *</label>
+        <div class="co-busca">
+          <input type="text" id="compra-proveedor" placeholder="🔍 Busca por nombre o RTN…" autocomplete="off" oninput="buscarProvCompra(true)" onfocus="buscarProvCompra()" onblur="cerrarListaCompra('compra-prov-res')" onkeydown="enterProvCompra(event)">
+          <div class="etq-resbox" id="compra-prov-res"></div>
+        </div>
+        <div class="co-prov-info" id="compra-prov-info"></div>
+      </div>
+      <div class="form-group"><label>N° Factura / Referencia</label><input type="text" id="compra-ref" maxlength="60" placeholder="FAC-0001"></div>
+      <div class="form-group"><label>Fecha</label><input type="date" id="compra-fecha" onchange="calcCompra(true)"></div>
     </div>
 
-    <!-- Selector de producto -->
-    <div class="form-group full" style="margin-bottom:14px;">
-      <label>Producto</label>
-      <div class="compra-prod-fila">
-        <select id="compra-prod" onchange="onCompraProdChange()" style="font-size:13px;">
-          <option value="">— Selecciona un producto —</option>
-        </select>
+    <div class="form-group">
+      <label>Productos *</label>
+      <div class="co-fila">
+        <div class="co-busca">
+          <input type="text" id="compra-buscar" placeholder="🔍 Agrega un producto por nombre, código o código de barras…" autocomplete="off" oninput="buscarProdCompra()" onfocus="buscarProdCompra()" onblur="cerrarListaCompra('compra-prod-res')" onkeydown="enterProdCompra(event)">
+          <div class="etq-resbox" id="compra-prod-res"></div>
+        </div>
         <button type="button" class="btn btn-primary btn-sm" id="compra-nuevo-prod" onclick="nuevoProductoEnCompra()">+ Nuevo producto</button>
       </div>
     </div>
+    <div class="table-wrap oc-lineas"><table>
+      <thead><tr><th class="co-dk">Código</th><th>Producto</th><th class="n">Cantidad</th><th class="n">Costo unit.</th><th class="n">Total</th><th></th></tr></thead>
+      <tbody id="compra-lineas"></tbody></table></div>
+    <label class="nc-chk"><input type="checkbox" id="compra-actualizar-costo" checked> Actualizar el costo de los productos con el de esta compra</label>
 
-    <div class="form-grid">
-      <div class="form-group">
-        <label>Cantidad</label>
-        <input type="number" id="compra-qty" placeholder="0" min="1" step="1" oninput="calcCompraTotal()">
+    <div class="rec-cols">
+      <div>
+        <div class="rec-sub">Forma de pago</div>
+        <div class="rec-pago">
+          <label><input type="radio" name="compra-pago" value="caja" onchange="calcCompra()"> <span>Efectivo <small>sale de la caja del turno</small></span></label>
+          <label><input type="radio" name="compra-pago" value="credito" onchange="calcCompra()"> <span>Crédito <small>queda por pagar</small></span></label>
+          <label><input type="radio" name="compra-pago" value="transferencia" onchange="calcCompra()"> <span>Transferencia <small>sale del banco</small></span></label>
+        </div>
+        <div class="co-det" id="compra-det-credito"><div class="form-group"><label>Vence el</label><input type="date" id="compra-vence" onchange="window.__coVence=true"></div></div>
+        <div class="co-det" id="compra-det-banco">
+          <div class="form-group"><label>Cuenta bancaria</label><select id="compra-cuenta" onchange="calcCompra()"></select></div>
+          <div class="form-group" id="compra-trf-g"><label>N° de transferencia</label><input type="text" id="compra-trf" maxlength="60" placeholder="Opcional"></div>
+        </div>
+        <p class="bk-nota" id="compra-pago-nota"></p>
+        <div class="form-group" style="margin-top:10px"><label>Observaciones</label><input type="text" id="compra-obs" maxlength="200" placeholder="Notas adicionales..."></div>
       </div>
-      <div class="form-group">
-        <label>Costo unitario (L)</label>
-        <input type="number" id="compra-costo" placeholder="0.00" step="0.01" oninput="calcCompraTotal()">
-      </div>
-      <div class="form-group">
-        <label>Total de compra</label>
-        <input type="text" id="compra-total" readonly style="font-family:Inter;color:var(--gold);font-weight:700;">
-      </div>
-      <div class="form-group">
-        <label>N° Factura / Referencia</label>
-        <input type="text" id="compra-ref" placeholder="FAC-0001">
-      </div>
-      <div class="form-group">
-        <label>Fecha</label>
-        <input type="date" id="compra-fecha">
-      </div>
-      <div class="form-group">
-        <label>Observaciones</label>
-        <input type="text" id="compra-obs" placeholder="Notas adicionales...">
-      </div>
-    </div>
-
-    <!-- Actualizar costo del producto -->
-    <div id="compra-costo-aviso" style="display:none;margin:10px 0;padding:10px 14px;background:rgba(59,130,246,0.08);border:1px solid rgba(59,130,246,0.2);border-radius:8px;font-size:12px;color:var(--text2);">
-      <label style="display:flex;align-items:center;gap:8px;cursor:pointer;">
-        <input type="checkbox" id="compra-actualizar-costo" checked style="width:16px;height:16px;accent-color:var(--accent);">
-        <span>Actualizar costo del producto al nuevo costo unitario ingresado</span>
-      </label>
-    </div>
-
-    <!-- Pago -->
-    <div style="margin-top:14px;padding:14px;background:var(--surface2);border-radius:10px;border:1px solid var(--border);">
-      <div style="font-size:11px;color:var(--accent);font-weight:800;text-transform:uppercase;letter-spacing:1px;margin-bottom:12px;">💳 Forma de Pago</div>
-      <div style="display:flex;gap:10px;flex-wrap:wrap;">
-        <label style="display:flex;align-items:center;gap:7px;cursor:pointer;padding:9px 14px;border-radius:8px;border:1px solid var(--border);background:var(--surface);flex:1;min-width:140px;transition:all 0.15s;" id="lbl-compra-caja">
-          <input type="radio" name="compra-pago" value="caja" id="compra-pago-caja" onchange="onCompraPagoChange()" checked style="accent-color:var(--accent);">
-          <span style="font-size:13px;">💵 Pagado de Caja</span>
-        </label>
-        <label style="display:flex;align-items:center;gap:7px;cursor:pointer;padding:9px 14px;border-radius:8px;border:1px solid var(--border);background:var(--surface);flex:1;min-width:140px;transition:all 0.15s;" id="lbl-compra-indep">
-          <input type="radio" name="compra-pago" value="independiente" id="compra-pago-indep" onchange="onCompraPagoChange()" style="accent-color:var(--accent);">
-          <span style="font-size:13px;">📦 Compra Independiente</span>
-        </label>
-      </div>
-      <div id="compra-pago-nota" style="margin-top:10px;font-size:11px;color:var(--text3);line-height:1.6;">
-        💵 <strong>Pagado de Caja:</strong> el total se registrará como egreso en el arqueo del turno actual.
-      </div>
+      <div class="oc-tot" id="compra-total"></div>
     </div>
 
     <div class="modal-footer">
       <button class="btn btn-ghost" onclick="closeModal('modal-compra')">Cancelar</button>
-      <button class="btn btn-gold" onclick="guardarCompra()">Registrar Compra</button>
+      <button class="btn btn-gold" id="compra-guardar" onclick="guardarCompra()">Registrar Compra</button>
     </div>
   </div>
 </div>
@@ -4907,6 +4903,7 @@ function guardarProveedor(){
   if(p) Object.assign(p,campos); else { p=Object.assign({id:(window.SF&&SF.nuevoId)?SF.nuevoId('proveedores'):Date.now(),activo:true},campos); data.proveedores.push(p); }
   saveData(); closeModal('modal-prov'); renderProveedores(); toast('Proveedor guardado: '+p.nombre);
   if(window.__provDesdeOC){ llenarProveedoresOC(p.id); cambiarProveedorOC(); }
+  else if(enCompra()) elegirProvCompra(p.id);
 }
 /* ---- Órdenes de compra ---- */
 function totalesOC(items){
@@ -5460,6 +5457,12 @@ function cxpFacturas(provId){
         estado:saldo<=0.004?'pagada':dv>0?'vencida':diasEntre(hoy,vence)<=7?'por_vencer':'vigente',diasVencida:Math.max(0,dv)});
     });
   });
+  // Compras al crédito hechas en «Registrar Compra» (recUid 'CP:'+id, la misma clave que usa el servidor)
+  (data.compras||[]).filter(c=>c.pago==='credito'&&c.numero&&(provId==null||Number(c.proveedorId)===Number(provId))).forEach(c=>{
+    const uid='CP:'+c.id, fac=c.ref||c.numero, total=r2c(c.total), ret=retenidoFactura(c.proveedorId,fac), pag=pagadoRecepcion(uid), saldo=Math.max(0,r2c(total-ret-pag)), dv=diasEntre(c.vence,hoy);
+    out.push({proveedorId:Number(c.proveedorId),proveedorNombre:(provDe(c.proveedorId)||{}).nombre||c.proveedor,ocId:0,ocNumero:c.numero,recUid:uid,facturaProveedor:fac,fechaFactura:c.fecha,vence:c.vence,total,retenido:ret,pagado:pag,saldo,
+      estado:saldo<=0.004?'pagada':dv>0?'vencida':diasEntre(hoy,c.vence)<=7?'por_vencer':'vigente',diasVencida:Math.max(0,dv)});
+  });
   return out.sort((a,b)=>String(a.vence).localeCompare(String(b.vence))||String(a.facturaProveedor).localeCompare(String(b.facturaProveedor)));
 }
 function saldoProveedor(provId){ return r2c(cxpFacturas(provId).reduce((s,f)=>s+f.saldo,0)); }
@@ -5491,7 +5494,7 @@ function renderCxP(){
       <td class="n cxp-dk">${x.n}</td><td class="n cxp-dk">${L(x.total)}</td><td class="n cxp-dk">${x.ret?L(x.ret):'—'}</td><td class="n cxp-dk" style="color:var(--green)">${x.pag?L(x.pag):'—'}</td>
       <td class="n cxp-dk"><b style="color:${x.saldo>0.004?'var(--red)':'var(--text3)'}">${L(x.saldo)}</b></td><td class="n cxp-dk">${x.venc>0.004?`<span style="color:var(--red)">${L(x.venc)}</span>`:'—'}</td>
       <td class="cxp-dk"><div class="action-row cot-acc">${acc&&x.saldo>0.004?`<button class="btn btn-primary btn-xs" onclick="abrirPagoProveedor(${x.id})">Pagar</button>`:''}<button class="btn btn-ghost btn-xs" onclick="abrirEstadoCuentaProv(${x.id})">Estado de cuenta</button></div></td></tr>`; }).join('')
-      :`<tr><td colspan="8" style="text-align:center;padding:32px;color:var(--text3);">${todas.length?'No hay proveedores con este filtro':'Aún no hay facturas recibidas al crédito. Se crean al recibir una orden de compra «al crédito».'}</td></tr>`;
+      :`<tr><td colspan="8" style="text-align:center;padding:32px;color:var(--text3);">${todas.length?'No hay proveedores con este filtro':'Aún no hay facturas recibidas al crédito. Se crean al registrar una compra al crédito o al recibir una orden «al crédito».'}</td></tr>`;
   } else if(tab==='fac'){
     head.innerHTML='<tr><th>Factura</th><th class="cxp-dk">Proveedor</th><th class="cxp-dk">Vence</th><th class="n cxp-dk">Total</th><th class="n cxp-dk">Retenido</th><th class="n cxp-dk">Pagado</th><th class="n cxp-dk">Saldo</th><th class="cxp-dk">Estado</th><th class="cxp-dk"></th></tr>';
     let lista=todas.filter(f=>(f.facturaProveedor+' '+f.proveedorNombre+' '+f.ocNumero).toLowerCase().includes(q));
@@ -5522,7 +5525,7 @@ function renderCxP(){
 /* ---- Pago a proveedor ---- */
 function abrirPagoProveedor(provId,pre){
   const conSaldo=new Set(cxpFacturas(null).filter(f=>f.saldo>0.004).map(f=>f.proveedorId));
-  if(!conSaldo.size){ SFD.aviso('No hay facturas de proveedores pendientes de pago. Se crean al recibir una orden de compra «al crédito».',{titulo:'Nada por pagar',icono:'info'}); return; }
+  if(!conSaldo.size){ SFD.aviso('No hay facturas de proveedores pendientes de pago. Se crean al registrar una compra al crédito o al recibir una orden «al crédito».',{titulo:'Nada por pagar',icono:'info'}); return; }
   window.__ppPre=pre||null;
   const sel=document.getElementById('pp-prov');
   sel.innerHTML='<option value="">— Elige un proveedor —</option>'+(data.proveedores||[]).filter(p=>conSaldo.has(p.id)).sort((a,b)=>a.nombre.localeCompare(b.nombre))
@@ -5644,7 +5647,7 @@ function encabezadoDocCxP(titulo,num,fechaTxt,extra){
 }
 function documentoPagoProveedor(p){
   const e=escH, prov=provDe(p.proveedorId)||{}, Lp=v=>'L '+L(v).replace(/^L\s*/,'');
-  const filas=(p.aplicaciones||[]).map(a=>{ const o=(data.ordenesCompra||[]).find(x=>x.id===Number(a.ocId)), r=o&&(o.recepciones||[]).find(x=>x.uid===a.recUid);
+  const filas=(p.aplicaciones||[]).map(a=>{ const o=(data.ordenesCompra||[]).find(x=>x.id===Number(a.ocId)), cp=(data.compras||[]).find(x=>'CP:'+x.id===a.recUid), r=cp?{fechaFactura:cp.fecha,total:cp.total}:o&&(o.recepciones||[]).find(x=>x.uid===a.recUid);
     return `<tr><td><b>${e(a.facturaProveedor)}</b></td><td>${e(a.ocNumero||(o&&o.numero)||'')}</td><td>${r?fechaCorta(r.fechaFactura):'—'}</td><td class="n">${r?L(r.total):'—'}</td><td class="n"><b>${L(a.monto)}</b></td></tr>`; }).join('');
   return `<!DOCTYPE html><html lang="es"><head><meta charset="utf-8"><title>Comprobante de pago ${e(p.numero)}</title><style>${estiloDocCxP()}</style></head><body><div class="q">
   ${encabezadoDocCxP('COMPROBANTE DE PAGO',p.numero,'Fecha: <b>'+fechaCorta(p.fecha)+'</b>',p.estado==='anulado'?'<br><span class="sello">ANULADO</span>':'')}
@@ -6073,7 +6076,7 @@ function bkVistaLibro(){
       <td class="n bk-ent bk-dk">${f.ent?fmtM(c,f.ent):''}</td><td class="n bk-sal bk-dk">${f.sal?fmtM(c,f.sal):''}</td><td class="n"><b>${f.anul?'':fmtM(c,f.saldo)}</b></td>
       <td>${f.conc?'<span class="bk-ok" title="Conciliado">✓</span>':''}</td>
       <td class="bk-dk"><div class="action-row cot-acc"><button class="btn btn-ghost btn-xs ic" title="Imprimir comprobante" onclick="imprimirMovBanco(${f.m.id})">${ICO_COT.imp}</button>
-        ${mover&&!f.anul&&!f.conc&&!['pagoProveedor','gasto'].includes(f.m.origen)&&/^MB-/.test(f.m.numero||'')?`<button class="btn btn-ghost btn-xs ic" title="Anular movimiento" onclick="anularMovBanco(${f.m.id})">${ICO_COT.x}</button>`:''}</div></td></tr>`).join('')
+        ${mover&&!f.anul&&!f.conc&&!['pagoProveedor','gasto','compra'].includes(f.m.origen)&&/^MB-/.test(f.m.numero||'')?`<button class="btn btn-ghost btn-xs ic" title="Anular movimiento" onclick="anularMovBanco(${f.m.id})">${ICO_COT.x}</button>`:''}</div></td></tr>`).join('')
       :`<tr><td colspan="9" style="text-align:center;padding:28px;color:var(--text3)">${r.filas.length?'Ningún movimiento coincide':'Sin movimientos en estas fechas'}</td></tr>`}
     <tr class="bk-ini"><td colspan="2">Saldo final al ${fechaCorta(st.hasta)}<div class="bk-m"><span class="bk-ent">+ ${fmtM(c,r.ent)}</span> · <span class="bk-sal">− ${fmtM(c,r.sal)}</span></div></td><td class="bk-dk"></td><td class="bk-dk"></td><td class="n bk-ent bk-dk">${fmtM(c,r.ent)}</td><td class="n bk-sal bk-dk">${fmtM(c,r.sal)}</td><td class="n">${fmtM(c,r.fin)}</td><td></td><td class="bk-dk"></td></tr>
     </tbody></table></div>`;
@@ -6246,6 +6249,7 @@ async function guardarMovBanco(){
 async function anularMovBanco(id){
   const m=(data.movBancos||[]).find(x=>x.id===id); if(!m||m.estado==='anulado') return;
   if(m.origen==='gasto'){ SFD.aviso('Este movimiento salió del gasto '+m.origenNumero+'. Para anularlo, anula el gasto en Gastos y caja chica.',{titulo:'Anular desde el gasto',icono:'info'}); return; }
+  if(m.origen==='compra'){ SFD.aviso('Este movimiento salió de la compra '+m.origenNumero+' y no se anula por separado.',{titulo:'Movimiento de una compra',icono:'info'}); return; }
   if(m.origen==='pagoProveedor'){ SFD.aviso('Este movimiento salió del pago '+m.origenNumero+'. Para anularlo, anula el pago en Cuentas por pagar.',{titulo:'Anular desde el pago',icono:'info'}); return; }
   if(movConciliado(m)){ SFD.aviso('El movimiento ya está en una conciliación. Anula primero la conciliación de ese mes.',{titulo:'Movimiento conciliado',icono:'info'}); return; }
   const motivo=await SFD.pedir(`Vas a anular ${m.numero} (${(BK_TIPOS[m.tipo]||{}).t||m.tipo}${m.tipo==='cheque'?' N° '+numCheque(m.chequeNumero):''}) por ${fmtM(ctaDe(m.cuentaId),m.monto)}.${m.origen==='caja'?' El egreso que se registró en la caja no se revierte solo.':''}${m.origen==='cobros'?' Los cobros vuelven a quedar por acreditar.':''} Queda en la bitácora.`,{titulo:'Anular movimiento',label:'Motivo',placeholder:'Ej.: cheque mal llenado',requerido:true,si:'Anular'});
@@ -7171,7 +7175,8 @@ function pdCrudo(){
   });
   // ---- Compras sin orden
   (data.compras||[]).forEach(c=>{ const k='CS:'+c.id, v=r2c(Number(c.total)||0); if(hecho(k)||!(v>0)) return;
-    out.push(pdNueva('compras',k,c.fecha,'Compra · '+(c.prodNombre||'')+(c.proveedor?' · '+c.proveedor:''),c.ref||'').D('inventario',v,(Number(c.qty)||0)+' unidades').H(c.pago==='caja'?'caja':'pagosAparte',v,c.pago==='caja'?'Pagado de caja':'Pagado aparte')); });
+    out.push(pdNueva('compras',k,c.fecha,'Compra · '+(c.prodNombre||'')+(c.proveedor?' · '+c.proveedor:''),c.ref||'').D('inventario',v,(Number(c.qty)||0)+' unidades')
+      .H(c.pago==='caja'?'caja':c.pago==='credito'?'proveedores':c.movId?'banco:'+c.cuentaId:'pagosAparte',v,c.pago==='caja'?'Pagado de caja':c.pago==='credito'?'Al crédito':c.pago==='transferencia'?'Transferencia'+(c.movId?' · '+c.movNumero:''):'Pagado aparte')); });
   // ---- Recepciones de órdenes de compra
   const retRec={}; (data.retenciones||[]).filter(r=>r.estado!=='anulada').forEach(r=>(r.lineas||[]).forEach(l=>{ if(l.recUid) retRec[l.recUid]=r2c((retRec[l.recUid]||0)+(Number(l.importe)||0)); }));
   (data.ordenesCompra||[]).forEach(o=>(o.recepciones||[]).filter(r=>r.seq).forEach(r=>{ const k='R:'+o.id+':'+r.uid; if(hecho(k)) return;
@@ -7196,7 +7201,7 @@ function pdCrudo(){
     else if(!hecho(cl)) out.push(gen());
   });
   // ---- Bancos
-  (data.movBancos||[]).filter(m=>!['pagoProveedor','gasto'].includes(m.origen)).forEach(m=>{
+  (data.movBancos||[]).filter(m=>!['pagoProveedor','gasto','compra'].includes(m.origen)).forEach(m=>{
     const cl='MB:'+m.id, gen=()=>{
       const c=(data.cuentasBanco||[]).find(x=>x.id===Number(m.cuentaId)), dest=m.tipo==='traspaso'&&(data.cuentasBanco||[]).find(x=>x.id===Number(m.cuentaDestinoId)), bk='banco:'+m.cuentaId, v=Number(m.monto)||0;
       const p=pdNueva('bancos',cl,m.fecha,(PD_MB_TIPO[m.tipo]||m.tipo)+(m.chequeNumero?' #'+m.chequeNumero:'')+' · '+(m.beneficiario||m.concepto||m.categoriaNombre||'')+(c?' · '+ctaNombre(c):''),m.numero);
@@ -9419,7 +9424,7 @@ function guardarProducto(){
   closeModal('modal-producto');
   renderInventario();
   toast('✅ Producto guardado'+(p.codigo?' con código '+p.codigo:'')+' — ISV '+p.isv+'%');
-  if(nuevoEnCompra){ llenarProductosCompra(p.id); onCompraProdChange(); document.getElementById('compra-qty').focus(); }
+  if(nuevoEnCompra) agregarProdCompra(p.id);
 }
 function editarProducto(id){
   editingProd=id;
@@ -10695,9 +10700,8 @@ function renderReporteDia(){
   const totalCostoDia=pagadasDia.reduce((s,f)=>s+f.items.reduce((ss,it)=>{const p=getProducto(it.prodId);return ss+(p.costo||0)*it.qty;},0),0);
 
   // ── Compras del día ───────────────────────────────────────
-  const comprasDia=(data.compras||[]).filter(c=>c.fecha===fecha);
-  const totalComprasCaja=comprasDia.filter(c=>c.pago==='caja').reduce((s,c)=>s+c.total,0);
-  const totalComprasIndep=comprasDia.filter(c=>c.pago==='independiente').reduce((s,c)=>s+c.total,0);
+  const nComprasDia=(data.compras||[]).filter(c=>c.fecha===fecha).length, comprasDia=(data.compras||[]).filter(c=>c.fecha===fecha).flatMap(lineasCompra);
+  const totalComprasDia=r2c(comprasDia.reduce((s,c)=>s+c.total,0));
 
   // ── Abonos CPC del día ────────────────────────────────────
   const abonosDia=[];
@@ -10721,7 +10725,7 @@ function renderReporteDia(){
     <!-- Cards resumen -->
     <div class="cards-row" style="margin-bottom:18px;">
       <div style="${cardStyle}"><div style="font-size:10px;color:var(--text3);text-transform:uppercase;letter-spacing:1px;margin-bottom:6px;">💰 Vendido</div><div style="font-family:Inter;font-size:18px;font-weight:800;color:var(--accent);">${L(totalVendido)}</div><div style="font-size:11px;color:var(--text3);margin-top:3px;">${pagadasDia.length} fact. pagadas · ISV: ${L(totalISVDia)}</div></div>
-      <div style="${cardStyle}"><div style="font-size:10px;color:var(--text3);text-transform:uppercase;letter-spacing:1px;margin-bottom:6px;">📦 Compras</div><div style="font-family:Inter;font-size:18px;font-weight:800;color:var(--gold);">${L(totalComprasCaja+totalComprasIndep)}</div><div style="font-size:11px;color:var(--text3);margin-top:3px;">Caja: ${L(totalComprasCaja)} · Indep: ${L(totalComprasIndep)}</div></div>
+      <div style="${cardStyle}"><div style="font-size:10px;color:var(--text3);text-transform:uppercase;letter-spacing:1px;margin-bottom:6px;">📦 Compras</div><div style="font-family:Inter;font-size:18px;font-weight:800;color:var(--gold);">${L(totalComprasDia)}</div><div style="font-size:11px;color:var(--text3);margin-top:3px;">${totalesPagoCompra(comprasDia).map(x=>x[0]+': '+L(x[1])).join(' · ')||'Sin compras'}</div></div>
       <div style="${cardStyle}"><div style="font-size:10px;color:var(--text3);text-transform:uppercase;letter-spacing:1px;margin-bottom:6px;">💳 Abonos CPC</div><div style="font-family:Inter;font-size:18px;font-weight:800;color:var(--green);">${L(totalAbonosDia)}</div><div style="font-size:11px;color:var(--text3);margin-top:3px;">${abonosDia.length} abono(s) registrado(s)</div></div>
       <div style="${cardStyle}"><div style="font-size:10px;color:var(--text3);text-transform:uppercase;letter-spacing:1px;margin-bottom:6px;">📊 Margen Bruto</div><div style="font-family:Inter;font-size:18px;font-weight:800;color:var(--purple);">${L(Math.max(0,totalVendido-totalISVDia-totalCostoDia))}</div><div style="font-size:11px;color:var(--text3);margin-top:3px;">${totalVendido>0?(((totalVendido-totalISVDia-totalCostoDia)/totalVendido)*100).toFixed(1)+'% del total':''}</div></div>
     </div>
@@ -10744,7 +10748,7 @@ function renderReporteDia(){
 
     <!-- Compras -->
     <div style="${secStyle}">
-      <div style="font-size:13px;font-weight:700;color:var(--text);margin-bottom:8px;">🛒 Compras del día (${comprasDia.length})</div>
+      <div style="font-size:13px;font-weight:700;color:var(--text);margin-bottom:8px;">🛒 Compras del día (${nComprasDia})</div>
       ${comprasDia.length?`<div class="table-wrap" style="margin:0;"><table><thead><tr>
         <th style="${thStyle}">Producto</th><th style="${thStyle}">Proveedor</th>
         <th style="${thStyle};text-align:right">Cant.</th><th style="${thStyle};text-align:right">Total</th><th style="${thStyle}">Pago</th>
@@ -10753,7 +10757,7 @@ function renderReporteDia(){
         <td style="${tdStyle};color:var(--text2);">${c.proveedor||'—'}</td>
         <td style="${tdStyle};text-align:right;font-family:Inter;">${c.qty}</td>
         <td style="${tdStyle};text-align:right;font-family:Inter;font-weight:700;color:var(--gold);">${L(c.total)}</td>
-        <td style="${tdStyle}">${c.pago==='caja'?'<span class="badge badge-red">💵 Caja</span>':'<span class="badge badge-yellow">📦 Indep.</span>'}</td>
+        <td style="${tdStyle}">${pagoCompraBadge(c.pago)}</td>
       </tr>`).join('')}</tbody></table></div>`
       :`<div style="color:var(--text3);font-size:13px;padding:16px 0;">Sin compras este día</div>`}
     </div>
@@ -10790,7 +10794,7 @@ function imprimirReporteDia(){
 
   const factsDia=data.facturas.filter(f=>f.fecha===fecha);
   const pagadasDia=factsDia.filter(f=>f.estado==='pagada');
-  const comprasDia=(data.compras||[]).filter(c=>c.fecha===fecha);
+  const nComprasDia=(data.compras||[]).filter(c=>c.fecha===fecha).length, comprasDia=(data.compras||[]).filter(c=>c.fecha===fecha).flatMap(lineasCompra);
   const abonosDia=[];
   (data.cuentasPorCobrar||[]).forEach(cpc=>(cpc.abonos||[]).forEach(a=>{if(a.fecha===fecha) abonosDia.push({...a,cpcNumero:cpc.numero,cliente:cliDoc(cpc).nombre});}));
 
@@ -10799,7 +10803,7 @@ function imprimirReporteDia(){
   const totalAbonos=abonosDia.reduce((s,a)=>s+a.monto,0);
 
   const factRows=factsDia.map(f=>`<tr><td>${f.numero}</td><td>${cliDoc(f).nombre}</td><td style="text-align:right">${Lp(totalFactura(f))}</td><td>${{pagada:'Pagada',credito:'Crédito',cancelada:'Anulada'}[f.estado]||f.estado}</td></tr>`).join('');
-  const compRows=comprasDia.map(c=>`<tr><td>${c.prodNombre}</td><td>${c.proveedor||'—'}</td><td style="text-align:right">${c.qty}</td><td style="text-align:right">${Lp(c.total)}</td><td>${c.pago==='caja'?'Caja':'Independiente'}</td></tr>`).join('');
+  const compRows=comprasDia.map(c=>`<tr><td>${c.prodNombre}</td><td>${c.proveedor||'—'}</td><td style="text-align:right">${c.qty}</td><td style="text-align:right">${Lp(c.total)}</td><td>${pagoCompraTxt(c.pago)}</td></tr>`).join('');
   const aboRows=abonosDia.map(a=>`<tr><td>${a.cpcNumero}</td><td>${a.cliente}</td><td style="text-align:right">${Lp(a.monto)}</td><td>${a.metodo}</td></tr>`).join('');
 
   const html=`<!DOCTYPE html><html><head><meta charset="UTF-8"><title>Reporte del ${fecha}</title>
@@ -10816,7 +10820,7 @@ function imprimirReporteDia(){
     <div class="card"><div class="card-lbl">Facturas</div><div class="card-val">${factsDia.length}</div></div>
   </div>
   ${factsDia.length?`<h2>🧾 Facturas (${factsDia.length})</h2><table><thead><tr><th>N°</th><th>Cliente</th><th style="text-align:right">Total</th><th>Estado</th></tr></thead><tbody>${factRows}</tbody></table>`:''}
-  ${comprasDia.length?`<h2>🛒 Compras (${comprasDia.length})</h2><table><thead><tr><th>Producto</th><th>Proveedor</th><th style="text-align:right">Cant.</th><th style="text-align:right">Total</th><th>Tipo</th></tr></thead><tbody>${compRows}</tbody></table>`:''}
+  ${comprasDia.length?`<h2>🛒 Compras (${nComprasDia})</h2><table><thead><tr><th>Producto</th><th>Proveedor</th><th style="text-align:right">Cant.</th><th style="text-align:right">Total</th><th>Tipo</th></tr></thead><tbody>${compRows}</tbody></table>`:''}
   ${abonosDia.length?`<h2>💰 Abonos CPC (${abonosDia.length})</h2><table><thead><tr><th>Factura</th><th>Cliente</th><th style="text-align:right">Monto</th><th>Método</th></tr></thead><tbody>${aboRows}</tbody></table>`:''}
   <script>window.onload=function(){window.print()}<\/script></body></html>`;
   const w=window.open('','_blank','width=850,height=650');
@@ -11944,7 +11948,7 @@ function movimientosProducto(prodId){
   const id=Number(prodId), m=[];
   (data.ordenesCompra||[]).forEach(o=>(o.recepciones||[]).forEach(r=>{ if(!r.seq) return; const q=(r.items||[]).filter(it=>Number(it.prodId)===id).reduce((s,it)=>s+(Number(it.qty)||0),0);
     if(q) m.push({fecha:r.fecha,orden:'1'+String(o.id).padStart(9,'0')+String(r.seq).padStart(3,'0'),doc:'Recepción '+o.numero,detalle:(o.proveedorNombre||'Proveedor')+' · fact. '+r.facturaProveedor,ent:q,sal:0,usuario:r.usuario||''}); }));
-  (data.compras||[]).forEach(c=>{ if(Number(c.prodId)===id) m.push({fecha:c.fecha,orden:'1'+String(c.id).padStart(12,'0'),doc:'Compra'+(c.ref?' '+c.ref:''),detalle:c.proveedor||'Compra',ent:Number(c.qty)||0,sal:0,usuario:c.usuario||''}); });
+  (data.compras||[]).flatMap(lineasCompra).forEach(c=>{ if(Number(c.prodId)===id) m.push({fecha:c.fecha,orden:'1'+String(c.id).padStart(12,'0'),doc:'Compra'+(c.ref?' '+c.ref:''),detalle:c.proveedor||'Compra',ent:Number(c.qty)||0,sal:0,usuario:c.usuario||''}); });
   data.facturas.forEach(f=>{
     const q=(f.items||[]).filter(it=>Number(it.prodId)===id).reduce((s,it)=>s+(Number(it.qty)||0),0);
     if(!q) return;
@@ -12051,8 +12055,8 @@ function renderCompras(){
   const q   = (document.getElementById('search-compras')?.value||'').toLowerCase();
   const fp  = document.getElementById('filter-compras-pago')?.value||'';
 
-  let lista = compras.filter(c=>{
-    const matchQ  = !q || c.prodNombre.toLowerCase().includes(q) || (c.proveedor||'').toLowerCase().includes(q) || (c.ref||'').toLowerCase().includes(q);
+  let lista = compras.flatMap(lineasCompra).filter(c=>{
+    const matchQ  = !q || c.prodNombre.toLowerCase().includes(q) || (c.proveedor||'').toLowerCase().includes(q) || (c.ref||'').toLowerCase().includes(q) || (c.numero||'').toLowerCase().includes(q);
     const matchFP = !fp || c.pago===fp;
     return matchQ && matchFP;
   });
@@ -12060,13 +12064,12 @@ function renderCompras(){
   // Ordenar por fecha desc
   lista = [...lista].sort((a,b)=>new Date(b.fecha)-new Date(a.fecha));
 
-  const totalCaja  = lista.filter(c=>c.pago==='caja').reduce((s,c)=>s+c.total,0);
-  const totalIndep = lista.filter(c=>c.pago==='independiente').reduce((s,c)=>s+c.total,0);
   const totalGral  = lista.reduce((s,c)=>s+c.total,0);
 
   // Totales en header
   const totEl = document.getElementById('compras-totales');
-  if(totEl) totEl.innerHTML = `<span style="color:var(--text3);">Mostrando <strong style="color:var(--text)">${lista.length}</strong> compras —</span> <span style="color:var(--red);">💵 Caja: <strong>${L(totalCaja)}</strong></span> &nbsp;|&nbsp; <span style="color:var(--gold);">📦 Independiente: <strong>${L(totalIndep)}</strong></span>`;
+  const nCompras=new Set(lista.map(c=>c.id)).size;
+  if(totEl) totEl.innerHTML = `<strong style="color:var(--text)">${nCompras}</strong> compra${nCompras===1?'':'s'}`+totalesPagoCompra(lista).map(x=>` · ${x[0]} <strong style="color:var(--text)">${L(x[1])}</strong>`).join('');
 
   const tbody = document.getElementById('tabla-compras');
   if(!tbody) return;
@@ -12078,38 +12081,34 @@ function renderCompras(){
   }
 
   tbody.innerHTML = lista.map(c=>{
-    const pagoBadge = c.pago==='caja'
-      ? `<span class="badge badge-red" style="white-space:nowrap;">💵 Caja</span>`
-      : `<span class="badge badge-yellow" style="white-space:nowrap;">📦 Independiente</span>`;
+    const pagoBadge = pagoCompraBadge(c.pago)+(c.pago==='credito'&&c.vence?`<div style="font-size:10.5px;color:var(--text3);white-space:nowrap;">vence ${fechaCorta(c.vence)}</div>`:'')+(c.movNumero&&c.movId?`<div style="font-size:10.5px;color:var(--text3);">${escH(c.movNumero)}</div>`:'');
     return `<tr>
-      <td style="font-family:Inter;font-size:12px;">${c.fecha}</td>
-      <td><strong>${c.prodNombre}</strong><br><span style="font-size:10px;color:var(--text3);">${c.prodCodigo}</span></td>
-      <td style="color:var(--text2);">${c.proveedor||'—'}</td>
-      <td style="font-family:Inter;font-size:12px;color:var(--text3);">${c.ref||'—'}</td>
+      <td style="font-family:Inter;font-size:12px;white-space:nowrap;">${fechaCorta(c.fecha)}${c.numero?`<div style="font-size:10.5px;color:var(--text3);">${escH(c.numero)}</div>`:''}</td>
+      <td><strong>${escH(c.prodNombre)}</strong><br><span style="font-size:10px;color:var(--text3);">${escH(c.prodCodigo||'')}</span></td>
+      <td style="color:var(--text2);">${escH(c.proveedor||'—')}</td>
+      <td style="font-family:Inter;font-size:12px;color:var(--text3);">${escH(c.ref||'—')}</td>
       <td style="text-align:right;font-family:Inter;">${c.qty}</td>
       <td style="text-align:right;font-family:Inter;">${L(c.costo)}</td>
-      <td style="text-align:right;font-family:Inter;font-weight:700;color:${c.pago==='caja'?'var(--red)':'var(--gold)'};">${L(c.total)}</td>
+      <td style="text-align:right;font-family:Inter;font-weight:700;">${L(c.total)}</td>
       <td>${pagoBadge}</td>
-      <td style="font-size:11px;color:var(--text3);">${c.obs||'—'}</td>
+      <td style="font-size:11px;color:var(--text3);">${escH(c.obs||'—')}</td>
     </tr>`;
   }).join('');
 
   // Resumen por producto
   const porProducto = {};
   lista.forEach(c=>{
-    if(!porProducto[c.prodNombre]) porProducto[c.prodNombre]={qty:0,total:0,totalCaja:0};
+    if(!porProducto[c.prodNombre]) porProducto[c.prodNombre]={qty:0,total:0};
     porProducto[c.prodNombre].qty   += c.qty;
     porProducto[c.prodNombre].total += c.total;
-    if(c.pago==='caja') porProducto[c.prodNombre].totalCaja += c.total;
   });
   const resumenRows = Object.entries(porProducto)
     .sort((a,b)=>b[1].total-a[1].total)
     .map(([nom,v])=>`
       <div style="display:flex;justify-content:space-between;align-items:center;padding:7px 12px;border-bottom:1px solid var(--border);font-size:12px;">
-        <span style="color:var(--text2);">${nom}</span>
+        <span style="color:var(--text2);">${escH(nom)}</span>
         <div style="display:flex;gap:18px;font-family:Inter;">
           <span style="color:var(--text3);">Cant: <strong style="color:var(--text);">${v.qty}</strong></span>
-          <span style="color:var(--red);">💵 ${L(v.totalCaja)}</span>
           <span style="color:var(--gold);font-weight:700;">${L(v.total)}</span>
         </div>
       </div>`).join('');
@@ -12122,8 +12121,7 @@ function renderCompras(){
         <div style="display:flex;justify-content:space-between;align-items:center;padding:10px 12px;font-size:13px;font-weight:700;background:var(--surface2);">
           <span>TOTAL INVERTIDO</span>
           <div style="display:flex;gap:18px;font-family:Inter;">
-            <span style="color:var(--red);">💵 Caja: ${L(totalCaja)}</span>
-            <span style="color:var(--gold);">📦 Independ.: ${L(totalIndep)}</span>
+            ${totalesPagoCompra(lista).map(x=>`<span style="color:var(--text2);">${x[0]}: ${L(x[1])}</span>`).join('')}
             <span style="color:var(--green);">TOTAL: ${L(totalGral)}</span>
           </div>
         </div>
@@ -12659,137 +12657,132 @@ function verDetalleCPC(cpcId){
 // ============================================================
 // MÓDULO DE COMPRAS
 // ============================================================
-function llenarProductosCompra(elegido){
-  const sel = document.getElementById('compra-prod');
-  sel.innerHTML = '<option value="">— Selecciona un producto —</option>' +
-    data.productos.map(p=>`<option value="${p.id}">${p.codigo?'['+escH(p.codigo)+'] ':''}${escH(p.nombre)} — Stock: ${p.stock} ${escH(p.unidad)}</option>`).join('');
-  sel.value = elegido || '';
+/* Compra de uno o varios productos: {numero, proveedorId, items:[{prodId,codigo,nombre,qty,costo,total}], pago:'caja'|'credito'|'transferencia'}.
+   Las anteriores tenían un solo producto y sin items. El número CP-000001 lo da el servidor. */
+const PAGO_COMPRA={caja:['Efectivo','badge-green'],credito:['Crédito','badge-red'],transferencia:['Transferencia','badge-blue'],independiente:['Independiente','badge-yellow']};
+function pagoCompraTxt(p){ return (PAGO_COMPRA[p]||[p||'—'])[0]; }
+function pagoCompraBadge(p){ return `<span class="badge ${(PAGO_COMPRA[p]||['','badge-gray'])[1]}" style="white-space:nowrap;">${escH(pagoCompraTxt(p))}</span>`; }
+/** Una fila por producto, también para las compras anteriores. */
+function lineasCompra(c){ return Array.isArray(c.items)&&c.items.length?c.items.map(i=>Object.assign({},c,{prodId:Number(i.prodId),prodCodigo:i.codigo||'',prodNombre:i.nombre||'',qty:Number(i.qty)||0,costo:Number(i.costo)||0,total:Number(i.total)||0})):[c]; }
+/** «Efectivo: L x · Crédito: L y» con las formas de pago que tienen monto. */
+function totalesPagoCompra(lineas){ return Object.keys(PAGO_COMPRA).map(k=>[PAGO_COMPRA[k][0],r2c(lineas.filter(c=>c.pago===k).reduce((s,c)=>s+(Number(c.total)||0),0))]).filter(x=>x[1]>0); }
+
+function abrirModalCompra(){
+  const g=id=>document.getElementById(id);
+  window.__coLineas=[]; window.__coProv=0; window.__coVence=false;
+  ['compra-proveedor','compra-buscar','compra-ref','compra-obs','compra-trf','compra-vence'].forEach(id=>g(id).value='');
+  g('compra-fecha').value=hoyISO(); g('compra-fecha').max=hoyISO();
+  g('compra-actualizar-costo').checked=true;
+  g('compra-cuenta').innerHTML=ctasBanco(true).filter(c=>c.moneda!=='USD').map(c=>`<option value="${c.id}">${escH(c.banco)} · ${escH(ctaNombre(c))}</option>`).join('')+'<option value="0">Otra (no se registra en Bancos)</option>';
+  document.querySelector('input[name="compra-pago"][value="caja"]').checked=true;
+  g('compra-prov-res').innerHTML=''; g('compra-prod-res').innerHTML='';
+  infoProvCompra(); pintarLineasCompra(); openModal('modal-compra');
+  setTimeout(()=>g('compra-proveedor').focus(),50);
 }
-/** Crea un producto sin salir de la compra; al guardarlo queda elegido. */
+/** La lista se cierra después del clic en una de sus opciones. */
+function cerrarListaCompra(id){ setTimeout(()=>{ document.getElementById(id).innerHTML=''; },180); }
+const sinTildes=v=>String(v||'').normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase();
+
+/* ---- Proveedor ---- */
+function provsCompra(){ const q=sinTildes(document.getElementById('compra-proveedor').value.trim());
+  return (data.proveedores||[]).filter(p=>p.activo!==false&&(!q||sinTildes(p.nombre+' '+(p.rtn||'')).includes(q))).sort((a,b)=>a.nombre.localeCompare(b.nombre)); }
+function buscarProvCompra(escribio){
+  if(escribio){ const v=sinTildes(document.getElementById('compra-proveedor').value.trim()), p=(data.proveedores||[]).find(x=>sinTildes(x.nombre)===v); window.__coProv=v&&p?p.id:0; infoProvCompra(); calcCompra(true); }
+  const v=document.getElementById('compra-proveedor').value.trim(), l=window.__coProv&&!escribio?[]:provsCompra().slice(0,8);
+  document.getElementById('compra-prov-res').innerHTML=l.map(p=>`<button type="button" class="etq-res" onmousedown="event.preventDefault()" onclick="elegirProvCompra(${p.id})"><b>${escH(p.nombre)}</b><span>${p.rtn?'RTN '+escH(p.rtn):''}</span></button>`).join('')
+    +(!window.__coProv&&v?`<button type="button" class="etq-res" onmousedown="event.preventDefault()" onclick="nuevoProvCompra()"><b style="color:var(--accent)">+ Crear proveedor «${escH(v)}»</b></button>`:'');
+}
+function elegirProvCompra(id){ const p=provDe(id); if(!p) return; window.__coProv=p.id; document.getElementById('compra-proveedor').value=p.nombre; document.getElementById('compra-prov-res').innerHTML=''; infoProvCompra(); calcCompra(true); document.getElementById('compra-buscar').focus(); }
+function nuevoProvCompra(){ const v=document.getElementById('compra-proveedor').value.trim(); document.getElementById('compra-prov-res').innerHTML=''; abrirProveedor(); document.getElementById('prov-nombre').value=v; }
+function enterProvCompra(e){ if(e.key!=='Enter') return; e.preventDefault(); const l=provsCompra(); if(window.__coProv) elegirProvCompra(window.__coProv); else if(l.length===1) elegirProvCompra(l[0].id); }
+function infoProvCompra(){
+  const p=provDe(window.__coProv), v=document.getElementById('compra-proveedor').value.trim(), s=p?saldoProveedor(p.id):0;
+  document.getElementById('compra-prov-info').innerHTML=p?`✓ ${p.rtn?'RTN '+escH(p.rtn)+' · ':''}${Number(p.diasCredito)>0?Number(p.diasCredito)+' días de crédito':'Contado'}${s>0.004?' · le debes '+L(s):''}`:v?'No está registrado: créalo desde la lista si vas a comprarle al crédito.':'';
+}
+
+/* ---- Productos ---- */
+function buscarProdCompra(){
+  const q=sinTildes(document.getElementById('compra-buscar').value.trim()), l=q?(data.productos||[]).filter(p=>sinTildes(p.nombre+' '+(p.codigo||'')+' '+(p.barras||'')).includes(q)).slice(0,8):[];
+  document.getElementById('compra-prod-res').innerHTML=l.map(p=>`<button type="button" class="etq-res" onmousedown="event.preventDefault()" onclick="agregarProdCompra(${p.id})"><b>${escH(p.nombre)}</b><span>${p.codigo?escH(p.codigo)+' · ':''}hay ${Number(p.stock)||0}</span></button>`).join('')
+    ||(q?'<div class="etq-res" style="cursor:default"><span>Ningún producto coincide. Usa «+ Nuevo producto».</span></div>':'');
+}
+function enterProdCompra(e){
+  if(e.key!=='Enter') return; e.preventDefault();
+  const v=document.getElementById('compra-buscar').value.trim().toLowerCase(); if(!v) return;
+  const ps=data.productos||[], ex=ps.find(p=>String(p.barras||'').toLowerCase()===v)||ps.find(p=>String(p.codigo||'').toLowerCase()===v), l=ex?[ex]:ps.filter(p=>sinTildes(p.nombre).includes(sinTildes(v)));
+  if(l.length===1) agregarProdCompra(l[0].id);
+}
+function agregarProdCompra(id){
+  const p=data.productos.find(x=>x.id===id); if(!p) return;
+  document.getElementById('compra-buscar').value=''; document.getElementById('compra-prod-res').innerHTML='';
+  let i=window.__coLineas.findIndex(x=>x.prodId===id);
+  if(i<0) i=window.__coLineas.push({prodId:id,qty:'',costo:Number(p.costo)>0?p.costo:''})-1; else toast(p.nombre+' ya está en la compra','info');
+  pintarLineasCompra();
+  const el=document.querySelector(`#compra-lineas input[data-q="${i}"]`); if(el){ el.focus(); el.select(); }
+}
+/** Crea un producto sin salir de la compra; al guardarlo queda en la lista. */
 function nuevoProductoEnCompra(){
-  const costo = document.getElementById('compra-prod').value ? '' : document.getElementById('compra-costo').value;
-  editingProd = null;
-  openModal('modal-producto');
-  if(costo) document.getElementById('p-costo').value = costo;
+  const v=document.getElementById('compra-buscar').value.trim();
+  editingProd=null; openModal('modal-producto');
+  if(v&&!/^\d+$/.test(v)) document.getElementById('p-nombre').value=v; else if(v) document.getElementById('p-barras').value=v;
   document.getElementById('p-nombre').focus();
 }
-function abrirModalCompra(){
-  llenarProductosCompra();
-  // Defaults
-  document.getElementById('compra-qty').value = '';
-  document.getElementById('compra-costo').value = '';
-  document.getElementById('compra-total').value = '';
-  document.getElementById('compra-proveedor').value = '';
-  document.getElementById('compra-ref').value = '';
-  document.getElementById('compra-fecha').value = hoyISO();
-  document.getElementById('compra-obs').value = '';
-  document.getElementById('compra-costo-aviso').style.display = 'none';
-  document.getElementById('compra-pago-caja').checked = true;
-  onCompraPagoChange();
-  openModal('modal-compra');
+function pintarLineasCompra(){
+  const l=window.__coLineas;
+  document.getElementById('compra-lineas').innerHTML=l.length?l.map((x,i)=>{ const p=getProducto(x.prodId);
+    return `<tr><td class="co-dk co-cod">${escH(p.codigo||'—')}</td><td><strong>${escH(p.nombre)}</strong><div class="co-codm">${escH(p.codigo||'')}</div></td>
+      <td class="n"><input type="number" min="0" step="any" data-q="${i}" value="${x.qty}" placeholder="0" oninput="cambiarLineaCompra(${i},'qty',this)" onkeydown="if(event.key==='Enter'){event.preventDefault();document.getElementById('compra-buscar').focus()}"></td>
+      <td class="n"><input type="number" min="0" step="0.01" value="${x.costo}" placeholder="0.00" oninput="cambiarLineaCompra(${i},'costo',this)"></td>
+      <td class="n co-tot"><b id="compra-sub-${i}">${L(r2c(x.qty*x.costo))}</b></td>
+      <td><button type="button" class="btn btn-danger btn-xs ic" title="Quitar" onclick="window.__coLineas.splice(${i},1);pintarLineasCompra()">${ICO_COT.x}</button></td></tr>`; }).join('')
+    :'<tr><td colspan="6" class="oc-vacio">Agrega los productos de la factura.</td></tr>';
+  calcCompra();
 }
+function cambiarLineaCompra(i,k,el){ const x=window.__coLineas[i]; x[k]=el.value===''?'':Math.max(0,parseFloat(el.value)||0); document.getElementById('compra-sub-'+i).textContent=L(r2c(x.qty*x.costo)); calcCompra(); }
 
-function onCompraProdChange(){
-  const id = parseInt(document.getElementById('compra-prod').value);
-  const p = data.productos.find(x=>x.id===id);
-  if(p){
-    document.getElementById('compra-costo').value = p.costo || '';
-    document.getElementById('compra-costo-aviso').style.display = 'block';
-    calcCompraTotal();
-  } else {
-    document.getElementById('compra-costo-aviso').style.display = 'none';
-  }
+/* ---- Pago y total ---- */
+function calcCompra(cambiaVence){
+  const g=id=>document.getElementById(id), pago=(document.querySelector('input[name="compra-pago"]:checked')||{}).value, l=window.__coLineas||[];
+  const total=r2c(l.reduce((s,x)=>s+r2c(x.qty*x.costo),0)), p=provDe(window.__coProv), cta=pago==='transferencia'?ctaDe(g('compra-cuenta').value):null, saldo=cta&&cta.saldoInicial!==undefined?saldoCuenta(cta):null;
+  if((cambiaVence&&!window.__coVence)||!g('compra-vence').value) g('compra-vence').value=sumarDias(g('compra-fecha').value||hoyISO(),p?Number(p.diasCredito)||0:0);
+  g('compra-det-credito').style.display=pago==='credito'?'':'none'; g('compra-det-banco').style.display=pago==='transferencia'?'':'none'; g('compra-trf-g').style.display=cta?'':'none';
+  const err=pago==='caja'&&!turnoAbierto()?'No hay un turno de caja abierto.':pago==='credito'&&!p?'Para comprar al crédito elige un proveedor registrado.':cta&&saldo!==null&&!cta.sobregiro&&total>saldo+0.004?`La cuenta solo tiene ${L(saldo)}.`:'';
+  g('compra-pago-nota').innerHTML=err?`<span style="color:var(--gold)">⚠ ${err}</span>`:pago==='caja'?'Se registra como egreso en el arqueo del turno.':pago==='credito'?'Queda en <b>Cuentas por pagar</b>; ahí registras los abonos.':cta?`Se registra la transferencia en <b>${escH(ctaNombre(cta))}</b>.${saldo!==null?' Saldo: <b>'+L(saldo)+'</b>.':''}`:'La compra queda pagada por transferencia, sin movimiento en Bancos.';
+  g('compra-total').innerHTML=`<div>Productos <b>${l.length}</b></div><div>Unidades <b>${Math.round(l.reduce((s,x)=>s+(Number(x.qty)||0),0)*1000)/1000}</b></div><div class="t">Total <b>${L(total)}</b></div>`;
+  return {pago,total,p,cta,err};
 }
-
-function calcCompraTotal(){
-  const qty = parseFloat(document.getElementById('compra-qty').value)||0;
-  const costo = parseFloat(document.getElementById('compra-costo').value)||0;
-  document.getElementById('compra-total').value = qty>0&&costo>0 ? `L ${(qty*costo).toFixed(2)}` : '';
-}
-
-function onCompraPagoChange(){
-  const esCaja = document.getElementById('compra-pago-caja').checked;
-  const nota = document.getElementById('compra-pago-nota');
-  const lblCaja = document.getElementById('lbl-compra-caja');
-  const lblIndep = document.getElementById('lbl-compra-indep');
-  if(esCaja){
-    nota.innerHTML = '💵 <strong>Pagado de Caja:</strong> el total se registrará como egreso en el arqueo del turno actual y se descontará del efectivo disponible.';
-    lblCaja.style.borderColor = 'var(--accent)';
-    lblCaja.style.background = 'var(--accent-glow)';
-    lblIndep.style.borderColor = 'var(--border)';
-    lblIndep.style.background = 'var(--surface)';
-  } else {
-    nota.innerHTML = '📦 <strong>Compra Independiente:</strong> solo se actualizará el stock y el costo del producto. <em>No afecta el arqueo ni la caja.</em>';
-    lblIndep.style.borderColor = 'var(--gold)';
-    lblIndep.style.background = 'var(--gold-glow)';
-    lblCaja.style.borderColor = 'var(--border)';
-    lblCaja.style.background = 'var(--surface)';
-  }
-}
-
-function guardarCompra(){
-  const prodId = parseInt(document.getElementById('compra-prod').value);
-  const qty    = parseFloat(document.getElementById('compra-qty').value)||0;
-  const costo  = parseFloat(document.getElementById('compra-costo').value)||0;
-  const fecha  = document.getElementById('compra-fecha').value;
-  const pago   = document.querySelector('input[name="compra-pago"]:checked').value;
-
-  if(!prodId){ toast('⚠ Selecciona un producto','error'); return; }
-  if(qty<=0) { toast('⚠ La cantidad debe ser mayor a 0','error'); return; }
-  if(costo<=0){ toast('⚠ El costo unitario debe ser mayor a 0','error'); return; }
-
-  const p = data.productos.find(x=>x.id===prodId);
-  if(!p){ toast('⚠ Producto no encontrado','error'); return; }
-
-  const total = qty * costo;
-  const proveedor = document.getElementById('compra-proveedor').value.trim();
-  const ref       = document.getElementById('compra-ref').value.trim();
-  const obs       = document.getElementById('compra-obs').value.trim();
-  const actualizarCosto = document.getElementById('compra-actualizar-costo').checked;
-
-  // 1. Actualizar stock del producto
-  p.stock = (p.stock||0) + qty;
-
-  // 2. Actualizar costo si se marcó
-  if(actualizarCosto) p.costo = costo;
-
-  // 3. Registrar la compra
-  if(!data.compras) data.compras = [];
-  if(!data.nextCompraId) data.nextCompraId = 1;
-  const compra = {
-    id: data.nextCompraId++,
-    prodId, qty, costo, total, fecha,
-    proveedor, ref, obs,
-    pago,           // 'caja' | 'independiente'
-    prodNombre: p.nombre,
-    prodCodigo: p.codigo
-  };
-  data.compras.unshift(compra);
-
-  // 4. Si es pagado de caja → registrar egreso en arqueo
-  if(pago === 'caja'){
-    if(!data.arqueoActual.movimientos) data.arqueoActual.movimientos = [];
-    data.arqueoActual.movimientos.push({
-      id: data.arqueoActual.nextMovId++,
-      hora: new Date().toLocaleTimeString('es-HN'),
-      tipo: 'egreso',
-      concepto: `Compra: ${p.nombre}${proveedor?' — '+proveedor:''}`,
-      monto: total,
-      ref: ref||'Compra',
-      usuario: 'Sistema'
-    });
-    toast(`✅ Compra registrada — L ${total.toFixed(2)} descontado de caja`);
-  } else {
-    toast(`✅ Compra registrada — stock actualizado sin afectar caja`);
-  }
-
-  saveData();
-  closeModal('modal-compra');
-  renderInventario();
-  // Si el tab de compras está visible, refrescarlo
-  if(document.getElementById('inv-tab-compras')?.classList.contains('active')) renderCompras();
-  // Refrescar arqueo SOLO si está visible para no corromper conteos de billetes
-  if(document.getElementById('sec-arqueo')?.classList.contains('active')) renderArqueo();
+async function guardarCompra(){
+  const g=id=>document.getElementById(id), c=calcCompra(), l=window.__coLineas, proveedor=c.p?c.p.nombre:g('compra-proveedor').value.trim(), ref=g('compra-ref').value.trim(), fecha=g('compra-fecha').value, vence=g('compra-vence').value;
+  if(!proveedor){ toast('⚠ Escribe o elige el proveedor','error'); g('compra-proveedor').focus(); return; }
+  if(!l.length){ toast('⚠ Agrega al menos un producto','error'); g('compra-buscar').focus(); return; }
+  const mala=l.find(x=>!(x.qty>0)||!(x.costo>0)); if(mala){ toast('⚠ Escribe la cantidad y el costo de '+getProducto(mala.prodId).nombre,'error'); return; }
+  if(!fecha||fecha>hoyISO()){ toast('⚠ Revisa la fecha de la compra','error'); return; }
+  if(c.err){ toast('⚠ '+c.err,'error'); return; }
+  if(c.pago==='credito'&&(!vence||vence<fecha)){ toast('⚠ Revisa la fecha de vencimiento','error'); return; }
+  const btn=g('compra-guardar'); if(btn.disabled) return; btn.disabled=true;
+  try{
+    const rep=ref&&((data.compras||[]).some(x=>sinTildes(x.proveedor)===sinTildes(proveedor)&&String(x.ref||'').toLowerCase()===ref.toLowerCase())||(c.p&&(data.ordenesCompra||[]).some(o=>Number(o.proveedorId)===c.p.id&&(o.recepciones||[]).some(r=>r.facturaProveedor===ref))));
+    if(rep&&!(await SFD.confirmar(`La factura ${ref} de ${proveedor} ya está registrada. Si la registras otra vez, el inventario suma doble.`,{titulo:'Factura repetida',si:'Registrar de todos modos'}))) return;
+    btn.textContent='Guardando…';
+    const items=l.map(x=>{ const p=getProducto(x.prodId); return {prodId:x.prodId,codigo:p.codigo||'',nombre:p.nombre,qty:Math.round(x.qty*1000)/1000,costo:r2c(x.costo),total:r2c(Math.round(x.qty*1000)/1000*r2c(x.costo))}; });
+    const total=r2c(items.reduce((s,x)=>s+x.total,0)), uno=items.length===1, id=(window.SF&&SF.nuevoId)?SF.nuevoId('compras'):data.nextCompraId;
+    data.nextCompraId=id+1; if(!data.compras) data.compras=[];
+    const compra={id,fecha,prodId:uno?items[0].prodId:0,prodCodigo:uno?items[0].codigo:'',prodNombre:uno?items[0].nombre:items.length+' productos',qty:items.reduce((s,x)=>s+x.qty,0),costo:uno?items[0].costo:0,total,
+      proveedorId:c.p?c.p.id:0,proveedor,ref,obs:g('compra-obs').value.trim(),pago:c.pago,vence:c.pago==='credito'?vence:'',cuentaId:c.cta?c.cta.id:0,movNumero:c.cta?g('compra-trf').value.trim():'',items};
+    data.compras.unshift(compra);
+    // Existencias y caja viajan con la compra: si el servidor no la acepta, se deshace todo junto
+    items.forEach(x=>{ const p=data.productos.find(z=>z.id===x.prodId); p.stock=Math.round(((Number(p.stock)||0)+x.qty)*1000)/1000; });
+    if(c.pago==='caja'){ if(!data.arqueoActual.movimientos) data.arqueoActual.movimientos=[];
+      data.arqueoActual.movimientos.push({id:data.arqueoActual.nextMovId++,hora:new Date().toLocaleTimeString('es-HN'),tipo:'egreso',concepto:`Compra: ${compra.prodNombre} — ${proveedor}`,monto:total,ref:ref||'Compra',metodoPago:'efectivo',usuario:data.arqueoActual.cajero||'Sistema'}); }
+    saveData();
+    const nube=!!(window.SF&&SF.sync), r=nube&&navigator.onLine!==false?await bkEsperar('compras',id,x=>/^CP-\d{6}$/.test(x.numero||'')):{doc:null};
+    if(r.motivo||!data.compras.some(x=>x.id===id)){ calcCompra(); return; }   // el aviso con el motivo ya salió; la ventana queda como estaba
+    if(g('compra-actualizar-costo').checked){ items.forEach(x=>{ const p=data.productos.find(z=>z.id===x.prodId); if(p) p.costo=x.costo; }); saveData(); }
+    closeModal('modal-compra'); renderInventario();
+    if(g('inv-tab-compras').classList.contains('active')) renderCompras();
+    if(g('sec-arqueo').classList.contains('active')) renderArqueo();
+    toast(r.doc?`✅ Compra ${r.doc.numero} registrada por ${L(total)}`+(c.pago==='credito'?' · queda por pagar':''):'Compra guardada en este equipo: se enviará al volver el internet',r.doc?undefined:'info');
+  } finally { btn.disabled=false; btn.textContent='Registrar Compra'; }
 }
 
 // ============================================================

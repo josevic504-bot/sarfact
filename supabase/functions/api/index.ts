@@ -23,7 +23,8 @@ const COLECCIONES: Record<string, string[]> = {
              'terceraEdad','subtotal','isv','total','usuario','terminal','items','pagos','obs','anuladaPor','anuladaEl','motivoAnulacion',
              'clienteNombre','clienteRtn','tipoDoc','exoOrden','exoConstancia','exoSag','anulacionNumero','anulacionSeq',
              'saldoFavor','saldoFavorDestino','autCredito','creditoAutorizadoPor'],
-  compras: ['id','fecha','prodId','prodCodigo','prodNombre','qty','costo','total','proveedor','ref','obs','pago','usuario'],
+  compras: ['id','fecha','prodId','prodCodigo','prodNombre','qty','costo','total','proveedor','ref','obs','pago','usuario',
+            'proveedorId','proveedorRtn','items','vence','cuentaId','movId','movNumero','seq','numero'],
   cuentasPorCobrar: ['id','facturaId','numero','clienteId','clienteNombre','clienteRtn','fechaEmision','fechaVencimiento','totalOriginal','saldo','abonos',
                      'contratoId','contratoNumero'],
   historialArqueos: ['id','turno','fecha','apertura','cierre','cajero','usuario','terminal','fondoInicial','totalIngresos','totalEgresos',
@@ -486,7 +487,7 @@ function resumenDoc(col: string, d: P) {
   if (col === 'facturas') return (d.numero || '') + ' · ' + (d.estado || '') + ' · L ' + (d.total || 0);
   if (col === 'productos') return (d.codigo || '') + ' · ' + (d.nombre || '') + ' · stock ' + d.stock;
   if (col === 'clientes') return (d.nombre || '') + ' · RTN ' + (d.rtn || '');
-  if (col === 'compras') return (d.prodNombre || '') + ' · L ' + (d.total || 0);
+  if (col === 'compras') return (d.numero ? d.numero + ' · ' + (d.proveedor || '') + ' · ' + (d.pago === 'caja' ? 'efectivo' : d.pago) + ' · ' : '') + (d.prodNombre || '') + ' · L ' + (d.total || 0);
   if (col === 'cuentasPorCobrar') return (d.numero || '') + ' · saldo L ' + (d.saldo || 0);
   if (col === 'cotizaciones') return (d.numero || '') + ' · ' + (d.estado || '') + ' · L ' + (d.total || 0);
   if (col === 'ajustesInventario') return (d.prodNombre || '') + ' · ' + (d.tipo === 'entrada' ? '+' : '-') + (d.qty || 0) + ' · ' + (d.motivo || '') + ' · stock ' + (d.stockAntes ?? '') + '→' + (d.stockDespues ?? '');
@@ -544,7 +545,7 @@ async function accionSync(p: P, s: Sesion) {
             caidas.set(id, String(d.numero || ''));
             if (!ya || otra) { if (d.estado !== 'cancelada') mover(d.items, 1); }
             else if (d.estado === 'cancelada' && ya.doc.estado !== 'cancelada') mover(ya.doc.items, -1);
-          } else if (!ya) mover([d], col === 'compras' || d.tipo === 'entrada' ? -1 : 1);
+          } else if (!ya) mover(col === 'compras' && Array.isArray(d.items) ? d.items : [d], col === 'compras' || d.tipo === 'entrada' ? -1 : 1);
         }
       };
       for (const o of ops) {
@@ -824,7 +825,12 @@ async function accionSync(p: P, s: Sesion) {
           if (r.motivo) { rechazadas.push({ op: { col, id }, motivo: r.motivo }); continue; }
           accionAp = r.accion;
         }
-        if (col === 'compras') doc.usuario = previo ? previo.usuario : s.usuario;
+        // Compras: número CP-000001 aquí; al crédito queda por pagar y por transferencia sale de la cuenta bancaria
+        if (col === 'compras' && !borrar) {
+          const r = await validarCompra(tx, s, previo, doc, id);
+          if (r.motivo) { rechazadas.push({ op: { col, id }, motivo: r.motivo }); continue; }
+          movPago = r.mov;
+        }
         if (col === 'ajustesInventario') doc.usuario = previo ? previo.usuario : s.usuario;
         if (col === 'historialArqueos') {
           doc.usuario = previo ? previo.usuario : s.usuario;
@@ -1592,6 +1598,7 @@ async function validarMovBanco(tx: any, s: Sesion, previo: P | null, doc: P, id:
     Object.keys(doc).forEach(k => delete doc[k]); Object.assign(doc, previo, { id });
     if (!anular) return { motivo: '', accion: 'EDITA_MOVBANCOS' };
     if (previo.origen === 'gasto') return no('Este movimiento salió del gasto ' + (previo.origenNumero || '') + ': anúlalo en Gastos y caja chica.');
+    if (previo.origen === 'compra') return no('Este movimiento salió de la compra ' + (previo.origenNumero || '') + ' y no se anula por separado.');
     if (previo.origen === 'pagoProveedor') return no('Este movimiento salió del pago ' + (previo.origenNumero || '') + ': anula el pago a proveedor.');
     if (!motivo) return no('Escribe el motivo de la anulación.');
     if (await estaConciliado(tx, s, previo)) return no('El movimiento ya está en una conciliación: anula primero la conciliación.');
@@ -1930,6 +1937,58 @@ async function validarPartida(tx: any, s: Sesion, previo: P | null, doc: P, id: 
 }
 const METODOS_PAGO_PROV = ['transferencia', 'cheque', 'efectivo', 'tarjeta'];
 /** Revisa y completa un pago a proveedor nuevo. Devuelve el motivo del rechazo o '' si está bien. */
+/** Revisa una compra nueva de uno o varios productos. Ya guardada no cambia. Las de versiones anteriores (un producto, sin items) pasan como venían. */
+async function validarCompra(tx: any, s: Sesion, previo: P | null, doc: P, id: number): Promise<{ motivo: string; mov: P | null }> {
+  const no = (motivo: string) => ({ motivo, mov: null });
+  if (previo) { Object.keys(doc).forEach(k => delete doc[k]); Object.assign(doc, previo, { id }); return { motivo: '', mov: null }; }
+  if (!Array.isArray(doc.items)) {
+    for (const k of ['proveedorId', 'proveedorRtn', 'vence', 'cuentaId', 'movId', 'movNumero', 'seq', 'numero']) delete doc[k];
+    if (doc.pago !== 'caja') doc.pago = 'independiente';
+    doc.usuario = s.usuario; return { motivo: '', mov: null };
+  }
+  if (!doc.items.length || doc.items.length > 200) return no('La compra necesita entre 1 y 200 productos.');
+  const fecha = String(doc.fecha || ''), pago = String(doc.pago || '');
+  if (!fechaOk(fecha) || fecha > hoy()) return no('La fecha de la compra no es válida.');
+  if (!['caja', 'credito', 'transferencia'].includes(pago)) return no('Elige la forma de pago de la compra.');
+  const items: P[] = [], vistos = new Set<number>();
+  for (const it of doc.items) {
+    const pid = n(it?.prodId), qty = Math.round(n(it?.qty) * 1000) / 1000, costo = r2c(n(it?.costo));
+    if (vistos.has(pid)) return no('Un producto aparece dos veces en la compra.');
+    vistos.add(pid);
+    const [px] = await tx`select doc from sarfact.documentos where empresa_id = ${s.empresaId} and col = 'productos' and id = ${pid} and not deleted`;
+    if (!px) return no('Un producto de la compra ya no existe.');
+    if (!(qty > 0) || !(costo > 0)) return no('Revisa la cantidad y el costo de ' + (px.doc.nombre || 'un producto') + '.');
+    items.push({ prodId: pid, codigo: String(px.doc.codigo || ''), nombre: String(px.doc.nombre || ''), qty, costo, total: r2c(qty * costo) });
+  }
+  let proveedorId = n(doc.proveedorId), proveedor = String(doc.proveedor || '').trim().slice(0, 120), proveedorRtn = '', dias = 0;
+  if (proveedorId) {
+    const [pv] = await tx`select doc from sarfact.documentos where empresa_id = ${s.empresaId} and col = 'proveedores' and id = ${proveedorId} and not deleted`;
+    if (!pv) return no('El proveedor de la compra no existe.');
+    proveedor = String(pv.doc.nombre || ''); proveedorRtn = String(pv.doc.rtn || ''); dias = n(pv.doc.diasCredito);
+  }
+  if (!proveedor) return no('Escribe el proveedor de la compra.');
+  if (pago === 'credito' && !proveedorId) return no('Para comprar al crédito elige un proveedor registrado.');
+  const vence = pago !== 'credito' ? '' : fechaOk(doc.vence) ? String(doc.vence) : sumarDiasUTC(fecha, dias);
+  if (vence && vence < fecha) return no('El vencimiento no puede ser anterior a la compra.');
+  const [{ m }] = await tx`select coalesce(max((doc->>'seq')::int), 0)::int as m from sarfact.documentos where empresa_id = ${s.empresaId} and col = 'compras'`;
+  const total = r2c(items.reduce((a, x) => a + x.total, 0)), uno = items.length === 1;
+  const datos: P = {
+    id, seq: n(m) + 1, numero: 'CP-' + String(n(m) + 1).padStart(6, '0'), fecha, items, total,
+    prodId: uno ? items[0].prodId : 0, prodCodigo: uno ? items[0].codigo : '', prodNombre: uno ? items[0].nombre : items.length + ' productos',
+    qty: Math.round(items.reduce((a, x) => a + x.qty, 0) * 1000) / 1000, costo: uno ? items[0].costo : 0,
+    proveedorId, proveedor, proveedorRtn, ref: String(doc.ref || '').trim().slice(0, 60), obs: String(doc.obs || '').trim().slice(0, 200),
+    pago, vence, cuentaId: pago === 'transferencia' ? n(doc.cuentaId) : 0, movId: 0, movNumero: '', usuario: s.usuario,
+  };
+  let mov: P | null = null;
+  if (datos.cuentaId) {
+    const pp: P = { cuentaId: datos.cuentaId, metodo: 'transferencia', fecha, monto: total, proveedorNombre: proveedor, numero: datos.numero, ref: String(doc.movNumero || '').trim().slice(0, 60) };
+    const x = await prepararMovPago(tx, s, pp, id, { concepto: 'Compra ' + datos.numero + (datos.ref ? ' · factura ' + datos.ref : ''), origen: 'compra' });
+    if (x.motivo) return no(x.motivo);
+    mov = x.mov; datos.movId = pp.movId; datos.movNumero = pp.movNumero;
+  }
+  Object.keys(doc).forEach(k => delete doc[k]); Object.assign(doc, datos);
+  return { motivo: '', mov };
+}
 async function validarPagoProveedor(tx: any, s: Sesion, doc: P): Promise<string> {
   const pid = n(doc.proveedorId);
   const [pv] = await tx`select doc from sarfact.documentos where empresa_id = ${s.empresaId} and col = 'proveedores' and id = ${pid} and not deleted`;
@@ -1938,8 +1997,11 @@ async function validarPagoProveedor(tx: any, s: Sesion, doc: P): Promise<string>
   if (!entrada.length || entrada.length > 100) return 'El pago necesita al menos una factura.';
   const apps: P[] = [], vistos = new Set<string>();
   for (const a of entrada) {
-    const [ox] = await tx`select doc from sarfact.documentos where empresa_id = ${s.empresaId} and col = 'ordenesCompra' and id = ${n(a?.ocId)} and not deleted`;
-    const rec = ox && (ox.doc.recepciones || []).find((r: P) => r.uid === String(a?.recUid || ''));
+    const deCompra = /^CP:(\d+)$/.exec(String(a?.recUid || ''));   // factura de «Registrar Compra»; las demás vienen de una orden
+    const [ox] = deCompra ? await tx`select doc from sarfact.documentos where empresa_id = ${s.empresaId} and col = 'compras' and id = ${n(deCompra[1])} and not deleted`
+      : await tx`select doc from sarfact.documentos where empresa_id = ${s.empresaId} and col = 'ordenesCompra' and id = ${n(a?.ocId)} and not deleted`;
+    const rec = ox && (deCompra ? { uid: deCompra[0], facturaProveedor: ox.doc.ref || ox.doc.numero, pago: ox.doc.pago, total: ox.doc.total, fechaFactura: ox.doc.fecha }
+      : (ox.doc.recepciones || []).find((r: P) => r.uid === String(a?.recUid || '')));
     if (!rec || n(ox.doc.proveedorId) !== pid) return 'Una factura del pago no pertenece a este proveedor.';
     const fac = String(rec.facturaProveedor);
     if (rec.pago !== 'credito') return 'La factura ' + fac + ' no se recibió al crédito: no tiene saldo por pagar.';
