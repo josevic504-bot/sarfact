@@ -1,4 +1,4 @@
 {
-  "version": "7.40.3",
-  "novedades": "La nota de crédito, la partida manual y la guía de remisión se ven completas en el celular."
+  "version": "7.40.4",
+  "novedades": "Ya puedes importar el catálogo contable, los productos y los precios desde un CSV con tildes, también el que guarda Excel."
 }

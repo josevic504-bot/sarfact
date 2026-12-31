@@ -6915,12 +6915,17 @@ function ccNormCodigo(v){
   if(i<s.length) out.push(s.slice(i));
   return out.join('.');
 }
+/** Texto de un CSV con sus tildes: puede venir en UTF-8 o como lo guarda Excel en Windows. */
+function textoCsv(buf){
+  try{ return new TextDecoder('utf-8',{fatal:true}).decode(buf); }
+  catch(e){ return new TextDecoder('windows-1252').decode(buf); }
+}
 function leerCatalogoExcel(inp){
   const f=inp.files[0]; inp.value=''; if(!f) return;
-  const rd=new FileReader();
+  const rd=new FileReader(), esCsv=/\.csv$/i.test(f.name);
   rd.onload=e=>{
     let filas;
-    try{ const wb=XLSX.read(e.target.result,{type:'array'}); filas=XLSX.utils.sheet_to_json(wb.Sheets[wb.SheetNames[0]],{header:1,raw:false,defval:''}); }
+    try{ const wb=esCsv?XLSX.read(textoCsv(e.target.result),{type:'string',raw:true}):XLSX.read(e.target.result,{type:'array'}); filas=XLSX.utils.sheet_to_json(wb.Sheets[wb.SheetNames[0]],{header:1,raw:false,defval:''}); }
     catch(x){ toast('No se pudo leer el archivo','error'); return; }
     const norm=s=>String(s).toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g,'').trim();
     const hi=filas.findIndex(r=>r.some(c=>/^(codigo|cuenta|cod\.?)$/.test(norm(c))));
@@ -11763,7 +11768,7 @@ function leerExcelProductos(inp){
   const f=inp.files&&inp.files[0]; inp.value=''; if(!f) return;
   const rd=new FileReader(), esCsv=/\.csv$/i.test(f.name);
   rd.onload=async e=>{
-    let filas; try{ const wb=XLSX.read(e.target.result,{type:esCsv?'string':'array'}); filas=XLSX.utils.sheet_to_json(wb.Sheets[wb.SheetNames[0]],{header:1,raw:true,defval:''}); }catch(x){ toast('No se pudo leer el archivo','error'); return; }
+    let filas; try{ const wb=XLSX.read(esCsv?textoCsv(e.target.result):e.target.result,{type:esCsv?'string':'array'}); filas=XLSX.utils.sheet_to_json(wb.Sheets[wb.SheetNames[0]],{header:1,raw:true,defval:''}); }catch(x){ toast('No se pudo leer el archivo','error'); return; }
     if(!filas.length){ toast('El archivo está vacío','error'); return; }
     const enc=filas[0].map(normEnc), alias={codigo:['codigo','cod','sku'],barras:['codigodebarras','barras','codbarras','ean'],nombre:['nombre','producto','descripcion'],categoria:['categoria'],unidad:['unidad','um'],costo:['costo'],precio:['preciodeventa','precio','precioventa'],precioMayor:['preciomayorista','preciomayor','mayorista'],isv:['isv%','isv','impuesto'],stock:['existenciainicial','existencia','stock','cantidad'],stockMin:['stockminimo','minimo']};
     const col={}; Object.keys(alias).forEach(k=>{ const i=enc.findIndex(h=>alias[k].includes(h)); if(i>=0) col[k]=i; });
@@ -11790,7 +11795,7 @@ function leerExcelProductos(inp){
     if(window.SF&&SF.nuevoId) data.nextProdId=SF.nuevoId('productos');
     saveData(); renderInventario(); toast('✅ Importación lista: '+nuevos.length+' nuevos, '+cambios.length+' actualizados');
   };
-  if(esCsv) rd.readAsText(f); else rd.readAsArrayBuffer(f);
+  rd.readAsArrayBuffer(f);
 }
 
 /* ======================= CAMBIO DE PRECIOS (lista general) =======================
@@ -11884,7 +11889,7 @@ function cpLeerArchivo(inp){
   if(typeof XLSX==='undefined'){ toast('No se pudo cargar el lector de Excel. Revisa tu conexión.','error'); return; }
   const rd=new FileReader(), esCsv=/\.csv$/i.test(f.name);
   rd.onload=e=>{
-    let filas; try{ const wb=XLSX.read(e.target.result,{type:esCsv?'string':'array'}); filas=XLSX.utils.sheet_to_json(wb.Sheets[wb.SheetNames[0]],{header:1,raw:true,defval:''}); }catch(x){ toast('No se pudo leer el archivo','error'); return; }
+    let filas; try{ const wb=XLSX.read(esCsv?textoCsv(e.target.result):e.target.result,{type:esCsv?'string':'array'}); filas=XLSX.utils.sheet_to_json(wb.Sheets[wb.SheetNames[0]],{header:1,raw:true,defval:''}); }catch(x){ toast('No se pudo leer el archivo','error'); return; }
     if(filas.length<2){ toast('El archivo no tiene filas','error'); return; }
     const enc=filas[0].map(normEnc), busca=al=>enc.findIndex(h=>al.includes(h));
     const iC=busca(['codigo','cod','sku','codigodebarras','barras']), iP=busca(['preciodeventa','precio','precionuevo','precioventa']), iCo=busca(['costo','costonuevo']), iM=busca(['preciomayorista','preciomayor','mayorista']);
@@ -11903,7 +11908,7 @@ function cpLeerArchivo(inp){
     if(malos.length) msg.push('valores no válidos en '+malos.slice(0,5).join(', '));
     toast(msg.join(' · '),noHay.length||malos.length?'info':undefined);
   };
-  if(esCsv) rd.readAsText(f); else rd.readAsArrayBuffer(f);
+  rd.readAsArrayBuffer(f);
 }
 async function cpGuardar(){
   if(!__cp.length) return;
