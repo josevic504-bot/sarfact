@@ -17,7 +17,7 @@
 
   var CFG = window.SF_CONFIG || {};
   var SF = window.SF = {
-    version: '7.38.2',
+    version: '7.38.3',
     token: null,
     sesion: null,
     permisos: [],
@@ -505,8 +505,7 @@
           '<p class="sf-legal">Al entrar aceptas los <a href="legal.html#terminos" target="_blank" rel="noopener">Términos de uso</a> ' +
             'y la <a href="legal.html#privacidad" target="_blank" rel="noopener">Política de privacidad</a>.</p>' +
           '<div class="sf-pie">' + esc(CFG.SUBMARCA || '') +
-            '<img class="sf-logo-m oscuro" src="assets/marca/molina-blanco.png" alt="Molina Soluciones Digitales">' +
-            '<img class="sf-logo-m claro" src="assets/marca/molina-color.png" alt="Molina Soluciones Digitales">' +
+            '<img class="sf-logo-m" src="assets/marca/molina-blanco.png" alt="Molina Soluciones Digitales">' +
             'v' + SF.version + '</div>' +
         '</div>' +
       '</div>';
