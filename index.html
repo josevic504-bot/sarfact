@@ -3714,8 +3714,10 @@ function initModalMovimiento(){
   document.getElementById('mov-user').value='';
 }
 function closeModal(id){ document.getElementById(id).classList.remove('open'); }
-document.querySelectorAll('.modal-overlay').forEach(m=>{
-  m.addEventListener('click',e=>{ if(e.target===m) closeModal(m.id); });
+// Tocar fuera solo cierra las ventanas de consulta; donde se escribe, se sale con su botón para no perder lo escrito
+const CIERRA_FUERA=['modal-ver-factura','modal-ver-ap','modal-ver-oc','modal-ver-contrato','modal-ga-ver','modal-pdv','modal-ec','modal-ecp','modal-cpc-detalle'];
+CIERRA_FUERA.forEach(id=>{ const m=document.getElementById(id);
+  m.addEventListener('click',e=>{ if(e.target===m) closeModal(id); });
 });
 // Cerrar modal con tecla Escape
 document.addEventListener('keydown', e=>{

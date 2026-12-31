@@ -17,7 +17,7 @@
 
   var CFG = window.SF_CONFIG || {};
   var SF = window.SF = {
-    version: '7.40.3',
+    version: '7.40.5',
     token: null,
     sesion: null,
     permisos: [],
@@ -118,7 +118,7 @@
           if (op) { fin(o.opciones[Number(op.dataset.op)].v); return; }
           var b = e.target.closest('[data-r]');
           if (b) { if (b.dataset.r === 'si') aceptar(); else fin(null); return; }
-          if (e.target === capa && o.no !== false) fin(null);
+          if (e.target === capa && o.no !== false && !campos.length) fin(null);   // si pide escribir algo, solo se sale con sus botones
         });
         setTimeout(function () {
           var p = capa.querySelector('input') || capa.querySelector('.sfd-op') || capa.querySelector('[data-r="si"]') || capa.querySelector('[data-r="no"]');
