@@ -388,10 +388,13 @@ async function accionBootstrap(_p: P, s: Sesion) {
   for (const d of docs) data[d.col].push({ ...d.doc, id: n(d.id) });
   for (const col of Object.keys(COLECCIONES)) data[col] = filtrarPorRol(col, data[col], s);
 
-  const t = s.terminal;
+  // Último id usado por esta terminal en cada colección, también en documentos que este usuario no puede ver
+  const t = s.terminal, idsBase: P = {};
+  for (const x of await sql`select col, max(id)::bigint as m from sarfact.documentos where empresa_id = ${s.empresaId}
+                             and id > ${t * 1_000_000} and id < ${(t + 1) * 1_000_000} group by col`) idsBase[x.col] = n(x.m);
   data.nextProdId = siguienteId(data.productos, t);
   data.nextCliId = siguienteId(data.clientes, t);
-  data.nextFacturaId = siguienteId(data.facturas, t);
+  data.nextFacturaId = Math.max(siguienteId(data.facturas, t), n(idsBase.facturas) + 1);
   data.nextCompraId = siguienteId(data.compras, t);
   data.nextCPCId = siguienteId(data.cuentasPorCobrar, t);
   data.empresa = e.datos || {};
@@ -409,7 +412,7 @@ async function accionBootstrap(_p: P, s: Sesion) {
   }
   await bitacora(sql, s, s.empresaId, 'CARGA_DATOS', 'sistema', '', 'rev ' + e.rev);
   return {
-    solicitudesClave,
+    solicitudesClave, idsBase,
     ok: true, rev: n(e.rev), data, sesion: sesionPublica(s), permisos: PERMISOS[s.rol] || [], roles: ROLES_INFO,
     fiscal: {
       prefijo: e.correlativo_prefijo, siguiente: n(e.correlativo_siguiente) || 1, hasta: n(e.correlativo_hasta),
@@ -515,14 +518,37 @@ function limpiar(col: string, doc: P) {
 async function accionSync(p: P, s: Sesion) {
   const ops: P[] = Array.isArray(p.ops) ? p.ops.slice(0, 2000) : [];
   const aplicadas: P[] = [], rechazadas: P[] = [];
-  const sinCredito = new Set<number>();   // facturas rechazadas por límite de crédito: su cuenta por cobrar tampoco entra
+  const caidas = new Map<number, string>();        // facturas rechazadas en este envío: lo que dependía de ellas tampoco entra
+  const devolver = new Map<number, number>();      // unidades por producto que movió un documento rechazado
+  const mover = (items: P[], signo: number) => { for (const it of items || []) { const k = n(it?.prodId); if (k) devolver.set(k, (devolver.get(k) || 0) + signo * n(it.qty)); } };
+  // Las existencias van al final: así se sabe qué ventas, compras o ajustes no entraron y su cantidad no se aplica
+  const esStock = (o: P) => o?.col === 'productos' && o.op !== 'delete' && o.doc?.stockBase !== undefined;
+  ops.sort((a, b) => Number(esStock(a)) - Number(esStock(b)));
 
   if (ops.length) {
     await sql.begin(async (tx: any) => {
       const [e] = await tx`select rev, datos from sarfact.empresas where id = ${s.empresaId} for update`;   // serializa por empresa
       const rev = n(e.rev) + 1;
       const cobros = await revisarCobros(tx, s, ops, String(e.datos?.periodoCerradoHasta || ''));   // un recibo entra completo o no entra
+      let vistos = 0;
+      // Anota lo que movía un documento que se acaba de rechazar (antes de pasar al siguiente)
+      const revisarRechazos = async () => {
+        for (; vistos < rechazadas.length; vistos++) {
+          const { col, id } = rechazadas[vistos].op || {};
+          if (!['facturas', 'compras', 'ajustesInventario'].includes(col) || !id) continue;
+          const d = ops.find((x: P) => x?.col === col && x.op !== 'delete' && n(x.doc?.id) === id)?.doc;
+          if (!d) continue;
+          const [ya] = await tx`select doc from sarfact.documentos where empresa_id = ${s.empresaId} and col = ${col} and id = ${id} and not deleted`;
+          const otra = col === 'facturas' && ya && String(ya.doc.numero || '') !== String(d.numero || '');   // mismo id, otra factura
+          if (col === 'facturas') {
+            caidas.set(id, String(d.numero || ''));
+            if (!ya || otra) { if (d.estado !== 'cancelada') mover(d.items, 1); }
+            else if (d.estado === 'cancelada' && ya.doc.estado !== 'cancelada') mover(ya.doc.items, -1);
+          } else if (!ya) mover([d], col === 'compras' || d.tipo === 'entrada' ? -1 : 1);
+        }
+      };
       for (const o of ops) {
+        await revisarRechazos();
         const col = String(o?.col || '');
         if (!COLECCIONES[col]) { rechazadas.push({ op: { col }, motivo: 'Colección desconocida' }); continue; }
         const docIn = (o.doc && typeof o.doc === 'object' && !Array.isArray(o.doc)) ? o.doc : {};
@@ -548,6 +574,11 @@ async function accionSync(p: P, s: Sesion) {
         }
         const doc = limpiar(col, docIn);
         doc.id = id;
+        // Lo que nació de una factura rechazada en este mismo envío no se guarda suelto
+        const deFactura = n(docIn.facturaId);
+        if (!borrar && deFactura && caidas.has(deFactura) && ['cuentasPorCobrar', 'cotizaciones', 'apartados'].includes(col)) {
+          rechazadas.push({ op: { col, id }, motivo: 'La factura ' + caidas.get(deFactura) + ' no se guardó.', codigo: 'DEPENDE' }); continue;
+        }
         // Período cerrado: no se crean, anulan ni borran documentos con fecha en un mes ya cerrado
         const cerrado = String(e.datos?.periodoCerradoHasta || '');
         if (cerrado && FECHA_DOC[col]) {
@@ -569,7 +600,7 @@ async function accionSync(p: P, s: Sesion) {
         // Existencias: el navegador manda el stock que vio (stockBase) y el nuevo; aquí se aplica solo la diferencia
         // sobre el stock real, así dos cajas que venden a la vez no se pisan.
         if (col === 'productos' && !borrar && previo && docIn.stockBase !== undefined && docIn.stockBase !== '' && Number.isFinite(Number(docIn.stockBase))) {
-          const delta = n(doc.stock) - Number(docIn.stockBase);
+          const delta = n(doc.stock) - Number(docIn.stockBase) + (p.atomico ? (devolver.get(id) || 0) : 0);
           doc.stock = Math.round((n(previo.stock) + delta) * 1000) / 1000;
         }
         // Quien no ve el costo lo recibe en 0: se conserva el costo real guardado
@@ -583,14 +614,18 @@ async function accionSync(p: P, s: Sesion) {
 
         // Sellos de auditoría: el servidor decide quién emitió y quién anuló
         if (col === 'facturas') {
-          const motivoF = await validarFactura(tx, s, previo, doc, id);
-          if (motivoF) { rechazadas.push({ op: { col, id }, motivo: motivoF }); continue; }
+          const [motivoF, codigoF] = await validarFactura(tx, s, previo, doc, id);
+          if (motivoF) {
+            rechazadas.push({ op: { col, id }, motivo: motivoF, codigo: codigoF || '' });
+            await bitacora(tx, s, s.empresaId, 'RECHAZO_FACTURA', col, id, motivoF);
+            continue;
+          }
           if (previo) {
             for (const k of ['autCredito', 'creditoAutorizadoPor']) if (previo[k] !== undefined) doc[k] = previo[k]; else delete doc[k];
           } else {
             const motivoC = await validarLimiteCredito(tx, s, doc, id);
             if (motivoC) {
-              sinCredito.add(id); rechazadas.push({ op: { col, id }, motivo: motivoC });
+              rechazadas.push({ op: { col, id }, motivo: motivoC });
               await bitacora(tx, s, s.empresaId, 'RECHAZO_LIMITE_CREDITO', col, id, motivoC);
               continue;
             }
@@ -625,9 +660,6 @@ async function accionSync(p: P, s: Sesion) {
             if (previo.numero) doc.numero = previo.numero;   // el número fiscal no se cambia después de emitido
             doc.tipoDoc = previo.tipoDoc || 'factura';
           }
-        }
-        if (col === 'cuentasPorCobrar' && !previo && sinCredito.has(n(doc.facturaId))) {
-          rechazadas.push({ op: { col, id }, motivo: 'La factura ' + (doc.numero || '') + ' no se guardó.' }); continue;
         }
         // Abonos con recibo: fecha, saldo y número RA-000001 se ponen aquí; un recibo ya emitido no se cambia ni se borra
         let recibosNuevos: P[] = [];
@@ -890,35 +922,39 @@ const FECHA_DOC: Record<string, string> = { facturas: 'fecha', compras: 'fecha',
   movBancos: 'fecha', partidas: 'fecha', ajustesInventario: 'fecha', cuentasPorCobrar: 'fecha', conciliaciones: 'fechaCorte', gastos: 'fecha' };
 /** Revisa una factura antes de guardarla: líneas válidas, totales calculados aquí y, si es nueva, un número fiscal reservado y no repetido.
  *  Una factura ya emitida solo cambia de estado y pagos: sus líneas y totales se conservan. */
-async function validarFactura(tx: any, s: Sesion, previo: P | null, doc: P, id: number): Promise<string> {
+async function validarFactura(tx: any, s: Sesion, previo: P | null, doc: P, id: number): Promise<[string, string?]> {
+  // Otra caja con la misma terminal ya usó este id: es otra factura, no un cambio de la primera
+  if (previo && doc.numero && previo.numero && String(doc.numero) !== String(previo.numero)) return ['El registro de la factura ' + doc.numero + ' ya lo ocupa la factura ' + previo.numero + '.', 'ID'];
   if (previo) {
     for (const k of ['fecha', 'clienteId', 'clienteNombre', 'clienteRtn', 'items', 'clienteExentoSnap', 'terceraEdad', 'exoOrden', 'exoConstancia', 'exoSag'])
       if (previo[k] !== undefined) doc[k] = previo[k];
   }
   const items = Array.isArray(doc.items) ? doc.items : [];
-  if (!items.length) return 'La factura no tiene productos.';
-  if (items.length > 300) return 'La factura tiene demasiadas líneas.';
+  if (!items.length) return ['La factura no tiene productos.'];
+  if (items.length > 300) return ['La factura tiene demasiadas líneas.'];
   let sub = 0, isv = 0;
   for (const it of items) {
     const q = Number(it?.qty), pu = Number(it?.precio), tasa = Number(it?.isv || 0);
-    if (!Number.isFinite(q) || q <= 0 || !Number.isFinite(pu) || pu < 0) return 'Cantidades o precios no válidos en la factura ' + (doc.numero || '') + '.';
-    if (![0, 15, 18].includes(tasa)) return 'Tasa de ISV no válida (' + it.isv + '%) en la factura ' + (doc.numero || '') + '.';
+    if (!Number.isFinite(q) || q <= 0 || !Number.isFinite(pu) || pu < 0) return ['Cantidades o precios no válidos en la factura ' + (doc.numero || '') + '.'];
+    if (![0, 15, 18].includes(tasa)) return ['Tasa de ISV no válida (' + it.isv + '%) en la factura ' + (doc.numero || '') + '.'];
     sub += q * pu; isv += q * pu * tasa / 100;
   }
   doc.subtotal = r2(sub); doc.isv = r2(isv); doc.total = r2(sub + isv);
   const msf = await validarPagosSaldoFavor(tx, s, previo, doc, id);
-  if (msf) return msf;
-  if (previo) return '';
+  if (msf) return [msf];
+  if (previo) return [''];
   const numero = String(doc.numero || '');
-  if (!numero) return 'La factura no tiene número.';
+  if (!numero) return ['La factura no tiene número.', 'NUMERO'];
   const [dup] = await tx`select id from sarfact.documentos where empresa_id = ${s.empresaId} and col = 'facturas' and doc->>'numero' = ${numero} and id <> ${id} limit 1`;
-  if (dup) return 'El número ' + numero + ' ya está usado en otra factura.';
-  if (numero.startsWith('REC-')) return '';
-  const [c] = await tx`select estado, factura_id from sarfact.correlativos where empresa_id = ${s.empresaId} and correlativo = ${numero}`;
-  if (!c) return 'El número ' + numero + ' no fue entregado por el servidor: vuelve a abrir la factura para tomar un número válido.';
-  if (c.estado === 'usado' && c.factura_id && n(c.factura_id) !== id) return 'El número ' + numero + ' ya se usó en otra factura.';
-  if (c.estado === 'liberado') return 'El número ' + numero + ' se liberó: vuelve a abrir la factura para tomar un número válido.';
-  return '';
+  if (dup) return ['El número ' + numero + ' ya está usado en otra factura.', 'NUMERO'];
+  if (numero.startsWith('REC-')) return [''];
+  const [c] = await tx`select estado, factura_id, usuario from sarfact.correlativos where empresa_id = ${s.empresaId} and correlativo = ${numero}`;
+  if (!c) return ['El número ' + numero + ' no fue entregado por el servidor: vuelve a abrir la factura para tomar un número válido.', 'NUMERO'];
+  if (c.estado === 'usado' && c.factura_id && n(c.factura_id) !== id) return ['El número ' + numero + ' ya se usó en otra factura.', 'NUMERO'];
+  // Un número liberado que nadie más tomó sigue siendo válido: se marca como usado al guardar.
+  // Si mientras tanto se le entregó a otra caja, es de esa caja.
+  if (c.estado === 'reservado' && c.usuario && String(c.usuario) !== s.usuario) return ['El número ' + numero + ' ya se le entregó a otra caja.', 'NUMERO'];
+  return [''];
 }
 
 // ------------------------------------------------------ límite de crédito
