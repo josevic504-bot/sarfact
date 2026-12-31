@@ -46,8 +46,20 @@
         setTimeout(function () { alternar(false); actualizar(); window.scrollTo(0, 0); }, 60);
       }
     });
+    // La pestaña elegida siempre queda a la vista, aunque la fila se deslice de lado
+    document.addEventListener('click', function () { setTimeout(mostrarPestana, 80); });
     document.addEventListener('keydown', function (e) {
       if (e.key === 'Escape') alternar(false);
+    });
+  }
+
+  function mostrarPestana() {
+    document.querySelectorAll('.tab-row').forEach(function (fila) {
+      if (!fila.clientWidth || fila.scrollWidth <= fila.clientWidth) return;
+      var t = $('.tab.active', fila);
+      if (!t) return;
+      var f = fila.getBoundingClientRect(), r = t.getBoundingClientRect();
+      if (r.left < f.left || r.right > f.right) fila.scrollLeft += r.left - f.left - (f.width - r.width) / 2;
     });
   }
 

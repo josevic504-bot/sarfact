@@ -17,7 +17,7 @@
 
   var CFG = window.SF_CONFIG || {};
   var SF = window.SF = {
-    version: '7.40.1',
+    version: '7.40.2',
     token: null,
     sesion: null,
     permisos: [],
@@ -272,7 +272,7 @@
     '.sf-marca h1 em{font-style:normal;color:#3b82f6;}',
     '.sf-marca p{color:#7f92b8;font-size:13.5px;line-height:1.6;max-width:330px;margin:0;}',
     '.sf-cinta{margin-top:34px;border-top:1px dashed #263d6a;padding-top:16px;}',
-    '.sf-cinta-label{font-size:10px;letter-spacing:2px;color:#5a6f96;text-transform:uppercase;margin-bottom:7px;}',
+    '.sf-cinta-label{font-size:10px;letter-spacing:2px;color:#8096c0;text-transform:uppercase;margin-bottom:7px;}',
     '.sf-cinta-num{font-family:Inter,monospace;font-size:21px;color:#f59e0b;letter-spacing:1px;}',
     '.sf-roles{display:flex;flex-wrap:wrap;gap:7px;margin-top:26px;}',
     '.sf-rol-chip{font-size:10.5px;font-weight:700;padding:4px 9px;border-radius:20px;',
@@ -295,7 +295,7 @@
     '.sf-btn:disabled{opacity:.55;cursor:progress;transform:none;}',
     '.sf-error{background:rgba(244,63,94,.1);border:1px solid rgba(244,63,94,.28);color:#fda4af;',
     '  border-radius:9px;padding:11px 13px;font-size:12.5px;margin-bottom:16px;display:none;line-height:1.5;}',
-    '.sf-pie{margin-top:24px;font-size:11px;color:#5a6f96;text-align:center;line-height:1.7;}',
+    '.sf-pie{margin-top:24px;font-size:11px;color:#8096c0;text-align:center;line-height:1.7;}',
     '.sfd-capa{position:fixed;inset:0;z-index:100000;background:rgba(3,8,20,.62);backdrop-filter:blur(3px);display:flex;align-items:center;justify-content:center;padding:18px;animation:sfdIn .16s ease;}',
     '.sfd-capa.fuera{opacity:0;transition:opacity .15s;}',
     '@keyframes sfdIn{from{opacity:0}to{opacity:1}}@keyframes sfdUp{from{transform:translateY(10px) scale(.98)}to{transform:none}}',
@@ -316,7 +316,7 @@
     '.sfd-pie{display:flex;gap:10px;justify-content:flex-end;margin-top:8px;}',
     '.sfd-btn{min-width:110px;padding:11px 16px;border-radius:10px;border:1px solid transparent;font:800 14px Inter,system-ui,sans-serif;cursor:pointer;}',
     '.sfd-btn.sec{background:var(--surface2,#111d35);border-color:var(--border2,#24365e);color:var(--text2,#8ea6cc);}',
-    '.sfd-btn.pri{background:linear-gradient(135deg,#3b82f6,#2563eb);color:#fff;}.sfd-btn.rojo{background:linear-gradient(135deg,#f43f5e,#e11d48);color:#fff;}',
+    '.sfd-btn.pri{background:linear-gradient(135deg,#2563eb,#1d4ed8);color:#fff;}.sfd-btn.rojo{background:linear-gradient(135deg,#f43f5e,#e11d48);color:#fff;}',
     '.sfd-btn:focus-visible{outline:2px solid #93c5fd;outline-offset:2px;}',
     '@media(max-width:480px){.sfd-pie{flex-direction:column-reverse}.sfd-btn{width:100%}}',
     '.asis{max-width:520px;}.asis-prog{display:flex;gap:6px;margin:0 0 16px;}.asis-prog i{flex:1;height:5px;border-radius:9px;background:var(--border2,#24365e);}',
@@ -363,8 +363,8 @@
     '.sf-puntos{list-style:none;margin:0;padding:0;display:grid;gap:9px;}',
     '.sf-puntos li{display:flex;gap:9px;align-items:flex-start;font-size:12.5px;line-height:1.45;color:var(--text2,#8ea6cc);}',
     '.sf-puntos svg{flex-shrink:0;width:16px;height:16px;margin-top:1px;fill:none;stroke:#34d399;stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round;}',
-    '.sf-legal{margin:14px 0 0;text-align:center;font-size:11.5px;line-height:1.5;color:var(--text3,#5a6f96);}',
-    '.sf-legal a{color:var(--text2,#8ea6cc);text-decoration:underline;}',
+    '.sf-legal{margin:14px 0 0;text-align:center;font-size:11.5px;line-height:1.5;color:#8ea6cc;}',
+    '.sf-legal a{color:#b0caf0;text-decoration:underline;}',
     '.sfab-legal{text-align:center;font-size:12px;margin:2px 0 8px;}.sfab-legal a{color:var(--text2,#8ea6cc);}',
     '.sf-link{display:block;width:100%;background:none;border:0;margin-top:12px;font:600 13px inherit;color:#60a5fa;cursor:pointer;text-align:center;padding:4px;}',
     '.sf-prueba{margin-top:18px;padding:12px 14px;border:1px dashed rgba(59,130,246,.45);border-radius:11px;display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;background:rgba(59,130,246,.06);}',
@@ -424,6 +424,7 @@
     '.sf-solo-lectura{background:rgba(139,92,246,.1);border:1px solid rgba(139,92,246,.3);color:#a78bfa;',
     '  border-radius:7px;padding:6px 9px;font-size:10.5px;font-weight:700;text-align:center;margin-bottom:9px;}',
     '.sf-oculto{display:none !important;}',
+    '.sf-rol{color:var(--rc);color:color-mix(in srgb,var(--rc) 78%,#fff);} [data-theme="light"] .sf-rol{color:color-mix(in srgb,var(--rc) 62%,#000);}',
     '.bit-res{display:grid;grid-template-columns:repeat(5,1fr);gap:12px;margin:4px 0 16px;}',
     '.bit-card{all:unset;box-sizing:border-box;cursor:pointer;background:var(--surface);border:1px solid var(--border);border-radius:12px;padding:12px 16px;display:flex;flex-direction:column;gap:4px;border-top:3px solid var(--border);}',
     '.bit-card.hay{border-top-color:var(--c);}',
@@ -2417,7 +2418,7 @@
       usuariosCache.forEach(function (u) { if (u.activo) conteo[u.rol] = (conteo[u.rol] || 0) + 1; });
       $('#sf-roles-cards').innerHTML = ROLES_CHIP.map(function (rc) {
         return '<div class="card"><div class="card-label">' + rc.l + '</div>' +
-               '<div class="card-value" style="color:' + rc.c + '">' + (conteo[rc.k] || 0) + '</div>' +
+               '<div class="card-value sf-rol" style="--rc:' + rc.c + '">' + (conteo[rc.k] || 0) + '</div>' +
                '<div class="card-delta">' + esc((SF.rolesInfo[rc.k] || {}).desc || '') + '</div></div>';
       }).join('');
 
@@ -2427,7 +2428,7 @@
         return '<tr>' +
           '<td style="font-family:Inter;font-size:12px;">' + esc(u.usuario) + '</td>' +
           '<td>' + esc(u.nombre) + '</td>' +
-          '<td><span class="badge" style="color:' + (info.color || '#3b82f6') + ';border:1px solid ' +
+          '<td><span class="badge sf-rol" style="--rc:' + (info.color || '#3b82f6') + ';border:1px solid ' +
               (info.color || '#3b82f6') + '40;background:' + (info.color || '#3b82f6') + '18;">' +
               esc(info.label || u.rol) + '</span></td>' +
           '<td>' + esc(u.terminal) + '</td>' +

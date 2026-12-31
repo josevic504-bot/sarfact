@@ -1,4 +1,4 @@
 {
-  "version": "7.40.1",
-  "novedades": "Encabezados más limpios en todas las secciones y menú más discreto. En las facturas, el número y la fecha los pone el sistema y no se pueden cambiar. Para cambiar tu contraseña, toca tu nombre en el menú."
+  "version": "7.40.2",
+  "novedades": "Repaso de apariencia en todo el programa: textos más legibles en modo claro y oscuro, tablas que ya no se cortan y formularios mejor separados, en computadora y celular."
 }

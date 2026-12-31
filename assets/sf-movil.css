@@ -201,6 +201,22 @@
   .sfm-barra, .sfm-fondo { display: none !important; }
 }
 
+/* Repaso de apariencia en celular */
+@media (max-width: 860px) {
+  /* el botón de la cámara queda junto al buscador, no como barra completa */
+  body .search-bar > .search-input { flex: 1 1 calc(100% - 80px) !important; min-width: 0; }
+  body .search-bar > .btn-sm { flex: 0 0 auto; }
+  /* la barra de totales no tapa los filtros ni la lista */
+  body .bk-pie { position: static; }
+  body .modal .ap-cab { grid-template-columns: 1fr !important; }
+  body .backup-grid input[type="date"] { min-width: 0; }
+  body #fact-cli-buscar, body #fact-cli-sel { flex: 1 1 100% !important; max-width: none !important; }
+  /* listas dentro de ventanas: el encabezado cubre todo el ancho */
+  body .modal .oc-lineas table { display: table !important; width: 100% !important; }
+  body .lp-fila { grid-template-columns: 1fr 1fr; padding-bottom: 10px; border-bottom: 1px solid var(--border); }
+  body .btn.ic { width: 36px; height: 34px; padding: 0; }
+}
+
 /* Tarjeta de la empresa en el Dashboard: apilada en pantallas angostas */
 @media (max-width: 768px) {
   #dash-empresa-banner { flex-wrap: wrap !important; gap: 12px !important; padding: 14px !important; }
