@@ -24,7 +24,8 @@ const COLECCIONES: Record<string, string[]> = {
              'clienteNombre','clienteRtn','tipoDoc','exoOrden','exoConstancia','exoSag','anulacionNumero','anulacionSeq',
              'saldoFavor','saldoFavorDestino','autCredito','creditoAutorizadoPor'],
   compras: ['id','fecha','prodId','prodCodigo','prodNombre','qty','costo','total','proveedor','ref','obs','pago','usuario',
-            'proveedorId','proveedorRtn','items','vence','cuentaId','movId','movNumero','seq','numero'],
+            'proveedorId','proveedorRtn','items','vence','cuentaId','movId','movNumero','seq','numero',
+            'caiProveedor','retBase','retTipos','retenido','retencionId','retencionNumero'],
   cuentasPorCobrar: ['id','facturaId','numero','clienteId','clienteNombre','clienteRtn','fechaEmision','fechaVencimiento','totalOriginal','saldo','abonos',
                      'contratoId','contratoNumero'],
   historialArqueos: ['id','turno','fecha','apertura','cierre','cajero','usuario','terminal','fondoInicial','totalIngresos','totalEgresos',
@@ -768,7 +769,7 @@ async function accionSync(p: P, s: Sesion) {
           }
         }
         // Pagos a proveedores: número PP-000001 aquí; cada monto sin pasarse del saldo de su factura
-        let movPago: P | null = null, accionGasto = '';
+        let movPago: P | null = null, retCompra: P | null = null, accionGasto = '';
         if (col === 'pagosProveedor' && !borrar) {
           if (previo) {
             const anular = previo.estado !== 'anulado' && doc.estado === 'anulado';
@@ -829,9 +830,9 @@ async function accionSync(p: P, s: Sesion) {
         }
         // Compras: número CP-000001 aquí; al crédito queda por pagar y por transferencia sale de la cuenta bancaria
         if (col === 'compras' && !borrar) {
-          const r = await validarCompra(tx, s, previo, doc, id);
+          const r = await validarCompra(tx, s, previo, doc, id, e.datos || {});
           if (r.motivo) { rechazadas.push({ op: { col, id }, motivo: r.motivo }); continue; }
-          movPago = r.mov;
+          movPago = r.mov; retCompra = r.ret || null;
         }
         if (col === 'ajustesInventario') doc.usuario = previo ? previo.usuario : s.usuario;
         if (col === 'historialArqueos') {
@@ -855,6 +856,11 @@ async function accionSync(p: P, s: Sesion) {
           await tx`insert into sarfact.documentos (empresa_id, col, id, doc, rev, updated_at, updated_by, deleted)
                    values (${s.empresaId}, 'movBancos', ${movPago.id}, ${sql.json(movPago)}, ${rev}, now(), ${s.usuario}, false)`;
           await bitacora(tx, s, s.empresaId, movPago.tipo === 'cheque' ? 'CHEQUE_BANCO' : 'MOV_BANCO', 'movBancos', movPago.id, resumenDoc('movBancos', movPago));
+        }
+        if (retCompra) {   // comprobante de retención emitido junto con la compra
+          await tx`insert into sarfact.documentos (empresa_id, col, id, doc, rev, updated_at, updated_by, deleted)
+                   values (${s.empresaId}, 'retenciones', ${retCompra.id}, ${sql.json(retCompra)}, ${rev}, now(), ${s.usuario}, false)`;
+          await bitacora(tx, s, s.empresaId, 'EMITE_RETENCION', 'retenciones', retCompra.id, resumenDoc('retenciones', retCompra));
         }
         aplicadas.push({ col, id, op: borrar ? 'delete' : 'upsert' });
         // Nombre claro de la acción para la bitácora (anular, cobrar, ajustar…)
@@ -1940,11 +1946,11 @@ async function validarPartida(tx: any, s: Sesion, previo: P | null, doc: P, id: 
 const METODOS_PAGO_PROV = ['transferencia', 'cheque', 'efectivo', 'tarjeta'];
 /** Revisa y completa un pago a proveedor nuevo. Devuelve el motivo del rechazo o '' si está bien. */
 /** Revisa una compra nueva de uno o varios productos. Ya guardada no cambia. Las de versiones anteriores (un producto, sin items) pasan como venían. */
-async function validarCompra(tx: any, s: Sesion, previo: P | null, doc: P, id: number): Promise<{ motivo: string; mov: P | null }> {
+async function validarCompra(tx: any, s: Sesion, previo: P | null, doc: P, id: number, empresa: P): Promise<{ motivo: string; mov: P | null; ret?: P | null }> {
   const no = (motivo: string) => ({ motivo, mov: null });
   if (previo) { Object.keys(doc).forEach(k => delete doc[k]); Object.assign(doc, previo, { id }); return { motivo: '', mov: null }; }
   if (!Array.isArray(doc.items)) {
-    for (const k of ['proveedorId', 'proveedorRtn', 'vence', 'cuentaId', 'movId', 'movNumero', 'seq', 'numero']) delete doc[k];
+    for (const k of ['proveedorId', 'proveedorRtn', 'vence', 'cuentaId', 'movId', 'movNumero', 'seq', 'numero', 'caiProveedor', 'retBase', 'retTipos', 'retenido', 'retencionId', 'retencionNumero']) delete doc[k];
     if (doc.pago !== 'caja') doc.pago = 'independiente';
     doc.usuario = s.usuario; return { motivo: '', mov: null };
   }
@@ -1981,15 +1987,30 @@ async function validarCompra(tx: any, s: Sesion, previo: P | null, doc: P, id: n
     proveedorId, proveedor, proveedorRtn, ref: String(doc.ref || '').trim().slice(0, 60), obs: String(doc.obs || '').trim().slice(0, 200),
     pago, vence, cuentaId: pago === 'transferencia' ? n(doc.cuentaId) : 0, movId: 0, movNumero: '', usuario: s.usuario,
   };
-  let mov: P | null = null;
+  // Retención: el comprobante se numera aquí y al proveedor se le paga el neto
+  let mov: P | null = null, ret: P | null = null;
+  if (Array.isArray(doc.retTipos) && doc.retTipos.length) {
+    const rid = n(doc.retencionId), base = r2c(n(doc.retBase));
+    if (!proveedorId) return no('Para hacer la retención elige un proveedor registrado.');
+    if (!/^\d{14}$/.test(proveedorRtn)) return no('Para hacer la retención falta el RTN de 14 dígitos del proveedor.');
+    if (!(base > 0) || base > total + 0.004) return no('El valor sin ISV de la retención debe ser mayor que cero y no pasar del total de la compra.');
+    if (!Number.isSafeInteger(rid) || rid <= 0) return no('No se pudo preparar el comprobante de retención. Recarga y vuelve a intentarlo.');
+    const [ocupado] = await tx`select 1 from sarfact.documentos where empresa_id = ${s.empresaId} and col = 'retenciones' and id = ${rid}`;
+    if (ocupado) return no('El registro del comprobante de retención ya está ocupado. Vuelve a intentarlo.');
+    ret = { id: rid, proveedorId, lineas: doc.retTipos.map((t: any) => ({ tipoId: String(t), facturaProveedor: datos.ref, caiProveedor: doc.caiProveedor, fechaFactura: fecha, base })) };
+    const motivo = await validarRetencion(tx, s, empresa, ret);
+    if (motivo) return no(motivo);
+    if (ret.total >= total) return no('La retención no puede ser igual o mayor que la compra.');
+    Object.assign(datos, { caiProveedor: ret.lineas[0].caiProveedor, retBase: base, retTipos: ret.lineas.map((l: P) => l.tipoId), retenido: ret.total, retencionId: rid, retencionNumero: ret.numero });
+  }
   if (datos.cuentaId) {
-    const pp: P = { cuentaId: datos.cuentaId, metodo: 'transferencia', fecha, monto: total, proveedorNombre: proveedor, numero: datos.numero, ref: String(doc.movNumero || '').trim().slice(0, 60) };
+    const pp: P = { cuentaId: datos.cuentaId, metodo: 'transferencia', fecha, monto: r2c(total - n(datos.retenido)), proveedorNombre: proveedor, numero: datos.numero, ref: String(doc.movNumero || '').trim().slice(0, 60) };
     const x = await prepararMovPago(tx, s, pp, id, { concepto: 'Compra ' + datos.numero + (datos.ref ? ' · factura ' + datos.ref : ''), origen: 'compra' });
     if (x.motivo) return no(x.motivo);
     mov = x.mov; datos.movId = pp.movId; datos.movNumero = pp.movNumero;
   }
   Object.keys(doc).forEach(k => delete doc[k]); Object.assign(doc, datos);
-  return { motivo: '', mov };
+  return { motivo: '', mov, ret };
 }
 async function validarPagoProveedor(tx: any, s: Sesion, doc: P): Promise<string> {
   const pid = n(doc.proveedorId);
