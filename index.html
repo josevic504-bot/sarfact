@@ -1064,7 +1064,7 @@
   .pd-concv{font-size:13.5px;color:var(--text);margin:4px 0 10px;} .pd-tv td,.pd-tv th{padding:7px 8px;} .pd-tv tfoot td{font-weight:800;border-top:2px solid var(--border);} .pd-tabla tfoot td{padding:12px 16px;font-size:13px;background:var(--surface2);border-top:2px solid var(--border);}
   .pdm-t td{padding:4px;} .pdm-t input{width:100%;padding:7px 9px;border-radius:7px;border:1px solid var(--border);background:var(--surface2);color:var(--text);font-family:Inter;font-size:12.5px;} .pdm-t input[type=number]{text-align:right;} .pdm-t input.mal{border-color:var(--red);}
   .pdm-wrap{max-height:330px;overflow:auto;} .pdm-pie{display:flex;justify-content:space-between;align-items:center;gap:10px;margin-top:8px;flex-wrap:wrap;} .pdm-tot{display:flex;gap:16px;font-size:13px;color:var(--text2);} .pdm-tot .ok{color:var(--green);font-weight:700;} .pdm-tot .no{color:var(--gold);font-weight:700;}
-  @media(max-width:760px){ .pd-props{grid-template-columns:minmax(0,1fr);} .pd-prop{padding:10px;} .pd-ls td{padding:4px 2px;} .pd-info{grid-template-columns:1fr 1fr;} #sec-contabilidad .pd-dk{display:none;} .pd-cod{width:auto;} .pd-ls td.n{width:auto;} .pdm-wrap table{min-width:640px!important;} }
+  @media(max-width:760px){ .pd-props{grid-template-columns:minmax(0,1fr);} .pd-prop{padding:10px;} .pd-ls td{padding:4px 2px;} .pd-info{grid-template-columns:1fr 1fr;} #sec-contabilidad .pd-dk{display:none;} .pd-cod{width:auto;} .pd-ls td.n{width:auto;} }
   .lb-top{display:flex;flex-direction:column;gap:12px;} .lb-top .pd-f{width:100%;} .lb-top .sp{flex:1;} .lb-rap{display:flex;gap:6px;margin-bottom:6px;flex-wrap:wrap;}
   .lb-seg{display:inline-flex;background:var(--surface2);border:1px solid var(--border);border-radius:10px;padding:3px;gap:3px;flex-wrap:wrap;align-self:flex-start;}
   .lb-seg button{border:0;background:transparent;color:var(--text2);font:600 12.5px Inter;padding:7px 14px;border-radius:8px;cursor:pointer;} .lb-seg button.on{background:var(--accent);color:#fff;}
@@ -1184,6 +1184,8 @@
   .table-wrap thead tr{background:var(--surface2);}
   #sec-clientes td, #sec-clientes th{padding-left:8px!important;padding-right:8px!important;}
   .modal .rec-pago{margin-bottom:12px;}
+  .modal .form-grid + .nc-tabla{margin-top:12px;}
+  .modal .nc-chk{text-transform:none;letter-spacing:0;font-size:13px;font-weight:500;}
   .rec-cols .ret-aviso{padding:7px 10px;}
   .modal .oc-lineas input[type=checkbox]{width:auto;} .modal .oc-lineas td.n, .modal .oc-lineas td.n b{white-space:nowrap!important;overflow-wrap:normal;}
   #modal-etq .etq-grid .form-group{margin-bottom:12px;}
@@ -1196,11 +1198,14 @@
   @media (min-width:861px) and (max-width:1450px){ .table-wrap thead th{padding-left:10px;padding-right:10px;letter-spacing:1px;} .table-wrap tbody td{padding-left:10px;padding-right:10px;} }
   @media (max-width:1100px){ .bk-conc{grid-template-columns:minmax(0,1fr);} }
 
+  /* ícono del calendario visible en modo oscuro */
+  :root:not([data-theme="light"]) input::-webkit-calendar-picker-indicator{filter:invert(.75);}
   /* El menú conserva su fondo oscuro en modo claro: sus textos también van claros */
   [data-theme="light"] .sidebar{
     --text:#eaf1ff; --text2:#c3d6f7; --text3:#a9c2ec; --accent:#93c5fd; --accent2:#93c5fd;
     --green:#6ee7b7; --green-glow:rgba(16,185,129,.18); --red:#fecdd3; --red-glow:rgba(244,63,94,.28); --gold:#fcd34d;
   }
+  [data-theme="light"] .pd-badge{color:#fff;}
   [data-theme="light"] .nav-section{color:#9db8e6;}
   .logo-badge, [data-theme="light"] .logo-badge{background:#2563eb;}
   [data-theme="light"] .sidebar .sf-conexion.ok{color:#6ee7b7;}
@@ -2969,7 +2974,7 @@ div.fe-it{cursor:default;}
 <div class="modal-overlay" id="modal-pd">
   <div class="modal" style="width:860px;">
     <div class="modal-title">Partida manual</div>
-    <div class="ret-mgrid" style="grid-template-columns:170px 1fr 200px">
+    <div class="ret-mgrid pdm-cab" style="grid-template-columns:170px 1fr 200px">
       <div class="form-group"><label>Fecha *</label><input type="date" id="pdm-fecha"></div>
       <div class="form-group"><label>Concepto *</label><input type="text" id="pdm-concepto" maxlength="200" placeholder="Ej.: Depreciación de mobiliario de noviembre"></div>
       <div class="form-group"><label>Referencia</label><input type="text" id="pdm-ref" maxlength="80" placeholder="Opcional"></div>
@@ -4239,7 +4244,7 @@ async function abrirGuiaRemision(facturaId){
       ${inp('gr-cond-nombre','Conductor',ult.conductorNombre,'Nombre completo')}
       ${inp('gr-cond-lic','N° de licencia',ult.conductorLicencia,'')}
     </div>
-    <div style="display:flex;justify-content:space-between;align-items:center;margin:14px 0 6px;"><b style="font-size:13px;">Mercadería que se traslada</b>
+    <div style="display:flex;flex-wrap:wrap;gap:8px;justify-content:space-between;align-items:center;margin:14px 0 8px;"><b style="font-size:13px;">Mercadería que se traslada</b>
       <div style="display:flex;gap:8px;"><select id="gr-prod" style="min-width:260px;"><option value="">Agregar producto…</option>${(data.productos||[]).map(p=>`<option value="${p.id}">${escH(p.codigo||'')} · ${escH(p.nombre)}</option>`).join('')}</select><button class="btn btn-ghost btn-sm" onclick="grAgregarProducto()">Agregar</button></div></div>
     <div class="table-wrap"><table><thead><tr><th>Código</th><th>Descripción</th><th>Unidad</th><th style="text-align:right;">Cantidad</th><th></th></tr></thead><tbody id="gr-items"></tbody></table></div>
     <div class="form-group" style="margin-top:10px;"><label>Observaciones</label><input type="text" id="gr-obs" maxlength="300" placeholder="Opcional"></div>

@@ -214,6 +214,29 @@
   /* listas dentro de ventanas: el encabezado cubre todo el ancho */
   body .modal .oc-lineas table { display: table !important; width: 100% !important; }
   body .lp-fila { grid-template-columns: 1fr 1fr; padding-bottom: 10px; border-bottom: 1px solid var(--border); }
+  body .modal .pdm-cab { grid-template-columns: 1fr !important; }
+  /* nota de crédito y partida manual: cada línea se vuelve una tarjeta */
+  body .modal .nc-tabla thead, body .modal .pdm-t thead { display: none; }
+  body .modal .nc-tabla table, body .modal .pdm-t { display: block !important; width: 100% !important; }
+  body .modal .nc-tabla tbody, body .modal .pdm-t tbody { display: block; }
+  body .modal .nc-tabla tr { display: grid; grid-template-columns: 1fr 1fr; gap: 8px 12px; padding: 12px; }
+  body .modal .nc-tabla td { display: block; padding: 0; text-align: left; white-space: normal; }
+  body .modal .nc-tabla td:first-child { grid-column: 1 / -1; }
+  body .modal .nc-tabla td:last-child { grid-column: 1 / -1; font-weight: 700; color: var(--text); }
+  body .modal .nc-tabla td input { width: 100%; }
+  body .modal .nc-tabla td:nth-child(n+2)::before { display: block; font-size: 10px; font-weight: 700; color: var(--text3); text-transform: uppercase; letter-spacing: .6px; margin-bottom: 3px; }
+  body .modal .nc-tabla td:nth-child(2)::before { content: 'Facturado'; }
+  body .modal .nc-tabla td:nth-child(3)::before { content: 'Ya acreditado'; }
+  body .modal .nc-tabla td:nth-child(4)::before { content: 'Cantidad'; }
+  body .modal .nc-tabla td:nth-child(5)::before { content: 'Precio a acreditar'; }
+  body .modal .nc-tabla td:nth-child(6)::before { content: 'Importe'; }
+  body .modal .pdm-t tr { display: grid; grid-template-columns: 1fr 1fr 40px; gap: 8px; padding: 10px; }
+  body .modal .pdm-t td { display: block; padding: 0; min-width: 0; }
+  body .modal .pdm-t td:nth-child(1), body .modal .pdm-t td:nth-child(2) { grid-column: 1 / -1; }
+  body .modal .pdm-t td:nth-child(1)::before { content: 'Cuenta'; } body .modal .pdm-t td:nth-child(2)::before { content: 'Detalle'; }
+  body .modal .pdm-t td:nth-child(3)::before { content: 'Debe'; } body .modal .pdm-t td:nth-child(4)::before { content: 'Haber'; }
+  body .modal .pdm-t td:nth-child(-n+4)::before { display: block; font-size: 10px; font-weight: 700; color: var(--text3); text-transform: uppercase; margin-bottom: 3px; }
+  body .modal .pdm-t td:nth-child(5) { align-self: end; }
   body .btn.ic { width: 36px; height: 34px; padding: 0; }
 }
 
