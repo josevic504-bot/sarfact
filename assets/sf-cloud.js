@@ -17,7 +17,7 @@
 
   var CFG = window.SF_CONFIG || {};
   var SF = window.SF = {
-    version: '7.39.1',
+    version: '7.39.2',
     token: null,
     sesion: null,
     permisos: [],
@@ -187,7 +187,7 @@
       var ic = it.querySelector('.nav-icon');
       if (m && ic && ICONOS_MENU[m[1]]) ic.innerHTML = svgMenu(m[1]);
     });
-    var MOD = { ventas: 'facturas', clientes: 'clientes', compras: 'ordenes', caja: 'arqueo', conta: 'reportes', config: 'empresa' };
+    var MOD = { ventas: 'facturas', clientes: 'clientes', inventario: 'inventario', compras: 'ordenes', caja: 'arqueo', conta: 'reportes', config: 'empresa' };
     Array.prototype.forEach.call(document.querySelectorAll('.nav-grupo'), function (g) {
       g.querySelector('.nav-mod .nav-icon').innerHTML = svgMenu(MOD[g.getAttribute('data-mod')]);
     });
@@ -887,7 +887,7 @@
     return 'https://wa.me/' + String(CFG.SOPORTE_WA || '').replace(/\D/g, '') + '?text=' + encodeURIComponent(t);
   }
   var AYUDA = [
-    ['Dónde está cada opción', 'El menú tiene pocos módulos y las opciones de cada uno salen como pestañas arriba de la pantalla.<br><b>Ventas:</b> facturas, cotizaciones, apartados, notas de crédito y guías de remisión.<br><b>Clientes y cobros:</b> clientes, cuentas por cobrar y ventas a plazos.<br><b>Compras:</b> órdenes de compra, proveedores, cuentas por pagar y retenciones.<br><b>Caja y bancos:</b> arqueo de caja, gastos y caja chica, y bancos.<br><b>Reportes y contabilidad:</b> reportes y contabilidad.<br><b>Configuración:</b> mi empresa, usuarios y roles, bitácora y respaldo de datos.'],
+    ['Dónde está cada opción', 'El menú tiene pocos módulos y las opciones de cada uno salen como pestañas arriba de la pantalla.<br><b>Ventas:</b> facturas, cotizaciones, apartados y notas de crédito.<br><b>Clientes y cobros:</b> clientes, cuentas por cobrar y ventas a plazos.<br><b>Inventario:</b> inventario y guías de remisión.<br><b>Compras:</b> órdenes de compra, proveedores, cuentas por pagar y retenciones.<br><b>Caja y bancos:</b> arqueo de caja, gastos y caja chica, y bancos.<br><b>Reportes y contabilidad:</b> reportes y contabilidad.<br><b>Configuración:</b> mi empresa, usuarios y roles, bitácora y respaldo de datos.'],
     ['Emitir una factura', 'Toca <b>+ Factura</b>. Busca el producto por nombre o código, o escanea su código de barras con la pistola o con <b>Cámara</b>. En cliente escribe el nombre o elige uno registrado; si lo dejas vacío sale como <b>Consumidor Final</b>. Elige el estado (pagada o crédito) y guarda. El número de la factura lo asigna el servidor, así no se repite entre cajas.'],
     ['Abrir y cerrar la caja', 'En <b>Caja y bancos › Arqueo de Caja</b> toca <b>Abrir Turno</b> y escribe el fondo inicial. Al terminar el día cuenta billetes y monedas y toca <b>Cerrar Caja</b>: la diferencia queda registrada en el historial con tu usuario.'],
     ['Ventas al crédito y abonos', 'Al facturar elige el estado <b>Crédito</b> (el cliente debe tener nombre). La venta aparece en <b>Clientes y cobros › Cuentas por Cobrar</b>, donde tocas <b>Recibir pago</b> (o <b>Abonar</b> en una factura), escribes el monto y marcas a qué facturas se aplica. Sale un recibo numerado (RA-000001) para el cliente; para reimprimirlo toca el ojo de la factura.'],

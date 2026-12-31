@@ -1223,7 +1223,6 @@ div.fe-it{cursor:default;}
       <div class="nav-item" onclick="showSection('cotizaciones',this)"><span class="nav-icon">📋</span> Cotizaciones</div>
       <div class="nav-item" onclick="_apFiltroCli=0;showSection('apartados',this)"><span class="nav-icon">🛍️</span> Apartados</div>
       <div class="nav-item" onclick="showSection('notascredito',this)"><span class="nav-icon">📄</span> Notas de crédito</div>
-      <div class="nav-item" onclick="showSection('guias',this)"><span class="nav-icon">🚚</span> Guías de remisión</div>
     </div>
     <div class="nav-grupo" data-mod="clientes" data-nombre="Clientes y cobros">
       <div class="nav-item nav-mod" role="button" tabindex="0" onclick="abrirModulo(this.parentNode)"><span class="nav-icon">👥</span> <span class="nav-mod-nom">Clientes y cobros</span></div>
@@ -1231,7 +1230,11 @@ div.fe-it{cursor:default;}
       <div class="nav-item" onclick="showSection('cpc',this)"><span class="nav-icon">💳</span> Cuentas por Cobrar</div>
       <div class="nav-item" onclick="showSection('plazos',this)"><span class="nav-icon">📑</span> Ventas a plazos</div>
     </div>
-    <div class="nav-item" onclick="showSection('inventario',this)"><span class="nav-icon">📦</span> Inventario</div>
+    <div class="nav-grupo" data-mod="inventario" data-nombre="Inventario">
+      <div class="nav-item nav-mod" role="button" tabindex="0" onclick="abrirModulo(this.parentNode)"><span class="nav-icon">📦</span> <span class="nav-mod-nom">Inventario</span></div>
+      <div class="nav-item" onclick="showSection('inventario',this)"><span class="nav-icon">📦</span> Inventario</div>
+      <div class="nav-item" onclick="showSection('guias',this)"><span class="nav-icon">🚚</span> Guías de remisión</div>
+    </div>
     <div class="nav-grupo" data-mod="compras" data-nombre="Compras">
       <div class="nav-item nav-mod" role="button" tabindex="0" onclick="abrirModulo(this.parentNode)"><span class="nav-icon">🛒</span> <span class="nav-mod-nom">Compras</span></div>
       <div class="nav-item" onclick="showSection('ordenes',this)"><span class="nav-icon">🛒</span> Órdenes de compra</div>
