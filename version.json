@@ -1,4 +1,4 @@
 {
-  "version": "7.38.0",
-  "novedades": "La pantalla de inicio muestra abajo las condiciones y restricciones de uso, con enlace a los términos completos."
+  "version": "7.38.1",
+  "novedades": "Recibos de abono: al recibir el pago de una venta al crédito sale un recibo numerado para el cliente. Si debe varias facturas, marcas a cuáles se aplica y el monto se reparte solo; un mismo recibo puede cubrir varias."
 }
