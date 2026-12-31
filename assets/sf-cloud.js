@@ -17,7 +17,7 @@
 
   var CFG = window.SF_CONFIG || {};
   var SF = window.SF = {
-    version: '7.40.5',
+    version: '7.41.0',
     token: null,
     sesion: null,
     permisos: [],
@@ -891,7 +891,7 @@
     ['Límite de crédito', 'En <b>Clientes y cobros › Clientes</b> edita la ficha y escribe el <b>Límite de crédito</b> (vacío = sin límite; solo lo cambia el administrador). Al facturar al crédito verás cuánto tiene disponible. Si la venta lo pasa, cobra al contado o pide la contraseña de un administrador: la autorización queda en la bitácora.'],
     ['Gastos y caja chica', 'En <b>Caja y bancos › Gastos y caja chica</b> toca <b>Reponer caja chica</b> para definir el fondo y ponerle dinero. Con <b>+ Registrar gasto</b> anotas cada pago, de dónde salió y la foto del recibo. Si tienes factura con RTN, su ISV pasa al libro de compras.'],
     ['Productos y códigos de barras', 'En <b>Inventario</b> toca <b>Nuevo Producto</b>. En «Código de barras» puedes escanear con la pistola o con la cámara del celular. Luego, al facturar, basta con escanear para agregarlo. Si dejas el código vacío, el sistema le pone uno.'],
-    ['Registrar una compra', 'En <b>Inventario</b> toca <b>Registrar Compra</b>. Busca el proveedor, agrega todos los productos de la factura y escribe cantidad y costo de cada uno. Con <b>+ Nuevo producto</b> lo creas sin salir. <b>Efectivo</b> sale de la caja del turno, <b>Crédito</b> queda en Cuentas por pagar y <b>Transferencia</b> se anota en Bancos.'],
+    ['Registrar una compra', 'En <b>Inventario</b> toca <b>Registrar Compra</b>. Busca el proveedor, agrega todos los productos de la factura y escribe cantidad y costo de cada uno. Con <b>+ Nuevo producto</b> lo creas sin salir. <b>Efectivo</b> sale de la caja del turno, <b>Crédito</b> queda en Cuentas por pagar y <b>Transferencia</b> se anota en Bancos. Si marcas <b>Se hará retención de impuestos</b>, eliges el tipo, escribes el CAI de la factura y el comprobante sale con la compra.'],
     ['Datos fiscales (CAI y rango)', 'En <b>Configuración › Mi Empresa</b> registra el RTN, el CAI, el rango autorizado y la fecha límite de emisión tal como los autorizó el SAR. El sistema avisa cuando la fecha límite se acerca o el rango se está agotando.'],
     ['Facturar sin SAR', 'Si tu negocio aún no emite facturas fiscales, en <b>Configuración › Mi Empresa</b> elige <b>Sin SAR</b>: el sistema emite recibos internos (REC-) sin CAI ni ISV. No son facturas ni sirven para crédito fiscal.'],
     ['Usuarios y contraseñas', 'El administrador crea usuarios en <b>Configuración › Usuarios y roles</b>. Para cambiar tu contraseña toca tu nombre, abajo en el menú. Si alguien la olvida, toca «¿Olvidaste tu contraseña?» en la entrada y el administrador le dará una clave temporal.']
@@ -1767,7 +1767,8 @@
                        'clienteNombre','clienteRtn','tipoDoc','exoOrden','exoConstancia','exoSag','saldoFavor','saldoFavorDestino','autCredito','creditoAutorizadoPor'],
     compras:          ['id','fecha','prodId','prodCodigo','prodNombre','qty','costo','total',
                        'proveedor','ref','obs','pago','usuario',
-                       'proveedorId','proveedorRtn','items','vence','cuentaId','movId','movNumero','seq','numero'],
+                       'proveedorId','proveedorRtn','items','vence','cuentaId','movId','movNumero','seq','numero',
+                       'caiProveedor','retBase','retTipos','retenido','retencionId','retencionNumero'],
     cuentasPorCobrar: ['id','facturaId','numero','clienteId','clienteNombre','clienteRtn','fechaEmision','fechaVencimiento',
                        'totalOriginal','saldo','abonos','contratoId','contratoNumero'],
     historialArqueos: ['id','turno','fecha','apertura','cierre','cajero','usuario','terminal','fondoInicial',
@@ -1947,7 +1948,7 @@
         if (col === 'compras') {
           var ya = false;
           sacar(movs(), function (m) {
-            var es = !ya && Number(m.id) >= movEnviado && String(m.concepto || '').indexOf('Compra: ' + d.prodNombre) === 0 && Math.abs(m.monto - d.total) < 0.005;
+            var es = !ya && Number(m.id) >= movEnviado && String(m.concepto || '').indexOf('Compra: ' + d.prodNombre) === 0 && Math.abs(m.monto - (d.total - (d.retenido || 0))) < 0.005;
             if (es) ya = true; return es;
           });
         }

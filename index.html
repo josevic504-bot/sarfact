@@ -523,13 +523,16 @@
   #modal-compra .nc-chk { margin:0 0 14px; text-transform:none; letter-spacing:0; font-weight:500; font-size:12.5px; color:var(--text2); }
   #modal-compra .rec-pago { margin-bottom:10px; }
   .co-det { display:grid; grid-template-columns:1fr 1fr; gap:12px; }
+  .co-ret { border:1px solid var(--border); border-radius:10px; padding:12px 14px; margin:-4px 0 14px; }
+  .co-ret-g { display:grid; grid-template-columns:2fr 1fr 1fr; gap:12px; margin-top:10px; }
+  .co-ret .bk-nota { margin:8px 0 0; } .co-ret .ret-aviso { margin:0; }
   @media (max-width:760px){
     .co-cab { grid-template-columns:1fr 1fr; } .co-cab>:first-child { grid-column:1/-1; }
     .co-fila { flex-wrap:wrap; } .co-fila .btn { flex:1 1 100%; justify-content:center; min-height:42px; }
     #modal-compra .co-dk { display:none; } #modal-compra .co-codm { display:block; }
     #modal-compra .oc-lineas table { display:table!important; width:100%!important; } #modal-compra .oc-lineas input { width:52px; padding:5px 4px; -moz-appearance:textfield; } #modal-compra .oc-lineas input::-webkit-inner-spin-button { display:none; }
     #modal-compra .oc-lineas td,#modal-compra .oc-lineas th { padding:6px 4px; } #modal-compra .oc-lineas td:nth-child(2) { white-space:normal; } #modal-compra .oc-lineas .btn-xs { padding:4px 6px; }
-    #modal-compra .oc-lineas td.co-tot { white-space:nowrap; font-size:11.5px; } .co-det { grid-template-columns:1fr; }
+    #modal-compra .oc-lineas td.co-tot { white-space:nowrap; font-size:11.5px; } .co-det,.co-ret-g { grid-template-columns:1fr; }
   }
   .modal {
     background:var(--surface);
@@ -3216,6 +3219,20 @@ div.fe-it{cursor:default;}
       <thead><tr><th class="co-dk">Código</th><th>Producto</th><th class="n">Cantidad</th><th class="n">Costo unit.</th><th class="n">Total</th><th></th></tr></thead>
       <tbody id="compra-lineas"></tbody></table></div>
     <label class="nc-chk"><input type="checkbox" id="compra-actualizar-costo" checked> Actualizar el costo de los productos con el de esta compra</label>
+    <label class="nc-chk"><input type="checkbox" id="compra-ret" onchange="window.__coRetTocada=true;pintarRetCompra()"> Se hará retención de impuestos a este proveedor</label>
+    <div class="co-ret" id="compra-ret-box" style="display:none">
+      <div class="ret-aviso" id="compra-ret-falta"></div>
+      <div id="compra-ret-datos">
+        <div class="rec-sub">Tipo de retención</div>
+        <div id="compra-ret-tipos"></div>
+        <div class="co-ret-g">
+          <div class="form-group"><label>CAI de la factura del proveedor *</label><input type="text" id="compra-ret-cai" maxlength="60" placeholder="A1B2C3-D4E5F6-..." autocomplete="off"></div>
+          <div class="form-group"><label>Valor sin ISV *</label><input type="number" id="compra-ret-base" min="0" step="0.01" oninput="window.__coRetBase=true;calcCompra()"></div>
+          <div class="form-group" id="compra-ret-rtn-g"><label>RTN del proveedor *</label><input type="text" id="compra-ret-rtn" maxlength="16" inputmode="numeric" placeholder="14 dígitos"></div>
+        </div>
+        <p class="bk-nota">Se calcula sobre el valor sin ISV. Si tus costos llevan ISV incluido, corrígelo. Al registrar la compra se emite el comprobante de retención con su número.</p>
+      </div>
+    </div>
 
     <div class="rec-cols">
       <div>
@@ -5296,6 +5313,8 @@ function facturasDelProveedor(provId){
   const out=[];
   (data.ordenesCompra||[]).filter(o=>Number(o.proveedorId)===Number(provId)).forEach(o=>(o.recepciones||[]).filter(r=>r.seq).forEach(r=>out.push({
     facturaProveedor:r.facturaProveedor,caiProveedor:r.caiProveedor,fechaFactura:r.fechaFactura,base:r2c(r.subtotal),ocId:o.id,ocNumero:o.numero,recUid:r.uid})));
+  (data.compras||[]).filter(c=>c.retencionNumero&&Number(c.proveedorId)===Number(provId)&&!out.some(f=>f.facturaProveedor===c.ref)).forEach(c=>out.push({
+    facturaProveedor:c.ref,caiProveedor:c.caiProveedor,fechaFactura:c.fecha,base:r2c(c.retBase),ocId:0,ocNumero:c.numero,recUid:''}));
   return out.sort((a,b)=>String(b.fechaFactura).localeCompare(String(a.fechaFactura)));
 }
 function abrirRetencion(provId,pre){
@@ -7233,9 +7252,9 @@ function pdCrudo(){
         .D(pdMetodo(pg.metodo),v,PD_MET[pg.metodo]||pg.metodo).H('ventasPlazos',Number(pg.capital)||0,'Capital').H('interesesPlazos',r2c((Number(pg.interes)||0)+(Number(pg.mora)||0)),'Interés y mora')); });
   });
   // ---- Compras sin orden
-  (data.compras||[]).forEach(c=>{ const k='CS:'+c.id, v=r2c(Number(c.total)||0); if(hecho(k)||!(v>0)) return;
+  (data.compras||[]).forEach(c=>{ const k='CS:'+c.id, v=r2c(Number(c.total)||0), ret=c.pago==='credito'?0:r2c(Number(c.retenido)||0); if(hecho(k)||!(v>0)) return;
     out.push(pdNueva('compras',k,c.fecha,'Compra · '+(c.prodNombre||'')+(c.proveedor?' · '+c.proveedor:''),c.ref||'').D('inventario',v,(Number(c.qty)||0)+' unidades')
-      .H(c.pago==='caja'?'caja':c.pago==='credito'?'proveedores':c.movId?'banco:'+c.cuentaId:'pagosAparte',v,c.pago==='caja'?'Pagado de caja':c.pago==='credito'?'Al crédito':c.pago==='transferencia'?'Transferencia'+(c.movId?' · '+c.movNumero:''):'Pagado aparte')); });
+      .H(c.pago==='caja'?'caja':c.pago==='credito'?'proveedores':c.movId?'banco:'+c.cuentaId:'pagosAparte',r2c(v-ret),c.pago==='caja'?'Pagado de caja':c.pago==='credito'?'Al crédito':c.pago==='transferencia'?'Transferencia'+(c.movId?' · '+c.movNumero:''):'Pagado aparte').H('proveedores',ret,'Retención efectuada')); });
   // ---- Recepciones de órdenes de compra
   const retRec={}; (data.retenciones||[]).filter(r=>r.estado!=='anulada').forEach(r=>(r.lineas||[]).forEach(l=>{ if(l.recUid) retRec[l.recUid]=r2c((retRec[l.recUid]||0)+(Number(l.importe)||0)); }));
   (data.ordenesCompra||[]).forEach(o=>(o.recepciones||[]).filter(r=>r.seq).forEach(r=>{ const k='R:'+o.id+':'+r.uid; if(hecho(k)) return;
@@ -12142,7 +12161,7 @@ function renderCompras(){
   }
 
   tbody.innerHTML = lista.map(c=>{
-    const pagoBadge = pagoCompraBadge(c.pago)+(c.pago==='credito'&&c.vence?`<div style="font-size:10.5px;color:var(--text3);white-space:nowrap;">vence ${fechaCorta(c.vence)}</div>`:'')+(c.movNumero&&c.movId?`<div style="font-size:10.5px;color:var(--text3);">${escH(c.movNumero)}</div>`:'');
+    const pagoBadge = pagoCompraBadge(c.pago)+(c.pago==='credito'&&c.vence?`<div style="font-size:10.5px;color:var(--text3);white-space:nowrap;">vence ${fechaCorta(c.vence)}</div>`:'')+(c.movNumero&&c.movId?`<div style="font-size:10.5px;color:var(--text3);">${escH(c.movNumero)}</div>`:'')+(c.retencionNumero?`<div style="font-size:10.5px;color:var(--text3);white-space:nowrap;">Retención ${L(c.retenido)}<br><a href="#" onclick="imprimirRetencion(${Number(c.retencionId)});return false" title="Imprimir el comprobante" style="color:var(--accent);">${escH(c.retencionNumero)}</a>${(retDe(c.retencionId)||{}).estado==='anulada'?' · anulada':''}</div>`:'');
     return `<tr>
       <td style="font-family:Inter;font-size:12px;white-space:nowrap;">${fechaCorta(c.fecha)}${c.numero?`<div style="font-size:10.5px;color:var(--text3);">${escH(c.numero)}</div>`:''}</td>
       <td><strong>${escH(c.prodNombre)}</strong><br><span style="font-size:10px;color:var(--text3);">${escH(c.prodCodigo||'')}</span></td>
@@ -12730,14 +12749,14 @@ function totalesPagoCompra(lineas){ return Object.keys(PAGO_COMPRA).map(k=>[PAGO
 
 function abrirModalCompra(){
   const g=id=>document.getElementById(id);
-  window.__coLineas=[]; window.__coProv=0; window.__coVence=false;
-  ['compra-proveedor','compra-buscar','compra-ref','compra-obs','compra-trf','compra-vence'].forEach(id=>g(id).value='');
+  window.__coLineas=[]; window.__coProv=0; window.__coVence=false; window.__coRetTocada=false; window.__coRetBase=false; window.__coRetProv=0;
+  ['compra-proveedor','compra-buscar','compra-ref','compra-obs','compra-trf','compra-vence','compra-ret-cai','compra-ret-base','compra-ret-rtn'].forEach(id=>g(id).value='');
   g('compra-fecha').value=hoyISO(); g('compra-fecha').max=hoyISO();
-  g('compra-actualizar-costo').checked=true;
+  g('compra-actualizar-costo').checked=true; g('compra-ret').checked=false;
   g('compra-cuenta').innerHTML=ctasBanco(true).filter(c=>c.moneda!=='USD').map(c=>`<option value="${c.id}">${escH(c.banco)} · ${escH(ctaNombre(c))}</option>`).join('')+'<option value="0">Otra (no se registra en Bancos)</option>';
   document.querySelector('input[name="compra-pago"][value="caja"]').checked=true;
   g('compra-prov-res').innerHTML=''; g('compra-prod-res').innerHTML='';
-  infoProvCompra(); pintarLineasCompra(); openModal('modal-compra');
+  infoProvCompra(); pintarRetCompra(); pintarLineasCompra(); openModal('modal-compra');
   setTimeout(()=>g('compra-proveedor').focus(),50);
 }
 /** La lista se cierra después del clic en una de sus opciones. */
@@ -12758,7 +12777,37 @@ function nuevoProvCompra(){ const v=document.getElementById('compra-proveedor').
 function enterProvCompra(e){ if(e.key!=='Enter') return; e.preventDefault(); const l=provsCompra(); if(window.__coProv) elegirProvCompra(window.__coProv); else if(l.length===1) elegirProvCompra(l[0].id); }
 function infoProvCompra(){
   const p=provDe(window.__coProv), v=document.getElementById('compra-proveedor').value.trim(), s=p?saldoProveedor(p.id):0;
-  document.getElementById('compra-prov-info').innerHTML=p?`✓ ${p.rtn?'RTN '+escH(p.rtn)+' · ':''}${Number(p.diasCredito)>0?Number(p.diasCredito)+' días de crédito':'Contado'}${s>0.004?' · le debes '+L(s):''}`:v?'No está registrado: créalo desde la lista si vas a comprarle al crédito.':'';
+  document.getElementById('compra-prov-info').innerHTML=p?`✓ ${p.rtn?'RTN '+escH(p.rtn)+' · ':''}${Number(p.diasCredito)>0?Number(p.diasCredito)+' días de crédito':'Contado'}${s>0.004?' · le debes '+L(s):''}`:v?'No está registrado: créalo desde la lista si vas a comprarle al crédito o hacerle retención.':'';
+  // La retención se propone sola si el proveedor la tiene en su ficha
+  if(Number(window.__coProv||0)!==Number(window.__coRetProv||0)){ window.__coRetProv=window.__coProv; const tiene=!!(p&&p.retencionId&&tiposRetencion().some(t=>t.id===p.retencionId));
+    if(!window.__coRetTocada) document.getElementById('compra-ret').checked=tiene;
+    document.getElementById('compra-ret-tipos').innerHTML=''; document.getElementById('compra-ret-rtn').value=''; pintarRetCompra(); }
+}
+
+/* ---- Retención de impuestos: el comprobante lo emite el servidor junto con la compra ---- */
+/** Lo que falta para poder retener, o '' si se puede. */
+function faltaRetCompra(){
+  const r=rangoRetencion(), f=[]; if(!tiposRetencion().length) f.push('los tipos de retención'); if(!r||!r.cai) f.push('el CAI y el rango de comprobantes de retención');
+  if(f.length) return `Para retener primero hay que registrar ${f.join(' y ')} en Mi Empresa${(!(window.SF&&SF.puede)||SF.puede('empresa.editar'))?'':'. Pídeselo al administrador'}.`;
+  if(r.fechaLimite&&hoyISO()>r.fechaLimite) return `La fecha límite del CAI de retenciones (${fechaCorta(r.fechaLimite)}) ya pasó. Actualízalo en Mi Empresa.`;
+  return provDe(window.__coProv)?'':'Elige un proveedor registrado para poder hacerle la retención.';
+}
+function pintarRetCompra(){
+  const g=id=>document.getElementById(id), si=g('compra-ret').checked, falta=si?faltaRetCompra():'', p=provDe(window.__coProv);
+  g('compra-ret-box').style.display=si?'':'none'; g('compra-ret-falta').textContent=falta; g('compra-ret-falta').style.display=falta?'':'none'; g('compra-ret-datos').style.display=falta?'none':'';
+  if(si&&!falta){ const tipos=tiposRetencion();
+    if(!g('compra-ret-tipos').innerHTML) g('compra-ret-tipos').innerHTML=tipos.map(t=>`<label class="rec-ret"><input type="checkbox" value="${escAttr(t.id)}"${(p&&p.retencionId===t.id)||tipos.length===1?' checked':''} onchange="calcCompra()"> ${escH(t.nombre)} <small>${t.pct}%</small><b data-ret="${escAttr(t.id)}"></b></label>`).join('');
+    g('compra-ret-rtn-g').style.display=/^\d{14}$/.test(p.rtn||'')?'none':''; }
+  calcCompra();
+}
+/** Importe retenido con lo que está marcado ahora. */
+function retCompra(total){
+  const g=id=>document.getElementById(id), si=g('compra-ret').checked, falta=si?faltaRetCompra():'';
+  if(!window.__coRetBase) g('compra-ret-base').value=total?total.toFixed(2):'';
+  if(!si||falta) return {si,falta,rets:[],base:0,importe:0};
+  const base=r2c(parseFloat(g('compra-ret-base').value)||0), rets=calcRetenciones(base,[...document.querySelectorAll('#compra-ret-tipos input:checked')].map(c=>c.value));
+  document.querySelectorAll('#compra-ret-tipos b[data-ret]').forEach(b=>{ const r=rets.find(x=>x.tipoId===b.dataset.ret); b.textContent=r?'− '+L(r.importe):''; });
+  return {si,falta,rets,base,importe:r2c(rets.reduce((s,r)=>s+r.importe,0))};
 }
 
 /* ---- Productos ---- */
@@ -12804,13 +12853,13 @@ function cambiarLineaCompra(i,k,el){ const x=window.__coLineas[i]; x[k]=el.value
 /* ---- Pago y total ---- */
 function calcCompra(cambiaVence){
   const g=id=>document.getElementById(id), pago=(document.querySelector('input[name="compra-pago"]:checked')||{}).value, l=window.__coLineas||[];
-  const total=r2c(l.reduce((s,x)=>s+r2c(x.qty*x.costo),0)), p=provDe(window.__coProv), cta=pago==='transferencia'?ctaDe(g('compra-cuenta').value):null, saldo=cta&&cta.saldoInicial!==undefined?saldoCuenta(cta):null;
+  const total=r2c(l.reduce((s,x)=>s+r2c(x.qty*x.costo),0)), p=provDe(window.__coProv), cta=pago==='transferencia'?ctaDe(g('compra-cuenta').value):null, saldo=cta&&cta.saldoInicial!==undefined?saldoCuenta(cta):null, ret=retCompra(total), neto=r2c(total-ret.importe);
   if((cambiaVence&&!window.__coVence)||!g('compra-vence').value) g('compra-vence').value=sumarDias(g('compra-fecha').value||hoyISO(),p?Number(p.diasCredito)||0:0);
   g('compra-det-credito').style.display=pago==='credito'?'':'none'; g('compra-det-banco').style.display=pago==='transferencia'?'':'none'; g('compra-trf-g').style.display=cta?'':'none';
-  const err=pago==='caja'&&!turnoAbierto()?'No hay un turno de caja abierto.':pago==='credito'&&!p?'Para comprar al crédito elige un proveedor registrado.':cta&&saldo!==null&&!cta.sobregiro&&total>saldo+0.004?`La cuenta solo tiene ${L(saldo)}.`:'';
+  const err=pago==='caja'&&!turnoAbierto()?'No hay un turno de caja abierto.':pago==='credito'&&!p?'Para comprar al crédito elige un proveedor registrado.':cta&&saldo!==null&&!cta.sobregiro&&neto>saldo+0.004?`La cuenta solo tiene ${L(saldo)}.`:'';
   g('compra-pago-nota').innerHTML=err?`<span style="color:var(--gold)">⚠ ${err}</span>`:pago==='caja'?'Se registra como egreso en el arqueo del turno.':pago==='credito'?'Queda en <b>Cuentas por pagar</b>; ahí registras los abonos.':cta?`Se registra la transferencia en <b>${escH(ctaNombre(cta))}</b>.${saldo!==null?' Saldo: <b>'+L(saldo)+'</b>.':''}`:'La compra queda pagada por transferencia, sin movimiento en Bancos.';
-  g('compra-total').innerHTML=`<div>Productos <b>${l.length}</b></div><div>Unidades <b>${Math.round(l.reduce((s,x)=>s+(Number(x.qty)||0),0)*1000)/1000}</b></div><div class="t">Total <b>${L(total)}</b></div>`;
-  return {pago,total,p,cta,err};
+  g('compra-total').innerHTML=`<div>Productos <b>${l.length}</b></div><div>Unidades <b>${Math.round(l.reduce((s,x)=>s+(Number(x.qty)||0),0)*1000)/1000}</b></div><div class="t">Total <b>${L(total)}</b></div>${ret.importe?`<div class="r">Retención <b>− ${L(ret.importe)}</b></div><div class="t neto">Neto a pagar <b>${L(neto)}</b></div>`:''}`;
+  return {pago,total,p,cta,err,ret,neto};
 }
 async function guardarCompra(){
   const g=id=>document.getElementById(id), c=calcCompra(), l=window.__coLineas, proveedor=c.p?c.p.nombre:g('compra-proveedor').value.trim(), ref=g('compra-ref').value.trim(), fecha=g('compra-fecha').value, vence=g('compra-vence').value;
@@ -12820,6 +12869,16 @@ async function guardarCompra(){
   if(!fecha||fecha>hoyISO()){ toast('⚠ Revisa la fecha de la compra','error'); return; }
   if(c.err){ toast('⚠ '+c.err,'error'); return; }
   if(c.pago==='credito'&&(!vence||vence<fecha)){ toast('⚠ Revisa la fecha de vencimiento','error'); return; }
+  const ret=c.ret, cai=g('compra-ret-cai').value.trim().toUpperCase(), rtn=g('compra-ret-rtn').value.replace(/\D/g,''), pideRtn=ret.si&&!ret.falta&&!/^\d{14}$/.test(c.p.rtn||'');
+  if(ret.si){ const mal=(m,id)=>{ toast('⚠ '+m,'error'); if(id) g(id).focus(); };
+    if(ret.falta) return mal(ret.falta);
+    if(!ret.rets.length) return mal('Marca el tipo de retención');
+    if(!/^\d{3}-\d{3}-\d{2}-\d{8}$/.test(ref)) return mal('Para la retención, el número de factura debe tener el formato 000-000-00-00000000','compra-ref');
+    if(cai.length<10) return mal('Escribe el CAI que aparece en la factura del proveedor','compra-ret-cai');
+    if(!(ret.base>0)||ret.base>c.total+0.004) return mal('El valor sin ISV debe ser mayor que cero y no pasar del total de la compra','compra-ret-base');
+    if(pideRtn&&rtn.length!==14) return mal('Escribe el RTN del proveedor: 14 dígitos','compra-ret-rtn');
+    const ya=tiposYaRetenidos(c.p.id,ref), rp=ret.rets.find(x=>ya[x.tipoId]); if(rp) return mal('La factura '+ref+' ya tiene esa retención en el comprobante '+ya[rp.tipoId],'compra-ref');
+  }
   const btn=g('compra-guardar'); if(btn.disabled) return; btn.disabled=true;
   try{
     const rep=ref&&((data.compras||[]).some(x=>sinTildes(x.proveedor)===sinTildes(proveedor)&&String(x.ref||'').toLowerCase()===ref.toLowerCase())||(c.p&&(data.ordenesCompra||[]).some(o=>Number(o.proveedorId)===c.p.id&&(o.recepciones||[]).some(r=>r.facturaProveedor===ref))));
@@ -12830,11 +12889,13 @@ async function guardarCompra(){
     data.nextCompraId=id+1; if(!data.compras) data.compras=[];
     const compra={id,fecha,prodId:uno?items[0].prodId:0,prodCodigo:uno?items[0].codigo:'',prodNombre:uno?items[0].nombre:items.length+' productos',qty:items.reduce((s,x)=>s+x.qty,0),costo:uno?items[0].costo:0,total,
       proveedorId:c.p?c.p.id:0,proveedor,ref,obs:g('compra-obs').value.trim(),pago:c.pago,vence:c.pago==='credito'?vence:'',cuentaId:c.cta?c.cta.id:0,movNumero:c.cta?g('compra-trf').value.trim():'',items};
+    if(ret.si){ if(pideRtn) c.p.rtn=rtn;
+      Object.assign(compra,{caiProveedor:cai,retBase:ret.base,retTipos:ret.rets.map(x=>x.tipoId),retenido:ret.importe,retencionId:(window.SF&&SF.nuevoId)?SF.nuevoId('retenciones'):Date.now()}); }
     data.compras.unshift(compra);
     // Existencias y caja viajan con la compra: si el servidor no la acepta, se deshace todo junto
     items.forEach(x=>{ const p=data.productos.find(z=>z.id===x.prodId); p.stock=Math.round(((Number(p.stock)||0)+x.qty)*1000)/1000; });
     if(c.pago==='caja'){ if(!data.arqueoActual.movimientos) data.arqueoActual.movimientos=[];
-      data.arqueoActual.movimientos.push({id:data.arqueoActual.nextMovId++,hora:new Date().toLocaleTimeString('es-HN'),tipo:'egreso',concepto:`Compra: ${compra.prodNombre} — ${proveedor}`,monto:total,ref:ref||'Compra',metodoPago:'efectivo',usuario:data.arqueoActual.cajero||'Sistema'}); }
+      data.arqueoActual.movimientos.push({id:data.arqueoActual.nextMovId++,hora:new Date().toLocaleTimeString('es-HN'),tipo:'egreso',concepto:`Compra: ${compra.prodNombre} — ${proveedor}${ret.importe?' · retenido '+L(ret.importe):''}`,monto:c.neto,ref:ref||'Compra',metodoPago:'efectivo',usuario:data.arqueoActual.cajero||'Sistema'}); }
     saveData();
     const nube=!!(window.SF&&SF.sync), r=nube&&navigator.onLine!==false?await bkEsperar('compras',id,x=>/^CP-\d{6}$/.test(x.numero||'')):{doc:null};
     if(r.motivo||!data.compras.some(x=>x.id===id)){ calcCompra(); return; }   // el aviso con el motivo ya salió; la ventana queda como estaba
@@ -12842,7 +12903,8 @@ async function guardarCompra(){
     closeModal('modal-compra'); renderInventario();
     if(g('inv-tab-compras').classList.contains('active')) renderCompras();
     if(g('sec-arqueo').classList.contains('active')) renderArqueo();
-    toast(r.doc?`✅ Compra ${r.doc.numero} registrada por ${L(total)}`+(c.pago==='credito'?' · queda por pagar':''):'Compra guardada en este equipo: se enviará al volver el internet',r.doc?undefined:'info');
+    toast(r.doc?`✅ Compra ${r.doc.numero} registrada por ${L(total)}`+(r.doc.retencionNumero?' · retención '+r.doc.retencionNumero:'')+(c.pago==='credito'?' · queda por pagar':''):'Compra guardada en este equipo: se enviará al volver el internet',r.doc?undefined:'info');
+    if(r.doc&&r.doc.retencionNumero&&retDe(r.doc.retencionId)) SFD.confirmar('Se emitió el comprobante de retención '+r.doc.retencionNumero+'. ¿Quieres imprimirlo?',{titulo:'Comprobante de retención',si:'Imprimir',no:'Después'}).then(x=>{ if(x) imprimirRetencion(r.doc.retencionId); });
   } finally { btn.disabled=false; btn.textContent='Registrar Compra'; }
 }
 

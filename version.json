@@ -1,4 +1,4 @@
 {
-  "version": "7.40.5",
-  "novedades": "Las ventanas donde escribes ya no se cierran si tocas fuera por error. Para salir usa Cancelar."
+  "version": "7.41.0",
+  "novedades": "Registrar Compra ahora permite hacer la retención de impuestos: eliges el tipo, escribes el CAI de la factura y el comprobante sale con la compra. Además, las ventanas donde escribes ya no se cierran si tocas fuera."
 }
