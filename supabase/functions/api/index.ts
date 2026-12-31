@@ -123,7 +123,7 @@ function sesionPublica(s: Sesion) {
 // deno-lint-ignore no-explicit-any
 async function bitacora(db: any, s: Partial<Sesion> | null, empresaId: number | null, accion: string, entidad = '', entidadId: unknown = '', detalle = '') {
   try {
-    await db`insert into public.bitacora (empresa_id, usuario, rol, terminal, accion, entidad, entidad_id, detalle)
+    await db`insert into sarfact.bitacora (empresa_id, usuario, rol, terminal, accion, entidad, entidad_id, detalle)
              values (${empresaId}, ${s?.usuario || '—'}, ${s?.rol || '—'}, ${s?.terminal ? String(s.terminal) : ''},
                      ${accion}, ${entidad}, ${entidadId === null || entidadId === undefined ? '' : String(entidadId)},
                      ${String(detalle || '').slice(0, 900)})`;
@@ -135,9 +135,9 @@ async function validarToken(token: string): Promise<Sesion | { licencia: false }
   const r = await sql`
     select s.token, s.expira_el, u.id as usuario_id, u.usuario, u.nombre, u.rol, u.terminal, u.activo, u.debe_cambiar,
            e.id as empresa_id, e.codigo, e.nombre as empresa_nombre, e.licencia_estado, e.licencia_vence
-      from public.sesiones s
-      join public.usuarios u on u.id = s.usuario_id
-      join public.empresas e on e.id = s.empresa_id
+      from sarfact.sesiones s
+      join sarfact.usuarios u on u.id = s.usuario_id
+      join sarfact.empresas e on e.id = s.empresa_id
      where s.token = ${token} and s.activa and s.expira_el > now()`;
   if (!r.length || !r[0].activo) return null;
   const x = r[0];
@@ -158,12 +158,12 @@ async function accionLogin(p: P) {
   if (!usuario || !password) return err('DATOS', 'Escribe tu usuario y tu contraseña.');
   const NO = err('CREDENCIALES', 'Código de empresa, usuario o contraseña incorrectos.');
 
-  const emp = await sql`select id, codigo, nombre, licencia_estado, licencia_vence from public.empresas where codigo = ${codigo}`;
+  const emp = await sql`select id, codigo, nombre, licencia_estado, licencia_vence from sarfact.empresas where codigo = ${codigo}`;
   if (!emp.length) return NO;
   const e = emp[0], empresaId = n(e.id);
   if (!licenciaVigente(e)) return err('LICENCIA', e.licencia_estado === 'prueba' ? MSG_PRUEBA : MSG_LICENCIA);
 
-  const us = await sql`select * from public.usuarios where empresa_id = ${empresaId} and lower(usuario) = ${usuario}`;
+  const us = await sql`select * from sarfact.usuarios where empresa_id = ${empresaId} and lower(usuario) = ${usuario}`;
   if (!us.length) {
     await bitacora(sql, { usuario, rol: '—' }, empresaId, 'LOGIN_FALLIDO', 'usuario', usuario, 'Usuario inexistente');
     return NO;
@@ -175,23 +175,23 @@ async function accionLogin(p: P) {
     return err('BLOQUEADO', 'Cuenta bloqueada por intentos fallidos. Intenta de nuevo en ' + min + ' min.');
   }
 
-  const [{ ok }] = await sql`select public.sf_clave_ok(${password}, ${u.hash}) as ok`;
+  const [{ ok }] = await sql`select sarfact.sf_clave_ok(${password}, ${u.hash}) as ok`;
   if (!ok) {
     const intentos = n(u.intentos) + 1;
     if (intentos >= APP.maxIntentos) {
-      await sql`update public.usuarios set intentos = 0, bloqueado_hasta = now() + make_interval(mins => ${APP.bloqueoMinutos}) where id = ${u.id}`;
+      await sql`update sarfact.usuarios set intentos = 0, bloqueado_hasta = now() + make_interval(mins => ${APP.bloqueoMinutos}) where id = ${u.id}`;
     } else {
-      await sql`update public.usuarios set intentos = ${intentos} where id = ${u.id}`;
+      await sql`update sarfact.usuarios set intentos = ${intentos} where id = ${u.id}`;
     }
     await bitacora(sql, { usuario: u.usuario, rol: u.rol }, empresaId, 'LOGIN_FALLIDO', 'usuario', u.usuario, 'Intento ' + intentos + ' de ' + APP.maxIntentos);
     return NO;
   }
 
-  await sql`update public.usuarios set intentos = 0, bloqueado_hasta = null, ultimo_acceso_el = now() where id = ${u.id}`;
-  await sql`delete from public.sesiones where empresa_id = ${empresaId} and expira_el < now() - interval '1 day'`;
+  await sql`update sarfact.usuarios set intentos = 0, bloqueado_hasta = null, ultimo_acceso_el = now() where id = ${u.id}`;
+  await sql`delete from sarfact.sesiones where empresa_id = ${empresaId} and expira_el < now() - interval '1 day'`;
   const token = tokenNuevo();
   const expira = new Date(Date.now() + APP.sesionHoras * 3600_000);
-  await sql`insert into public.sesiones (token, empresa_id, usuario_id, expira_el, agente)
+  await sql`insert into sarfact.sesiones (token, empresa_id, usuario_id, expira_el, agente)
             values (${token}, ${empresaId}, ${u.id}, ${expira}, ${String(p.agente || '').slice(0, 120)})`;
   const s: Sesion = {
     token, usuarioId: n(u.id), usuario: u.usuario, nombre: u.nombre, rol: u.rol, terminal: n(u.terminal) || 1,
@@ -207,15 +207,15 @@ async function accionSolicitarClave(p: P) {
   const usuario = String(p.usuario || '').trim().toLowerCase();
   if (!codigo || !usuario) return err('DATOS', 'Escribe el código de tu empresa y tu usuario.');
   const LISTO = { ok: true, mensaje: 'Listo. Si los datos son correctos, el administrador de tu empresa ya recibió el aviso. Cuando te dé la clave temporal, entra con ella y crea tu contraseña nueva.' };
-  const r = await sql`select u.id, u.usuario, u.rol, e.id as empresa_id from public.usuarios u join public.empresas e on e.id = u.empresa_id
+  const r = await sql`select u.id, u.usuario, u.rol, e.id as empresa_id from sarfact.usuarios u join sarfact.empresas e on e.id = u.empresa_id
                        where e.codigo = ${codigo} and lower(u.usuario) = ${usuario} and u.activo`;
   if (!r.length) return LISTO;
   const u = r[0], empresaId = n(u.empresa_id);
-  const [{ c }] = await sql`select count(*)::int as c from public.solicitudes_clave where empresa_id = ${empresaId} and creado_el > now() - interval '1 hour'`;
+  const [{ c }] = await sql`select count(*)::int as c from sarfact.solicitudes_clave where empresa_id = ${empresaId} and creado_el > now() - interval '1 hour'`;
   if (c >= 20) return LISTO;   // freno contra abusos
-  const ya = await sql`select 1 from public.solicitudes_clave where usuario_id = ${u.id} and estado = 'pendiente'`;
+  const ya = await sql`select 1 from sarfact.solicitudes_clave where usuario_id = ${u.id} and estado = 'pendiente'`;
   if (!ya.length) {
-    await sql`insert into public.solicitudes_clave (empresa_id, usuario_id) values (${empresaId}, ${u.id})`;
+    await sql`insert into sarfact.solicitudes_clave (empresa_id, usuario_id) values (${empresaId}, ${u.id})`;
     await bitacora(sql, { usuario: u.usuario, rol: u.rol }, empresaId, 'SOLICITUD_CLAVE', 'usuario', u.usuario, 'Pidió restablecer su contraseña');
   }
   return LISTO;
@@ -236,7 +236,7 @@ function codigoDeNombre(nombre: string) {
 async function codigoLibre(db: any, base: string) {
   for (let i = 1; i < 100; i++) {
     const c = i === 1 ? base : (base.slice(0, 26) + '-' + i);
-    const [x] = await db`select 1 as y from public.empresas where codigo = ${c}`;
+    const [x] = await db`select 1 as y from sarfact.empresas where codigo = ${c}`;
     if (!x) return c;
   }
   return base.slice(0, 20) + '-' + Math.floor(Math.random() * 9000 + 1000);
@@ -250,7 +250,7 @@ async function accionSugerirCodigo(p: P) {
   const nombre = String(p.nombre || '').trim().slice(0, 120), propio = String(p.codigo || '').trim().toUpperCase();
   if (propio) {
     if (!/^[A-Z0-9-]{3,30}$/.test(propio)) return { ok: true, codigo: propio, libre: false, motivo: 'Usa de 3 a 30 letras, números o guiones.' };
-    const [x] = await sql`select 1 as y from public.empresas where codigo = ${propio}`;
+    const [x] = await sql`select 1 as y from sarfact.empresas where codigo = ${propio}`;
     return { ok: true, codigo: propio, libre: !x, motivo: x ? 'Ese código ya está en uso.' : '' };
   }
   if (nombre.length < 3) return { ok: true, codigo: '', libre: false };
@@ -276,28 +276,28 @@ async function accionRegistroPrueba(p: P) {
 
   return await sql.begin(async (tx: any) => {
     await tx`select pg_advisory_xact_lock(hashtext('sarfact-registro-prueba'))`;   // un registro a la vez
-    const [{ porIp }] = await tx`select count(*)::int as "porIp" from public.registros_prueba where ip_hash = ${ipHash} and creado_el > now() - interval '24 hours'`;
+    const [{ porIp }] = await tx`select count(*)::int as "porIp" from sarfact.registros_prueba where ip_hash = ${ipHash} and creado_el > now() - interval '24 hours'`;
     if (porIp >= PRUEBA_POR_IP) return NO('Ya se crearon varias cuentas de prueba desde esta conexión hoy. Escríbenos por WhatsApp y te ayudamos.');
-    const [{ hoyN }] = await tx`select count(*)::int as "hoyN" from public.registros_prueba where creado_el > now() - interval '24 hours'`;
+    const [{ hoyN }] = await tx`select count(*)::int as "hoyN" from sarfact.registros_prueba where creado_el > now() - interval '24 hours'`;
     if (hoyN >= PRUEBA_POR_DIA) return NO('Hoy recibimos muchos registros. Intenta mañana o escríbenos por WhatsApp.');
-    const [ya] = await tx`select r.codigo from public.registros_prueba r where r.whatsapp = ${wa} limit 1`;
+    const [ya] = await tx`select r.codigo from sarfact.registros_prueba r where r.whatsapp = ${wa} limit 1`;
     if (ya) return NO('Ese WhatsApp ya tiene una cuenta de prueba (código ' + ya.codigo + '). Si olvidaste tus datos, escríbenos por WhatsApp.');
-    if (codigo) { const [x] = await tx`select 1 as y from public.empresas where codigo = ${codigo}`; if (x) return NO('El código ' + codigo + ' ya está en uso. Elige otro.'); }
+    if (codigo) { const [x] = await tx`select 1 as y from sarfact.empresas where codigo = ${codigo}`; if (x) return NO('El código ' + codigo + ' ya está en uso. Elige otro.'); }
     else codigo = await codigoLibre(tx, codigoDeNombre(negocio));
 
     const vence = sumarDiasUTC(hoy(), PRUEBA_DIAS), tel = wa.slice(0, 4) + '-' + wa.slice(4);
     const datos = { nombre: negocio, tel, email: correo, modoFacturacion: 'interno' };
-    const [e] = await tx`insert into public.empresas (codigo, nombre, datos, licencia_estado, licencia_vence, licencia_plan, contacto, telefono, notas)
+    const [e] = await tx`insert into sarfact.empresas (codigo, nombre, datos, licencia_estado, licencia_vence, licencia_plan, contacto, telefono, notas)
                          values (${codigo}, ${negocio}, ${sql.json(datos)}, 'prueba', ${vence}::date, 'Prueba web', ${contacto}, ${tel},
                                  ${'Se registró desde la página el ' + hoy() + (correo ? ' · ' + correo : '')}) returning id`;
     const empresaId = n(e.id);
-    const [u] = await tx`insert into public.usuarios (empresa_id, usuario, nombre, rol, terminal, hash, pin)
-                         values (${empresaId}, 'admin', ${contacto}, 'administrador', 1, public.sf_hash(${clave}), '') returning id`;
-    await tx`insert into public.registros_prueba (ip_hash, whatsapp, correo, empresa_id, codigo) values (${ipHash}, ${wa}, ${correo || null}, ${empresaId}, ${codigo})`;
+    const [u] = await tx`insert into sarfact.usuarios (empresa_id, usuario, nombre, rol, terminal, hash, pin)
+                         values (${empresaId}, 'admin', ${contacto}, 'administrador', 1, sarfact.sf_hash(${clave}), '') returning id`;
+    await tx`insert into sarfact.registros_prueba (ip_hash, whatsapp, correo, empresa_id, codigo) values (${ipHash}, ${wa}, ${correo || null}, ${empresaId}, ${codigo})`;
     const token = tokenNuevo(), expira = new Date(Date.now() + APP.sesionHoras * 3600_000);
-    await tx`insert into public.sesiones (token, empresa_id, usuario_id, expira_el, agente)
+    await tx`insert into sarfact.sesiones (token, empresa_id, usuario_id, expira_el, agente)
              values (${token}, ${empresaId}, ${u.id}, ${expira}, ${String(p.agente || '').slice(0, 120)})`;
-    await tx`update public.usuarios set ultimo_acceso_el = now() where id = ${u.id}`;
+    await tx`update sarfact.usuarios set ultimo_acceso_el = now() where id = ${u.id}`;
     const s: Sesion = { token, usuarioId: n(u.id), usuario: 'admin', nombre: contacto, rol: 'administrador', terminal: 1,
                         expiraEl: expira.toISOString(), empresaId, empresaCodigo: codigo, empresaNombre: negocio };
     await bitacora(tx, s, empresaId, 'REGISTRO_PRUEBA', 'empresa', codigo, negocio + ' · ' + contacto + ' · WhatsApp ' + tel + ' · prueba hasta ' + vence);
@@ -306,8 +306,8 @@ async function accionRegistroPrueba(p: P) {
 }
 
 async function accionSolicitudesClave(_p: P, s: Sesion) {
-  const r = await sql`select sc.id, sc.creado_el, u.usuario, u.nombre, u.rol from public.solicitudes_clave sc
-                        join public.usuarios u on u.id = sc.usuario_id
+  const r = await sql`select sc.id, sc.creado_el, u.usuario, u.nombre, u.rol from sarfact.solicitudes_clave sc
+                        join sarfact.usuarios u on u.id = sc.usuario_id
                        where sc.empresa_id = ${s.empresaId} and sc.estado = 'pendiente' and sc.usuario_id <> ${s.usuarioId}
                        order by sc.creado_el`;
   return { ok: true, solicitudes: r.map((x: P) => ({ id: n(x.id), usuario: x.usuario, nombre: x.nombre, rol: x.rol,
@@ -316,26 +316,26 @@ async function accionSolicitudesClave(_p: P, s: Sesion) {
 
 async function accionAtenderSolicitud(p: P, s: Sesion) {
   const id = n(p.id);
-  const [sc] = await sql`select sc.id, sc.usuario_id, u.usuario, u.nombre from public.solicitudes_clave sc join public.usuarios u on u.id = sc.usuario_id
+  const [sc] = await sql`select sc.id, sc.usuario_id, u.usuario, u.nombre from sarfact.solicitudes_clave sc join sarfact.usuarios u on u.id = sc.usuario_id
                           where sc.id = ${id} and sc.empresa_id = ${s.empresaId} and sc.estado = 'pendiente'`;
   if (!sc) return err('DATOS', 'Esa solicitud ya fue atendida.');
   if (n(sc.usuario_id) === s.usuarioId) return err('DATOS', 'No puedes atender tu propia solicitud.');
   if (!p.generar) {
-    await sql`update public.solicitudes_clave set estado = 'descartada', atendida_por = ${s.usuario}, atendida_el = now() where id = ${id}`;
+    await sql`update sarfact.solicitudes_clave set estado = 'descartada', atendida_por = ${s.usuario}, atendida_el = now() where id = ${id}`;
     await bitacora(sql, s, s.empresaId, 'SOLICITUD_CLAVE_DESCARTADA', 'usuario', sc.usuario);
     return { ok: true };
   }
   const clave = claveNueva();
-  await sql`update public.usuarios set hash = public.sf_hash(${clave}), intentos = 0, bloqueado_hasta = null, debe_cambiar = true where id = ${sc.usuario_id}`;
-  await sql`update public.sesiones set activa = false where usuario_id = ${sc.usuario_id}`;
-  await sql`update public.solicitudes_clave set estado = 'atendida', atendida_por = ${s.usuario}, atendida_el = now()
+  await sql`update sarfact.usuarios set hash = sarfact.sf_hash(${clave}), intentos = 0, bloqueado_hasta = null, debe_cambiar = true where id = ${sc.usuario_id}`;
+  await sql`update sarfact.sesiones set activa = false where usuario_id = ${sc.usuario_id}`;
+  await sql`update sarfact.solicitudes_clave set estado = 'atendida', atendida_por = ${s.usuario}, atendida_el = now()
              where usuario_id = ${sc.usuario_id} and estado = 'pendiente'`;
   await bitacora(sql, s, s.empresaId, 'CLAVE_TEMPORAL', 'usuario', sc.usuario, 'Clave temporal generada por solicitud');
   return { ok: true, clave, usuario: sc.usuario, nombre: sc.nombre };
 }
 
 async function accionLogout(_p: P, s: Sesion) {
-  await sql`update public.sesiones set activa = false where token = ${s.token}`;
+  await sql`update sarfact.sesiones set activa = false where token = ${s.token}`;
   await bitacora(sql, s, s.empresaId, 'LOGOUT', 'usuario', s.usuario);
   return { ok: true };
 }
@@ -343,12 +343,12 @@ async function accionLogout(_p: P, s: Sesion) {
 async function accionCambiarPassword(p: P, s: Sesion) {
   const actual = String(p.actual || ''), nueva = String(p.nueva || '');
   if (nueva.length < 6) return err('DATOS', 'La nueva contraseña debe tener al menos 6 caracteres.');
-  const [u] = await sql`select hash from public.usuarios where id = ${s.usuarioId} and empresa_id = ${s.empresaId}`;
+  const [u] = await sql`select hash from sarfact.usuarios where id = ${s.usuarioId} and empresa_id = ${s.empresaId}`;
   if (!u) return err('DATOS', 'Usuario no encontrado.');
-  const [{ ok }] = await sql`select public.sf_clave_ok(${actual}, ${u.hash}) as ok`;
+  const [{ ok }] = await sql`select sarfact.sf_clave_ok(${actual}, ${u.hash}) as ok`;
   if (!ok) return err('DATOS', 'La contraseña actual no coincide.');
   if (nueva === actual) return err('DATOS', 'La contraseña nueva debe ser distinta de la actual.');
-  await sql`update public.usuarios set hash = public.sf_hash(${nueva}), debe_cambiar = false where id = ${s.usuarioId}`;
+  await sql`update sarfact.usuarios set hash = sarfact.sf_hash(${nueva}), debe_cambiar = false where id = ${s.usuarioId}`;
   await bitacora(sql, s, s.empresaId, 'PASSWORD_CAMBIADA', 'usuario', s.usuario);
   return { ok: true };
 }
@@ -381,8 +381,8 @@ function turnoVacio() {
 }
 
 async function accionBootstrap(_p: P, s: Sesion) {
-  const [e] = await sql`select * from public.empresas where id = ${s.empresaId}`;
-  const docs = await sql`select col, id, doc from public.documentos where empresa_id = ${s.empresaId} and not deleted order by id`;
+  const [e] = await sql`select * from sarfact.empresas where id = ${s.empresaId}`;
+  const docs = await sql`select col, id, doc from sarfact.documentos where empresa_id = ${s.empresaId} and not deleted order by id`;
   const data: P = {};
   for (const col of Object.keys(COLECCIONES)) data[col] = [];
   for (const d of docs) data[d.col].push({ ...d.doc, id: n(d.id) });
@@ -395,15 +395,15 @@ async function accionBootstrap(_p: P, s: Sesion) {
   data.nextCompraId = siguienteId(data.compras, t);
   data.nextCPCId = siguienteId(data.cuentasPorCobrar, t);
   data.empresa = e.datos || {};
-  const [yo] = await sql`select pin from public.usuarios where id = ${s.usuarioId}`;
+  const [yo] = await sql`select pin from sarfact.usuarios where id = ${s.usuarioId}`;
   data.seguridad = { pin: yo ? String(yo.pin || '') : '', adminPass: '' };
   data.nextFacturaNum = n(e.correlativo_siguiente) || 1;
-  const tur = await sql`select datos from public.turnos where empresa_id = ${s.empresaId} and usuario = ${s.usuario} and estado = 'abierto'`;
+  const tur = await sql`select datos from sarfact.turnos where empresa_id = ${s.empresaId} and usuario = ${s.usuario} and estado = 'abierto'`;
   data.arqueoActual = tur.length ? tur[0].datos : turnoVacio();
 
   let solicitudesClave = 0;
   if (tienePermiso(s.rol, 'usuario.editar')) {
-    const [{ c }] = await sql`select count(*)::int as c from public.solicitudes_clave
+    const [{ c }] = await sql`select count(*)::int as c from sarfact.solicitudes_clave
                                where empresa_id = ${s.empresaId} and estado = 'pendiente' and usuario_id <> ${s.usuarioId}`;
     solicitudesClave = c;
   }
@@ -519,7 +519,7 @@ async function accionSync(p: P, s: Sesion) {
 
   if (ops.length) {
     await sql.begin(async (tx: any) => {
-      const [e] = await tx`select rev, datos from public.empresas where id = ${s.empresaId} for update`;   // serializa por empresa
+      const [e] = await tx`select rev, datos from sarfact.empresas where id = ${s.empresaId} for update`;   // serializa por empresa
       const rev = n(e.rev) + 1;
       const cobros = await revisarCobros(tx, s, ops, String(e.datos?.periodoCerradoHasta || ''));   // un recibo entra completo o no entra
       for (const o of ops) {
@@ -530,7 +530,7 @@ async function accionSync(p: P, s: Sesion) {
         if (!Number.isSafeInteger(id) || id <= 0) { rechazadas.push({ op: { col }, motivo: 'Registro sin id' }); continue; }
         if (JSON.stringify(docIn).length > MAX_DOC) { rechazadas.push({ op: { col, id }, motivo: 'Documento demasiado grande' }); continue; }
 
-        const prev = await tx`select doc, deleted from public.documentos where empresa_id = ${s.empresaId} and col = ${col} and id = ${id}`;
+        const prev = await tx`select doc, deleted from sarfact.documentos where empresa_id = ${s.empresaId} and col = ${col} and id = ${id}`;
         const previo: P | null = prev.length && !prev[0].deleted ? prev[0].doc : null;
         const borrar = o.op === 'delete';
         if (borrar && !previo) { aplicadas.push({ col, id, op: 'delete' }); continue; }
@@ -542,7 +542,7 @@ async function accionSync(p: P, s: Sesion) {
         }
 
         if (borrar && col === 'cuentasContables') {
-          const [hijo] = await tx`select doc->>'codigo' as c from public.documentos where empresa_id = ${s.empresaId} and col = 'cuentasContables' and not deleted
+          const [hijo] = await tx`select doc->>'codigo' as c from sarfact.documentos where empresa_id = ${s.empresaId} and col = 'cuentasContables' and not deleted
                                    and doc->>'padre' = ${String(previo!.codigo || '')} limit 1`;
           if (hijo) { rechazadas.push({ op: { col, id }, motivo: 'La cuenta ' + previo!.codigo + ' tiene subcuentas: elimínalas primero.' }); continue; }
         }
@@ -650,7 +650,7 @@ async function accionSync(p: P, s: Sesion) {
         // Cotizaciones: el servidor da el número (COT-000001) y conserva quién la hizo
         if (col === 'cotizaciones' && !borrar) {
           if (!previo) {
-            const [{ m }] = await tx`select coalesce(max((doc->>'seq')::int), 0)::int as m from public.documentos
+            const [{ m }] = await tx`select coalesce(max((doc->>'seq')::int), 0)::int as m from sarfact.documentos
                                       where empresa_id = ${s.empresaId} and col = 'cotizaciones'`;
             doc.seq = m + 1; doc.numero = 'COT-' + String(m + 1).padStart(6, '0'); doc.usuario = s.usuario;
           } else {
@@ -800,7 +800,7 @@ async function accionSync(p: P, s: Sesion) {
         }
 
         const guardar = borrar ? previo! : doc;
-        await tx`insert into public.documentos (empresa_id, col, id, doc, rev, updated_at, updated_by, deleted)
+        await tx`insert into sarfact.documentos (empresa_id, col, id, doc, rev, updated_at, updated_by, deleted)
                  values (${s.empresaId}, ${col}, ${id}, ${sql.json(guardar)}, ${rev}, now(), ${s.usuario}, ${borrar})
                  on conflict (empresa_id, col, id) do update
                    set doc = excluded.doc, rev = excluded.rev, updated_at = excluded.updated_at,
@@ -808,11 +808,11 @@ async function accionSync(p: P, s: Sesion) {
 
         // Una factura nueva marca su correlativo como usado
         if (col === 'facturas' && !previo && doc.numero && doc.tipoDoc !== 'recibo') {
-          await tx`update public.correlativos set estado = 'usado', usado_el = now(), factura_id = ${id}
+          await tx`update sarfact.correlativos set estado = 'usado', usado_el = now(), factura_id = ${id}
                     where empresa_id = ${s.empresaId} and correlativo = ${String(doc.numero)} and estado <> 'usado'`;
         }
         if (movPago) {
-          await tx`insert into public.documentos (empresa_id, col, id, doc, rev, updated_at, updated_by, deleted)
+          await tx`insert into sarfact.documentos (empresa_id, col, id, doc, rev, updated_at, updated_by, deleted)
                    values (${s.empresaId}, 'movBancos', ${movPago.id}, ${sql.json(movPago)}, ${rev}, now(), ${s.usuario}, false)`;
           await bitacora(tx, s, s.empresaId, movPago.tipo === 'cheque' ? 'CHEQUE_BANCO' : 'MOV_BANCO', 'movBancos', movPago.id, resumenDoc('movBancos', movPago));
         }
@@ -864,7 +864,7 @@ async function accionSync(p: P, s: Sesion) {
         if (!borrar && previo && col === 'retenciones' && previo.estado !== 'anulada' && doc.estado === 'anulada') accionB = 'ANULA_RETENCION';
         await bitacora(tx, s, s.empresaId, accionB, col, id, detalleB);
       }
-      if (aplicadas.length) await tx`update public.empresas set rev = ${rev} where id = ${s.empresaId}`;
+      if (aplicadas.length) await tx`update sarfact.empresas set rev = ${rev} where id = ${s.empresaId}`;
     });
   }
 
@@ -873,7 +873,7 @@ async function accionSync(p: P, s: Sesion) {
   }
   if (p.arqueoActual && typeof p.arqueoActual === 'object' && tienePermiso(s.rol, 'arqueo.abrir')) {
     const estado = p.arqueoActual.turnoCerrado === false ? 'abierto' : 'cerrado';
-    await sql`insert into public.turnos (empresa_id, usuario, estado, actualizado_el, datos)
+    await sql`insert into sarfact.turnos (empresa_id, usuario, estado, actualizado_el, datos)
               values (${s.empresaId}, ${s.usuario}, ${estado}, now(), ${sql.json(p.arqueoActual)})
               on conflict (empresa_id, usuario) do update set estado = excluded.estado, actualizado_el = now(), datos = excluded.datos`;
   }
@@ -911,10 +911,10 @@ async function validarFactura(tx: any, s: Sesion, previo: P | null, doc: P, id: 
   if (previo) return '';
   const numero = String(doc.numero || '');
   if (!numero) return 'La factura no tiene número.';
-  const [dup] = await tx`select id from public.documentos where empresa_id = ${s.empresaId} and col = 'facturas' and doc->>'numero' = ${numero} and id <> ${id} limit 1`;
+  const [dup] = await tx`select id from sarfact.documentos where empresa_id = ${s.empresaId} and col = 'facturas' and doc->>'numero' = ${numero} and id <> ${id} limit 1`;
   if (dup) return 'El número ' + numero + ' ya está usado en otra factura.';
   if (numero.startsWith('REC-')) return '';
-  const [c] = await tx`select estado, factura_id from public.correlativos where empresa_id = ${s.empresaId} and correlativo = ${numero}`;
+  const [c] = await tx`select estado, factura_id from sarfact.correlativos where empresa_id = ${s.empresaId} and correlativo = ${numero}`;
   if (!c) return 'El número ' + numero + ' no fue entregado por el servidor: vuelve a abrir la factura para tomar un número válido.';
   if (c.estado === 'usado' && c.factura_id && n(c.factura_id) !== id) return 'El número ' + numero + ' ya se usó en otra factura.';
   if (c.estado === 'liberado') return 'El número ' + numero + ' se liberó: vuelve a abrir la factura para tomar un número válido.';
@@ -925,8 +925,8 @@ async function validarFactura(tx: any, s: Sesion, previo: P | null, doc: P, id: 
 /** Cliente registrado con límite de crédito, por su id o por el RTN si la factura se hizo sin elegirlo de la lista. */
 async function clienteConLimite(tx: any, s: Sesion, clienteId: number, rtn: string): Promise<P | null> {
   const [c] = clienteId > 0
-    ? await tx`select id, doc from public.documentos where empresa_id = ${s.empresaId} and col = 'clientes' and id = ${clienteId} and not deleted`
-    : rtn ? await tx`select id, doc from public.documentos where empresa_id = ${s.empresaId} and col = 'clientes' and not deleted and doc->>'rtn' = ${rtn}
+    ? await tx`select id, doc from sarfact.documentos where empresa_id = ${s.empresaId} and col = 'clientes' and id = ${clienteId} and not deleted`
+    : rtn ? await tx`select id, doc from sarfact.documentos where empresa_id = ${s.empresaId} and col = 'clientes' and not deleted and doc->>'rtn' = ${rtn}
                        order by coalesce(nullif(doc->>'limiteCredito', '')::numeric, 0) desc limit 1` : [];
   return c && n(c.doc.limiteCredito) > 0 ? { ...c.doc, id: n(c.id) } : null;
 }
@@ -935,14 +935,14 @@ async function deudaCliente(tx: any, s: Sesion, c: P): Promise<{ deuda: number; 
   const cid = String(c.id), rtn = String(c.rtn || '');
   const [a] = await tx`select coalesce(sum(nullif(doc->>'saldo','')::numeric), 0) as d,
                               coalesce(sum(nullif(doc->>'saldo','')::numeric) filter (where doc->>'fechaVencimiento' <> '' and doc->>'fechaVencimiento' < ${hoy()}), 0) as v
-                         from public.documentos where empresa_id = ${s.empresaId} and col = 'cuentasPorCobrar' and not deleted
+                         from sarfact.documentos where empresa_id = ${s.empresaId} and col = 'cuentasPorCobrar' and not deleted
                           and (doc->>'clienteId' = ${cid} or (${rtn} <> '' and coalesce(doc->>'clienteId','') in ('','0') and doc->>'clienteRtn' = ${rtn}))`;
-  const [b] = await tx`select coalesce(sum(nullif(f.doc->>'total','')::numeric), 0) as d from public.documentos f
+  const [b] = await tx`select coalesce(sum(nullif(f.doc->>'total','')::numeric), 0) as d from sarfact.documentos f
                         where f.empresa_id = ${s.empresaId} and f.col = 'facturas' and not f.deleted and f.doc->>'estado' = 'credito'
                           and (f.doc->>'clienteId' = ${cid} or (${rtn} <> '' and coalesce(f.doc->>'clienteId','') in ('','0') and f.doc->>'clienteRtn' = ${rtn}))
-                          and not exists (select 1 from public.documentos x where x.empresa_id = f.empresa_id and x.col = 'cuentasPorCobrar' and not x.deleted
+                          and not exists (select 1 from sarfact.documentos x where x.empresa_id = f.empresa_id and x.col = 'cuentasPorCobrar' and not x.deleted
                                              and x.doc->>'facturaId' = f.id::text)`;
-  const [r] = await tx`select coalesce(sum(monto), 0) as d from public.autorizaciones_credito where empresa_id = ${s.empresaId} and cliente_id = ${n(c.id)}
+  const [r] = await tx`select coalesce(sum(monto), 0) as d from sarfact.autorizaciones_credito where empresa_id = ${s.empresaId} and cliente_id = ${n(c.id)}
                          and usada_el is null and usuario <> ${s.usuario} and creado_el > now() - interval '10 minutes'`;
   return { deuda: r2(n(a.d) + n(b.d)), vencido: r2(n(a.v)), reservado: r2(n(r.d)) };
 }
@@ -954,7 +954,7 @@ async function validarLimiteCredito(tx: any, s: Sesion, doc: P, id: number): Pro
   const c = await clienteConLimite(tx, s, n(doc.clienteId), String(doc.clienteRtn || ''));
   if (!c) return '';
   if (uid) {
-    const [a] = await tx`update public.autorizaciones_credito set usada_el = now(), factura_id = ${id}
+    const [a] = await tx`update sarfact.autorizaciones_credito set usada_el = now(), factura_id = ${id}
                           where uid = ${uid} and empresa_id = ${s.empresaId} and cliente_id = ${n(c.id)} and usuario = ${s.usuario} and usada_el is null
                             and monto >= ${r2(n(doc.total) - 0.02)} and creado_el > now() - interval '2 days' returning autorizado_por`;
     if (a) { doc.autCredito = uid; if (a.autorizado_por) doc.creditoAutorizadoPor = a.autorizado_por; return ''; }
@@ -968,7 +968,7 @@ async function accionVerificarCredito(p: P, s: Sesion) {
   const monto = r2(n(p.monto));
   if (!(monto > 0) || monto > 999_999_999) return err('DATOS', 'El monto de la factura no es válido.');
   return await sql.begin(async (tx: any) => {
-    await tx`select id from public.empresas where id = ${s.empresaId} for update`;   // una verificación a la vez por empresa
+    await tx`select id from sarfact.empresas where id = ${s.empresaId} for update`;   // una verificación a la vez por empresa
     const c = await clienteConLimite(tx, s, n(p.clienteId), String(p.rtn || '').slice(0, 20));
     if (!c) return { ok: true, limite: 0, uid: '' };
     const d = await deudaCliente(tx, s, c), limite = n(c.limiteCredito), queda = r2(d.deuda + d.reservado + monto);
@@ -978,13 +978,13 @@ async function accionVerificarCredito(p: P, s: Sesion) {
       if (!p.autorizar) return { ok: true, excede: true, uid: '', ...datos };
       if (tienePermiso(s.rol, 'cliente.credito')) por = s.usuario;
       else {
-        const [{ f }] = await tx`select count(*)::int as f from public.bitacora where empresa_id = ${s.empresaId} and usuario = ${s.usuario}
+        const [{ f }] = await tx`select count(*)::int as f from sarfact.bitacora where empresa_id = ${s.empresaId} and usuario = ${s.usuario}
                                   and accion = 'CREDITO_CLAVE_FALLIDA' and fecha > now() - make_interval(mins => ${APP.bloqueoMinutos})`;
         if (f >= APP.maxIntentos) return err('BLOQUEADO', 'Demasiados intentos con clave incorrecta. Espera ' + APP.bloqueoMinutos + ' minutos o cobra al contado.');
         const clave = String(p.clave || '');
         if (clave) {
-          const [a] = await tx`select usuario from public.usuarios where empresa_id = ${s.empresaId} and rol = 'administrador' and activo
-                                and public.sf_clave_ok(${clave}, hash) order by id limit 1`;
+          const [a] = await tx`select usuario from sarfact.usuarios where empresa_id = ${s.empresaId} and rol = 'administrador' and activo
+                                and sarfact.sf_clave_ok(${clave}, hash) order by id limit 1`;
           if (a) por = a.usuario;
         }
         if (!por) {
@@ -996,8 +996,8 @@ async function accionVerificarCredito(p: P, s: Sesion) {
         ' · factura L ' + monto.toFixed(2) + ' · quedaría en L ' + queda.toFixed(2) + ' · autorizó ' + por);
     }
     const uid = crypto.randomUUID();
-    await tx`delete from public.autorizaciones_credito where empresa_id = ${s.empresaId} and usada_el is null and creado_el < now() - interval '30 days'`;
-    await tx`insert into public.autorizaciones_credito (uid, empresa_id, cliente_id, monto, usuario, autorizado_por)
+    await tx`delete from sarfact.autorizaciones_credito where empresa_id = ${s.empresaId} and usada_el is null and creado_el < now() - interval '30 days'`;
+    await tx`insert into sarfact.autorizaciones_credito (uid, empresa_id, cliente_id, monto, usuario, autorizado_por)
              values (${uid}, ${s.empresaId}, ${n(c.id)}, ${monto}, ${s.usuario}, ${por})`;
     return { ok: true, excede: !!por, uid, autorizadoPor: por, ...datos };
   });
@@ -1006,7 +1006,7 @@ async function accionVerificarCredito(p: P, s: Sesion) {
 /** Lo ya usado de un saldo a favor (comprobante ref) como pago en facturas, sin contar la factura excluir. */
 async function usoSaldoFavor(tx: any, s: Sesion, ref: string, excluir: number): Promise<number> {
   if (!ref) return 0;
-  const [{ u }] = await tx`select coalesce(sum((p->>'monto')::numeric), 0) as u from public.documentos d, jsonb_array_elements(coalesce(d.doc->'pagos', '[]'::jsonb)) p
+  const [{ u }] = await tx`select coalesce(sum((p->>'monto')::numeric), 0) as u from sarfact.documentos d, jsonb_array_elements(coalesce(d.doc->'pagos', '[]'::jsonb)) p
                             where d.empresa_id = ${s.empresaId} and d.col = 'facturas' and not d.deleted and d.id <> ${excluir}
                               and p->>'metodo' = 'saldofavor' and p->>'ref' = ${ref}`;
   return r2(n(u));
@@ -1027,11 +1027,11 @@ async function validarPagosSaldoFavor(tx: any, s: Sesion, previo: P | null, doc:
   for (const [ref, monto] of Object.entries(porRef)) {
     if (!ref) return 'Falta el comprobante del saldo a favor.';
     let total = 0, cli = 0, hay = false;
-    const [fa] = await tx`select doc from public.documentos where empresa_id = ${s.empresaId} and col = 'facturas' and not deleted
+    const [fa] = await tx`select doc from sarfact.documentos where empresa_id = ${s.empresaId} and col = 'facturas' and not deleted
                            and doc->>'anulacionNumero' = ${ref} and doc->>'estado' = 'cancelada' limit 1`;
     if (fa) { hay = true; total = n(fa.doc.saldoFavor); cli = n(fa.doc.clienteId); }
     else {
-      const [nc] = await tx`select doc from public.documentos where empresa_id = ${s.empresaId} and col = 'notasCredito' and not deleted
+      const [nc] = await tx`select doc from sarfact.documentos where empresa_id = ${s.empresaId} and col = 'notasCredito' and not deleted
                              and doc->>'numero' = ${ref} and doc->>'reintegro' = 'ninguno' and coalesce(doc->>'estado','') <> 'anulada' limit 1`;
       if (nc) { hay = true; total = n(nc.doc.total); cli = n(nc.doc.clienteId); }
     }
@@ -1046,11 +1046,11 @@ async function validarPagosSaldoFavor(tx: any, s: Sesion, previo: P | null, doc:
 async function fijarSaldoFavor(tx: any, s: Sesion, previo: P | null, doc: P, id: number) {
   const estadoAntes = previo ? String(previo.estado || '') : 'pagada';
   let pagado = 0;
-  const [cpc] = await tx`select doc from public.documentos where empresa_id = ${s.empresaId} and col = 'cuentasPorCobrar' and not deleted
+  const [cpc] = await tx`select doc from sarfact.documentos where empresa_id = ${s.empresaId} and col = 'cuentasPorCobrar' and not deleted
                           and (doc->>'facturaId') = ${String(id)} limit 1`;
   if (cpc) pagado = (cpc.doc.abonos || []).filter((a: P) => !/nota de cr|anulaci/i.test(String(a?.metodo || ''))).reduce((x: number, a: P) => x + n(a?.monto), 0);
   else if (estadoAntes === 'pagada') pagado = n(doc.total);
-  const ncs = await tx`select doc from public.documentos where empresa_id = ${s.empresaId} and col = 'notasCredito' and not deleted
+  const ncs = await tx`select doc from sarfact.documentos where empresa_id = ${s.empresaId} and col = 'notasCredito' and not deleted
                         and (doc->>'facturaId') = ${String(id)} and coalesce(doc->>'estado','') <> 'anulada'`;
   for (const r of ncs) if (['efectivo', 'ninguno'].includes(String(r.doc.reintegro))) pagado -= n(r.doc.total);
   pagado = Math.max(0, Math.min(r2(pagado), n(doc.total)));
@@ -1063,7 +1063,7 @@ async function siguienteAnulacion(tx: any, s: Sesion, datos: P): Promise<{ numer
   const sar = datos.modoFacturacion !== 'interno';
   const pSar = String(datos.anuPrefijoSar || '').trim(), pInt = String(datos.anuPrefijo || '').trim().toUpperCase();
   const pref = sar && /^\d{3}-\d{3}-\d{2}-$/.test(pSar) ? pSar : (/^[A-Z0-9-]{1,20}$/.test(pInt) ? pInt : 'ANU-');
-  const [{ m }] = await tx`select coalesce(max((doc->>'anulacionSeq')::bigint), 0)::bigint as m from public.documentos
+  const [{ m }] = await tx`select coalesce(max((doc->>'anulacionSeq')::bigint), 0)::bigint as m from sarfact.documentos
                             where empresa_id = ${s.empresaId} and col = 'facturas' and (doc->>'anulacionSeq') ~ '^[0-9]+$'
                               and doc->>'anulacionNumero' like ${pref + '%'}`;
   const seq = Math.max(n(m) + 1, Math.round(n(sar ? datos.anuSiguienteSar : datos.anuSiguiente)) || 1);
@@ -1091,12 +1091,12 @@ async function validarGuia(tx: any, s: Sesion, datos: P, doc: P): Promise<string
   doc.items = items.map((it: P) => ({ prodId: n(it?.prodId), codigo: String(it?.codigo || '').slice(0, 40), nombre: String(it?.nombre || '').slice(0, 200), unidad: String(it?.unidad || '').slice(0, 30), qty: n(it?.qty) }));
   if (doc.items.some((it: P) => !(it.qty > 0) || !it.nombre)) return 'Cantidad o descripción no válida en la guía.';
   if (n(doc.facturaId)) {
-    const [fx] = await tx`select doc from public.documentos where empresa_id = ${s.empresaId} and col = 'facturas' and id = ${n(doc.facturaId)} and not deleted`;
+    const [fx] = await tx`select doc from sarfact.documentos where empresa_id = ${s.empresaId} and col = 'facturas' and id = ${n(doc.facturaId)} and not deleted`;
     if (!fx) return 'La factura de la guía no existe.';
     if (fx.doc.estado === 'cancelada') return 'La factura ' + fx.doc.numero + ' está anulada.';
     doc.facturaNumero = fx.doc.numero;
   } else { doc.facturaId = 0; doc.facturaNumero = ''; }
-  const [{ m }] = await tx`select coalesce(max(right(doc->>'numero', 8)::bigint), 0)::bigint as m from public.documentos
+  const [{ m }] = await tx`select coalesce(max(right(doc->>'numero', 8)::bigint), 0)::bigint as m from sarfact.documentos
                             where empresa_id = ${s.empresaId} and col = 'guiasRemision' and doc->>'numero' like ${a[1] + '%'}`;
   const num = Math.max(n(m) + 1, Number(a[2])), hasta = Number(b[2]);
   if (num > hasta) return 'El rango autorizado de guías de remisión se agotó (' + datos.grRangoHasta + ').';
@@ -1112,13 +1112,13 @@ async function validarNotaCredito(tx: any, s: Sesion, datos: P, doc: P): Promise
   if (!a || !b || a[1] !== b[1]) return 'Registra el CAI y el rango de notas de crédito en Mi Empresa antes de emitir una.';
   const limite = String(datos.ncFechaLimite || '');
   if (/^\d{4}-\d{2}-\d{2}$/.test(limite) && hoy() > limite) return 'La fecha límite del CAI de notas de crédito (' + limite + ') ya pasó.';
-  const [fx] = await tx`select doc from public.documentos where empresa_id = ${s.empresaId} and col = 'facturas' and id = ${n(doc.facturaId)} and not deleted`;
+  const [fx] = await tx`select doc from sarfact.documentos where empresa_id = ${s.empresaId} and col = 'facturas' and id = ${n(doc.facturaId)} and not deleted`;
   if (!fx) return 'La factura de la nota de crédito no existe.';
   const f = fx.doc;
   if (f.estado === 'cancelada') return 'La factura ' + f.numero + ' está anulada: no admite nota de crédito.';
   if (f.tipoDoc === 'recibo') return 'Un recibo interno no admite nota de crédito fiscal.';
   // Lo ya acreditado a esa factura (sin contar notas anuladas)
-  const previas = await tx`select doc from public.documentos where empresa_id = ${s.empresaId} and col = 'notasCredito' and not deleted
+  const previas = await tx`select doc from sarfact.documentos where empresa_id = ${s.empresaId} and col = 'notasCredito' and not deleted
                              and (doc->>'facturaId')::bigint = ${n(doc.facturaId)} and coalesce(doc->>'estado','') <> 'anulada'`;
   const lineaF: P = {}; for (const it of (f.items || [])) { const k = String(it.prodId); lineaF[k] ||= { qty: 0, monto: 0, isv: n(it.isv) }; lineaF[k].qty += n(it.qty); lineaF[k].monto += n(it.qty) * n(it.precio); }
   const usado: P = {}; for (const p of previas) for (const it of (p.doc.items || [])) { const k = String(it.prodId); usado[k] ||= { qty: 0, monto: 0 }; usado[k].qty += n(it.qty); usado[k].monto += n(it.qty) * n(it.precio); }
@@ -1136,7 +1136,7 @@ async function validarNotaCredito(tx: any, s: Sesion, datos: P, doc: P): Promise
     sub += monto; if (lf.isv === 18) i18 += monto * 0.18; else if (lf.isv === 15) i15 += monto * 0.15; else exento += monto;
   }
   // Siguiente número del rango de notas de crédito
-  const [{ m }] = await tx`select coalesce(max(right(doc->>'numero', 8)::bigint), 0)::bigint as m from public.documentos
+  const [{ m }] = await tx`select coalesce(max(right(doc->>'numero', 8)::bigint), 0)::bigint as m from sarfact.documentos
                             where empresa_id = ${s.empresaId} and col = 'notasCredito' and doc->>'numero' like ${a[1] + '%'}`;
   const num = Math.max(n(m) + 1, Number(a[2])), hasta = Number(b[2]);
   if (num > hasta) return 'El rango autorizado de notas de crédito se agotó (' + datos.ncRangoHasta + ').';
@@ -1180,7 +1180,7 @@ async function registrarRecepciones(tx: any, s: Sesion, _datos: P, doc: P, nueva
     if (cai.length < 10) return 'Falta el CAI de la factura del proveedor.';
     const fFac = String(nr.fechaFactura || '');
     if (!/^\d{4}-\d{2}-\d{2}$/.test(fFac) || fFac > hoy()) return 'La fecha de la factura del proveedor no es válida.';
-    const usada = await tx`select 1 from public.documentos d, jsonb_array_elements(coalesce(d.doc->'recepciones', '[]'::jsonb)) r
+    const usada = await tx`select 1 from sarfact.documentos d, jsonb_array_elements(coalesce(d.doc->'recepciones', '[]'::jsonb)) r
                             where d.empresa_id = ${s.empresaId} and d.col = 'ordenesCompra' and not d.deleted
                               and (d.doc->>'proveedorId')::bigint = ${n(doc.proveedorId)} and r->>'facturaProveedor' = ${fac} limit 1`;
     if (usada.length || (doc.recepciones || []).some((r: P) => r.facturaProveedor === fac)) return 'La factura ' + fac + ' de este proveedor ya fue recibida.';
@@ -1213,7 +1213,7 @@ async function validarRetencion(tx: any, s: Sesion, datos: P, doc: P): Promise<s
   if (!a || !b || a[1] !== b[1]) return 'Registra el CAI y el rango de comprobantes de retención en Mi Empresa.';
   const lim = String(datos.retFechaLimite || '');
   if (/^\d{4}-\d{2}-\d{2}$/.test(lim) && hoy() > lim) return 'La fecha límite del CAI de retenciones (' + lim + ') ya pasó.';
-  const [pv] = await tx`select doc from public.documentos where empresa_id = ${s.empresaId} and col = 'proveedores' and id = ${n(doc.proveedorId)} and not deleted`;
+  const [pv] = await tx`select doc from sarfact.documentos where empresa_id = ${s.empresaId} and col = 'proveedores' and id = ${n(doc.proveedorId)} and not deleted`;
   if (!pv) return 'El proveedor del comprobante no existe.';
   const tipos = tiposRetencionEmpresa(datos);
   const entrada = Array.isArray(doc.lineas) ? doc.lineas : [];
@@ -1225,7 +1225,7 @@ async function validarRetencion(tx: any, s: Sesion, datos: P, doc: P): Promise<s
     let fac = String(l?.facturaProveedor || '').trim(), cai = String(l?.caiProveedor || '').trim().toUpperCase().slice(0, 60), fFac = String(l?.fechaFactura || ''), base = r2c(n(l?.base));
     let ocId = 0, recUid = '';
     if (l?.recUid) {   // factura recibida por orden de compra: los datos salen de la recepción
-      const [ox] = await tx`select doc from public.documentos where empresa_id = ${s.empresaId} and col = 'ordenesCompra' and id = ${n(l.ocId)} and not deleted`;
+      const [ox] = await tx`select doc from sarfact.documentos where empresa_id = ${s.empresaId} and col = 'ordenesCompra' and id = ${n(l.ocId)} and not deleted`;
       const rec = ox && (ox.doc.recepciones || []).find((r: P) => r.uid === String(l.recUid));
       if (!rec || n(ox.doc.proveedorId) !== n(doc.proveedorId)) return 'Una factura del comprobante no pertenece a este proveedor.';
       fac = rec.facturaProveedor; cai = rec.caiProveedor; fFac = rec.fechaFactura; base = r2c(n(rec.subtotal)); ocId = n(l.ocId); recUid = rec.uid;
@@ -1237,14 +1237,14 @@ async function validarRetencion(tx: any, s: Sesion, datos: P, doc: P): Promise<s
     const clave = fac + '|' + t.id;
     if (vistos.has(clave)) return 'La factura ' + fac + ' lleva dos veces «' + t.nombre + '».';
     vistos.add(clave);
-    const [ya] = await tx`select d.doc->>'numero' as numero from public.documentos d, jsonb_array_elements(coalesce(d.doc->'lineas', '[]'::jsonb)) x
+    const [ya] = await tx`select d.doc->>'numero' as numero from sarfact.documentos d, jsonb_array_elements(coalesce(d.doc->'lineas', '[]'::jsonb)) x
                            where d.empresa_id = ${s.empresaId} and d.col = 'retenciones' and not d.deleted and coalesce(d.doc->>'estado','') <> 'anulada'
                              and (d.doc->>'proveedorId')::bigint = ${n(doc.proveedorId)} and x->>'facturaProveedor' = ${fac} and x->>'tipoId' = ${String(t.id)} limit 1`;
     if (ya) return 'La factura ' + fac + ' ya tiene «' + t.nombre + '» en el comprobante ' + ya.numero + '.';
     lineas.push({ tipoId: String(t.id), nombre: String(t.nombre).slice(0, 120), pct: r2c(n(t.pct)), leyenda: String(t.leyenda || '').slice(0, 600),
                   facturaProveedor: fac, caiProveedor: cai, fechaFactura: fFac, base, importe: r2c(base * n(t.pct) / 100), ocId, recUid });
   }
-  const [{ m }] = await tx`select coalesce(max(right(doc->>'numero', 8)::bigint), 0)::bigint as m from public.documentos
+  const [{ m }] = await tx`select coalesce(max(right(doc->>'numero', 8)::bigint), 0)::bigint as m from sarfact.documentos
                             where empresa_id = ${s.empresaId} and col = 'retenciones' and doc->>'numero' like ${a[1] + '%'}`;
   const num = Math.max(n(m) + 1, Number(a[2]));
   if (num > Number(b[2])) return 'El rango autorizado de comprobantes de retención se agotó (' + datos.retRangoHasta + ').';
@@ -1276,12 +1276,12 @@ async function revisarAbonoCpc(tx: any, s: Sesion, previo: P, a: P): Promise<{ m
   const no = (motivo: string) => ({ motivo, cliente: '' }), monto = r2c(n(a.monto)), num = String(previo.numero || '');
   if (!(monto > 0)) return no('El abono a la factura ' + num + ' debe ser mayor que cero.');
   if (monto > r2c(n(previo.saldo)) + 0.004) return no('El abono supera el saldo de la factura ' + num + ' (L ' + n(previo.saldo).toFixed(2) + ').');
-  const [k] = await tx`select doc->>'numero' as numero from public.documentos where empresa_id = ${s.empresaId} and col = 'contratos' and not deleted
+  const [k] = await tx`select doc->>'numero' as numero from sarfact.documentos where empresa_id = ${s.empresaId} and col = 'contratos' and not deleted
                         and doc->>'facturaId' = ${String(previo.facturaId)} and coalesce(doc->>'estado','') <> 'anulado' limit 1`;
   if (k) return no('La factura ' + num + ' está en el contrato a plazos ' + k.numero + ': cobra la cuota desde Ventas a plazos.');
-  const [f] = await tx`select doc from public.documentos where empresa_id = ${s.empresaId} and col = 'facturas' and id = ${n(previo.facturaId)} and not deleted`;
+  const [f] = await tx`select doc from sarfact.documentos where empresa_id = ${s.empresaId} and col = 'facturas' and id = ${n(previo.facturaId)} and not deleted`;
   if (f && f.doc.estado === 'cancelada') return no('La factura ' + num + ' está anulada.');
-  const [c] = n(previo.clienteId) > 0 ? await tx`select doc from public.documentos where empresa_id = ${s.empresaId} and col = 'clientes' and id = ${n(previo.clienteId)} and not deleted` : [];
+  const [c] = n(previo.clienteId) > 0 ? await tx`select doc from sarfact.documentos where empresa_id = ${s.empresaId} and col = 'clientes' and id = ${n(previo.clienteId)} and not deleted` : [];
   const rtn = String((c ? c.doc.rtn : previo.clienteRtn || f?.doc.clienteRtn) || '').replace(/\D/g, '');
   const nombre = String(previo.clienteNombre || f?.doc.clienteNombre || '').trim().toLowerCase();
   return { motivo: '', cliente: rtn.length >= 13 ? 'r' + rtn : n(previo.clienteId) > 0 ? 'c' + n(previo.clienteId) : nombre ? 'n' + nombre : 'f' + n(previo.facturaId) };
@@ -1292,14 +1292,14 @@ async function revisarCobros(tx: any, s: Sesion, ops: P[], cerrado: string): Pro
   for (const o of ops) {
     if (o?.col !== 'cuentasPorCobrar' || o.op === 'delete' || !Array.isArray(o.doc?.abonos) || !o.doc.abonos.some((a: P) => a?.uid)) continue;
     const id = n(o.doc.id || o.id);
-    const [d] = await tx`select doc from public.documentos where empresa_id = ${s.empresaId} and col = 'cuentasPorCobrar' and id = ${id} and not deleted`;
+    const [d] = await tx`select doc from sarfact.documentos where empresa_id = ${s.empresaId} and col = 'cuentasPorCobrar' and id = ${id} and not deleted`;
     const nuevos = abonosNuevosCpc(d ? d.doc : null, o.doc).conRecibo;
     for (const a of nuevos) {
       const uid = String(a.cobro || a.uid).slice(0, 40), c = cobros.get(uid) || { motivo: '', cliente: '', cuentas: 0, metodo: '', ref: '', seq: 0 };
       if (!cobros.has(uid)) {
         cobros.set(uid, c);
         c.metodo = METODOS_PAGO.includes(String(a.metodo)) ? String(a.metodo) : 'efectivo'; c.ref = String(a.ref || '').trim().slice(0, 80);
-        const [ya] = await tx`select 1 from public.documentos d, jsonb_array_elements(coalesce(d.doc->'abonos', '[]'::jsonb)) x
+        const [ya] = await tx`select 1 from sarfact.documentos d, jsonb_array_elements(coalesce(d.doc->'abonos', '[]'::jsonb)) x
                                where d.empresa_id = ${s.empresaId} and d.col = 'cuentasPorCobrar' and x->>'cobro' = ${uid} limit 1`;
         if (ya) c.motivo = 'Ese recibo ya se emitió: vuelve a abrir el cobro.';
         else if (cerrado && hoy().slice(0, 7) <= cerrado) c.motivo = 'El período hasta ' + cerrado + ' está cerrado: no se pueden registrar abonos.';
@@ -1337,7 +1337,7 @@ async function aplicarAbonosCpc(tx: any, s: Sesion, previo: P | null, doc: P, do
     const monto = r2c(n(a.monto));
     if (monto > doc.saldo + 0.004) return { motivo: 'El abono supera el saldo de la factura ' + (doc.numero || '') + '.', nuevos: [] };
     if (!c.seq) {
-      const [{ m }] = await tx`select coalesce(max((x->>'reciboSeq')::int), 0)::int as m from public.documentos d, jsonb_array_elements(coalesce(d.doc->'abonos', '[]'::jsonb)) x
+      const [{ m }] = await tx`select coalesce(max((x->>'reciboSeq')::int), 0)::int as m from sarfact.documentos d, jsonb_array_elements(coalesce(d.doc->'abonos', '[]'::jsonb)) x
                                 where d.empresa_id = ${s.empresaId} and d.col = 'cuentasPorCobrar'`;
       c.seq = n(m) + 1; c.hora = new Date().toLocaleTimeString('es-HN', { timeZone: ZONA });
     }
@@ -1352,7 +1352,7 @@ async function aplicarAbonosCpc(tx: any, s: Sesion, previo: P | null, doc: P, do
 const pctEmp = (v: unknown, def: number, max: number) => { const x = parseFloat(String(v ?? '')); return isNaN(x) ? def : Math.max(0, Math.min(max, x)); };
 async function siguienteReciboApartado(tx: any, s: Sesion) {
   const [{ m }] = await tx`select coalesce(max((a->>'reciboSeq')::int), 0)::int as m
-                             from public.documentos d, jsonb_array_elements(coalesce(d.doc->'abonos', '[]'::jsonb)) a
+                             from sarfact.documentos d, jsonb_array_elements(coalesce(d.doc->'abonos', '[]'::jsonb)) a
                             where d.empresa_id = ${s.empresaId} and d.col = 'apartados'`;
   return n(m);
 }
@@ -1372,10 +1372,10 @@ async function validarApartado(tx: any, s: Sesion, previo: P | null, doc: P, id:
     const items: P[] = [];
     for (const it of entrada) {
       const qty = Math.round(n(it?.qty));
-      const [px] = await tx`select doc from public.documentos where empresa_id = ${s.empresaId} and col = 'productos' and id = ${n(it?.prodId)} and not deleted`;
+      const [px] = await tx`select doc from sarfact.documentos where empresa_id = ${s.empresaId} and col = 'productos' and id = ${n(it?.prodId)} and not deleted`;
       if (!px || qty < 1) return no('Un producto del apartado no existe o tiene cantidad inválida.');
       const [{ r }] = await tx`select coalesce(sum((i->>'qty')::numeric), 0) as r
-                                from public.documentos d, jsonb_array_elements(coalesce(d.doc->'items', '[]'::jsonb)) i
+                                from sarfact.documentos d, jsonb_array_elements(coalesce(d.doc->'items', '[]'::jsonb)) i
                                where d.empresa_id = ${s.empresaId} and d.col = 'apartados' and not d.deleted
                                  and coalesce(d.doc->>'estado','') in ('vigente', 'pagado') and (i->>'prodId')::bigint = ${n(it.prodId)}`;
       const ya = items.filter(x => x.prodId === n(it.prodId)).reduce((a, x) => a + x.qty, 0);
@@ -1391,7 +1391,7 @@ async function validarApartado(tx: any, s: Sesion, previo: P | null, doc: P, id:
     const prima = r2c(n(ab[0].monto)), minimo = r2c(total * pctEmp(datos.apartadoPrima, 20, 100) / 100);
     if (prima < minimo - 0.005) return no('La prima mínima es L ' + minimo.toFixed(2) + '.');
     if (prima > total + 0.005) return no('La prima no puede ser mayor que el total.');
-    const [{ m }] = await tx`select coalesce(max((doc->>'seq')::int), 0)::int as m from public.documentos where empresa_id = ${s.empresaId} and col = 'apartados'`;
+    const [{ m }] = await tx`select coalesce(max((doc->>'seq')::int), 0)::int as m from sarfact.documentos where empresa_id = ${s.empresaId} and col = 'apartados'`;
     const seq = await siguienteReciboApartado(tx, s) + 1;
     Object.keys(doc).forEach(k => delete doc[k]);
     Object.assign(doc, {
@@ -1431,7 +1431,7 @@ async function validarApartado(tx: any, s: Sesion, previo: P | null, doc: P, id:
   }
   if (quiere.estado === 'facturado' && previo.estado !== 'facturado') {
     if (previo.estado !== 'pagado') return no('El apartado ' + previo.numero + ' todavía tiene saldo pendiente.');
-    const [fx] = await tx`select doc from public.documentos where empresa_id = ${s.empresaId} and col = 'facturas' and id = ${quiere.facturaId} and not deleted`;
+    const [fx] = await tx`select doc from sarfact.documentos where empresa_id = ${s.empresaId} and col = 'facturas' and id = ${quiere.facturaId} and not deleted`;
     if (fx && fx.doc.estado === 'cancelada') return no('La factura del apartado está anulada.');
     Object.assign(doc, { estado: 'facturado', facturaId: quiere.facturaId, facturaNumero: fx ? String(fx.doc.numero || '') : quiere.facturaNumero.slice(0, 40) });
     return { motivo: '', accion: 'FACTURA_APARTADO' };
@@ -1459,17 +1459,17 @@ function efectoMov(m: P, cuentaId: number) {
   return ENTRADAS_BANCO.includes(m.tipo) ? monto : -monto;
 }
 async function movsDeCuenta(tx: any, s: Sesion, cuentaId: number): Promise<P[]> {
-  const r = await tx`select id, doc from public.documentos where empresa_id = ${s.empresaId} and col = 'movBancos' and not deleted
+  const r = await tx`select id, doc from sarfact.documentos where empresa_id = ${s.empresaId} and col = 'movBancos' and not deleted
                        and coalesce(doc->>'estado','') <> 'anulado'
                        and ((doc->>'cuentaId')::bigint = ${cuentaId} or (doc->>'cuentaDestinoId')::bigint = ${cuentaId})`;
   return r.map((x: P) => ({ ...x.doc, id: n(x.id) }));
 }
 async function cuentaBanco(tx: any, s: Sesion, id: number): Promise<P | null> {
-  const [c] = await tx`select doc from public.documentos where empresa_id = ${s.empresaId} and col = 'cuentasBanco' and id = ${id} and not deleted`;
+  const [c] = await tx`select doc from sarfact.documentos where empresa_id = ${s.empresaId} and col = 'cuentasBanco' and id = ${id} and not deleted`;
   return c ? { ...c.doc, id } : null;
 }
 async function concsDeCuenta(tx: any, s: Sesion, cuentaId: number): Promise<P[]> {
-  const r = await tx`select id, doc from public.documentos where empresa_id = ${s.empresaId} and col = 'conciliaciones' and not deleted
+  const r = await tx`select id, doc from sarfact.documentos where empresa_id = ${s.empresaId} and col = 'conciliaciones' and not deleted
                        and coalesce(doc->>'estado','') <> 'anulada' and (doc->>'cuentaId')::bigint = ${cuentaId}`;
   return r.map((x: P) => ({ ...x.doc, id: n(x.id) }));
 }
@@ -1477,11 +1477,11 @@ const ultimoCorte = (concs: P[]) => concs.reduce((m, c) => (String(c.fechaCorte)
 const saldoCuentaAl = (cta: P, movs: P[], hasta = '9999-12-31') =>
   r2c(n(cta.saldoInicial) + movs.filter(m => String(m.fecha) <= hasta).reduce((a, m) => a + efectoMov(m, n(cta.id)), 0));
 async function siguienteMovBanco(tx: any, s: Sesion) {
-  const [{ m }] = await tx`select coalesce(max((doc->>'seq')::int), 0)::int as m from public.documentos where empresa_id = ${s.empresaId} and col = 'movBancos'`;
+  const [{ m }] = await tx`select coalesce(max((doc->>'seq')::int), 0)::int as m from sarfact.documentos where empresa_id = ${s.empresaId} and col = 'movBancos'`;
   return n(m) + 1;
 }
 async function siguienteCheque(tx: any, s: Sesion, cta: P) {
-  const [{ m }] = await tx`select coalesce(max((doc->>'chequeNumero')::bigint), 0)::bigint as m from public.documentos
+  const [{ m }] = await tx`select coalesce(max((doc->>'chequeNumero')::bigint), 0)::bigint as m from sarfact.documentos
                             where empresa_id = ${s.empresaId} and col = 'movBancos' and (doc->>'cuentaId')::bigint = ${n(cta.id)} and doc->>'tipo' = 'cheque'`;
   return Math.max(n(m) + 1, Math.max(1, Math.round(n(cta.chequeInicial)) || 1));
 }
@@ -1514,12 +1514,12 @@ async function cobroBanco(tx: any, s: Sesion, clave: string): Promise<P | null> 
   const [t, idS, sub] = String(clave).split(':'), docId = n(idS);
   const col = ({ F: 'facturas', C: 'cuentasPorCobrar', A: 'apartados', K: 'contratos', P: 'contratos' } as P)[t];
   if (!col || !(docId > 0)) return null;
-  const [x] = await tx`select doc from public.documentos where empresa_id = ${s.empresaId} and col = ${col} and id = ${docId} and not deleted`;
+  const [x] = await tx`select doc from sarfact.documentos where empresa_id = ${s.empresaId} and col = ${col} and id = ${docId} and not deleted`;
   if (!x) return null;
   const d = x.doc, ok = (m: unknown) => METODOS_COBRO_BANCO.includes(String(m));
   if (t === 'F') {   // contado; si la factura tuvo cuenta por cobrar, sus cobros se toman de los abonos
     if (d.estado === 'cancelada' || d.estado === 'credito') return null;
-    const [cx] = await tx`select 1 from public.documentos where empresa_id = ${s.empresaId} and col = 'cuentasPorCobrar' and not deleted
+    const [cx] = await tx`select 1 from sarfact.documentos where empresa_id = ${s.empresaId} and col = 'cuentasPorCobrar' and not deleted
                            and doc->>'facturaId' = ${String(docId)} limit 1`;
     if (cx) return null;
     const p = (Array.isArray(d.pagos) ? d.pagos : [])[n(sub)];
@@ -1581,7 +1581,7 @@ async function validarMovBanco(tx: any, s: Sesion, previo: P | null, doc: P, id:
       vistos.add(clave);
       const x = await cobroBanco(tx, s, clave);
       if (!x) return no('Un cobro ya no existe o no es con tarjeta, transferencia o cheque. Recarga e inténtalo de nuevo.');
-      const [ya] = await tx`select d.doc->>'numero' as numero from public.documentos d, jsonb_array_elements(coalesce(d.doc->'cobros', '[]'::jsonb)) z
+      const [ya] = await tx`select d.doc->>'numero' as numero from sarfact.documentos d, jsonb_array_elements(coalesce(d.doc->'cobros', '[]'::jsonb)) z
                              where d.empresa_id = ${s.empresaId} and d.col = 'movBancos' and not d.deleted and coalesce(d.doc->>'estado','') <> 'anulado'
                                and z->>'clave' = ${clave} limit 1`;
       if (ya) return no('Un cobro ya fue acreditado en ' + ya.numero + '.');
@@ -1637,12 +1637,12 @@ async function prepararMovPago(tx: any, s: Sesion, pp: P, ppId: number, extra: P
 }
 /** Al anular un pago a proveedor se anula su movimiento bancario (si no está conciliado). */
 async function anularMovDePago(tx: any, s: Sesion, pp: P, rev: number): Promise<string> {
-  const [x] = await tx`select doc from public.documentos where empresa_id = ${s.empresaId} and col = 'movBancos' and id = ${n(pp.movId)} and not deleted`;
+  const [x] = await tx`select doc from sarfact.documentos where empresa_id = ${s.empresaId} and col = 'movBancos' and id = ${n(pp.movId)} and not deleted`;
   if (!x || x.doc.estado === 'anulado') return '';
   const mov = { ...x.doc, id: n(pp.movId) };
   if (await estaConciliado(tx, s, mov)) return 'El ' + (mov.tipo === 'cheque' ? 'cheque' : 'movimiento') + ' de este pago ya está conciliado en el banco: registra la devolución como un depósito.';
   Object.assign(mov, { estado: 'anulado', anuladoPor: s.usuario, anuladoEl: new Date().toISOString(), motivoAnulacion: (mov.origen === 'gasto' ? 'Anulación del gasto ' : 'Anulación del pago ') + pp.numero });
-  await tx`update public.documentos set doc = ${sql.json(mov)}, rev = ${rev}, updated_at = now(), updated_by = ${s.usuario}
+  await tx`update sarfact.documentos set doc = ${sql.json(mov)}, rev = ${rev}, updated_at = now(), updated_by = ${s.usuario}
             where empresa_id = ${s.empresaId} and col = 'movBancos' and id = ${mov.id}`;
   await bitacora(tx, s, s.empresaId, 'ANULA_MOV_BANCO', 'movBancos', mov.id, resumenDoc('movBancos', mov));
   return '';
@@ -1653,7 +1653,7 @@ const ORIGEN_GASTO: Record<string, string> = { cajachica: 'caja chica', turno: '
 async function disponibleCajaChica(tx: any, s: Sesion): Promise<number> {
   const [{ d }] = await tx`select coalesce(sum(case when doc->>'tipo' = 'reposicion' then (doc->>'monto')::numeric
                                                     when doc->>'origen' = 'cajachica' then -(doc->>'monto')::numeric else 0 end), 0) as d
-                             from public.documentos where empresa_id = ${s.empresaId} and col = 'gastos' and not deleted and coalesce(doc->>'estado','') <> 'anulado'`;
+                             from sarfact.documentos where empresa_id = ${s.empresaId} and col = 'gastos' and not deleted and coalesce(doc->>'estado','') <> 'anulado'`;
   return r2c(n(d));
 }
 /** Revisa un gasto o una reposición de caja chica. Ya guardado solo admite agregar el recibo o anularse. */
@@ -1662,7 +1662,7 @@ async function validarGasto(tx: any, s: Sesion, previo: P | null, doc: P, id: nu
   const uidRecibo = String(doc.recibo?.uid || '').slice(0, 60);
   const leerRecibo = async () => {
     if (!uidRecibo) return null;
-    const [a] = await tx`select uid, mime, nombre from public.adjuntos where uid = ${uidRecibo} and empresa_id = ${s.empresaId}`;
+    const [a] = await tx`select uid, mime, nombre from sarfact.adjuntos where uid = ${uidRecibo} and empresa_id = ${s.empresaId}`;
     return a ? { uid: a.uid, mime: a.mime, nombre: a.nombre } : null;
   };
   if (previo) {
@@ -1705,10 +1705,10 @@ async function validarGasto(tx: any, s: Sesion, previo: P | null, doc: P, id: nu
     if (Math.abs(f.exento + f.grav15 + f.grav18 + f.isv15 + f.isv18 - monto) > 0.02) return no('El desglose de la factura no suma el total del gasto.');
     if (f.creditoFiscal && !(f.isv15 + f.isv18 > 0)) f.creditoFiscal = false;
     if (f.proveedorRtn) {
-      const [ya] = await tx`select doc->>'numero' as numero from public.documentos where empresa_id = ${s.empresaId} and col = 'gastos' and not deleted
+      const [ya] = await tx`select doc->>'numero' as numero from sarfact.documentos where empresa_id = ${s.empresaId} and col = 'gastos' and not deleted
                              and coalesce(doc->>'estado','') <> 'anulado' and doc->>'proveedorRtn' = ${f.proveedorRtn} and doc->>'factura' = ${f.factura} limit 1`;
       if (ya) return no('La factura ' + f.factura + ' de ese proveedor ya está registrada en ' + ya.numero + '.');
-      const [oc] = await tx`select d.doc->>'numero' as numero from public.documentos d, jsonb_array_elements(coalesce(d.doc->'recepciones', '[]'::jsonb)) x
+      const [oc] = await tx`select d.doc->>'numero' as numero from sarfact.documentos d, jsonb_array_elements(coalesce(d.doc->'recepciones', '[]'::jsonb)) x
                              where d.empresa_id = ${s.empresaId} and d.col = 'ordenesCompra' and not d.deleted
                                and d.doc->>'proveedorRtn' = ${f.proveedorRtn} and x->>'facturaProveedor' = ${f.factura} limit 1`;
       if (oc) return no('La factura ' + f.factura + ' de ese proveedor ya entró con la orden ' + oc.numero + '.');
@@ -1717,7 +1717,7 @@ async function validarGasto(tx: any, s: Sesion, previo: P | null, doc: P, id: nu
   const recibo = await leerRecibo();
   if (uidRecibo && !recibo) return no('No se encontró el recibo adjunto: vuelve a subirlo.');
   const metodo = origen === 'banco' ? (doc.metodo === 'cheque' ? 'cheque' : 'transferencia') : 'efectivo';
-  const [{ m }] = await tx`select coalesce(max((doc->>'seq')::int), 0)::int as m from public.documentos where empresa_id = ${s.empresaId} and col = 'gastos'`;
+  const [{ m }] = await tx`select coalesce(max((doc->>'seq')::int), 0)::int as m from sarfact.documentos where empresa_id = ${s.empresaId} and col = 'gastos'`;
   const datos: P = {
     id, seq: n(m) + 1, numero: 'GA-' + String(n(m) + 1).padStart(6, '0'), tipo, fecha, hora: new Date().toLocaleTimeString('es-HN', { timeZone: ZONA }), concepto,
     categoria, categoriaNombre: tipo === 'reposicion' ? '' : String(doc.categoriaNombre || '').trim().slice(0, 60), monto, origen, metodo, ref: String(doc.ref || '').trim().slice(0, 60),
@@ -1746,11 +1746,11 @@ async function accionSubirRecibo(p: P, s: Sesion) {
     : ini.startsWith('RIFF') && ini.slice(8, 12) === 'WEBP' ? 'image/webp' : '';
   if (!mime) return err('DATOS', 'El recibo debe ser una foto (JPG, PNG o WebP) o un PDF.');
   const uid = crypto.randomUUID(), nombre = String(p.nombre || '').slice(0, 100);
-  await sql`insert into public.adjuntos (uid, empresa_id, mime, nombre, datos, usuario) values (${uid}, ${s.empresaId}, ${mime}, ${nombre}, ${datos}, ${s.usuario})`;
+  await sql`insert into sarfact.adjuntos (uid, empresa_id, mime, nombre, datos, usuario) values (${uid}, ${s.empresaId}, ${mime}, ${nombre}, ${datos}, ${s.usuario})`;
   return { ok: true, recibo: { uid, mime, nombre } };
 }
 async function accionVerRecibo(p: P, s: Sesion) {
-  const [a] = await sql`select mime, nombre, datos from public.adjuntos where uid = ${String(p.uid || '')} and empresa_id = ${s.empresaId}`;
+  const [a] = await sql`select mime, nombre, datos from sarfact.adjuntos where uid = ${String(p.uid || '')} and empresa_id = ${s.empresaId}`;
   return a ? { ok: true, mime: a.mime, nombre: a.nombre, datos: a.datos } : err('DATOS', 'El recibo ya no está disponible.');
 }
 /** Revisa una conciliación nueva (los cálculos los hace el servidor) o la anulación de la última. */
@@ -1784,7 +1784,7 @@ async function validarConciliacion(tx: any, s: Sesion, previo: P | null, doc: P,
   const saldoLibros = saldoCuentaAl(cta, movs, corte), saldoBanco = r2c(n(doc.saldoBanco)), ajustado = r2c(saldoLibros + circulacion - transito);
   const diferencia = r2c(saldoBanco - ajustado), obs = String(doc.obs || '').trim().slice(0, 300);
   if (Math.abs(diferencia) > 0.005 && !obs) return no('Hay una diferencia de L ' + diferencia.toFixed(2) + ': escribe la explicación para cerrar así.');
-  const [{ m }] = await tx`select coalesce(max((doc->>'seq')::int), 0)::int as m from public.documentos where empresa_id = ${s.empresaId} and col = 'conciliaciones'`;
+  const [{ m }] = await tx`select coalesce(max((doc->>'seq')::int), 0)::int as m from sarfact.documentos where empresa_id = ${s.empresaId} and col = 'conciliaciones'`;
   Object.keys(doc).forEach(k => delete doc[k]);
   Object.assign(doc, { id, seq: n(m) + 1, numero: 'CB-' + String(n(m) + 1).padStart(6, '0'), cuentaId: n(cta.id), fechaCorte: corte, saldoBanco, saldoLibros,
     movs: marcados, circulacion, transito, ajustado, diferencia, obs, estado: 'cerrada', usuario: s.usuario, anuladaPor: '', anuladaEl: '' });
@@ -1794,7 +1794,7 @@ async function validarConciliacion(tx: any, s: Sesion, previo: P | null, doc: P,
 const TIPOS_CUENTA = ['activo', 'pasivo', 'patrimonio', 'ingreso', 'costo', 'gasto'];
 const NATURALEZA_TIPO: Record<string, string> = { activo: 'deudora', pasivo: 'acreedora', patrimonio: 'acreedora', ingreso: 'acreedora', costo: 'deudora', gasto: 'deudora' };
 async function cuentaPorCodigo(tx: any, s: Sesion, codigo: string): Promise<P | null> {
-  const [c] = await tx`select id, doc from public.documentos where empresa_id = ${s.empresaId} and col = 'cuentasContables' and not deleted and doc->>'codigo' = ${codigo} limit 1`;
+  const [c] = await tx`select id, doc from sarfact.documentos where empresa_id = ${s.empresaId} and col = 'cuentasContables' and not deleted and doc->>'codigo' = ${codigo} limit 1`;
   return c ? { ...c.doc, id: n(c.id) } : null;
 }
 /** Revisa una cuenta del catálogo nueva o editada. Devuelve el motivo del rechazo o '' si está bien. */
@@ -1814,9 +1814,9 @@ async function validarCuentaContable(tx: any, s: Sesion, previo: P | null, doc: 
     if (!['deudora', 'acreedora'].includes(naturaleza)) naturaleza = p.naturaleza;
   } else if (!TIPOS_CUENTA.includes(tipo)) return 'Elige el tipo de la cuenta ' + codigo + ' (activo, pasivo, patrimonio, ingreso, costo o gasto).';
   if (!['deudora', 'acreedora'].includes(naturaleza)) naturaleza = NATURALEZA_TIPO[tipo];
-  const [hijo] = previo ? await tx`select doc->>'codigo' as c from public.documentos where empresa_id = ${s.empresaId} and col = 'cuentasContables' and not deleted
+  const [hijo] = previo ? await tx`select doc->>'codigo' as c from sarfact.documentos where empresa_id = ${s.empresaId} and col = 'cuentasContables' and not deleted
                                     and doc->>'padre' = ${String(previo.codigo || '')} and (doc->>'activa')::boolean is distinct from false limit 1` : [];
-  const [algunHijo] = previo ? await tx`select 1 from public.documentos where empresa_id = ${s.empresaId} and col = 'cuentasContables' and not deleted
+  const [algunHijo] = previo ? await tx`select 1 from sarfact.documentos where empresa_id = ${s.empresaId} and col = 'cuentasContables' and not deleted
                                     and doc->>'padre' = ${String(previo.codigo || '')} limit 1` : [];
   if (previo && algunHijo && previo.codigo !== codigo) return 'La cuenta ' + previo.codigo + ' tiene subcuentas: no se puede cambiar su código.';
   if (previo && algunHijo && previo.tipo !== tipo) return 'La cuenta ' + previo.codigo + ' tiene subcuentas: no se puede cambiar su tipo.';
@@ -1846,7 +1846,7 @@ async function validarPartida(tx: any, s: Sesion, previo: P | null, doc: P, id: 
   if (esCierre && (!/^\d{4}-12-31$/.test(fecha) || fecha.slice(0, 4) > hoy().slice(0, 4))) return no('La partida de cierre va con fecha 31 de diciembre de un año que ya empezó.');
   if (!fechaOk(fecha) || (!esCierre && fecha > hoy())) return no('La fecha de la partida no es válida.');
   if (esCierre) {
-    const [ya] = await tx`select doc->>'numero' as numero from public.documentos where empresa_id = ${s.empresaId} and col = 'partidas' and not deleted
+    const [ya] = await tx`select doc->>'numero' as numero from sarfact.documentos where empresa_id = ${s.empresaId} and col = 'partidas' and not deleted
                            and doc->>'tipo' = 'cierre' and doc->>'fecha' = ${fecha} and coalesce(doc->>'estado','') <> 'anulada' limit 1`;
     if (ya) return no('Ese año ya tiene partida de cierre (' + ya.numero + '). Anúlala primero si necesitas rehacerla.');
   }
@@ -1856,7 +1856,7 @@ async function validarPartida(tx: any, s: Sesion, previo: P | null, doc: P, id: 
   const entrada = Array.isArray(docIn.lineas) ? docIn.lineas : [];
   if (entrada.length < 2 || entrada.length > 400) return no('La partida necesita al menos dos líneas (y como máximo 400).');
   const cat = await tx`select doc->>'codigo' as c, doc->>'nombre' as nm, doc->'movimiento' as m, doc->'activa' as a
-                         from public.documentos where empresa_id = ${s.empresaId} and col = 'cuentasContables' and not deleted`;
+                         from sarfact.documentos where empresa_id = ${s.empresaId} and col = 'cuentasContables' and not deleted`;
   const mapa = new Map<string, P>(cat.map((x: P) => [String(x.c), x]));
   const lineas: P[] = []; let td = 0, th = 0;
   for (const l of entrada) {
@@ -1876,12 +1876,12 @@ async function validarPartida(tx: any, s: Sesion, previo: P | null, doc: P, id: 
   if (tipo === 'auto') {
     claves = [...new Set((Array.isArray(docIn.claves) ? docIn.claves : []).map((x: unknown) => String(x).slice(0, 80)))] as string[];
     if (!claves.length || claves.length > 2000) return no('La partida automática no indica su documento de origen.');
-    const [ya] = await tx`select doc->>'numero' as numero from public.documentos where empresa_id = ${s.empresaId} and col = 'partidas' and not deleted
+    const [ya] = await tx`select doc->>'numero' as numero from sarfact.documentos where empresa_id = ${s.empresaId} and col = 'partidas' and not deleted
                            and coalesce(doc->>'estado','') <> 'anulada'
                            and doc->'claves' ?| array(select jsonb_array_elements_text(${sql.json(claves)}::jsonb)) limit 1`;
     if (ya) return no('Un documento de esta partida ya está contabilizado en ' + ya.numero + '. Recarga para ver lo pendiente.');
   }
-  const [{ m }] = await tx`select coalesce(max((doc->>'seq')::int), 0)::int as m from public.documentos where empresa_id = ${s.empresaId} and col = 'partidas'`;
+  const [{ m }] = await tx`select coalesce(max((doc->>'seq')::int), 0)::int as m from sarfact.documentos where empresa_id = ${s.empresaId} and col = 'partidas'`;
   const seq = n(m) + 1;
   Object.keys(doc).forEach(k => delete doc[k]);
   Object.assign(doc, {
@@ -1896,13 +1896,13 @@ const METODOS_PAGO_PROV = ['transferencia', 'cheque', 'efectivo', 'tarjeta'];
 /** Revisa y completa un pago a proveedor nuevo. Devuelve el motivo del rechazo o '' si está bien. */
 async function validarPagoProveedor(tx: any, s: Sesion, doc: P): Promise<string> {
   const pid = n(doc.proveedorId);
-  const [pv] = await tx`select doc from public.documentos where empresa_id = ${s.empresaId} and col = 'proveedores' and id = ${pid} and not deleted`;
+  const [pv] = await tx`select doc from sarfact.documentos where empresa_id = ${s.empresaId} and col = 'proveedores' and id = ${pid} and not deleted`;
   if (!pv) return 'El proveedor del pago no existe.';
   const entrada = Array.isArray(doc.aplicaciones) ? doc.aplicaciones : [];
   if (!entrada.length || entrada.length > 100) return 'El pago necesita al menos una factura.';
   const apps: P[] = [], vistos = new Set<string>();
   for (const a of entrada) {
-    const [ox] = await tx`select doc from public.documentos where empresa_id = ${s.empresaId} and col = 'ordenesCompra' and id = ${n(a?.ocId)} and not deleted`;
+    const [ox] = await tx`select doc from sarfact.documentos where empresa_id = ${s.empresaId} and col = 'ordenesCompra' and id = ${n(a?.ocId)} and not deleted`;
     const rec = ox && (ox.doc.recepciones || []).find((r: P) => r.uid === String(a?.recUid || ''));
     if (!rec || n(ox.doc.proveedorId) !== pid) return 'Una factura del pago no pertenece a este proveedor.';
     const fac = String(rec.facturaProveedor);
@@ -1912,18 +1912,18 @@ async function validarPagoProveedor(tx: any, s: Sesion, doc: P): Promise<string>
     const monto = r2c(n(a?.monto));
     if (!(monto > 0)) return 'El monto aplicado a la factura ' + fac + ' debe ser mayor que cero.';
     const [{ ret }] = await tx`select coalesce(sum((x->>'importe')::numeric), 0) as ret
-                                 from public.documentos d, jsonb_array_elements(coalesce(d.doc->'lineas', '[]'::jsonb)) x
+                                 from sarfact.documentos d, jsonb_array_elements(coalesce(d.doc->'lineas', '[]'::jsonb)) x
                                 where d.empresa_id = ${s.empresaId} and d.col = 'retenciones' and not d.deleted and coalesce(d.doc->>'estado','') <> 'anulada'
                                   and (d.doc->>'proveedorId')::bigint = ${pid} and x->>'facturaProveedor' = ${fac}`;
     const [{ pag }] = await tx`select coalesce(sum((x->>'monto')::numeric), 0) as pag
-                                 from public.documentos d, jsonb_array_elements(coalesce(d.doc->'aplicaciones', '[]'::jsonb)) x
+                                 from sarfact.documentos d, jsonb_array_elements(coalesce(d.doc->'aplicaciones', '[]'::jsonb)) x
                                 where d.empresa_id = ${s.empresaId} and d.col = 'pagosProveedor' and not d.deleted and coalesce(d.doc->>'estado','') <> 'anulado'
                                   and (d.doc->>'proveedorId')::bigint = ${pid} and x->>'recUid' = ${String(rec.uid)}`;
     const saldo = Math.max(0, r2c(n(rec.total) - n(ret) - n(pag)));
     if (monto > saldo + 0.005) return 'El pago a la factura ' + fac + ' (L ' + monto.toFixed(2) + ') supera su saldo de L ' + saldo.toFixed(2) + '.';
     apps.push({ ocId: n(a.ocId), ocNumero: String(ox.doc.numero || ''), recUid: String(rec.uid), facturaProveedor: fac, fechaFactura: rec.fechaFactura, monto });
   }
-  const [{ m }] = await tx`select coalesce(max((doc->>'seq')::int), 0)::int as m from public.documentos where empresa_id = ${s.empresaId} and col = 'pagosProveedor'`;
+  const [{ m }] = await tx`select coalesce(max((doc->>'seq')::int), 0)::int as m from sarfact.documentos where empresa_id = ${s.empresaId} and col = 'pagosProveedor'`;
   Object.assign(doc, {
     seq: m + 1, numero: 'PP-' + String(m + 1).padStart(6, '0'), fecha: hoy(), hora: new Date().toLocaleTimeString('es-HN', { timeZone: ZONA }),
     proveedorId: pid, proveedorNombre: pv.doc.nombre || '', proveedorRtn: pv.doc.rtn || '', aplicaciones: apps,
@@ -1959,7 +1959,7 @@ async function validarOrdenCompra(tx: any, s: Sesion, previo: P | null, doc: P, 
   }
   const items = itemsOrden(doc.items);
   if (!items) return 'La orden necesita productos con cantidad mayor que cero y costo válido.';
-  const [pv] = await tx`select doc from public.documentos where empresa_id = ${s.empresaId} and col = 'proveedores' and id = ${n(doc.proveedorId)} and not deleted`;
+  const [pv] = await tx`select doc from sarfact.documentos where empresa_id = ${s.empresaId} and col = 'proveedores' and id = ${n(doc.proveedorId)} and not deleted`;
   if (!pv) return 'El proveedor de la orden no existe.';
   Object.assign(doc, totalesOrden(items), {
     items, proveedorId: n(doc.proveedorId), proveedorNombre: pv.doc.nombre || '', proveedorRtn: pv.doc.rtn || '',
@@ -1969,7 +1969,7 @@ async function validarOrdenCompra(tx: any, s: Sesion, previo: P | null, doc: P, 
   });
   if (previo) { doc.seq = previo.seq; doc.numero = previo.numero; doc.fecha = previo.fecha; doc.usuario = previo.usuario; }
   else {
-    const [{ m }] = await tx`select coalesce(max((doc->>'seq')::int), 0)::int as m from public.documentos where empresa_id = ${s.empresaId} and col = 'ordenesCompra'`;
+    const [{ m }] = await tx`select coalesce(max((doc->>'seq')::int), 0)::int as m from sarfact.documentos where empresa_id = ${s.empresaId} and col = 'ordenesCompra'`;
     doc.seq = m + 1; doc.numero = 'OC-' + String(m + 1).padStart(6, '0'); doc.fecha = hoy(); doc.usuario = s.usuario;
   }
   return '';
@@ -2036,7 +2036,7 @@ async function registrarPagosContrato(tx: any, s: Sesion, doc: P, nuevos: P[]): 
   if (doc.estado !== 'vigente') return { motivo: 'El contrato ' + (doc.numero || '') + ' no está vigente: no admite pagos.', pagos: [] };
   if (nuevos.length > 5) return { motivo: 'Demasiados pagos en una sola operación.', pagos: [] };
   const [{ m }] = await tx`select coalesce(max((p->>'reciboSeq')::int), 0)::int as m
-                             from public.documentos d, jsonb_array_elements(coalesce(d.doc->'pagos', '[]'::jsonb)) p
+                             from sarfact.documentos d, jsonb_array_elements(coalesce(d.doc->'pagos', '[]'::jsonb)) p
                             where d.empresa_id = ${s.empresaId} and d.col = 'contratos'`;
   let seq = n(m); const hechos: P[] = [];
   for (const np of nuevos) {
@@ -2062,14 +2062,14 @@ async function registrarPagosContrato(tx: any, s: Sesion, doc: P, nuevos: P[]): 
 }
 /** Revisa y completa un contrato nuevo. Devuelve el motivo del rechazo o '' si está bien. */
 async function validarContrato(tx: any, s: Sesion, doc: P): Promise<string> {
-  const [fx] = await tx`select doc from public.documentos where empresa_id = ${s.empresaId} and col = 'facturas' and id = ${n(doc.facturaId)} and not deleted`;
+  const [fx] = await tx`select doc from sarfact.documentos where empresa_id = ${s.empresaId} and col = 'facturas' and id = ${n(doc.facturaId)} and not deleted`;
   if (!fx) return 'La factura del contrato no existe.';
   const f = fx.doc;
   if (f.estado !== 'credito') return 'Solo una factura al crédito con saldo pendiente puede pasar a venta a plazos.';
-  const otros = await tx`select 1 from public.documentos where empresa_id = ${s.empresaId} and col = 'contratos' and not deleted
+  const otros = await tx`select 1 from sarfact.documentos where empresa_id = ${s.empresaId} and col = 'contratos' and not deleted
                            and (doc->>'facturaId')::bigint = ${n(doc.facturaId)} and coalesce(doc->>'estado','') <> 'anulado' limit 1`;
   if (otros.length) return 'La factura ' + f.numero + ' ya tiene un contrato a plazos vigente.';
-  const [cx] = await tx`select doc from public.documentos where empresa_id = ${s.empresaId} and col = 'cuentasPorCobrar' and not deleted
+  const [cx] = await tx`select doc from sarfact.documentos where empresa_id = ${s.empresaId} and col = 'cuentasPorCobrar' and not deleted
                           and (doc->>'facturaId')::bigint = ${n(doc.facturaId)} limit 1`;
   const saldo = cx ? n(cx.doc.saldo) : 0, prima = r2c(n(doc.prima)), financiado = r2c(n(doc.financiado));
   if (prima < 0 || financiado <= 0) return 'El monto a financiar debe ser mayor que cero.';
@@ -2081,7 +2081,7 @@ async function validarContrato(tx: any, s: Sesion, doc: P): Promise<string> {
                    nCuotas: Math.round(n(doc.nCuotas)), primeraCuota: String(doc.primeraCuota || '') };
   const plan = planCuotas(params);
   if (!plan) return 'Los datos del plan de pagos no son válidos (tasa 0–20% mensual, 1–120 cuotas).';
-  const [{ m }] = await tx`select coalesce(max((doc->>'seq')::int), 0)::int as m from public.documentos where empresa_id = ${s.empresaId} and col = 'contratos'`;
+  const [{ m }] = await tx`select coalesce(max((doc->>'seq')::int), 0)::int as m from sarfact.documentos where empresa_id = ${s.empresaId} and col = 'contratos'`;
   Object.assign(doc, params, plan, {
     seq: m + 1, numero: 'CTR-' + String(m + 1).padStart(6, '0'), fecha: hoy(), prima, moraPct, diasGracia,
     facturaNumero: f.numero, facturaFecha: f.fecha, clienteId: f.clienteId || 0, precioContado: r2c(n(f.total) || n(doc.precioContado)),
@@ -2093,8 +2093,8 @@ async function validarContrato(tx: any, s: Sesion, doc: P): Promise<string> {
 
 async function accionCambios(p: P, s: Sesion) {
   const desde = n(p.rev);
-  const [e] = await sql`select rev, correlativo_siguiente from public.empresas where id = ${s.empresaId}`;
-  const filas = await sql`select col, id, doc, rev, updated_at, updated_by, deleted from public.documentos
+  const [e] = await sql`select rev, correlativo_siguiente from sarfact.empresas where id = ${s.empresaId}`;
+  const filas = await sql`select col, id, doc, rev, updated_at, updated_by, deleted from sarfact.documentos
                            where empresa_id = ${s.empresaId} and rev > ${desde} order by rev, id`;
   const cambios: P = {};
   for (const f of filas) {
@@ -2113,10 +2113,10 @@ async function accionCambios(p: P, s: Sesion) {
 async function accionReservarCorrelativo(_p: P, s: Sesion) {
   return await sql.begin(async (tx: any) => {
     const [e] = await tx`select correlativo_prefijo, correlativo_siguiente, correlativo_hasta, datos
-                           from public.empresas where id = ${s.empresaId} for update`;
+                           from sarfact.empresas where id = ${s.empresaId} for update`;
     // Modo «sin SAR»: recibo interno con numeración propia (sin CAI, no usa el rango autorizado)
     if (e.datos?.modoFacturacion === 'interno') {
-      const [r] = await tx`update public.empresas set recibo_siguiente = recibo_siguiente + 1 where id = ${s.empresaId} returning recibo_siguiente - 1 as num`;
+      const [r] = await tx`update sarfact.empresas set recibo_siguiente = recibo_siguiente + 1 where id = ${s.empresaId} returning recibo_siguiente - 1 as num`;
       const num = n(r.num);
       return { ok: true, numero: num, correlativo: 'REC-' + pad8(num), restantes: null, tipo: 'recibo' };
     }
@@ -2128,19 +2128,19 @@ async function accionReservarCorrelativo(_p: P, s: Sesion) {
     const resp = (num: number) => ({ ok: true, numero: num, correlativo: prefijo + pad8(num), restantes: hasta ? Math.max(0, hasta - num) : null });
 
     // 1) Reutilizar un número liberado (evita huecos en la secuencia)
-    const lib = await tx`select numero from public.correlativos where empresa_id = ${s.empresaId} and estado = 'liberado'
+    const lib = await tx`select numero from sarfact.correlativos where empresa_id = ${s.empresaId} and estado = 'liberado'
                           and correlativo like ${prefijo + '%'} order by numero limit 1 for update`;
     if (lib.length) {
       const num = n(lib[0].numero);
-      await tx`update public.correlativos set estado = 'reservado', usuario = ${s.usuario}, terminal = ${s.terminal},
+      await tx`update sarfact.correlativos set estado = 'reservado', usuario = ${s.usuario}, terminal = ${s.terminal},
                  reservado_el = now(), usado_el = null, factura_id = null where empresa_id = ${s.empresaId} and numero = ${num}`;
       return resp(num);
     }
     // 2) Tomar el siguiente del rango autorizado
     const num = n(e.correlativo_siguiente) || 1;
     if (hasta && num > hasta) return err('RANGO', 'El rango autorizado por el SAR se agotó (' + hasta + '). Solicita un nuevo CAI.');
-    await tx`update public.empresas set correlativo_siguiente = ${num + 1} where id = ${s.empresaId}`;
-    await tx`insert into public.correlativos (empresa_id, numero, correlativo, estado, usuario, terminal, reservado_el)
+    await tx`update sarfact.empresas set correlativo_siguiente = ${num + 1} where id = ${s.empresaId}`;
+    await tx`insert into sarfact.correlativos (empresa_id, numero, correlativo, estado, usuario, terminal, reservado_el)
              values (${s.empresaId}, ${num}, ${prefijo + pad8(num)}, 'reservado', ${s.usuario}, ${s.terminal}, now())
              on conflict (empresa_id, numero) do update set correlativo = excluded.correlativo, estado = 'reservado',
                usuario = excluded.usuario, terminal = excluded.terminal, reservado_el = now(), usado_el = null, factura_id = null`;
@@ -2152,18 +2152,18 @@ async function accionLiberarCorrelativo(p: P, s: Sesion) {
   const num = n(p.numero), usado = !!p.usado;
   if (p.tipo === 'recibo') return { ok: true };   // los recibos internos no usan el control de correlativos fiscales
   if (usado) {
-    await sql`update public.correlativos set estado = 'usado', usado_el = now(), factura_id = ${n(p.facturaId) || null}
+    await sql`update sarfact.correlativos set estado = 'usado', usado_el = now(), factura_id = ${n(p.facturaId) || null}
                where empresa_id = ${s.empresaId} and numero = ${num} and estado = 'reservado'`;
   } else {
-    await sql`update public.correlativos set estado = 'liberado'
+    await sql`update sarfact.correlativos set estado = 'liberado'
                where empresa_id = ${s.empresaId} and numero = ${num} and estado = 'reservado' and usuario = ${s.usuario}`;
   }
   return { ok: true };
 }
 
 async function accionEstadoCorrelativos(_p: P, s: Sesion) {
-  const [e] = await sql`select correlativo_prefijo, correlativo_siguiente, correlativo_hasta from public.empresas where id = ${s.empresaId}`;
-  const c = await sql`select estado, count(*)::int as c from public.correlativos where empresa_id = ${s.empresaId} group by estado`;
+  const [e] = await sql`select correlativo_prefijo, correlativo_siguiente, correlativo_hasta from sarfact.empresas where id = ${s.empresaId}`;
+  const c = await sql`select estado, count(*)::int as c from sarfact.correlativos where empresa_id = ${s.empresaId} group by estado`;
   const k: P = {}; for (const r of c) k[r.estado] = r.c;
   const hasta = n(e.correlativo_hasta), sig = n(e.correlativo_siguiente) || 1;
   return { ok: true, usados: k.usado || 0, reservados: k.reservado || 0, liberados: k.liberado || 0, siguiente: sig, hasta,
@@ -2179,7 +2179,7 @@ async function guardarDatosEmpresa(emp: P, s: Sesion) {
     if (v !== null && typeof v === 'object') continue;
     limpio[k] = typeof v === 'string' ? v.slice(0, k === 'logo' ? 300_000 : k === 'contratoClausulas' ? 6000 : k === 'tiposRetencion' || k === 'categoriasBanco' || k === 'listasPrecios' ? 4000 : k === 'contaEnlaces' ? 8000 : k === 'apartadoCondiciones' ? 3000 : 500) : v;
   }
-  await sql`update public.empresas set datos = datos || ${sql.json(limpio)},
+  await sql`update sarfact.empresas set datos = datos || ${sql.json(limpio)},
               nombre = coalesce(nullif(${String(limpio.nombre || '')}, ''), nombre) where id = ${s.empresaId}`;
   await bitacora(sql, s, s.empresaId, 'EDITA_EMPRESA', 'empresa', limpio.rtn || '', limpio.nombre || '');
 }
@@ -2188,16 +2188,16 @@ async function accionGuardarEmpresa(p: P, s: Sesion) {
   if (p.empresa && typeof p.empresa === 'object') await guardarDatosEmpresa(p.empresa, s);
   if (p.fiscal && typeof p.fiscal === 'object') {
     const f = p.fiscal;
-    const [e] = await sql`select correlativo_prefijo, correlativo_siguiente from public.empresas where id = ${s.empresaId}`;
+    const [e] = await sql`select correlativo_prefijo, correlativo_siguiente from sarfact.empresas where id = ${s.empresaId}`;
     const prefijo = f.prefijo ? String(f.prefijo) : e.correlativo_prefijo;
     if (!/^\d{3}-\d{3}-\d{2}-$/.test(prefijo)) return err('DATOS', 'El prefijo debe tener el formato 000-000-00-');
     const siguiente = f.siguiente ? n(f.siguiente) : n(e.correlativo_siguiente);
     if (!Number.isSafeInteger(siguiente) || siguiente < 1) return err('DATOS', 'El correlativo siguiente no es válido.');
-    const [{ max }] = await sql`select coalesce(max(numero), 0)::bigint as max from public.correlativos
+    const [{ max }] = await sql`select coalesce(max(numero), 0)::bigint as max from sarfact.correlativos
                                  where empresa_id = ${s.empresaId} and correlativo like ${prefijo + '%'} and estado <> 'liberado'`;
     if (siguiente <= n(max)) return err('DATOS', 'El correlativo siguiente no puede ser menor o igual a uno ya emitido (' + max + ').');
     const hasta = f.hasta !== undefined && f.hasta !== '' ? n(f.hasta) : null;
-    await sql`update public.empresas set correlativo_prefijo = ${prefijo}, correlativo_siguiente = ${siguiente},
+    await sql`update sarfact.empresas set correlativo_prefijo = ${prefijo}, correlativo_siguiente = ${siguiente},
                 correlativo_hasta = coalesce(${hasta}, correlativo_hasta) where id = ${s.empresaId}`;
     await bitacora(sql, s, s.empresaId, 'EDITA_PARAMETROS_FISCALES', 'sistema', '', JSON.stringify({ prefijo, siguiente, hasta }));
   }
@@ -2207,7 +2207,7 @@ async function accionGuardarEmpresa(p: P, s: Sesion) {
 // ----------------------------------------------------------------- usuarios
 async function accionListarUsuarios(_p: P, s: Sesion) {
   const r = await sql`select id, usuario, nombre, rol, terminal, activo, creado_el, ultimo_acceso_el, pin
-                        from public.usuarios where empresa_id = ${s.empresaId} order by id`;
+                        from sarfact.usuarios where empresa_id = ${s.empresaId} order by id`;
   const verPin = tienePermiso(s.rol, 'usuario.editar');
   return {
     ok: true, roles: ROLES_INFO,
@@ -2229,11 +2229,11 @@ async function accionGuardarUsuario(p: P, s: Sesion) {
   const activo = d.activo !== false;
 
   return await sql.begin(async (tx: any) => {
-    await tx`select id from public.empresas where id = ${s.empresaId} for update`;
-    const mismo = await tx`select id from public.usuarios where empresa_id = ${s.empresaId} and lower(usuario) = ${usuario}`;
+    await tx`select id from sarfact.empresas where id = ${s.empresaId} for update`;
+    const mismo = await tx`select id from sarfact.usuarios where empresa_id = ${s.empresaId} and lower(usuario) = ${usuario}`;
     if (mismo.length && n(mismo[0].id) !== id) return err('DATOS', 'Ya existe un usuario con ese nombre.');
 
-    const usadas = await tx`select id, terminal from public.usuarios where empresa_id = ${s.empresaId} and activo`;
+    const usadas = await tx`select id, terminal from sarfact.usuarios where empresa_id = ${s.empresaId} and activo`;
     let terminal = n(d.terminal);
     if (!terminal) { terminal = 1; while (usadas.some((u: P) => n(u.terminal) === terminal && n(u.id) !== id)) terminal++; }
     if (terminal < 1 || terminal > 999) return err('DATOS', 'La terminal debe estar entre 1 y 999.');
@@ -2242,23 +2242,23 @@ async function accionGuardarUsuario(p: P, s: Sesion) {
     }
 
     if (id) {
-      const [u] = await tx`select id, rol from public.usuarios where id = ${id} and empresa_id = ${s.empresaId}`;
+      const [u] = await tx`select id, rol from sarfact.usuarios where id = ${id} and empresa_id = ${s.empresaId}`;
       if (!u) return err('DATOS', 'Usuario no encontrado.');
       if (u.rol === 'administrador' && (d.rol !== 'administrador' || !activo)) {
-        const [{ c }] = await tx`select count(*)::int as c from public.usuarios where empresa_id = ${s.empresaId} and rol = 'administrador' and activo and id <> ${id}`;
+        const [{ c }] = await tx`select count(*)::int as c from sarfact.usuarios where empresa_id = ${s.empresaId} and rol = 'administrador' and activo and id <> ${id}`;
         if (!c) return err('DATOS', 'Debe existir al menos un administrador activo.');
       }
       if (d.password && String(d.password).length < 6) return err('DATOS', 'La contraseña debe tener al menos 6 caracteres.');
-      await tx`update public.usuarios set usuario = ${usuario}, nombre = ${String(d.nombre || usuario).slice(0, 80)}, rol = ${d.rol},
+      await tx`update sarfact.usuarios set usuario = ${usuario}, nombre = ${String(d.nombre || usuario).slice(0, 80)}, rol = ${d.rol},
                  terminal = ${terminal}, pin = ${pin}, activo = ${activo} where id = ${id}`;
-      if (d.password) await tx`update public.usuarios set hash = public.sf_hash(${String(d.password)}), intentos = 0, bloqueado_hasta = null where id = ${id}`;
+      if (d.password) await tx`update sarfact.usuarios set hash = sarfact.sf_hash(${String(d.password)}), intentos = 0, bloqueado_hasta = null where id = ${id}`;
       await bitacora(tx, s, s.empresaId, 'USUARIO_EDITADO', 'usuario', usuario, 'Rol: ' + d.rol);
       return { ok: true, id };
     }
     if (!d.password || String(d.password).length < 6) return err('DATOS', 'La contraseña debe tener al menos 6 caracteres.');
-    const [nuevo] = await tx`insert into public.usuarios (empresa_id, usuario, nombre, rol, terminal, hash, pin, activo)
+    const [nuevo] = await tx`insert into sarfact.usuarios (empresa_id, usuario, nombre, rol, terminal, hash, pin, activo)
                              values (${s.empresaId}, ${usuario}, ${String(d.nombre || usuario).slice(0, 80)}, ${d.rol}, ${terminal},
-                                     public.sf_hash(${String(d.password)}), ${pin}, ${activo}) returning id`;
+                                     sarfact.sf_hash(${String(d.password)}), ${pin}, ${activo}) returning id`;
     await bitacora(tx, s, s.empresaId, 'USUARIO_CREADO', 'usuario', usuario, 'Rol: ' + d.rol);
     return { ok: true, id: n(nuevo.id) };
   });
@@ -2267,14 +2267,14 @@ async function accionGuardarUsuario(p: P, s: Sesion) {
 async function accionEliminarUsuario(p: P, s: Sesion) {
   const id = n(p.id);
   if (id === s.usuarioId) return err('DATOS', 'No puedes desactivar tu propia cuenta.');
-  const [u] = await sql`select id, usuario, rol from public.usuarios where id = ${id} and empresa_id = ${s.empresaId}`;
+  const [u] = await sql`select id, usuario, rol from sarfact.usuarios where id = ${id} and empresa_id = ${s.empresaId}`;
   if (!u) return err('DATOS', 'Usuario no encontrado.');
   if (u.rol === 'administrador') {
-    const [{ c }] = await sql`select count(*)::int as c from public.usuarios where empresa_id = ${s.empresaId} and rol = 'administrador' and activo and id <> ${id}`;
+    const [{ c }] = await sql`select count(*)::int as c from sarfact.usuarios where empresa_id = ${s.empresaId} and rol = 'administrador' and activo and id <> ${id}`;
     if (!c) return err('DATOS', 'Debe existir al menos un administrador activo.');
   }
-  await sql`update public.usuarios set activo = false where id = ${id}`;
-  await sql`update public.sesiones set activa = false where usuario_id = ${id}`;
+  await sql`update sarfact.usuarios set activo = false where id = ${id}`;
+  await sql`update sarfact.sesiones set activa = false where usuario_id = ${id}`;
   await bitacora(sql, s, s.empresaId, 'USUARIO_DESACTIVADO', 'usuario', u.usuario);
   return { ok: true };
 }
@@ -2287,7 +2287,7 @@ async function accionBitacora(p: P, s: Sesion) {
   const fu = String(p.usuario || '').toLowerCase(), fa = String(p.filtroAccion || '').toUpperCase(), ft = String(p.texto || '').toLowerCase();
   const oc = !!p.ocultarTecnico;   // sin la actividad automática (carga de datos, descuento de stock por venta…)
   const r = await sql`
-    select fecha, usuario, rol, terminal, accion, entidad, entidad_id, detalle from public.bitacora
+    select fecha, usuario, rol, terminal, accion, entidad, entidad_id, detalle from sarfact.bitacora
      where empresa_id = ${s.empresaId}
        and (${desde}::timestamptz is null or fecha >= ${desde}::timestamptz)
        and (${hasta}::timestamptz is null or fecha <= ${hasta}::timestamptz)
@@ -2303,12 +2303,12 @@ async function accionBitacora(p: P, s: Sesion) {
            count(*) filter (where accion = 'AJUSTE_INVENTARIO')::int as ajustes,
            count(*) filter (where accion = 'CAMBIA_PRECIO')::int as precios,
            count(*) filter (where accion in ('LOGIN_FALLIDO', 'PERMISO_DENEGADO', 'RECHAZO_PERMISO'))::int as accesos
-      from public.bitacora
+      from sarfact.bitacora
      where empresa_id = ${s.empresaId}
        and (${desde}::timestamptz is null or fecha >= ${desde}::timestamptz)
        and (${hasta}::timestamptz is null or fecha <= ${hasta}::timestamptz)`;
-  const usuarios = (await sql`select distinct usuario from public.bitacora where empresa_id = ${s.empresaId} and usuario <> '—' order by usuario limit 60`).map((x: P) => x.usuario);
-  const [{ total }] = await sql`select count(*)::int as total from public.bitacora where empresa_id = ${s.empresaId}`;
+  const usuarios = (await sql`select distinct usuario from sarfact.bitacora where empresa_id = ${s.empresaId} and usuario <> '—' order by usuario limit 60`).map((x: P) => x.usuario);
+  const [{ total }] = await sql`select count(*)::int as total from sarfact.bitacora where empresa_id = ${s.empresaId}`;
   await bitacora(sql, s, s.empresaId, 'CONSULTA_BITACORA', 'bitacora', '', r.length + ' registros');
   return {
     ok: true, total, resumen: res, usuarios,
@@ -2326,8 +2326,8 @@ async function accionObservacion(p: P, s: Sesion) {
 
 // ----------------------------------------------------------------- respaldo
 async function accionRespaldo(_p: P, s: Sesion) {
-  const [e] = await sql`select * from public.empresas where id = ${s.empresaId}`;
-  const docs = await sql`select col, id, doc from public.documentos where empresa_id = ${s.empresaId} and not deleted order by id`;
+  const [e] = await sql`select * from sarfact.empresas where id = ${s.empresaId}`;
+  const docs = await sql`select col, id, doc from sarfact.documentos where empresa_id = ${s.empresaId} and not deleted order by id`;
   const dump: P = {};
   for (const col of Object.keys(COLECCIONES)) dump[col] = [];
   for (const d of docs) dump[d.col].push({ ...d.doc, id: n(d.id) });
@@ -2336,7 +2336,7 @@ async function accionRespaldo(_p: P, s: Sesion) {
   dump.generadoEl = new Date().toISOString();
   dump.generadoPor = s.usuario;
   await bitacora(sql, s, s.empresaId, 'RESPALDO_DESCARGADO', 'sistema');
-  await sql`update public.empresas set datos = datos || jsonb_build_object('ultimoRespaldo', ${new Date().toISOString()}::text) where id = ${s.empresaId}`;
+  await sql`update sarfact.empresas set datos = datos || jsonb_build_object('ultimoRespaldo', ${new Date().toISOString()}::text) where id = ${s.empresaId}`;
   return { ok: true, respaldo: dump };
 }
 
@@ -2344,19 +2344,19 @@ async function accionRespaldo(_p: P, s: Sesion) {
 async function accionPurgar(p: P, s: Sesion) {
   if (String(p.confirmacion || '') !== 'BORRAR TODO') return err('DATOS', 'Escribe exactamente BORRAR TODO para confirmar.');
   return await sql.begin(async (tx: any) => {
-    const [e] = await tx`select rev, es_demo from public.empresas where id = ${s.empresaId} for update`;
-    await tx`delete from public.documentos where empresa_id = ${s.empresaId}`;
-    await tx`delete from public.turnos where empresa_id = ${s.empresaId}`;
-    await tx`delete from public.adjuntos where empresa_id = ${s.empresaId}`;
-    await tx`delete from public.autorizaciones_credito where empresa_id = ${s.empresaId}`;
+    const [e] = await tx`select rev, es_demo from sarfact.empresas where id = ${s.empresaId} for update`;
+    await tx`delete from sarfact.documentos where empresa_id = ${s.empresaId}`;
+    await tx`delete from sarfact.turnos where empresa_id = ${s.empresaId}`;
+    await tx`delete from sarfact.adjuntos where empresa_id = ${s.empresaId}`;
+    await tx`delete from sarfact.autorizaciones_credito where empresa_id = ${s.empresaId}`;
     if (e.es_demo) {
-      await tx`delete from public.correlativos where empresa_id = ${s.empresaId}`;
-      await tx`update public.empresas set correlativo_siguiente = 1 where id = ${s.empresaId}`;
+      await tx`delete from sarfact.correlativos where empresa_id = ${s.empresaId}`;
+      await tx`update sarfact.empresas set correlativo_siguiente = 1 where id = ${s.empresaId}`;
     } else {
-      await tx`update public.correlativos set estado = 'usado' where empresa_id = ${s.empresaId} and estado <> 'usado'`;
+      await tx`update sarfact.correlativos set estado = 'usado' where empresa_id = ${s.empresaId} and estado <> 'usado'`;
     }
     const rev = n(e.rev) + 1;
-    await tx`update public.empresas set rev = ${rev} where id = ${s.empresaId}`;
+    await tx`update sarfact.empresas set rev = ${rev} where id = ${s.empresaId}`;
     await bitacora(tx, s, s.empresaId, 'PURGA_TOTAL', 'sistema', '', 'Datos transaccionales eliminados' + (e.es_demo ? ' (demo)' : '; numeración fiscal conservada'));
     return { ok: true, rev };
   });
@@ -2367,9 +2367,9 @@ async function accionCerrarPeriodo(p: P, s: Sesion) {
   const hasta = String(p.hasta || '');
   if (hasta && !/^\d{4}-(0[1-9]|1[0-2])$/.test(hasta)) return err('DATOS', 'Indica el mes con el formato AAAA-MM.');
   if (hasta && hasta >= hoy().slice(0, 7)) return err('DATOS', 'Solo se pueden cerrar meses que ya terminaron.');
-  const [e] = await sql`select datos from public.empresas where id = ${s.empresaId}`;
+  const [e] = await sql`select datos from sarfact.empresas where id = ${s.empresaId}`;
   const antes = String(e.datos?.periodoCerradoHasta || '');
-  await sql`update public.empresas set datos = datos || jsonb_build_object('periodoCerradoHasta', ${hasta}::text, 'periodoCerradoPor', ${s.usuario}::text,
+  await sql`update sarfact.empresas set datos = datos || jsonb_build_object('periodoCerradoHasta', ${hasta}::text, 'periodoCerradoPor', ${s.usuario}::text,
               'periodoCerradoEl', ${new Date().toISOString()}::text) where id = ${s.empresaId}`;
   await bitacora(sql, s, s.empresaId, hasta && (!antes || hasta > antes) ? 'CIERRA_PERIODO' : 'REABRE_PERIODO', 'sistema', '',
                  'Cerrado hasta: ' + (antes || 'ninguno') + ' → ' + (hasta || 'ninguno'));
