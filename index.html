@@ -222,6 +222,16 @@
     border-radius:0 3px 3px 0;
     box-shadow:0 0 8px var(--accent);
   }
+  /* Módulos: el menú muestra el módulo y sus opciones salen como pestañas */
+  .nav-grupo > .nav-item:not(.nav-mod) { display:none; }
+  @media (min-width:861px) and (max-height:900px) { .nav { padding:8px 12px; } .nav-item { padding:7px 12px; margin-bottom:0; } }
+  .mod-tabs { display:flex; gap:6px; margin-bottom:22px; padding:5px; background:var(--surface); border:1px solid var(--border); border-radius:12px; overflow-x:auto; scrollbar-width:none; }
+  .mod-tabs::-webkit-scrollbar { display:none; }
+  .mod-tabs[hidden] { display:none; }
+  .mod-tab { display:inline-flex; align-items:center; gap:7px; flex-shrink:0; padding:9px 14px; border:1px solid transparent; border-radius:8px; background:none; color:var(--text2); font-family:'Inter'; font-size:13px; font-weight:600; white-space:nowrap; cursor:pointer; }
+  .mod-tab:hover { background:var(--surface2); color:var(--text); }
+  .mod-tab.active { background:rgba(59,130,246,.13); border-color:rgba(59,130,246,.35); color:var(--accent); }
+  .mod-tab:focus-visible, .nav-mod:focus-visible { outline:2px solid var(--accent); outline-offset:-2px; }
   .nav-icon { font-size:15px; width:20px; text-align:center; flex-shrink:0; }
 
   .sidebar-footer {
@@ -1205,30 +1215,46 @@ div.fe-it{cursor:default;}
     <div class="logo-sub">Facturación Honduras</div>
   </div>
   <nav class="nav">
-    <div class="nav-section">Principal</div>
+    <!-- Cada .nav-grupo es un módulo del menú; sus opciones se muestran como pestañas arriba de la pantalla (pintarModulos) -->
     <div class="nav-item active" onclick="showSection('dashboard',this)"><span class="nav-icon">📊</span> Inicio</div>
-    <div class="nav-item" onclick="showSection('facturas',this)"><span class="nav-icon">🧾</span> Facturas</div>
-    <div class="nav-item" onclick="showSection('cotizaciones',this)"><span class="nav-icon">📋</span> Cotizaciones</div>
-    <div class="nav-item" onclick="_apFiltroCli=0;showSection('apartados',this)"><span class="nav-icon">🛍️</span> Apartados</div>
-    <div class="nav-item" onclick="showSection('notascredito',this)"><span class="nav-icon">📄</span> Notas de crédito</div>
-    <div class="nav-item" onclick="showSection('guias',this)"><span class="nav-icon">🚚</span> Guías de remisión</div>
+    <div class="nav-grupo" data-mod="ventas" data-nombre="Ventas">
+      <div class="nav-item nav-mod" role="button" tabindex="0" onclick="abrirModulo(this.parentNode)"><span class="nav-icon">🧾</span> <span class="nav-mod-nom">Ventas</span></div>
+      <div class="nav-item" onclick="showSection('facturas',this)"><span class="nav-icon">🧾</span> Facturas</div>
+      <div class="nav-item" onclick="showSection('cotizaciones',this)"><span class="nav-icon">📋</span> Cotizaciones</div>
+      <div class="nav-item" onclick="_apFiltroCli=0;showSection('apartados',this)"><span class="nav-icon">🛍️</span> Apartados</div>
+      <div class="nav-item" onclick="showSection('notascredito',this)"><span class="nav-icon">📄</span> Notas de crédito</div>
+      <div class="nav-item" onclick="showSection('guias',this)"><span class="nav-icon">🚚</span> Guías de remisión</div>
+    </div>
+    <div class="nav-grupo" data-mod="clientes" data-nombre="Clientes y cobros">
+      <div class="nav-item nav-mod" role="button" tabindex="0" onclick="abrirModulo(this.parentNode)"><span class="nav-icon">👥</span> <span class="nav-mod-nom">Clientes y cobros</span></div>
+      <div class="nav-item" onclick="showSection('clientes',this)"><span class="nav-icon">👥</span> Clientes</div>
+      <div class="nav-item" onclick="showSection('cpc',this)"><span class="nav-icon">💳</span> Cuentas por Cobrar</div>
+      <div class="nav-item" onclick="showSection('plazos',this)"><span class="nav-icon">📑</span> Ventas a plazos</div>
+    </div>
     <div class="nav-item" onclick="showSection('inventario',this)"><span class="nav-icon">📦</span> Inventario</div>
-    <div class="nav-item" onclick="showSection('clientes',this)"><span class="nav-icon">👥</span> Clientes</div>
-    <div class="nav-item" onclick="showSection('cpc',this)"><span class="nav-icon">💳</span> Cuentas por Cobrar</div>
-    <div class="nav-item" onclick="showSection('plazos',this)"><span class="nav-icon">📑</span> Ventas a plazos</div>
-    <div class="nav-section">Operaciones</div>
-    <div class="nav-item" onclick="showSection('ordenes',this)"><span class="nav-icon">🛒</span> Órdenes de compra</div>
-    <div class="nav-item" onclick="showSection('proveedores',this)"><span class="nav-icon">🚚</span> Proveedores</div>
-    <div class="nav-item" onclick="showSection('cxp',this)"><span class="nav-icon">📒</span> Cuentas por pagar</div>
-    <div class="nav-item" onclick="showSection('gastos',this)"><span class="nav-icon">💵</span> Gastos y caja chica</div>
-    <div class="nav-item" onclick="showSection('retenciones',this)"><span class="nav-icon">🧮</span> Retenciones</div>
-    <div class="nav-item" onclick="showSection('arqueo',this)"><span class="nav-icon">💰</span> Arqueo de Caja</div>
-    <div class="nav-item" onclick="showSection('bancos',this)"><span class="nav-icon">🏦</span> Bancos</div>
-    <div class="nav-item" onclick="showSection('contabilidad',this)"><span class="nav-icon">📘</span> Contabilidad</div>
-    <div class="nav-item" onclick="showSection('reportes',this)"><span class="nav-icon">📈</span> Reportes</div>
-    <div class="nav-section">Configuración</div>
-    <div class="nav-item" onclick="showSection('empresa',this)"><span class="nav-icon">🏢</span> Mi Empresa</div>
-    <div class="nav-item" onclick="showSection('backup',this)"><span class="nav-icon">🛡</span> Respaldo de datos</div>
+    <div class="nav-grupo" data-mod="compras" data-nombre="Compras">
+      <div class="nav-item nav-mod" role="button" tabindex="0" onclick="abrirModulo(this.parentNode)"><span class="nav-icon">🛒</span> <span class="nav-mod-nom">Compras</span></div>
+      <div class="nav-item" onclick="showSection('ordenes',this)"><span class="nav-icon">🛒</span> Órdenes de compra</div>
+      <div class="nav-item" onclick="showSection('proveedores',this)"><span class="nav-icon">🚚</span> Proveedores</div>
+      <div class="nav-item" onclick="showSection('cxp',this)"><span class="nav-icon">📒</span> Cuentas por pagar</div>
+      <div class="nav-item" onclick="showSection('retenciones',this)"><span class="nav-icon">🧮</span> Retenciones</div>
+    </div>
+    <div class="nav-grupo" data-mod="caja" data-nombre="Caja y bancos">
+      <div class="nav-item nav-mod" role="button" tabindex="0" onclick="abrirModulo(this.parentNode)"><span class="nav-icon">💰</span> <span class="nav-mod-nom">Caja y bancos</span></div>
+      <div class="nav-item" onclick="showSection('arqueo',this)"><span class="nav-icon">💰</span> Arqueo de Caja</div>
+      <div class="nav-item" onclick="showSection('gastos',this)"><span class="nav-icon">💵</span> Gastos y caja chica</div>
+      <div class="nav-item" onclick="showSection('bancos',this)"><span class="nav-icon">🏦</span> Bancos</div>
+    </div>
+    <div class="nav-grupo" data-mod="conta" data-nombre="Reportes y contabilidad">
+      <div class="nav-item nav-mod" role="button" tabindex="0" onclick="abrirModulo(this.parentNode)"><span class="nav-icon">📈</span> <span class="nav-mod-nom">Reportes y contabilidad</span></div>
+      <div class="nav-item" onclick="showSection('reportes',this)"><span class="nav-icon">📈</span> Reportes</div>
+      <div class="nav-item" onclick="showSection('contabilidad',this)"><span class="nav-icon">📘</span> Contabilidad</div>
+    </div>
+    <div class="nav-grupo" data-mod="config" data-nombre="Configuración">
+      <div class="nav-item nav-mod" role="button" tabindex="0" onclick="abrirModulo(this.parentNode)"><span class="nav-icon">🏢</span> <span class="nav-mod-nom">Configuración</span></div>
+      <div class="nav-item" onclick="showSection('empresa',this)"><span class="nav-icon">🏢</span> Mi Empresa</div>
+      <div class="nav-item" onclick="showSection('backup',this)"><span class="nav-icon">🛡</span> Respaldo de datos</div>
+    </div>
   </nav>
   <div class="sidebar-footer">
     <!-- Indicador turno activo -->
@@ -1248,6 +1274,7 @@ div.fe-it{cursor:default;}
 
 <!-- MAIN -->
 <div class="main">
+  <div id="mod-tabs" class="mod-tabs" role="tablist" hidden></div>
 
   <!-- ===== DASHBOARD ===== -->
   <div id="sec-dashboard" class="section active">
@@ -3533,7 +3560,44 @@ function showSection(id, el){
   if(id==='arqueo')     renderArqueo();
   if(id==='empresa')  { renderEmpresa(); renderLogoPreview(data.empresa.logo||''); }
   if(id==='backup')     renderBackupSection();
+  pintarModulos(id);
 }
+
+/* Módulos del menú. Las opciones originales siguen en el menú (ocultas) y son las que
+   navegan y respetan los permisos; el módulo y las pestañas solo las tocan. */
+function opcionesModulo(g){
+  return [...g.querySelectorAll('.nav-item:not(.nav-mod)')].filter(n=>!n.classList.contains('sf-oculto'));
+}
+function abrirModulo(g){ opcionesModulo(g)[0]?.click(); }
+function pintarModulos(id){
+  if(!id) id=(document.querySelector('.section.active')?.id||'').replace('sec-','');
+  const barra=document.getElementById('mod-tabs'); let tabs=[];
+  document.querySelectorAll('.nav-grupo').forEach(g=>{
+    const ops=opcionesModulo(g), mod=g.querySelector('.nav-mod');
+    const actual=ops.find(n=>(n.getAttribute('onclick')||'').includes(`showSection('${id}'`));
+    g.style.display=ops.length?'':'none';
+    mod.classList.toggle('active',!!actual);
+    // Con una sola opción permitida, el módulo lleva el nombre de esa opción
+    mod.querySelector('.nav-mod-nom').textContent=ops.length===1?ops[0].lastChild.textContent.trim():g.dataset.nombre;
+    mod.querySelector('.sf-nbadge')?.remove();
+    const aviso=g.querySelector('.nav-item:not(.nav-mod):not(.sf-oculto) .sf-nbadge');
+    if(aviso) mod.appendChild(aviso.cloneNode(true));
+    if(actual&&ops.length>1) tabs=ops.map(n=>[n,n===actual]);
+  });
+  barra.hidden=!tabs.length;
+  barra.replaceChildren(...tabs.map(([n,act])=>{
+    const b=document.createElement('button');
+    b.type='button'; b.className='mod-tab'+(act?' active':'');
+    b.setAttribute('role','tab'); b.setAttribute('aria-selected',act);
+    b.innerHTML=n.innerHTML; b.onclick=()=>n.click();
+    return b;
+  }));
+  const act=barra.querySelector('.active');
+  if(act) barra.scrollLeft=act.offsetLeft-barra.offsetLeft-(barra.clientWidth-act.offsetWidth)/2;
+}
+document.addEventListener('keydown',e=>{
+  if((e.key==='Enter'||e.key===' ')&&e.target.classList?.contains('nav-mod')){ e.preventDefault(); e.target.click(); }
+});
 
 // ============================================================
 // MODAL

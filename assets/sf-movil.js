@@ -68,7 +68,7 @@
   }
 
   function actualizar() {
-    var item = $('.sidebar .nav-item.active');
+    var item = $('.sidebar .nav-item.active:not(.nav-mod)');
     var tit = $('#sfm-seccion');
     if (item && tit) {
       var copia = item.cloneNode(true);
