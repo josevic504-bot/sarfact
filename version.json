@@ -1,4 +1,4 @@
 {
-  "version": "7.39.2",
-  "novedades": "Facturación más segura: cada factura guarda su propio número y, si algo no se puede guardar, ya no queda a medias. Las fechas de la noche salen con el día correcto."
+  "version": "7.39.3",
+  "novedades": "Facturación más segura: cada factura guarda su propio número y, si algo no se puede guardar, ya no queda a medias. Las fechas de la noche salen con el día correcto. Las guías de remisión ahora están en el módulo Inventario."
 }
