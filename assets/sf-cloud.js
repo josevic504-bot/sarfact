@@ -17,7 +17,7 @@
 
   var CFG = window.SF_CONFIG || {};
   var SF = window.SF = {
-    version: '7.39.1',
+    version: '7.39.2',
     token: null,
     sesion: null,
     permisos: [],
@@ -762,6 +762,7 @@
       SF.rev = r.rev || 0;
       SF.fiscal = r.fiscal || {};
       SF.rolesInfo = r.roles || {};
+      SF.idsBase = r.idsBase || {};
       SF.solicitudesClave = r.solicitudesClave || 0;
       SF.licencia = r.licencia || {};
 
@@ -1411,24 +1412,39 @@
     if (typeof abrirFactura === 'function') {
       window.initFacturaModal = function () {
         var r = abrirFactura.apply(this, arguments);
+        // Un número de recibo guardado no sirve para una factura del SAR, ni al revés
+        if (SF.correlativo && (SF.correlativo.tipo === 'recibo') !== modoInternoActual()) soltarCorrelativo();
         if (!window.modoCot) SF.reservarCorrelativo();     // la cotización no usa correlativo fiscal
         return r;
       };
     }
 
-    // Marcar el correlativo como usado al guardar
+    // Guardar la factura con el número que entregó el servidor. Al guardar, la ventana se cierra sola:
+    // ese cierre NO debe liberar el número (el servidor lo marca como usado cuando recibe la factura).
+    var guardandoFactura = false, esperandoNumero = false;
     var guardar = window.guardarFactura;
     if (typeof guardar === 'function') {
       window.guardarFactura = function () {
-        var antes = (window.data && data.facturas) ? data.facturas.length : 0;
-        var r = guardar.apply(this, arguments);
-        var despues = (window.data && data.facturas) ? data.facturas.length : 0;
-        if (despues > antes && SF.correlativo) {
-          var f = data.facturas[0];
-          SF.api('liberarCorrelativo', { numero: SF.correlativo.numero, tipo: SF.correlativo.tipo || '', usado: true, facturaId: f ? f.id : '' })
-            .catch(function () {});
+        if (!SF.correlativo) {                          // aún no llega el número: se espera y se guarda solo
+          if (esperandoNumero) return;
+          var btn = document.getElementById('f-guardar');
+          esperandoNumero = true;
+          if (btn) { btn.disabled = true; btn.textContent = 'Tomando número…'; }
+          SF.reservarCorrelativo().then(function (c) {
+            esperandoNumero = false;
+            if (btn) { btn.disabled = false; btn.textContent = 'Guardar factura'; }
+            if (typeof window.pintarCreditoFactura === 'function') window.pintarCreditoFactura();   // vuelve a bloquearlo si pasa el límite
+            if (c && facturaAbierta()) window.guardarDocModal();
+          });
+          return;
+        }
+        var antes = (window.data && data.facturas) ? data.facturas.length : 0, r;
+        siguientesIds();
+        guardandoFactura = true;
+        try { r = guardar.apply(this, arguments); } finally { guardandoFactura = false; }
+        if (((window.data && data.facturas) ? data.facturas.length : 0) > antes) {
           SF.correlativo = null;
-          SF.sync.enviarYa();
+          setTimeout(function () { SF.sync.enviarYa(); }, 0);   // junto con la cotización o el apartado que se facturó
         }
         return r;
       };
@@ -1438,10 +1454,8 @@
     var cerrar = window.closeModal;
     if (typeof cerrar === 'function') {
       window.closeModal = function (id) {
-        if (id === 'modal-factura' && SF.correlativo) {
-          SF.api('liberarCorrelativo', { numero: SF.correlativo.numero, tipo: SF.correlativo.tipo || '', usado: false }).catch(function () {});
-          SF.correlativo = null;
-        }
+        // El recibo interno se conserva para el siguiente: así no quedan saltos en su numeración
+        if (id === 'modal-factura' && !guardandoFactura && SF.correlativo && SF.correlativo.tipo !== 'recibo') soltarCorrelativo();
         return cerrar.apply(this, arguments);
       };
     }
@@ -1854,11 +1868,173 @@
   var enviando = false;
   var temporizador = null;
   var pollTimer = null;
+  var enCurso = Promise.resolve(), siguiente = null;
+  var porConfirmar = null;     // envío que se cortó sin respuesta: pudo haberse guardado
+  var porReemitir = [];        // facturas cuyo número o registro tomó otra caja
+  var ultimoError = '';
+  var movEnviado = 0;          // primer movimiento de caja que el servidor todavía no conoce
+
+  function copia(x) { return JSON.parse(JSON.stringify(x)); }
+  function buscar(col, id) {
+    var l = (window.data && data[col]) || [];
+    for (var i = 0; i < l.length; i++) if (Number(l[i].id) === Number(id)) return i;
+    return -1;
+  }
+  function movs() { return (window.data && data.arqueoActual && data.arqueoActual.movimientos) || []; }
+  function sacar(lista, prueba) { var fuera = []; for (var i = lista.length - 1; i >= 0; i--) if (prueba(lista[i])) fuera.unshift(lista.splice(i, 1)[0]); return fuera; }
+
+  /** Un envío anterior se quedó sin respuesta. Todo entra o nada entra, así que basta ver si algo suyo ya está
+   *  en el servidor para no mandarlo otra vez (evita descontar el inventario dos veces). */
+  function confirmarAnterior() {
+    var p = porConfirmar;
+    if (!p) return Promise.resolve();
+    return SF.api('cambios', { rev: SF.rev }).then(function (r) {
+      if (!r.ok) throw new Error(r.error || '');
+      var entro = Object.keys(r.cambios || {}).some(function (col) {
+        return r.cambios[col].some(function (f) { return p[col] && p[col][f.id] !== undefined && f._updatedBy === SF.sesion.usuario; });
+      });
+      if (entro) Object.keys(p).forEach(function (col) { Object.keys(p[col]).forEach(function (id) { linea[col][id] = p[col][id]; }); });
+      porConfirmar = null;
+      SF.sync.fusionar(r);
+    });
+  }
+
+  function mandar() {
+    var ops = SF.sync.construirOps(), enviadas = {}, turno = !!(window.data && data.arqueoActual);
+    var hastaMov = turno ? Number(data.arqueoActual.nextMovId) || 0 : 0;
+    ops.forEach(function (o) {
+      if (o.op !== 'upsert') return;
+      var i = buscar(o.col, o.doc.id);
+      (enviadas[o.col] = enviadas[o.col] || {})[o.doc.id] = firma(o.col, data[o.col][i]);
+    });
+    guardarPendientes(ops);
+    sucio = false;                                     // lo que cambie desde aquí vuelve a marcarse
+    if (ops.length) porConfirmar = enviadas;
+    return SF.api('sync', { ops: ops, rev: SF.rev, atomico: true, arqueoActual: turno ? data.arqueoActual : null }).then(function (r) {
+      porConfirmar = null;
+      if (!r.ok) {
+        sucio = true;
+        SF.estadoConexion('offline', r.error ? 'Error al guardar' : 'Sin conexión');
+        if (r.error && r.error !== ultimoError) aviso('⚠ ' + r.error, 'error');   // se reintenta solo: no repetir el aviso
+        ultimoError = r.error || '';
+        return;
+      }
+      ultimoError = '';
+      limpiarPendientes();
+      // Confirmar lo aplicado: la línea base es lo que se envió, no lo que se haya tocado mientras tanto
+      (r.aplicadas || []).forEach(function (a) {
+        if (a.op === 'delete') delete linea[a.col][a.id];
+        else if (enviadas[a.col] && enviadas[a.col][a.id] !== undefined) linea[a.col][a.id] = enviadas[a.col][a.id];
+      });
+      SF.ultimosRechazos = r.rechazadas || [];
+      deshacerRechazos(SF.ultimosRechazos);
+      movEnviado = hastaMov;
+      SF.sync.fusionar(r);
+      SF.estadoConexion('ok');
+    }, function (e) { sucio = true; throw e; });
+  }
+
+  /** Lo que el servidor no aceptó vuelve a como estaba: nada queda en pantalla como si se hubiera guardado. */
+  function deshacerRechazos(lista) {
+    if (!lista.length) return;
+    var avisos = [], facturas = [];
+    lista.forEach(function (x) {
+      var o = x.op || {}, col = o.col, id = Number(o.id);
+      if (!COLECCIONES[col] || !id) { avisos.push(x.motivo); return; }
+      var i = buscar(col, id), base = linea[col][id];
+      if (base !== undefined) {
+        var antes = JSON.parse(base);
+        if (col === 'historialArqueos') antes = hidratarArqueo(antes);
+        if (i >= 0) Object.assign(data[col][i], antes); else data[col].push(antes);
+        if (col === 'facturas') sacar(movs(), function (m) { return Number(m.id) >= movEnviado && m.ref === antes.numero; });
+      } else if (i >= 0) {
+        var d = data[col].splice(i, 1)[0];
+        if (col === 'facturas') {
+          var f = { doc: d, motivo: x.motivo, codigo: x.codigo };
+          f.movs = sacar(movs(), function (m) { return Number(m.id) >= movEnviado && m.ref === d.numero; });
+          f.cpc = sacar(data.cuentasPorCobrar || [], function (c) { return Number(c.facturaId) === id && linea.cuentasPorCobrar[c.id] === undefined; });
+          f.origen = [];
+          ['cotizaciones', 'apartados'].forEach(function (c) {
+            (data[c] || []).forEach(function (z) { if (Number(z.facturaId) === id) f.origen.push({ col: c, id: z.id, estado: z.estado }); });
+          });
+          facturas.push(f);
+          return;
+        }
+        if (col === 'compras') {
+          var ya = false;
+          sacar(movs(), function (m) {
+            var es = !ya && Number(m.id) >= movEnviado && String(m.concepto || '').indexOf('Compra: ' + d.prodNombre) === 0 && Math.abs(m.monto - d.total) < 0.005;
+            if (es) ya = true; return es;
+          });
+        }
+      }
+      if (x.codigo !== 'DEPENDE') avisos.push(x.motivo);
+    });
+    avisos.filter(function (m, i) { return avisos.indexOf(m) === i; }).forEach(function (m) { aviso('⚠ No se guardó: ' + m, 'error'); });
+    facturas.forEach(function (f) {
+      if ((f.codigo === 'NUMERO' || f.codigo === 'ID') && !f.doc._reemitida) porReemitir.push(f);
+      else noEmitida(f, f.motivo);
+    });
+    sucio = true;                                      // la caja del turno sí cambió
+    SF.refrescarVista();
+  }
+
+  function noEmitida(f, motivo) {
+    if (document.getElementById('modal-ver-factura') && Number(window.__facturaVista) === Number(f.doc.id)) window.closeModal('modal-ver-factura');
+    if (f.codigo !== 'NUMERO' && f.doc.numero && f.doc.tipoDoc !== 'recibo') {
+      SF.api('liberarCorrelativo', { numero: Number(String(f.doc.numero).slice(-8)), usado: false }).catch(function () {});
+    }
+    SFD.aviso(motivo + '\n\nNo se descontó inventario ni se registró nada en la caja. No entregues esa factura al cliente.',
+      { titulo: 'La factura ' + (f.doc.numero || '') + ' no se emitió', icono: 'peligro' });
+  }
+
+  /** El número (o el registro) lo tomó otra caja: la venta se vuelve a guardar completa con uno libre. */
+  function reemitir(f) {
+    var viejo = f.doc.numero;
+    var numero = f.codigo === 'ID' ? Promise.resolve({ ok: true, correlativo: viejo }) : SF.api('reservarCorrelativo', {});
+    return numero.then(function (r) {
+      if (!r.ok) { noEmitida(f, r.error || f.motivo); return; }
+      siguientesIds();
+      var d = f.doc, idViejo = d.id;
+      d.id = data.nextFacturaId++; d.numero = r.correlativo;
+      Object.defineProperty(d, '_reemitida', { value: true, enumerable: false });   // una sola vez
+      data.facturas.unshift(d);
+      (d.items || []).forEach(function (it) { var i = buscar('productos', it.prodId); if (i >= 0) data.productos[i].stock = Math.round((data.productos[i].stock - it.qty) * 1000) / 1000; });
+      f.movs.forEach(function (m) {
+        m.id = data.arqueoActual.nextMovId++; m.ref = d.numero; m.concepto = String(m.concepto || '').split(viejo).join(d.numero); movs().push(m);
+      });
+      f.cpc.forEach(function (c) { c.id = data.nextCPCId++; c.facturaId = d.id; c.numero = d.numero; data.cuentasPorCobrar.push(c); });
+      f.origen.forEach(function (o) { var i = buscar(o.col, o.id); if (i >= 0) Object.assign(data[o.col][i], { estado: o.estado, facturaId: d.id, facturaNumero: d.numero }); });
+      SF.sync.marcar();
+      return SF.sync.enviarYa().then(function () {
+        if (linea.facturas[d.id] === undefined) return;   // no entró: ya se avisó
+        SF.refrescarVista();
+        if (d.numero === viejo) return;
+        var ver = document.getElementById('modal-ver-factura');
+        if (ver && ver.classList.contains('open') && Number(window.__facturaVista) === Number(idViejo)) window.verFactura(d.id);
+        SFD.aviso('Otra caja usó el número ' + viejo + '. Tu factura quedó guardada con el ' + d.numero + '. Si ya habías impreso la anterior, imprímela de nuevo.',
+          { titulo: 'La factura cambió de número', icono: 'info' });
+      });
+    }).catch(function () { noEmitida(f, 'Se perdió la conexión al tomar otro número.'); });
+  }
+
+  /** Une lo que llega del servidor con lo que se tocó aquí y aún no se ha enviado, campo por campo. */
+  function unir(col, local, doc, base) {
+    var mio = proyectar(col, local), igual = function (a, b) { return JSON.stringify(a) === JSON.stringify(b); };
+    var pendiente = {};
+    COLECCIONES[col].forEach(function (c) {
+      if (igual(mio[c], base[c])) { if (doc[c] === undefined) delete local[c]; return; }
+      pendiente[c] = col === 'productos' && c === 'stock'
+        ? Math.round((Number(doc.stock) + Number(mio.stock) - Number(base.stock)) * 1000) / 1000 : local[c];
+    });
+    Object.assign(local, doc, pendiente);
+  }
 
   SF.sync = {
 
     iniciarLinea: function () {
       linea = {};
+      movEnviado = (window.data && data.arqueoActual && Number(data.arqueoActual.nextMovId)) || 0;
       Object.keys(COLECCIONES).forEach(function (col) {
         linea[col] = {};
         (window.data && data[col] ? data[col] : []).forEach(function (doc) {
@@ -1870,7 +2046,7 @@
     marcar: function () {
       sucio = true;
       if (temporizador) clearTimeout(temporizador);
-      temporizador = setTimeout(function () { SF.sync.enviarYa(); }, CFG.SYNC_DEBOUNCE_MS || 1200);
+      temporizador = setTimeout(function () { temporizador = null; SF.sync.enviarYa(); }, CFG.SYNC_DEBOUNCE_MS || 1200);
     },
 
     construirOps: function () {
@@ -1900,52 +2076,31 @@
     },
 
     enviarYa: function () {
-      if (enviando) return Promise.resolve();
+      // Si hay un envío en camino, se espera y luego se manda lo nuevo
+      if (enviando) {
+        if (!siguiente) siguiente = enCurso.then(function () { siguiente = null; return SF.sync.enviarYa(); });
+        return siguiente;
+      }
       if (!SF.listo) return Promise.resolve();
       if (SF.soloLectura) { sucio = false; return SF.sync.traer(); }
-      var ops = SF.sync.construirOps();
-      var mandarTurno = !!(window.data && data.arqueoActual);
-      if (!ops.length && !sucio && !mandarTurno) return Promise.resolve();
+      if (!SF.sync.construirOps().length && !sucio && !(window.data && data.arqueoActual)) return Promise.resolve();
 
       enviando = true;
-      guardarPendientes(ops);
       SF.estadoConexion('sync');
-
-      return SF.api('sync', {
-        ops: ops,
-        rev: SF.rev,
-        arqueoActual: mandarTurno ? data.arqueoActual : null
-      }).then(function (r) {
-        enviando = false;
-        if (!r.ok) {
-          SF.estadoConexion('offline', r.error ? 'Error al guardar' : 'Sin conexión');
-          if (r.error) aviso('⚠ ' + r.error, 'error');
-          return;
-        }
-        sucio = false;
-        limpiarPendientes();
-        // Confirmar lo aplicado en la línea base
-        (r.aplicadas || []).forEach(function (a) {
-          var doc = ((window.data && data[a.col]) || []).filter(function (d) { return d.id === a.id; })[0];
-          if (a.op === 'delete') delete linea[a.col][a.id];
-          else if (doc) linea[a.col][a.id] = firma(a.col, doc);
-        });
-        SF.ultimosRechazos = r.rechazadas || [];
-        (r.rechazadas || []).forEach(function (x) {
-          aviso('⚠ El servidor rechazó un cambio: ' + x.motivo, 'error');
-        });
-        SF.sync.fusionar(r);
-        SF.estadoConexion('ok');
-      }).catch(function () {
-        enviando = false;
+      enCurso = confirmarAnterior().then(mandar).catch(function () {
         SF.estadoConexion('offline');
+      }).then(function () { enviando = false; });
+      return enCurso.then(function () {
+        var x = porReemitir; porReemitir = [];
+        return x.reduce(function (p, f) { return p.then(function () { return reemitir(f); }); }, Promise.resolve());
       });
     },
 
     traer: function () {
       if (!SF.listo || enviando) return Promise.resolve();
+      if ((sucio && !temporizador) || porConfirmar) return SF.sync.enviarYa();   // quedó algo sin enviar: se reintenta al volver el internet
       return SF.api('cambios', { rev: SF.rev }).then(function (r) {
-        if (r.ok) { SF.sync.fusionar(r); SF.estadoConexion('ok'); }
+        if (r.ok) { if (!enviando) SF.sync.fusionar(r); SF.estadoConexion('ok'); }
       }).catch(function () { SF.estadoConexion('offline'); });
     },
 
@@ -1971,14 +2126,22 @@
             return;
           }
           delete doc._deleted; delete doc._rev; delete doc._updatedAt; delete doc._updatedBy;
-          if (i >= 0) data[col][i] = Object.assign(data[col][i], doc);
+          if (i >= 0 && linea[col][doc.id] === undefined) {
+            // Otro equipo con la misma terminal usó este id para otro registro: el de aquí, sin enviar, toma uno libre
+            var mio = data[col][i], previoId = mio.id;
+            mio.id = Math.max(SF.nuevoId(col), Number(doc.id) + 1);
+            if (col === 'facturas') (data.cuentasPorCobrar || []).forEach(function (c) { if (Number(c.facturaId) === Number(previoId) && linea.cuentasPorCobrar[c.id] === undefined) c.facturaId = mio.id; });
+            sucio = true; i = -1;
+          }
+          if (i >= 0 && col !== 'historialArqueos') unir(col, data[col][i], doc, JSON.parse(linea[col][doc.id]));
+          else if (i >= 0) data[col][i] = Object.assign(data[col][i], doc);
           else { if (col === 'facturas') data[col].unshift(doc); else data[col].push(doc); }
           linea[col][doc.id] = firma(col, doc);
           hubo = true;
         });
       });
 
-      if (hubo) SF.refrescarVista();
+      if (hubo) { siguientesIds(); SF.refrescarVista(); }
     },
 
     /** Al entrar: envía lo que quedó guardado en este equipo sin llegar al servidor. */
@@ -1991,13 +2154,15 @@
       // El stock solo se reenvía si sus ventas tampoco llegaron (así no se descuenta dos veces)
       var ops = nuevos.length ? nuevos.concat(g.ops.filter(function (o) { return o.col === 'productos'; })) : [];
       if (!ops.length) { limpiarPendientes(); return; }
-      SF.api('sync', { ops: ops, rev: SF.rev }).then(function (r) {
+      SF.api('sync', { ops: ops, rev: SF.rev, atomico: true }).then(function (r) {
         if (!r.ok) return;
         limpiarPendientes();
         SF.sync.fusionar(r);
         var n = (r.aplicadas || []).length;
         if (n) aviso('📤 Se enviaron ' + n + ' cambio' + (n === 1 ? '' : 's') + ' que habían quedado guardados en este equipo sin conexión.', 'warning');
-        (r.rechazadas || []).forEach(function (x) { aviso('⚠ El servidor rechazó un cambio pendiente: ' + x.motivo, 'error'); });
+        var malas = (r.rechazadas || []).filter(function (x) { return x.codigo !== 'DEPENDE'; }).map(function (x) { return x.motivo; });
+        if (malas.length) SFD.aviso(malas.filter(function (m, i) { return malas.indexOf(m) === i; }).join('\n') + '\n\nRevisa si esa venta ya está en la lista; si no, regístrala de nuevo.',
+          { titulo: 'Un cambio que quedó en este equipo no se guardó', icono: 'peligro' });
       }).catch(function () {});
     },
 
@@ -2013,7 +2178,7 @@
           guardarPendientes(SF.sync.construirOps());
           try {
             navigator.sendBeacon(CFG.API_URL, new Blob([JSON.stringify({
-              accion: 'sync', token: SF.token, rev: SF.rev, ops: SF.sync.construirOps()
+              accion: 'sync', token: SF.token, rev: SF.rev, atomico: true, ops: SF.sync.construirOps()
             })], { type: 'text/plain' }));
           } catch (e) {}
         }
@@ -2046,14 +2211,44 @@
       var id = Number(d.id || 0);
       if (id > base && id < base + 1000000 && id > max) max = id;
     });
-    return max + 1;
+    return Math.max(max, Number((SF.idsBase || {})[col]) || 0) + 1;   // idsBase: incluye lo que este usuario no ve
   };
+
+  /** Al día los contadores que usa el núcleo: otra caja con la misma terminal pudo guardar algo. */
+  function siguientesIds() {
+    if (!window.data) return;
+    [['facturas', 'nextFacturaId'], ['cuentasPorCobrar', 'nextCPCId'], ['productos', 'nextProdId'], ['clientes', 'nextCliId'], ['compras', 'nextCompraId']]
+      .forEach(function (x) { data[x[1]] = Math.max(Number(data[x[1]]) || 0, SF.nuevoId(x[0])); });
+  }
 
   /* ======================================================================
      9. CORRELATIVOS FISCALES
      ====================================================================== */
 
   var reservaEnCurso = null;
+
+  function facturaAbierta() {
+    var m = document.getElementById('modal-factura');
+    return !!(m && m.classList.contains('open'));
+  }
+  function modoInternoActual() { return !!(window.data && data.empresa && data.empresa.modoFacturacion === 'interno'); }
+
+  /** Devuelve al servidor un número que no se usó, para que lo tome la siguiente factura. */
+  function soltarCorrelativo() {
+    var c = SF.correlativo;
+    SF.correlativo = null;
+    if (c && c.tipo !== 'recibo') SF.api('liberarCorrelativo', { numero: c.numero, usado: false }).catch(function () {});
+  }
+
+  // Si se cierra o recarga la página con la factura a medias, el número también se devuelve
+  window.addEventListener('pagehide', function () {
+    var c = SF.correlativo;
+    if (!c || c.tipo === 'recibo' || !SF.token) return;
+    SF.correlativo = null;
+    try {
+      navigator.sendBeacon(CFG.API_URL, new Blob([JSON.stringify({ accion: 'liberarCorrelativo', token: SF.token, numero: c.numero, usado: false })], { type: 'text/plain' }));
+    } catch (e) {}
+  });
 
   SF.reservarCorrelativo = function () {
     if (SF.correlativo) return Promise.resolve(SF.correlativo);
@@ -2065,6 +2260,7 @@
         return null;
       }
       SF.correlativo = r;
+      if (!facturaAbierta() || window.modoCot) { if (r.tipo !== 'recibo') soltarCorrelativo(); return null; }   // cerraron la ventana antes de que llegara
       var campo = document.getElementById('f-numero');
       if (campo) campo.value = r.correlativo;
       var vista = document.getElementById('f-correlativo-preview');
@@ -2420,7 +2616,7 @@
     REGISTRA_GASTO: ['Registró un gasto', 'gastos'], RECIBO_GASTO: ['Adjuntó el recibo de un gasto', 'gastos'], ANULA_GASTO: ['Anuló un gasto', 'gastos', 1],
     REPOSICION_CAJA_CHICA: ['Repuso la caja chica', 'gastos'], ANULA_REPOSICION: ['Anuló una reposición de caja chica', 'gastos', 1],
     LIMITE_CREDITO: ['Cambió el límite de crédito de un cliente', 'config', 1], CREDITO_AUTORIZADO: ['Autorizó una venta sobre el límite de crédito', 'ventas', 1],
-    CREDITO_CLAVE_FALLIDA: ['Clave incorrecta al autorizar un crédito', 'ventas', 1], RECHAZO_LIMITE_CREDITO: ['Factura rechazada por límite de crédito', 'ventas', 1],
+    CREDITO_CLAVE_FALLIDA: ['Clave incorrecta al autorizar un crédito', 'ventas', 1], RECHAZO_FACTURA: ['El servidor no aceptó una factura', 'ventas', 1], RECHAZO_LIMITE_CREDITO: ['Factura rechazada por límite de crédito', 'ventas', 1],
     CREA_CUENTASCONTABLES: ['Agregó una cuenta al catálogo', 'contabilidad'], EDITA_CUENTASCONTABLES: ['Modificó una cuenta del catálogo', 'contabilidad', 1],
     ELIMINA_CUENTASCONTABLES: ['Eliminó una cuenta del catálogo', 'contabilidad', 1],
     PARTIDA_AUTOMATICA: ['Contabilizó una partida automática', 'contabilidad'], PARTIDA_CONTABLE: ['Registró una partida manual', 'contabilidad'],
@@ -2584,7 +2780,7 @@
         if (r && r.ok) {
           if (app) app.style.display = '';
           SF.sesion = r.sesion; SF.permisos = r.permisos || []; SF.rev = r.rev || 0;
-          SF.fiscal = r.fiscal || {}; SF.rolesInfo = r.roles || {}; SF.solicitudesClave = r.solicitudesClave || 0; SF.licencia = r.licencia || {};
+          SF.fiscal = r.fiscal || {}; SF.rolesInfo = r.roles || {}; SF.idsBase = r.idsBase || {}; SF.solicitudesClave = r.solicitudesClave || 0; SF.licencia = r.licencia || {};
           window.__SF_DATA__ = normalizarDatos(r.data);
           arrancarNucleo();
         } else {
